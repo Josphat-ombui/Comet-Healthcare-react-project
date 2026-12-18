@@ -25,9 +25,9 @@ function initials(name) {
 }
 
 const linkBase =
-  'relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:-translate-y-px text-ink/75 hover:text-primary hover:bg-primary-50 active:scale-[0.98]'
+  'relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-ink/75 hover:text-primary hover:bg-primary-50 active:scale-[0.98]'
 const linkActive =
-  'relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:-translate-y-px text-white bg-gradient-to-r from-primary to-primary-strong shadow-[0_12px_24px_-12px_rgba(0,123,255,0.85)]'
+  'relative inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-white bg-gradient-to-r from-primary to-primary-strong shadow-[0_12px_24px_-12px_rgba(0,123,255,0.85)]'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -42,6 +42,11 @@ export default function Navbar() {
   const frosted = isHome && !scrolled && !isOpen
 
   const aboutActive = isAboutActive(location.pathname)
+
+  // Compact class when scrolled: shrink logo, reduce nav padding, adjust CTA
+  const navCompact = scrolled
+    ? 'transition-all duration-300 shrink-0'
+    : 'transition-all duration-300'
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24)
