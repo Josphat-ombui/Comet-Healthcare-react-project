@@ -103,10 +103,13 @@ const services = [
 ]
 
 export default function Services() {
-  const { site } = useContent()
+  const { site, loading } = useContent()
+
+  // Use CMS data if available, otherwise fall back to local services
   const cmsServices = site?.services || {}
   const hero = { ...{ eyebrow: 'What We Offer', title: 'Services built for the whole drug lifecycle', lead: 'Direct expert consultation layered on 20+ years of GMP manufacturing — so you can move faster with people who have done it before.' }, ...(cmsServices.hero || {}) }
-  const list = cmsServices.items?.length ? cmsServices.items : services
+  // Render from CMS if items exist, otherwise use local services fallback
+  const serviceList = cmsServices.items && cmsServices.items.length > 0 ? cmsServices.items : services
 
   return (
     <>
