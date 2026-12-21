@@ -72,30 +72,30 @@ export async function seedReferenceData(prisma, companyId) {
   }
 
   // ---- Phase 3 RBAC catalogue ----
-  for (const [code, description] of Object.entries(PERMISSIONS)) {
-    await prisma.permission.upsert({
-      where: { companyId_code: { companyId, code } },
-      update: { description },
-      create: { companyId, code, description },
-    })
+  // Batched: this runs on every deployment, across regions from the database.
+  await prisma.permission.createMany({
+    data: Object.entries(PERMISSIONS).map(([code, description]) => ({ companyId, code, description })),
+    skipDuplicates: true,
+  })
+  const permissions = await prisma.permission.findMany({ where: { companyId } })
+  for (const { id, code, description } of permissions) {
+    if (PERMISSIONS[code] && PERMISSIONS[code] !== description) {
+      await prisma.permission.update({ where: { id }, data: { description: PERMISSIONS[code] } })
+    }
   }
-  for (const [code, permissions] of Object.entries(ROLE_PERMISSIONS)) {
+  const permissionIds = new Map(permissions.map(({ id, code }) => [code, id]))
+  for (const [code, granted] of Object.entries(ROLE_PERMISSIONS)) {
     const role = await prisma.accessRole.upsert({
       where: { companyId_code: { companyId, code } },
       update: { name: code, isSystem: true },
       create: { companyId, code, name: code, isSystem: true },
     })
-    for (const permissionCode of permissions) {
-      const permission = await prisma.permission.findUnique({
-        where: { companyId_code: { companyId, code: permissionCode } },
-      })
-      if (!permission) continue
-      await prisma.rolePermission.upsert({
-        where: { roleId_permissionId: { roleId: role.id, permissionId: permission.id } },
-        update: {},
-        create: { companyId, roleId: role.id, permissionId: permission.id },
-      })
-    }
+    await prisma.rolePermission.createMany({
+      data: granted
+        .filter((permission) => permissionIds.has(permission))
+        .map((permission) => ({ companyId, roleId: role.id, permissionId: permissionIds.get(permission) })),
+      skipDuplicates: true,
+    })
   }
   console.log(`✓ RBAC catalogue: ${Object.keys(PERMISSIONS).length} permissions, ${Object.keys(ROLE_PERMISSIONS).length} roles`)
 }
