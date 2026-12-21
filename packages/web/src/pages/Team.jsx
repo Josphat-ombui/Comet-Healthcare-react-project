@@ -1,9 +1,14 @@
 import { Mail } from 'lucide-react'
+import PageHero from '../components/PageHero.jsx'
+import PhotoGrid from '../components/PhotoGrid.jsx'
+import PhotoPanel from '../components/PhotoPanel.jsx'
 import SectionReveal from '../components/SectionReveal'
 import CTASection from '../components/CTASection'
 import { useContent, useMedia } from '../context/ContentContext.jsx'
 import { personPhotoKey } from '../lib/experts.js'
-import { photoSrc } from '../lib/media.js'
+import { gallery, photoSrc } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { TEAM_FLOOR, TEAM_LEADERSHIP } from '../lib/pageExtras.js'
 
 const teamMembers = [
   {
@@ -79,27 +84,26 @@ export default function Team() {
     name: m.name, role: m.role, bio: m.bio, email: m.email, photo: m.photo,
   }))
 
+  usePageMeta({ title: hero.title, description: hero.lead })
+
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-br from-white via-primary-50 to-primary-100 py-24 lg:py-32">
-        <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
-        <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary-light/20 blur-3xl" aria-hidden="true" />
-        <div className="absolute -bottom-28 -left-20 h-96 w-96 rounded-full bg-primary-strong/10 blur-3xl" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="text-primary font-semibold text-sm uppercase tracking-wider">{hero.eyebrow}</span>
-          <h1 className="mt-4 mb-6 font-heading text-4xl font-extrabold tracking-[-0.03em] text-ink md:text-5xl lg:text-6xl">{hero.title}</h1>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-slate">{hero.lead}</p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        lead={hero.lead}
+        image={gallery('DSC_3351.jpg')}
+        imageAlt="Comet Healthcare's leadership team outside the Machakos plant"
+        imagePosition="center 25%"
+      />
 
       <section className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
-              <span className="text-secondary font-semibold text-sm uppercase tracking-wider">Our Professional Team</span>
-              <h2 className="text-3xl md:text-4xl font-bold text-dark mt-3 font-heading">Meet the Minds Behind Our Success</h2>
-              <p className="text-gray-600 mt-4 max-w-2xl mx-auto">
+              <span className="text-primary font-semibold text-sm">Our Professional Team</span>
+              <h2 className="text-3xl md:text-4xl font-bold text-ink mt-3 font-heading">Meet the Minds Behind Our Success</h2>
+              <p className="text-slate mt-4 max-w-2xl mx-auto">
                 We foster an open-minded work environment that celebrates diversity, encourages collaboration, and empowers bold thinking across every department.
               </p>
             </div>
@@ -110,14 +114,14 @@ export default function Team() {
               const portrait = photoKey ? photoSrc(media, photoKey) : member.image
               return (
               <SectionReveal key={`${member.name}-${i}`} delay={i * 50}>
-                <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden">
-                  <div className="h-48 bg-gradient-to-br from-primary/15 to-secondary/15 overflow-hidden">
-                    <img src={portrait} alt={member.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" loading="lazy" />
+                <div className="group bg-white rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist overflow-hidden">
+                  <div className="aspect-[4/3] overflow-hidden bg-primary-100">
+                    <img src={portrait} alt={member.name} className="h-full w-full object-cover object-top" loading="lazy" />
                   </div>
                   <div className="p-6 text-center">
-                    <h3 className="text-lg font-bold text-dark font-heading leading-tight">{member.name}</h3>
+                    <h3 className="text-lg font-bold text-ink font-heading leading-tight">{member.name}</h3>
                     <p className="text-primary text-sm font-medium mt-1">{member.role}</p>
-                    <p className="text-gray-500 text-xs mt-3 leading-relaxed">{member.bio}</p>
+                    <p className="text-slate text-xs mt-3 leading-relaxed">{member.bio}</p>
                     <a
                       href={`mailto:${member.email}`}
                       className="inline-flex items-center gap-1.5 text-primary hover:text-primary-light text-xs font-medium mt-4 transition-colors"
@@ -132,6 +136,9 @@ export default function Team() {
           </div>
         </div>
       </section>
+
+      <PhotoPanel id="leadership" content={{ ...TEAM_LEADERSHIP, ...site?.team?.leadership }} muted />
+      <PhotoGrid id="across-the-site" content={{ ...TEAM_FLOOR, ...site?.team?.floor }} />
 
       <CTASection />
     </>

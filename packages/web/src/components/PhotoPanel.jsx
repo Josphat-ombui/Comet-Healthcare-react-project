@@ -1,0 +1,46 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight, Check } from 'lucide-react'
+import Photo from './ui/Photo.jsx'
+import { Reveal } from './home/motion.jsx'
+
+/** A large photo with a solid text panel overlapping its edge. */
+export default function PhotoPanel({ content, id, reverse = false, muted = false, children }) {
+  const titleId = `${id}-title`
+  return (
+    <section id={id} className={`scroll-mt-36 overflow-hidden py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+      <Reveal className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
+        <div className={`lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
+          <Photo
+            src={content.image}
+            alt={content.alt || ''}
+            sizes="(min-width: 1280px) 820px, 100vw"
+            className="aspect-[3/2] w-full object-cover"
+          />
+        </div>
+        <div className={`relative z-10 mx-4 -mt-10 bg-primary-deeper p-7 text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
+          reverse ? 'lg:col-span-6 lg:col-start-1' : 'lg:col-span-6 lg:col-start-7'
+        }`}
+        >
+          {content.eyebrow && <p className="text-sm font-semibold text-azure">{content.eyebrow}</p>}
+          <h2 id={titleId} className="mt-2 text-2xl font-semibold leading-snug text-balance sm:text-3xl">{content.title}</h2>
+          <p className="mt-4 leading-relaxed text-white/85">{content.body}</p>
+          {content.points?.length > 0 && (
+            <ul className="mt-5 space-y-3">
+              {content.points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[15px] leading-relaxed text-white/90">
+                  <Check size={18} className="mt-0.5 shrink-0 text-azure" aria-hidden="true" /> {point}
+                </li>
+              ))}
+            </ul>
+          )}
+          {children}
+          {content.link && (
+            <Link to={content.link.to} className="btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
+              {content.link.label} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      </Reveal>
+    </section>
+  )
+}

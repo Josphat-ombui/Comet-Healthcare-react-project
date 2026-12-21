@@ -28,10 +28,27 @@ const AuthPages = lazy(() => import('./pages/auth/AuthPages.jsx'))
 const Portal = lazy(() => import('./pages/portal/Portal.jsx'))
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return undefined
+    }
+    // Pages are lazy-loaded, so wait for the linked section to be rendered.
+    const id = decodeURIComponent(hash.slice(1))
+    const reveal = () => {
+      const target = document.getElementById(id)
+      target?.scrollIntoView()
+      return Boolean(target)
+    }
+    if (reveal()) return undefined
     window.scrollTo(0, 0)
-  }, [pathname])
+    const observer = new MutationObserver(() => {
+      if (reveal()) observer.disconnect()
+    })
+    observer.observe(document.getElementById('main-content'), { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [pathname, hash])
   return null
 }
 
@@ -52,7 +69,7 @@ export default function App() {
             <ScrollToTop />
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white focus:shadow-pop"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white focus:shadow-pop"
             >
               Skip to content
             </a>

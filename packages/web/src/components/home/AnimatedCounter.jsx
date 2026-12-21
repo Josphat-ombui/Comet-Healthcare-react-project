@@ -24,7 +24,8 @@ export default function AnimatedCounter({ value, suffix = '', prefix = '', durat
   }, [inView, value, duration, reduce])
 
   return (
-    <span ref={ref} aria-label={`${prefix}${value}${suffix}`}>
+    <span ref={ref}>
+      <span className="sr-only">{`${prefix}${value}${suffix}`}</span>
       <span aria-hidden="true">{prefix}<span ref={numberRef}>0</span>{suffix}</span>
     </span>
   )

@@ -104,7 +104,7 @@ export default function Experts() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl">
             <span className="eyebrow">Consult our experts</span>
-            <h2 className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               Find the specialist for your question
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[15px]">

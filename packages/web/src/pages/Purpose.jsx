@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react'
+import PhotoGrid from '../components/PhotoGrid.jsx'
+import { PURPOSE_JOURNEY } from '../lib/pageExtras.js'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useContent, useMedia } from '../context/ContentContext.jsx'
@@ -55,6 +57,7 @@ export default function Purpose() {
       <PrinciplesSection items={content.principles} />
       <WellbeingSection content={content.wellbeing} />
       <ServiceSection content={content.service} />
+      <PhotoGrid id="journey" content={{ ...PURPOSE_JOURNEY, ...site?.purpose?.journey }} />
       <PeopleSection content={content.people} />
       <PurposeCTA content={{ ...content.cta, image: mediaImage(media, 'site.story', content.cta?.image).src }} />
     </>

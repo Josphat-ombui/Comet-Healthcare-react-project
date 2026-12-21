@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronRight } from 'lucide-react'
+import PhotoPanel from '../components/PhotoPanel.jsx'
+import { MISSION_PROMISE } from '../lib/pageExtras.js'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import SectionNav from '../components/ui/SectionNav.jsx'
@@ -39,7 +41,7 @@ export default function Mission() {
         title={content.hero.title}
         lead={content.hero.lead}
         image={images.hero}
-        imageAlt="GMP-compliant production environment at Comet Healthcare"
+        imageAlt="Analysts carrying out in-process checks at Comet Healthcare"
         breadcrumb={breadcrumb}
       >
         <Button to="/book" size="lg">
@@ -55,6 +57,7 @@ export default function Mission() {
       <VisionStatement content={content.vision} />
       <ValuesSection content={content.values} />
       <FocusTabs content={content.focus} items={content.focusItems} />
+      <PhotoPanel id="promise" content={{ ...MISSION_PROMISE, ...site?.mission?.promise }} reverse />
       <MissionCTA content={{ ...content.cta, image: images.production }} />
     </>
   )

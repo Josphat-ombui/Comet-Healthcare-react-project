@@ -24,7 +24,7 @@ export default function Modal({ open, onClose, title, children, footer, labelled
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-6">
       <div
-        className="absolute inset-0 bg-primary-deeper/55 backdrop-blur-sm"
+        className="absolute inset-0 bg-primary-deeper/55"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -34,7 +34,7 @@ export default function Modal({ open, onClose, title, children, footer, labelled
         aria-modal="true"
         aria-labelledby={labelledBy || undefined}
         tabIndex={-1}
-        className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-pop animate-fade-in-up max-h-[88vh] flex flex-col outline-none"
+        className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl animate-fade-in-up max-h-[88vh] flex flex-col outline-none"
       >
         <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-mist">
           <h3 id={labelledBy} className="font-heading text-xl font-semibold text-ink">

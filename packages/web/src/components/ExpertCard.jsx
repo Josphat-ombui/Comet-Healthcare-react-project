@@ -26,7 +26,7 @@ export default function ExpertCard({ expert, compact = false }) {
           <h3 className={`font-heading font-semibold text-ink group-hover:text-primary transition-colors ${compact ? 'text-base' : 'text-lg'}`}>
             {person.name}
           </h3>
-          <p className="text-[13px] text-slate mt-0.5 leading-snug">{person.title}</p>
+          <p className="text-sm text-slate mt-0.5 leading-snug">{person.title}</p>
           <Badge tone="primary" className="mt-2">
             {person.specialty}
           </Badge>
@@ -43,11 +43,11 @@ export default function ExpertCard({ expert, compact = false }) {
             <MapPin size={12} className="text-primary" aria-hidden="true" /> {person.location}
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star size={12} className="text-secondary fill-secondary" aria-hidden="true" />
+            <Star size={12} className="text-primary fill-secondary" aria-hidden="true" />
             <strong className="text-ink">{Number(person.rating).toFixed(1)}</strong>
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary group-hover:gap-2 transition-all">
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary group-hover:gap-2 transition-all">
           View profile <ArrowRight size={13} aria-hidden="true" />
         </span>
       </div>

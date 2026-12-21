@@ -10,7 +10,10 @@ import Innovations from '../components/home/Innovations.jsx'
 import Experts from '../components/home/Experts.jsx'
 import WhyChooseUs from '../components/home/WhyChooseUs.jsx'
 import Insights from '../components/home/Insights.jsx'
-import FinalCTA from '../components/home/FinalCTA.jsx'
+import CTASection from '../components/CTASection.jsx'
+import PhotoPanel from '../components/PhotoPanel.jsx'
+import ProductRange from '../components/ProductRange.jsx'
+import { HOME_PLANT, PRODUCT_RANGE } from '../lib/pageExtras.js'
 import { IMPACT_STATS } from '../components/home/data.js'
 
 // Normalise CMS stats (e.g. "20+") into numeric values for the animated counters.
@@ -58,12 +61,14 @@ export default function Home() {
       <TrustBar />
       <QuickLinks />
       <Solutions items={valueProps} heading={home.valueProps || {}} />
+      <ProductRange content={{ ...PRODUCT_RANGE, ...home.range }} compact muted />
       <Impact stats={normaliseStats(home.hero?.stats)} testimonials={testimonials} />
       <Innovations />
+      <PhotoPanel id="plant" content={{ ...HOME_PLANT, ...home.plant }} />
       <Experts experts={experts} content={home.experts || {}} />
       <WhyChooseUs />
       <Insights />
-      <FinalCTA content={home.finalCta || {}} />
+      <CTASection />
     </>
   )
 }

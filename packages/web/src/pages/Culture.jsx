@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronRight, Users } from 'lucide-react'
+import PhotoGrid from '../components/PhotoGrid.jsx'
+import { CULTURE_DAY } from '../lib/pageExtras.js'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import SectionNav from '../components/ui/SectionNav.jsx'
@@ -40,7 +42,7 @@ export default function Culture() {
         title={content.hero.title}
         lead={content.hero.lead}
         image={images.hero}
-        imageAlt="Comet Healthcare manufacturing team at work"
+        imageAlt="Comet Healthcare quality control team in the laboratory"
         breadcrumb={breadcrumb}
       >
         <Button to="/team" size="lg">
@@ -54,6 +56,7 @@ export default function Culture() {
       <SectionNav sections={SECTIONS} />
       <PeopleVision content={content.peopleVision} />
       <CultureMatters content={content.culture} />
+      <PhotoGrid id="day" content={{ ...CULTURE_DAY, ...site?.culture?.day }} />
       <CultureFocusTabs content={content.focus} items={content.focusItems} />
       <CultureValues content={content.values} />
       <PeopleSpotlight content={content.people} />

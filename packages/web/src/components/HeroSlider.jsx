@@ -51,7 +51,7 @@ export default function HeroSlider({ slides = [], interval = 6000, className = '
         type="button"
         onClick={() => go(-1)}
         aria-label="Previous photo"
-        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer"
+        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer"
       >
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
@@ -59,13 +59,13 @@ export default function HeroSlider({ slides = [], interval = 6000, className = '
         type="button"
         onClick={() => go(1)}
         aria-label="Next photo"
-        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer"
+        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer"
       >
         <ChevronRight size={18} aria-hidden="true" />
       </button>
 
       <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2 px-3">
-        <span className="text-[11px] font-semibold text-white/90 bg-black/35 backdrop-blur rounded-full px-2 py-0.5">
+        <span className="text-xs font-semibold text-white/90 bg-black/35 px-2 py-0.5">
           {index + 1} / {count}
         </span>
         <div className="flex items-center gap-1.5">

@@ -32,13 +32,12 @@ export default function PeopleSection({ content }) {
 
   return (
     <section id="people" className="scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="purpose-people-title">
-      <div className="pointer-events-none absolute -right-40 top-10 h-96 w-96 rounded-full bg-primary-50 blur-3xl" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
             <span className="eyebrow">{content.eyebrow}</span>
-            <h2 id="purpose-people-title" className="mt-4 font-heading text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
+            <h2 id="purpose-people-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
               {content.title}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
+import PhotoPanel from '../components/PhotoPanel.jsx'
+import SectionHeading from '../components/SectionHeading.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
 import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -10,6 +12,9 @@ import { api, fieldErrorsFrom } from '../lib/api.js'
 import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
+import { gallery } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { ENQUIRY_GUIDE, VISIT } from '../lib/pageExtras.js'
 
 const FALLBACK_HERO = {
   eyebrow: 'Get in Touch',
@@ -128,12 +133,19 @@ export default function Contact() {
     { icon: Clock, title: 'Working Hours', lines: [global.hours] },
   ]
 
+  const guide = { ...ENQUIRY_GUIDE, ...site?.contact?.guide }
+
+  usePageMeta({ title: 'Contact Us', description: hero.lead })
+
   return (
     <>
       <PageHero
         eyebrow={hero.eyebrow}
         title={hero.title}
         lead={hero.lead}
+        image={gallery('DSC_3219.jpg')}
+        imageAlt="Comet Healthcare colleague answering enquiries at a desk"
+        imagePosition="center 40%"
       />
 
       <section className="py-16 lg:py-20">
@@ -162,7 +174,7 @@ export default function Contact() {
                 </SectionReveal>
               ))}
               <SectionReveal delay={400}>
-                <div className="rounded-2xl border border-primary/10 bg-white/85 p-6 shadow-card backdrop-blur-xl">
+                <div className="rounded-2xl border border-primary/10 bg-white p-6 shadow-card">
                   <div className="flex items-center gap-3 mb-3">
                     <MessageCircle size={20} className="text-primary-strong" aria-hidden="true" />
                     <h3 className="font-heading font-bold text-ink">Quick support</h3>
@@ -172,7 +184,7 @@ export default function Contact() {
                     href="https://wa.me/254725519844"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-strong text-white px-5 py-2.5 text-sm font-semibold shadow-glow transition-all duration-200 hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
                   >
                     <MessageCircle size={16} aria-hidden="true" /> WhatsApp Us
                   </a>
@@ -207,6 +219,33 @@ export default function Contact() {
           </SectionReveal>
         </div>
       </section>
+
+      <section className="bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} />
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            {guide.items.map((item) => (
+              <li key={item.title} className="border-t-4 border-primary bg-white p-6 sm:p-7">
+                <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
+                <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
+                <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <PhotoPanel id="visit" content={{ ...VISIT, ...site?.contact?.visit }}>
+        <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Comet Healthcare, ${global.address}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-md mt-6 bg-white text-primary-deeper hover:bg-primary-100"
+        >
+          <MapPin size={16} aria-hidden="true" /> Open in Google Maps
+        </a>
+      </PhotoPanel>
     </>
   )
 }
