@@ -22,6 +22,7 @@ export const PERMISSIONS = Object.freeze({
   'messaging.message.recall': 'Recall messages',
   'messaging.message.react': 'React to messages',
   'messaging.channel.read': 'Read channels',
+  'messaging.oversight.read': "Open other people's private messages (every opening is logged)",
   'audit.read': 'Read the audit log',
   'audit.verify': 'Verify the audit hash chain',
   'files.object.read': 'Read and download file objects',
@@ -194,8 +195,14 @@ export const PERMISSIONS = Object.freeze({
   'webhook.delivery.retry': 'Retry failed webhook deliveries',
 })
 
+// Never part of a job role, administrators included. It is granted to one named
+// person at a time through the MESSAGE_OVERSIGHT role.
+export const EXPLICIT_PERMISSIONS = Object.freeze(['messaging.oversight.read'])
+export const OVERSIGHT_ROLE = 'MESSAGE_OVERSIGHT'
+
 export const ROLE_PERMISSIONS = Object.freeze({
-  ADMIN: Object.keys(PERMISSIONS),
+  ADMIN: Object.keys(PERMISSIONS).filter((code) => !EXPLICIT_PERMISSIONS.includes(code)),
+  [OVERSIGHT_ROLE]: EXPLICIT_PERMISSIONS,
   MANAGER: [
     'identity.user.read',
     'identity.group.read',
@@ -507,6 +514,18 @@ export const ROLE_PERMISSIONS = Object.freeze({
     'webhook.delivery.read',
   ],
 })
+
+/**
+ * Roles in force for a user. Assigned job roles replace the account's own role;
+ * oversight is an extra on top, so it always comes last and never replaces it.
+ */
+export function effectiveRoles(accountRole, assignedCodes = []) {
+  const jobs = assignedCodes.filter((code) => code !== OVERSIGHT_ROLE)
+  return [
+    ...(jobs.length ? jobs : [accountRole]),
+    ...(assignedCodes.includes(OVERSIGHT_ROLE) ? [OVERSIGHT_ROLE] : []),
+  ]
+}
 
 export function hasPermission(roles, permission) {
   return roles.some((role) => ROLE_PERMISSIONS[role]?.includes(permission))

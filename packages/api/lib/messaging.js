@@ -6,6 +6,8 @@
 import { db } from './tenant.js'
 import { emitEvent } from './events.js'
 import { enforceDlp } from './dlp.js'
+import { hasPermission, OVERSIGHT_ROLE } from '../../shared/src/permissions.js'
+import { recordAudit } from './audit.js'
 import { HttpError } from './util.js'
 import { signRealtimeToken } from './session.js'
 import * as repo from './messaging-repository.js'
@@ -32,15 +34,31 @@ function principalOf(principal) {
   }
 }
 
+/** The principal with only their own access, for everything that is not a logged opening. */
+const withoutOversight = (principal) => ({ ...principal, roles: principal.roles.filter((role) => role !== OVERSIGHT_ROLE) })
+
+const logOversight = (principal, resourceType, resourceId, metadata) => recordAudit({
+  companyId: principal.companyId,
+  actorId: principal.userId,
+  action: 'MESSAGE_OVERSIGHT_OPENED',
+  resourceType,
+  resourceId,
+  metadata,
+})
+
 async function assertThreadAccess(principal, thread) {
   if (!thread) throw new HttpError(404, 'Thread not found')
-  if (repo.isOrgWide(principal)) return
+  if (await isParticipant(principal, thread)) return
+  if (!repo.isOrgWide(principal)) throw new HttpError(404, 'Thread not found')
+  await logOversight(principal, 'Thread', thread.id, { inboxId: thread.inboxId || null })
+}
 
-  if (thread.createdById === principal.userId || thread.assignedToId === principal.userId) return
+async function isParticipant(principal, thread) {
+  if (thread.createdById === principal.userId || thread.assignedToId === principal.userId) return true
 
   if (thread.inboxId) {
-    const access = await repo.getInboxAccess(principal.companyId, principal, thread.inboxId)
-    if (access) return
+    const access = await repo.getInboxAccess(principal.companyId, withoutOversight(principal), thread.inboxId)
+    if (access) return true
   }
 
   const receipt = await db.messageRecipient.findFirst({
@@ -51,7 +69,7 @@ async function assertThreadAccess(principal, thread) {
     },
     select: { id: true },
   })
-  if (!receipt) throw new HttpError(404, 'Thread not found')
+  return Boolean(receipt)
 }
 
 async function requireManageableThread(principal, thread) {
@@ -132,7 +150,7 @@ export const messagingService = {
     const principal = principalOf(principalInput)
     const inbox = await repo.findInbox(principal.companyId, inboxId)
     if (!inbox) throw new HttpError(404, 'Inbox not found')
-    if (!repo.isOrgWide(principal)) {
+    if (!hasPermission(principal.roles, 'messaging.inbox.manage')) {
       const access = await repo.getInboxAccess(principal.companyId, principal, inboxId)
       if (!access) throw new HttpError(403, 'You are not a member of this inbox')
     }
@@ -142,7 +160,12 @@ export const messagingService = {
   // ------------------------------------------------------------- threads
   async listThreads(principalInput, query) {
     const principal = principalOf(principalInput)
-    return repo.listThreads(principal.companyId, principal, query)
+    const own = withoutOversight(principal)
+    if (query.inboxId && repo.isOrgWide(principal) && !(await repo.getInboxAccess(principal.companyId, own, query.inboxId))) {
+      await logOversight(principal, 'Inbox', query.inboxId, {})
+      return repo.listThreads(principal.companyId, principal, query)
+    }
+    return repo.listThreads(principal.companyId, own, query)
   },
 
   async getThread(principalInput, threadId) {
@@ -193,6 +216,9 @@ export const messagingService = {
     const thread = await repo.findThread(principal.companyId, threadId)
     await assertThreadAccess(principal, thread)
     await requireManageableThread(principal, thread)
+    if (assignedToId && !(await repo.isActiveStaff(principal.companyId, assignedToId))) {
+      throw new HttpError(422, 'Choose an active staff member')
+    }
 
     const updated = await repo.assignThread(principal.companyId, threadId, assignedToId)
     await emitEvent('ThreadAssigned', {
@@ -361,8 +387,8 @@ export const messagingService = {
     if (!message) throw new HttpError(404, 'Message not found')
     const thread = await repo.findThread(principal.companyId, message.threadId)
     await assertThreadAccess(principal, thread)
-    if (message.senderId !== principal.userId && !repo.isOrgWide(principal)) {
-      throw new HttpError(403, 'Only the sender or an administrator can edit this message')
+    if (message.senderId !== principal.userId) {
+      throw new HttpError(403, 'Only the sender can edit this message')
     }
     if (message.recalledAt) throw new HttpError(409, 'Recalled messages cannot be edited')
 
@@ -437,7 +463,7 @@ export const messagingService = {
 
   // ------------------------------------------------------------ realtime
   async issueRealtimeToken(principalInput) {
-    const principal = principalOf(principalInput)
+    const principal = withoutOversight(principalOf(principalInput))
     const [inboxIds, threads, channels] = await Promise.all([
       repo.accessibleInboxIds(principal.companyId, principal),
       repo.listThreads(principal.companyId, principal, { limit: 200 }),

@@ -1,14 +1,19 @@
 // Appointment (consultation) booking: create, list mine, cancel, reschedule.
 
 import { Router } from 'express'
-import { prisma } from '../lib/prisma.js'
-import { requireAuth, optionalAuth } from '../lib/auth.js'
-import { bookSchema, rescheduleSchema, cancelSchema } from '../lib/validation.js'
-import { generateSlots, timeToMinutes, minutesToTime } from '../lib/slots.js'
-import { genBookingCode, HttpError, isUniqueViolation } from '../lib/util.js'
-import { trySendMail } from '../lib/mailer.js'
+import { db } from '../lib/tenant.js'
+import { requireAuth } from '../lib/auth.js'
+import { appointmentStatusSchema, bookSchema, rescheduleSchema, cancelSchema } from '../lib/validation.js'
+import { generateSlots, localIsoDay, timeToMinutes, minutesToTime } from '../lib/slots.js'
+import { genBookingCode, HttpError, isUniqueViolation, rateLimit } from '../lib/util.js'
+import { queueBookingEmails } from '../lib/email-queue.js'
+import { changeBookingStatus } from '../lib/bookings.js'
+import { heldInboxes } from '../lib/enquiries.js'
 
 export const appointmentRouter = Router()
+
+// Stops one address from filling an expert's calendar.
+const MAX_OPEN_BOOKINGS = 5
 
 // The database's unique slot index is the final word when two people submit the
 // same time at once and both pass the availability check.
@@ -49,7 +54,7 @@ function toPublicAppointment(a) {
 
 /** Rebuild { endTime, available } for a proposed slot; returns null if blocked. */
 async function assertSlotAvailable(providerId, date, startTime) {
-  const provider = await prisma.provider.findFirst({
+  const provider = await db.provider.findFirst({
     where: { id: providerId },
     include: {
       schedules: { where: { dayOfWeek: new Date(`${date}T00:00:00`).getDay() } },
@@ -68,15 +73,22 @@ async function assertSlotAvailable(providerId, date, startTime) {
 }
 
 // POST /api/appointments — book a consultation. Auth optional; if a client is
-// signed in, req.auth (attached by optionalAuth) links the booking to the account.
-appointmentRouter.post('/', optionalAuth, async (req, res) => {
+// signed in, req.auth links the booking to the account.
+appointmentRouter.post('/', rateLimit({ windowMs: 10 * 60_000, max: 10 }), async (req, res) => {
   const body = bookSchema.parse(req.body)
 
-  const provider = await prisma.provider.findFirst({
+  const provider = await db.provider.findFirst({
     where: { slug: body.providerSlug, active: true },
   })
   if (!provider) {
     return res.status(404).json({ error: 'Expert not found' })
+  }
+
+  const held = await db.appointment.count({
+    where: { patientEmail: body.patientEmail.toLowerCase(), status: { in: ['SCHEDULED', 'CONFIRMED'] }, date: { gte: localIsoDay() } },
+  })
+  if (held >= MAX_OPEN_BOOKINGS) {
+    return res.status(429).json({ error: 'This email address already has several upcoming consultations. Please contact us to arrange more.' })
   }
 
   const slot = await assertSlotAvailable(provider.id, body.date, body.startTime)
@@ -84,7 +96,7 @@ appointmentRouter.post('/', optionalAuth, async (req, res) => {
     return res.status(409).json({ error: 'That time has just been taken. Please pick another slot.' })
   }
 
-  const appointment = await prisma.appointment.create({
+  const appointment = await db.appointment.create({
     data: {
       code: genBookingCode(),
       patientId: req.auth?.userId ?? null,
@@ -103,27 +115,14 @@ appointmentRouter.post('/', optionalAuth, async (req, res) => {
     include: { provider: true },
   }).catch(slotTaken)
 
-  const emailed = await trySendMail({
-    to: body.patientEmail,
-    subject: `Consultation confirmed — ${provider.name} (ref ${appointment.code})`,
-    text: [
-      `Hi ${body.patientName},`,
-      '',
-      `Your consultation with ${provider.name} (${provider.title}, ${provider.specialty}) is booked.`,
-      `Date:    ${body.date}`,
-      `Time:    ${appointment.startTime} - ${appointment.endTime} (East Africa Time)`,
-      `Ref:     ${appointment.code}`,
-      '',
-      'Manage or cancel this booking anytime from your Comet Healthcare portal.',
-    ].join('\n'),
-  })
+  const { emailed } = await queueBookingEmails(appointment, 'BOOKED')
 
   return res.status(201).json({ appointment: toPublicAppointment(appointment), emailed })
 })
 
 // GET /api/appointments/mine
 appointmentRouter.get('/mine', requireAuth, async (req, res) => {
-  const items = await prisma.appointment.findMany({
+  const items = await db.appointment.findMany({
     where: { patientId: req.auth.userId },
     orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     include: { provider: true },
@@ -131,9 +130,38 @@ appointmentRouter.get('/mine', requireAuth, async (req, res) => {
   return res.json({ items: items.map(toPublicAppointment) })
 })
 
+/** Bookings with the expert whose private inbox this account holds. */
+async function assignedWhere(userId) {
+  const inboxes = (await heldInboxes(userId)).filter((inbox) => inbox.providerId)
+  return inboxes.length && {
+    OR: inboxes.map((inbox) => ({
+      providerId: inbox.providerId,
+      ...(inbox.historyFrom ? { createdAt: { gte: inbox.historyFrom } } : {}),
+    })),
+  }
+}
+
+// GET /api/appointments/assigned — the signed-in expert's own consultations
+appointmentRouter.get('/assigned', requireAuth, async (req, res) => {
+  const where = await assignedWhere(req.auth.userId)
+  const items = where
+    ? await db.appointment.findMany({ where, orderBy: [{ date: 'desc' }, { startTime: 'desc' }], take: 100, include: { provider: true } })
+    : []
+  return res.json({ items: items.map(toPublicAppointment) })
+})
+
+// PATCH /api/appointments/:code/status — the expert confirms, completes or cancels
+appointmentRouter.patch('/:code/status', requireAuth, async (req, res) => {
+  const { status } = appointmentStatusSchema.parse(req.body)
+  const where = await assignedWhere(req.auth.userId)
+  const appointment = where && await db.appointment.findFirst({ where: { AND: [{ code: req.params.code }, where] } })
+  if (!appointment) return res.status(404).json({ error: 'Booking not found' })
+  return res.json({ appointment: toPublicAppointment(await changeBookingStatus(appointment, status, ['client'])) })
+})
+
 // PATCH /api/appointments/:code — cancel or reschedule (owner or admin)
 appointmentRouter.patch('/:code', requireAuth, async (req, res) => {
-  const appointment = await prisma.appointment.findUnique({
+  const appointment = await db.appointment.findUnique({
     where: { code: req.params.code },
     include: { provider: true },
   })
@@ -149,16 +177,12 @@ appointmentRouter.patch('/:code', requireAuth, async (req, res) => {
   // Cancel
   if (req.body?.action === 'cancel') {
     cancelSchema.parse(req.body)
-    const updated = await prisma.appointment.update({
+    const updated = await db.appointment.update({
       where: { id: appointment.id },
       data: { status: 'CANCELLED' },
       include: { provider: true },
     })
-    await trySendMail({
-      to: appointment.patientEmail,
-      subject: `Booking ${appointment.code} cancelled`,
-      text: `Hi ${appointment.patientName},\n\nYour consultation with ${appointment.provider.name} on ${appointment.date} at ${appointment.startTime} (ref ${appointment.code}) has been cancelled.\n\nYou can book a new time on our website.`,
-    })
+    await queueBookingEmails(updated, 'CANCELLED')
     return res.json({ appointment: toPublicAppointment(updated) })
   }
 
@@ -168,24 +192,11 @@ appointmentRouter.patch('/:code', requireAuth, async (req, res) => {
   if (!slot) {
     return res.status(409).json({ error: 'That time is not available. Please pick another slot.' })
   }
-  const updated = await prisma.appointment.update({
+  const updated = await db.appointment.update({
     where: { id: appointment.id },
     data: { date: body.date, startTime: body.startTime, endTime: slot.endTime, status: 'SCHEDULED' },
     include: { provider: true },
   }).catch(slotTaken)
-  await trySendMail({
-    to: appointment.patientEmail,
-    subject: `Booking ${appointment.code} rescheduled`,
-    text: [
-      `Hi ${appointment.patientName},`,
-      '',
-      `Your consultation with ${appointment.provider.name} has been moved to:`,
-      `Date: ${body.date}`,
-      `Time: ${updated.startTime} - ${updated.endTime} (East Africa Time)`,
-      `Ref:  ${updated.code}`,
-      '',
-      'If this no longer works for you, please reschedule or cancel in your portal.',
-    ].join('\n'),
-  })
+  await queueBookingEmails(updated, 'MOVED')
   return res.json({ appointment: toPublicAppointment(updated) })
 })

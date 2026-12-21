@@ -4,7 +4,7 @@ import {
   ArrowRight, CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
   ChevronRight, Clock, MapPin, Search, Star, UserCircle2,
 } from 'lucide-react'
-import { api } from '../lib/api.js'
+import { api, fieldErrorsFrom } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { useContent, useMedia } from '../context/ContentContext.jsx'
@@ -12,6 +12,7 @@ import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Select, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
+import RecipientNote from '../components/RecipientNote.jsx'
 import { SkeletonBlock } from '../components/ui/SmartImage.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
@@ -57,6 +58,7 @@ export default function Book() {
   const [selectedSlot, setSelectedSlot] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [bookingRef, setBookingRef] = useState(null)
   const [confirmationEmailed, setConfirmationEmailed] = useState(false)
   const [slotsVersion, setSlotsVersion] = useState(0)
@@ -225,6 +227,7 @@ export default function Book() {
   async function submitBooking(e) {
     e.preventDefault()
     setServerError('')
+    setFieldErrors({})
     setSubmitting(true)
     try {
       const { appointment, emailed } = await api.post('/appointments', {
@@ -245,6 +248,7 @@ export default function Book() {
       setForm((f) => ({ ...f, notes: '' }))
     } catch (err) {
       if (err.status === 409) setSlotsVersion((v) => v + 1)
+      setFieldErrors(fieldErrorsFrom(err.data || {}))
       setServerError(err.message)
     } finally {
       setSubmitting(false)
@@ -284,7 +288,7 @@ export default function Book() {
             <div className="flex justify-between"><span className="text-slate">Type</span><span className="font-semibold text-ink">{form.type}</span></div>
           </div>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button to="/portal">Manage in your portal</Button>
+            {user && <Button to="/portal">Manage in your portal</Button>}
             <Button to="/experts" variant="outline">Book another</Button>
           </div>
         </div>
@@ -594,11 +598,11 @@ export default function Book() {
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name" htmlFor="bk-name" required>
-                  <Input id="bk-name" required value={form.patientName} onChange={setField('patientName')} placeholder="Jane Doe" autoComplete="name" />
+                <Field label="Full name" htmlFor="bk-name" error={fieldErrors.patientName} required>
+                  <Input id="bk-name" required invalid={!!fieldErrors.patientName} value={form.patientName} onChange={setField('patientName')} placeholder="Jane Doe" autoComplete="name" />
                 </Field>
-                <Field label="Work email" htmlFor="bk-email" required>
-                  <Input id="bk-email" type="email" required value={form.patientEmail} onChange={setField('patientEmail')} placeholder="you@company.com" autoComplete="email" />
+                <Field label="Work email" htmlFor="bk-email" error={fieldErrors.patientEmail} required>
+                  <Input id="bk-email" type="email" required invalid={!!fieldErrors.patientEmail} value={form.patientEmail} onChange={setField('patientEmail')} placeholder="you@company.com" autoComplete="email" />
                 </Field>
                 <Field label="Phone" htmlFor="bk-phone" hint="Optional, but recommended for urgent scheduling.">
                   <Input id="bk-phone" type="tel" value={form.patientPhone} onChange={setField('patientPhone')} placeholder="+254 7xx xxx xxx" autoComplete="tel" />
@@ -617,6 +621,8 @@ export default function Book() {
               <Field label="What would you like to cover?" htmlFor="bk-notes">
                 <Textarea id="bk-notes" rows={4} value={form.notes} onChange={setField('notes')} placeholder="Brief context helps us prepare — product, stage, geography, timelines…" />
               </Field>
+
+              <RecipientNote recipient={activeProvider} />
 
               {serverError && <Alert type="error">{serverError}</Alert>}
 

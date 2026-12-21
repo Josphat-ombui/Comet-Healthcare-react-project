@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PERMISSIONS, ROLE_PERMISSIONS } from '../../shared/src/permissions.js'
+import { PERMISSIONS, EXPLICIT_PERMISSIONS, ROLE_PERMISSIONS } from '../../shared/src/permissions.js'
 import { DomainEventSchemas } from '../../shared/src/events.js'
 
 const FINANCE_PERMISSIONS = [
@@ -155,7 +155,7 @@ test('Phase 6 finance permission codes are registered', () => {
 })
 
 test('Phase 6 finance role mappings match the contract', () => {
-  assert.deepEqual(ROLE_PERMISSIONS.ADMIN, Object.keys(PERMISSIONS))
+  assert.deepEqual(ROLE_PERMISSIONS.ADMIN, Object.keys(PERMISSIONS).filter((code) => !EXPLICIT_PERMISSIONS.includes(code)))
   for (const [role, expected] of Object.entries(ROLE_FINANCE_PERMISSIONS)) {
     const actual = ROLE_PERMISSIONS[role].filter((code) => code.startsWith('finance.'))
     assert.deepEqual(actual, expected, `${role} finance permissions do not match`)

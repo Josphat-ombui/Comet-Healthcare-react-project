@@ -4,7 +4,7 @@
 
 import express, { Router } from 'express'
 import { config } from '../lib/config.js'
-import { optionalAuth, requireAuth } from '../lib/auth.js'
+import { requireAuth } from '../lib/auth.js'
 import { requirePermission } from '../lib/authorize.js'
 import { recordRequestAudit } from '../lib/audit.js'
 import { presignDownload } from '../lib/object-storage.js'
@@ -45,7 +45,6 @@ function audit(req, action, resourceId, metadata = {}) {
 
 filesRouter.post(
   '/local-upload/:token',
-  optionalAuth,
   express.raw({ type: '*/*', limit: config.objects.maxUploadBytes }),
   async (req, res) => {
     const file = await localUpload(req.params.token, req.body, req.auth)
@@ -53,7 +52,7 @@ filesRouter.post(
   }
 )
 
-filesRouter.get('/local-download/:token', optionalAuth, async (req, res) => {
+filesRouter.get('/local-download/:token', async (req, res) => {
   if (!req.auth?.userId) throw new HttpError(401, 'Authentication required')
   const download = await localDownload(req.params.token, req.auth)
   const name = safeFileName(download.name, download.mimeType)

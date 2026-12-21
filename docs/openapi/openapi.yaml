@@ -27,6 +27,10 @@ info:
     content through authenticated endpoints so visibility is always rechecked. Phase 5
     event payload schemas are strict: an extra content field is a contract violation.
 
+    Administrators cannot open threads or website messages that are not addressed to them.
+    That needs `messaging.oversight.read`, which no built-in role except `MESSAGE_OVERSIGHT`
+    carries. It is granted per person and every use is written to the audit trail. See ADR-0021.
+
     New shared permissions: `files.object.read/write/delete`, `workflow.definition.read/write`,
     `workflow.instance.read`, `workflow.task.approve/delegate`, `notifications.read/manage`,
     `search.read`, and `documents.read/write/issue`. All new endpoints require the bearer
@@ -282,6 +286,10 @@ tags:
     description: Allow-listed report definitions, queued runs, dashboards and widgets. Added in Phase 14.
   - name: Public API
     description: Versioned, scoped, rate-limited read-only public API. Added in Phase 15.
+  - name: Website
+    description: Public site content, experts, bookings and private messages.
+  - name: Admin
+    description: Administrator portal. Every path needs the ADMIN role.
   - name: Webhooks
     description: Public clients, signed subscriptions, delivery ledger and replay-safe callbacks. Added in Phase 15.
 x-phase-roadmap:
@@ -9366,6 +9374,588 @@ paths:
         '403': { description: Missing `webhook.delivery.retry`. }
         '404': { description: Tenant-scoped delivery not found. }
         '409': { description: Delivery already delivered or subscription is not active. }
+  /api/content/site:
+    get:
+      tags: [Website]
+      summary: 'Site text and photo choices'
+      security: []
+      responses:
+        '200':
+          description: '`{ site }`'
+  /api/content/testimonials:
+    get:
+      tags: [Website]
+      summary: 'Approved testimonials'
+      security: []
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/content/media:
+    get:
+      tags: [Website]
+      summary: 'Photo library'
+      security: []
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/providers:
+    get:
+      tags: [Website]
+      summary: 'Search experts'
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: specialty, in: query, schema: { type: string } }
+        - { name: location, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: 'A page of experts.'
+  /api/providers/{slug}:
+    get:
+      tags: [Website]
+      summary: 'One expert'
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ provider, schedules }`'
+        '404':
+          description: 'Not found.'
+  /api/providers/{slug}/slots:
+    get:
+      tags: [Website]
+      summary: 'Free times on a day'
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: '`{ date, provider, slots }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+  /api/appointments:
+    post:
+      tags: [Website]
+      summary: 'Book a consultation'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingRequest' }
+      responses:
+        '201':
+          description: '`{ appointment, emailed }`. Only the client and the chosen expert are emailed.'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+        '409':
+          description: 'The time has just been taken.'
+        '429':
+          description: 'Too many requests or open bookings.'
+  /api/appointments/mine:
+    get:
+      tags: [Website]
+      summary: 'The caller''s own bookings'
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/appointments/assigned:
+    get:
+      tags: [Website]
+      summary: 'Bookings with the signed-in expert'
+      responses:
+        '200':
+          description: '`{ items }`, empty unless the caller holds an expert''s inbox.'
+  /api/appointments/{code}:
+    patch:
+      tags: [Website]
+      summary: 'Cancel or reschedule the caller''s own booking'
+      description: 'Send `action: cancel`, or a new `date` and `startTime`.'
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { action: { type: string, const: cancel }, date: { type: string, format: date }, startTime: { type: string } } }
+      responses:
+        '200':
+          description: '`{ appointment }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '403':
+          description: 'Someone else''s booking.'
+        '404':
+          description: 'Not found.'
+        '409':
+          description: 'The new time is taken or the booking is closed.'
+  /api/appointments/{code}/status:
+    patch:
+      tags: [Website]
+      summary: 'The expert confirms, completes or cancels'
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [SCHEDULED, CONFIRMED, CANCELLED, COMPLETED] } } }
+      responses:
+        '200':
+          description: '`{ appointment }`. The client is emailed.'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found, or not addressed to the caller. The two are not told apart.'
+  /api/inquiries/recipients:
+    get:
+      tags: [Website]
+      summary: 'Who receives each topic'
+      security: []
+      responses:
+        '200':
+          description: 'Names and job titles only, never email addresses.'
+  /api/inquiries:
+    post:
+      tags: [Website]
+      summary: 'Send a private message to one person'
+      description: 'Goes to `recipient` when given, otherwise to the owner of `topic`, otherwise to the info inbox. It is saved before any email is sent.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InquiryRequest' }
+      responses:
+        '201':
+          description: 'Saved. Repeating a `submissionKey` returns the first result.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InquiryReceipt' }
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '422':
+          description: 'The chosen person cannot receive messages.'
+        '429':
+          description: 'Too many messages from this address.'
+    get:
+      tags: [Website]
+      summary: 'Messages the caller sent while signed in'
+      parameters:
+        - { name: mine, in: query, required: true, schema: { type: string, const: '1' } }
+      responses:
+        '200':
+          description: '`{ items }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+  /api/inquiries/assigned:
+    get:
+      tags: [Website]
+      summary: 'The caller''s private inbox'
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [NEW, REVIEWED, ARCHIVED] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ inboxes, items, colleagues }`, all empty when the caller holds no inbox.'
+  /api/inquiries/{id}:
+    get:
+      tags: [Website]
+      summary: 'Open a message'
+      description: 'Only the inbox holder, or a person with `messaging.oversight.read`, whose access is logged first.'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 'The message and who passed it on.'
+          content:
+            application/json:
+              schema: { type: object, required: [item], properties: { item: { $ref: '#/components/schemas/Inquiry' } } }
+        '404':
+          description: 'Not found, or not addressed to the caller. The two are not told apart.'
+    patch:
+      tags: [Website]
+      summary: 'Mark a message answered or archived'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [NEW, REVIEWED, ARCHIVED] } } }
+      responses:
+        '200':
+          description: '`{ item }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found, or not addressed to the caller. The two are not told apart.'
+  /api/inquiries/{id}/transfer:
+    post:
+      tags: [Website]
+      summary: 'Pass a message to a colleague'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [recipient], properties: { recipient: { type: string, description: Inbox code } } }
+      responses:
+        '200':
+          description: 'Moved and recorded. The previous holder can no longer open it.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InquiryReceipt' }
+        '404':
+          description: 'Not found, or not addressed to the caller. The two are not told apart.'
+        '409':
+          description: 'Already with that person, or just moved.'
+        '422':
+          description: 'That person cannot receive messages.'
+  /api/jobs/email-retry:
+    get:
+      tags: [Website]
+      summary: 'Retry waiting email (scheduler only)'
+      responses:
+        '200':
+          description: '`{ processed, sent }`'
+        '401':
+          description: 'Bearer token is not `CRON_SECRET`.'
+  /api/admin/stats:
+    get:
+      tags: [Admin]
+      summary: 'Totals for the dashboard'
+      responses:
+        '200':
+          description: 'Counts by status and the next five bookings.'
+  /api/admin/appointments:
+    get:
+      tags: [Admin]
+      summary: 'All bookings'
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [SCHEDULED, CONFIRMED, CANCELLED, COMPLETED] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ items }`, without what clients wrote to their expert.'
+  /api/admin/appointments/{id}:
+    patch:
+      tags: [Admin]
+      summary: 'Set a booking''s status'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [SCHEDULED, CONFIRMED, CANCELLED, COMPLETED] } } }
+      responses:
+        '200':
+          description: '`{ item }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+  /api/admin/inquiries:
+    get:
+      tags: [Admin]
+      summary: 'Message log'
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [NEW, REVIEWED, ARCHIVED] } }
+        - { name: q, in: query, description: Part of a reference, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ items, canOpen }`: reference, topic, holder and email delivery. Never the sender or the text.'
+  /api/admin/mailboxes:
+    get:
+      tags: [Admin]
+      summary: 'Private inboxes and topic owners'
+      responses:
+        '200':
+          description: 'Current state.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxList' }
+    post:
+      tags: [Admin]
+      summary: 'Add an inbox'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name, email], properties: { name: { type: string }, email: { type: string, format: email } , title: { type: string } } }
+      responses:
+        '201':
+          description: 'Created. A code goes to the address, which is unused until confirmed.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxList' }
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '409':
+          description: 'Address in use, or email is not set up.'
+  /api/admin/mailboxes/{id}:
+    patch:
+      tags: [Admin]
+      summary: 'Edit an inbox or ask for a new address'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string }, title: { type: string }, email: { type: string, format: email }, isActive: { type: boolean } } }
+      responses:
+        '200':
+          description: 'Saved. A new address waits for its code.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxList' }
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+        '409':
+          description: 'Address in use, or the inbox still owns a topic.'
+  /api/admin/mailboxes/{id}/confirm:
+    post:
+      tags: [Admin]
+      summary: 'Confirm an address with its code'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string } } }
+      responses:
+        '200':
+          description: 'Confirmed. The previous holder loses access and earlier messages stay closed to the new one.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxList' }
+        '400':
+          description: 'Wrong code.'
+        '404':
+          description: 'Not found.'
+        '410':
+          description: 'Code expired or tried too often.'
+  /api/admin/mailboxes/{id}/invite:
+    post:
+      tags: [Admin]
+      summary: 'Invite the holder to the portal'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 'The link was emailed to the inbox''s own address. It is never shown to the administrator.'
+        '404':
+          description: 'Not found.'
+        '409':
+          description: 'No confirmed address, a disabled account, or email is not set up.'
+  /api/admin/topics/{topic}:
+    put:
+      tags: [Admin]
+      summary: 'Choose who receives a topic'
+      parameters:
+        - { name: topic, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [mailboxId], properties: { mailboxId: { type: string } } }
+      responses:
+        '200':
+          description: 'Saved.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MailboxList' }
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+  /api/admin/oversight:
+    get:
+      tags: [Admin]
+      summary: 'Who may open other people''s messages'
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/admin/oversight/{userId}:
+    put:
+      tags: [Admin]
+      summary: 'Grant or remove that access'
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [granted], properties: { granted: { type: boolean } } }
+      responses:
+        '200':
+          description: '`{ items }`. The change is audited.'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+  /api/admin/emails/{id}/retry:
+    post:
+      tags: [Admin]
+      summary: 'Send a waiting or failed email again'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ item }`'
+        '404':
+          description: 'Not found.'
+        '409':
+          description: 'Email is not set up.'
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: 'Accounts'
+      parameters:
+        - { name: role, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/admin/documents:
+    get:
+      tags: [Admin]
+      summary: 'Business documents'
+      parameters:
+        - { name: kind, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ items }`'
+    post:
+      tags: [Admin]
+      summary: 'Create a draft document'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '201':
+          description: '`{ document, pdfUrl }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+  /api/admin/documents/{id}:
+    patch:
+      tags: [Admin]
+      summary: 'Issue, void or re-date a document'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: '`{ document }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '404':
+          description: 'Not found.'
+  /api/admin/company:
+    get:
+      tags: [Admin]
+      summary: 'Letterhead details'
+      responses:
+        '200':
+          description: '`{ company }`'
+    patch:
+      tags: [Admin]
+      summary: 'Update letterhead details'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: '`{ company }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+  /api/admin/content:
+    get:
+      tags: [Admin]
+      summary: 'Editable site content'
+      responses:
+        '200':
+          description: '`{ site }`'
+    put:
+      tags: [Admin]
+      summary: 'Save site content'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: '`{ site }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+  /api/admin/content/reset:
+    post:
+      tags: [Admin]
+      summary: 'Restore the default content'
+      responses:
+        '200':
+          description: '`{ site }`'
+  /api/admin/media:
+    get:
+      tags: [Admin]
+      summary: 'Photo library'
+      responses:
+        '200':
+          description: '`{ items }`'
+  /api/admin/media/upload:
+    post:
+      tags: [Admin]
+      summary: 'Upload a photo'
+      description: 'Send the raw image bytes. Not available on the hosted site, which has no file storage.'
+      parameters:
+        - { name: name, in: query, schema: { type: string } }
+      responses:
+        '201':
+          description: '`{ url, name, items }`'
+        '400':
+          description: 'Empty upload.'
+        '415':
+          description: 'Not a JPG, PNG, WebP or GIF.'
+  /api/admin/media/delete:
+    post:
+      tags: [Admin]
+      summary: 'Delete an unused photo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [url], properties: { url: { type: string } } }
+      responses:
+        '200':
+          description: '`{ ok, items }`'
+        '400':
+          description: 'Invalid details; `error` and `details` say which field.'
+        '409':
+          description: 'Built in, or still used on the site.'
 components:
   securitySchemes:
     bearerAuth:
@@ -13728,5 +14318,93 @@ components:
       required: [docs]
       properties:
         docs: { $ref: '#/components/schemas/WebhookDocsContract' }
+    BookingRequest:
+      type: object
+      required: [providerSlug, date, startTime, patientName, patientEmail]
+      properties:
+        providerSlug: { type: string }
+        date: { type: string, format: date }
+        startTime: { type: string, example: '09:00' }
+        type: { type: string, maxLength: 80 }
+        patientName: { type: string, maxLength: 120 }
+        patientEmail: { type: string, format: email }
+        patientPhone: { type: string, maxLength: 40 }
+        company: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 2000, description: Seen by the client and the expert only. }
+    InquiryRequest:
+      type: object
+      required: [name, email, message]
+      properties:
+        topic: { type: string, enum: [general, cdmo, catalogue, quality, laboratory, production, delivery, facilities] }
+        kind: { type: string, enum: [CONTACT, CATALOG, CDMO], default: CONTACT, description: Older form type used when topic is missing. }
+        recipient: { type: string, description: Inbox code of a named person. Overrides topic. }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, format: email }
+        company: { type: string, maxLength: 120 }
+        phone: { type: string, maxLength: 40 }
+        subject: { type: string, maxLength: 160 }
+        message: { type: string, minLength: 10, maxLength: 4000 }
+        submissionKey: { type: string, format: uuid, description: Sending the same key again never creates a second message. }
+        website: { type: string, maxLength: 0, description: Spam trap. Leave empty. }
+    InquiryRecipient:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        title: { type: string, nullable: true }
+    InquiryReceipt:
+      type: object
+      properties:
+        id: { type: string }
+        reference: { type: string, example: ENQ-7K2M9QXA }
+        status: { type: string }
+        recipient: { $ref: '#/components/schemas/InquiryRecipient' }
+        emailed: { type: boolean, description: Whether the confirmation to the visitor has gone out. }
+    Inquiry:
+      type: object
+      properties:
+        id: { type: string }
+        reference: { type: string }
+        topic: { type: string }
+        status: { type: string, enum: [NEW, REVIEWED, ARCHIVED] }
+        createdAt: { type: string, format: date-time }
+        recipient: { $ref: '#/components/schemas/InquiryRecipient' }
+        name: { type: string }
+        company: { type: string, nullable: true }
+        email: { type: string, format: email }
+        phone: { type: string, nullable: true }
+        subject: { type: string, nullable: true }
+        message: { type: string }
+        transfers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              from: { type: string, nullable: true }
+              to: { type: string }
+              by: { type: string, nullable: true }
+              at: { type: string, format: date-time }
+    MailboxList:
+      type: object
+      properties:
+        emailReady: { type: boolean, description: False until SMTP is configured. }
+        mailboxes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              code: { type: string }
+              name: { type: string }
+              title: { type: string, nullable: true }
+              email: { type: string, nullable: true }
+              pendingEmail: { type: string, nullable: true }
+              isDefault: { type: boolean }
+              isActive: { type: boolean }
+              topics: { type: array, items: { type: string } }
+              newMessages: { type: integer }
+              portalAccess: { type: string, enum: [NONE, INVITED, ACTIVE] }
+        topics: { type: array, items: { type: object } }
 security:
   - bearerAuth: []

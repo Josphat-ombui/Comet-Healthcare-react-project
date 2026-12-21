@@ -32,7 +32,8 @@ export function withTenant(context, callback) {
   return runWithTenant(context, callback)
 }
 
-async function inScopedTransaction(work) {
+/** Run several writes together, scoped to the current tenant. */
+export async function inScopedTransaction(work) {
   const ctx = storage.getStore()
   if (!ctx) return prisma.$transaction(work)
   return prisma.$transaction(async (tx) => {

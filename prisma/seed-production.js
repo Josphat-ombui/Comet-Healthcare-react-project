@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import '../packages/api/lib/env.js'
 import { sha256 } from '../packages/api/lib/auth.js'
 import { DEFAULT_COMPANY } from '../packages/api/lib/documents.js'
-import { seedExperts, seedReferenceData } from './reference-data.js'
+import { seedEnquiryInboxes, seedExperts, seedReferenceData } from './reference-data.js'
 
 const prisma = new PrismaClient()
 const companyId = 'cmp_comet'
@@ -48,6 +48,7 @@ async function seedAdmin() {
 async function main() {
   await seedReferenceData(prisma, companyId)
   await seedExperts(prisma)
+  await seedEnquiryInboxes(prisma, companyId)
   await prisma.setting.upsert({
     where: { key: 'company_profile' },
     update: {},

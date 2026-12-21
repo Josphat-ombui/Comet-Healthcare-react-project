@@ -4,7 +4,8 @@
 //   /api/auth/*          register, login, me, password reset
 //   /api/providers/*     expert directory + availability
 //   /api/appointments/*  booking, cancel, reschedule
-//   /api/inquiries/*   contact / CDMO / catalogue leads
+//   /api/inquiries/*   website messages, each private to one inbox
+//   /api/jobs/*        scheduled work called by the host
 //   /api/admin/*       admin-only management surface
 //   /api/documents/*   generated business documents + branded PDFs
 //   /api/messaging/*   internal inboxes, threads, messages, channels (Phase 4)
@@ -40,6 +41,7 @@ import { auditRouter } from './routes/audit.routes.js'
 import { messagingRouter } from './routes/messaging.routes.js'
 import { providerRouter } from './routes/providers.routes.js'
 import { appointmentRouter } from './routes/appointments.routes.js'
+import { jobsRouter } from './routes/jobs.routes.js'
 import { inquiryRouter } from './routes/inquiries.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { contentRouter } from './routes/content.routes.js'
@@ -129,6 +131,7 @@ app.use('/api/providers', providerRouter)
 app.use('/api/appointments', appointmentRouter)
 app.use('/api/inquiries', inquiryRouter)
 app.use('/api/content', contentRouter)
+app.use('/api/jobs', jobsRouter)
 app.use('/api/documents', documentsRouter)
 app.use('/api/files', filesRouter)
 app.use('/api/workflow', workflowRouter)

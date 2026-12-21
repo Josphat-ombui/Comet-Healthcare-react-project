@@ -647,6 +647,8 @@ model Company {
   publicClients            PublicClient[]
   webhookSubscriptions     WebhookSubscription[]
   webhookDeliveries        WebhookDelivery[]
+  inquiryTransfers         InquiryTransfer[]
+  emailDeliveries          EmailDelivery[]
 }
 
 model Branch {
@@ -852,6 +854,7 @@ model User {
   passwordHistory      PasswordHistory[]
   groupMembers         GroupMember[]
   inquiries          Inquiry[]
+  inquiryTransfers   InquiryTransfer[]
   userRoles            UserRole[]
   inboxMemberships     InboxMembership[]
   ownedInboxes         Inbox[]             @relation("InboxOwner")
@@ -1182,6 +1185,20 @@ model Inbox {
   description       String?
   classification    DataClassification @default(INTERNAL)
   isActive          Boolean            @default(true)
+  // Website enquiries. `email` is the one confirmed address that receives this
+  // inbox's mail; a new address waits in `pendingEmail` until its code is entered.
+  receivesEnquiries Boolean            @default(false)
+  isDefault         Boolean            @default(false)
+  providerId        String?            @unique
+  provider          Provider?          @relation(fields: [providerId], references: [id])
+  email             String?
+  emailConfirmedAt  DateTime?
+  pendingEmail      String?
+  emailCodeHash     String?
+  emailCodeExpiresAt DateTime?
+  emailCodeAttempts Int                @default(0)
+  // Set when the inbox passes to a new address: its new holder never sees older messages.
+  historyFrom       DateTime?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   deletedAt         DateTime?
@@ -1191,6 +1208,10 @@ model Inbox {
   sentMessages Message[]          @relation("MessageSenderInbox")
   recipients   MessageRecipient[] @relation("RecipientInbox")
   routingRules RoutingRule[]
+  inquiries    Inquiry[]
+  transfersIn  InquiryTransfer[]  @relation("TransferTo")
+  transfersOut InquiryTransfer[]  @relation("TransferFrom")
+  emails       EmailDelivery[]
 
   @@unique([companyId, internalAddress])
   @@unique([companyId, code])
@@ -1708,6 +1729,7 @@ model Provider {
 
   schedules    ProviderSchedule[]
   appointments Appointment[]
+  inbox        Inbox?
 
   @@index([companyId, active])
 }
@@ -1748,6 +1770,7 @@ model Appointment {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   deletedAt    DateTime?
+  emails       EmailDelivery[]
 
   @@index([companyId, providerId, date, status])
   @@index([companyId, patientId])
@@ -1771,9 +1794,74 @@ model Inquiry {
   createdAt DateTime      @default(now())
   deletedAt DateTime?
 
+  // Private routing: exactly one inbox holds an inquiry at a time.
+  // Default lets a server on the previous version keep saving during a deployment.
+  reference     String    @unique @default(dbgenerated("('ENQ-'::text || upper(substr(md5((random())::text), 1, 10)))"))
+  topic         String    @default("general")
+  // Set by the browser so that a repeated submit returns the first inquiry.
+  submissionKey String?   @unique
+  inbox         Inbox?    @relation(fields: [inboxId], references: [id])
+  inboxId       String?
+  assignedAt    DateTime  @default(now())
+  transfers     InquiryTransfer[]
+  emails        EmailDelivery[]
+
   @@index([companyId, status])
   @@index([companyId, createdAt])
   @@index([userId])
+  @@index([companyId, inboxId, createdAt])
+  @@index([companyId, email, createdAt])
+}
+
+/// Who moved an inquiry, from which inbox to which, and when.
+model InquiryTransfer {
+  id          String   @id @default(cuid())
+  companyId   String   @default("cmp_comet")
+  tenant      Company  @relation(fields: [companyId], references: [id])
+  inquiry     Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  inquiryId   String
+  fromInbox   Inbox?   @relation("TransferFrom", fields: [fromInboxId], references: [id])
+  fromInboxId String?
+  toInbox     Inbox    @relation("TransferTo", fields: [toInboxId], references: [id])
+  toInboxId   String
+  movedBy     User?    @relation(fields: [movedById], references: [id], onDelete: SetNull)
+  movedById   String?
+  createdAt   DateTime @default(now())
+
+  @@index([inquiryId, createdAt])
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+/// Outgoing email about a saved inquiry or booking. Holds no message text or
+/// address: both are read from the saved record at the moment of sending.
+model EmailDelivery {
+  id            String       @id @default(cuid())
+  companyId     String       @default("cmp_comet")
+  tenant        Company      @relation(fields: [companyId], references: [id])
+  kind          String
+  inquiry       Inquiry?     @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  inquiryId     String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  appointmentId String?
+  // The inbox this email was written for; null for emails to the visitor.
+  inbox         Inbox?       @relation(fields: [inboxId], references: [id])
+  inboxId       String?
+  status        EmailStatus  @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([companyId, status, nextAttemptAt])
+  @@index([inquiryId])
+  @@index([appointmentId])
 }
 
 model Testimonial {

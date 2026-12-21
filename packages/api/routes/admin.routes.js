@@ -5,8 +5,12 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
 import { requireRole } from '../lib/auth.js'
-import { appointmentStatusSchema, inquiryStatusSchema, documentGenerateSchema, documentPatchSchema, companyProfileSchema, siteContentSchema } from '../lib/validation.js'
-import { HttpError, isUniqueViolation } from '../lib/util.js'
+import { appointmentStatusSchema, inquiryListSchema, mailboxCreateSchema, mailboxUpdateSchema, mailboxCodeSchema, topicOwnerSchema, oversightSchema, documentGenerateSchema, documentPatchSchema, companyProfileSchema, siteContentSchema } from '../lib/validation.js'
+import { hasOversight, listForAdmin } from '../lib/enquiries.js'
+import { confirmMailbox, createMailbox, inviteHolder, listMailboxes, listOversight, setOversight, setTopicOwner, updateMailbox } from '../lib/mailboxes.js'
+import { deliverDue, retryDelivery } from '../lib/email-queue.js'
+import { mailConfigured } from '../lib/mailer.js'
+import { changeBookingStatus } from '../lib/bookings.js'
 import { addDays, localIsoDay } from '../lib/slots.js'
 import { DOCUMENT_KINDS, getCompanyProfile, upsertCompanyProfile, nextDocumentNumber, computeLine, computeTotals, toPublicDocument } from '../lib/documents.js'
 import { DEFAULT_SITE_CONTENT, getSiteContent, setSiteContent } from '../lib/content.js'
@@ -88,6 +92,8 @@ adminRouter.get('/appointments', async (req, res) => {
     where,
     orderBy: [{ date: 'desc' }, { startTime: 'desc' }],
     take: 100,
+    // What the client wrote to the expert is for the expert only.
+    omit: { notes: true },
     include: { provider: { select: { id: true, name: true, title: true, specialty: true } } },
   })
   return res.json({ items })
@@ -98,37 +104,52 @@ adminRouter.patch('/appointments/:id', async (req, res) => {
   const { status } = appointmentStatusSchema.parse(req.body)
   const existing = await prisma.appointment.findUnique({ where: { id: req.params.id } })
   if (!existing) return res.status(404).json({ error: 'Booking not found' })
-  const item = await prisma.appointment.update({
-    where: { id: existing.id },
-    data: { status },
-    include: { provider: { select: { id: true, name: true, title: true, specialty: true } } },
-  }).catch((error) => {
-    if (isUniqueViolation(error)) throw new HttpError(409, 'Another booking already holds that time')
-    throw error
-  })
+  const { notes: _private, ...item } = await changeBookingStatus(existing, status, ['client', 'staff'])
   return res.json({ item })
 })
 
-// GET /api/admin/inquiries?status=&q=
+// GET /api/admin/inquiries?status=&q= — routing and delivery only. Senders and
+// message text are private to the inbox holder (see lib/enquiries.js).
 adminRouter.get('/inquiries', async (req, res) => {
-  const { status = '', q = '' } = req.query
-  const where = {}
-  if (status) where.status = status
-  if (q && String(q).trim()) {
-    const term = String(q).trim()
-    where.OR = [
-      { name: { contains: term, mode: 'insensitive' } },
-      { email: { contains: term, mode: 'insensitive' } },
-      { company: { contains: term, mode: 'insensitive' } },
-      { subject: { contains: term, mode: 'insensitive' } },
-    ]
-  }
-  const items = await prisma.inquiry.findMany({
-    where,
-    orderBy: [{ createdAt: 'desc' }],
-    take: 100,
-  })
-  return res.json({ items })
+  const items = await listForAdmin(inquiryListSchema.parse(req.query))
+  await deliverDue(5)
+  return res.json({ items, canOpen: hasOversight(req) })
+})
+
+// ------------------------------------------------- private inboxes and routing
+
+adminRouter.get('/mailboxes', async (_req, res) => res.json(await listMailboxes()))
+
+adminRouter.post('/mailboxes', async (req, res) => {
+  return res.status(201).json(await createMailbox(req, mailboxCreateSchema.parse(req.body)))
+})
+
+adminRouter.patch('/mailboxes/:id', async (req, res) => {
+  return res.json(await updateMailbox(req, req.params.id, mailboxUpdateSchema.parse(req.body)))
+})
+
+adminRouter.post('/mailboxes/:id/confirm', async (req, res) => {
+  return res.json(await confirmMailbox(req, req.params.id, mailboxCodeSchema.parse(req.body).code))
+})
+
+adminRouter.post('/mailboxes/:id/invite', async (req, res) => res.json(await inviteHolder(req, req.params.id)))
+
+adminRouter.put('/topics/:topic', async (req, res) => {
+  return res.json(await setTopicOwner(req, req.params.topic, topicOwnerSchema.parse(req.body).mailboxId))
+})
+
+adminRouter.get('/oversight', async (_req, res) => res.json({ items: await listOversight() }))
+
+adminRouter.put('/oversight/:userId', async (req, res) => {
+  return res.json({ items: await setOversight(req, req.params.userId, oversightSchema.parse(req.body).granted) })
+})
+
+// POST /api/admin/emails/:id/retry — try a failed or waiting email again now
+adminRouter.post('/emails/:id/retry', async (req, res) => {
+  if (!mailConfigured()) return res.status(409).json({ error: 'Email sending is not set up yet' })
+  const item = await retryDelivery(req.params.id)
+  if (!item) return res.status(404).json({ error: 'Email not found' })
+  return res.json({ item })
 })
 
 // GET /api/admin/users?role=
@@ -145,15 +166,6 @@ adminRouter.get('/users', async (req, res) => {
     },
   })
   return res.json({ items })
-})
-
-// PATCH /api/admin/inquiries/:id
-adminRouter.patch('/inquiries/:id', async (req, res) => {
-  const { status } = inquiryStatusSchema.parse(req.body)
-  const existing = await prisma.inquiry.findUnique({ where: { id: req.params.id } })
-  if (!existing) return res.status(404).json({ error: 'Inquiry not found' })
-  const item = await prisma.inquiry.update({ where: { id: existing.id }, data: { status } })
-  return res.json({ item })
 })
 
 // ---------------------------------------------------------------- documents

@@ -23,6 +23,11 @@ function getTransporter() {
     host: config.smtp.host,
     port: config.smtp.port,
     secure: config.smtp.port === 465,
+    // Never fall back to an unencrypted connection for customer messages.
+    requireTLS: config.isProd && config.smtp.port !== 465,
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 12_000,
     auth:
       config.smtp.user && config.smtp.pass
         ? { user: config.smtp.user, pass: config.smtp.pass }
@@ -31,32 +36,35 @@ function getTransporter() {
   return transporter
 }
 
-/** Send an email. In dev mode the content is logged instead of delivered. */
-export async function sendMail({ to, subject, text, html }) {
-  const bareTo = Array.isArray(to) ? to.join(', ') : to
+export const mailConfigured = () => Boolean(config.smtp.host)
+
+/** Send an email to one address. In dev mode the content is logged instead of delivered. */
+export async function sendMail({ to, subject, text, replyTo, messageId }) {
   const active = getTransporter()
   if (!active && config.isProd) {
     // Never write message bodies (names, phone numbers, reset links) to hosted logs.
     console.warn('Email not sent: SMTP is not configured')
-    return { dev: true, to: bareTo }
+    return { dev: true, to }
   }
   if (!active) {
     // DEV MAIL MODE — do not ship raw mail to a log in production without
     // reviewing what PII appears here. See README -> "Production readiness".
     console.log('\n======================== DEV MAIL ========================')
-    console.log(`To:      ${bareTo}`)
+    console.log(`To:      ${to}`)
     console.log(`Subject: ${subject}`)
     console.log('-----------------------------------------------------------')
     console.log(text || '')
     console.log('===========================================================\n')
-    return { dev: true, to: bareTo }
+    return { dev: true, to }
   }
   const result = await active.sendMail({
     from: config.smtp.from,
-    to: bareTo,
+    // An address object is never split into several recipients.
+    to: { name: '', address: to },
+    ...(replyTo ? { replyTo } : {}),
+    ...(messageId ? { messageId } : {}),
     subject,
     text,
-    html,
   })
   return result
 }
@@ -67,29 +75,8 @@ export async function trySendMail(message) {
     const result = await sendMail(message)
     return !result.dev
   } catch (err) {
-    console.error('Failed to send email:', err.message)
+    // The server's own message can contain the recipient's address.
+    console.error('Failed to send email:', err.code || err.name)
     return false
   }
-}
-
-/** Notify staff about a new inquiry/lead. Ends up in INQUIRIES_TO inboxes. */
-export function notifyStaff(inquiry) {
-  const to = config.smtp.inquiriesTo
-  if (!to.length) return sendMail({ to: inquiry.email, subject: 'Inquiry received', text: 'We have received your inquiry and will respond within one business day.' })
-  return sendMail({
-    to,
-    subject: `New inquiry (${inquiry.kind}) — ${inquiry.name}`,
-    text: [
-      `Kind:    ${inquiry.kind}`,
-      `Name:    ${inquiry.name}`,
-      inquiry.company ? `Company: ${inquiry.company}` : null,
-      `Email:   ${inquiry.email}`,
-      inquiry.phone ? `Phone:   ${inquiry.phone}` : null,
-      inquiry.subject ? `Subject: ${inquiry.subject}` : null,
-      '',
-      inquiry.message,
-    ]
-      .filter(Boolean)
-      .join('\n'),
-  })
 }

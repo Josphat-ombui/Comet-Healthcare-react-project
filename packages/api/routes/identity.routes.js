@@ -9,7 +9,7 @@ import { requirePermission } from '../lib/authorize.js'
 import { createUserSchema, updateUserSchema, assignRoleSchema } from '../lib/validation.js'
 import { recordRequestAudit } from '../lib/audit.js'
 import { emitEvent } from '../lib/events.js'
-import { sendMail } from '../lib/mailer.js'
+import { trySendMail } from '../lib/mailer.js'
 import { config } from '../lib/config.js'
 
 export const identityRouter = Router()
@@ -102,12 +102,12 @@ identityRouter.post('/users', requirePermission('identity.user.write'), async (r
     resourceId: user.id,
     metadata: { role: user.role, branchId: user.branchId },
   })
-  await sendMail({
+  const emailed = await trySendMail({
     to: email,
     subject: 'You are invited to Comet Healthcare',
     text: `Hi ${user.firstName},\n\nAn account has been created for you. Set your password here (valid for ${Math.round(config.resetTokenTtlSeconds / 3600)} hours):\n\n${config.appUrl}/reset-password?token=${raw}\n`,
   })
-  return res.status(201).json({ user: toPublicUser(user), status: 'INVITED' })
+  return res.status(201).json({ user: toPublicUser(user), status: 'INVITED', emailed })
 })
 
 identityRouter.patch('/users/:id', requirePermission('identity.user.write'), async (req, res) => {
@@ -118,6 +118,11 @@ identityRouter.patch('/users/:id', requirePermission('identity.user.write'), asy
   if (body.email && body.email.toLowerCase() !== existing.email) {
     const clash = await db.user.findFirst({ where: { companyId, email: body.email.toLowerCase() } })
     if (clash) return res.status(409).json({ error: 'A user with this email already exists' })
+    // Whoever controls the address can reset the password, so an inbox holder's
+    // address only changes by confirming a new one on the inbox itself.
+    if (await db.inbox.findFirst({ where: { companyId, ownerUserId: existing.id, receivesEnquiries: true }, select: { id: true } })) {
+      return res.status(409).json({ error: 'This person has a private inbox. Change the address on the inbox instead.' })
+    }
   }
   const user = await db.user.update({
     where: { id: existing.id },

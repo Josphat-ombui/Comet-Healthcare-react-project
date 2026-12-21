@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
@@ -8,7 +8,10 @@ import SectionReveal from '../components/SectionReveal.jsx'
 import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
 import Alert from '../components/ui/Alert.jsx'
+import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
@@ -28,15 +31,26 @@ const FALLBACK_LOCATIONS = [
   { icon: 'clock', place: 'Service hours (all sites)', detail: 'Mon–Fri 8:00am–5:00pm · Sat 8:30am–3:00pm' },
 ]
 
-const INITIAL = { kind: 'CONTACT', name: '', company: '', email: '', phone: '', subject: '', message: '' }
+const INITIAL = { topic: 'general', recipient: '', name: '', company: '', email: '', phone: '', subject: '', message: '', website: '' }
 
 function InquiryForm() {
-  const [form, setForm] = useState(INITIAL)
+  const [params] = useSearchParams()
+  const [form, setForm] = useState(() => ({ ...INITIAL, recipient: params.get('to') || '' }))
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const submissionKey = useRef(newSubmissionKey())
+  const doneRef = useRef(null)
+  const { topics, people, loading } = useRecipients()
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const named = people.find((person) => person.code === form.recipient)
+  const recipient = named || (form.recipient && loading ? null : topics.find((topic) => topic.code === form.topic)?.recipient)
+
+  useEffect(() => {
+    if (success) doneRef.current?.focus()
+  }, [success])
 
   async function submit(e) {
     e.preventDefault()
@@ -44,9 +58,10 @@ function InquiryForm() {
     setFieldErrors({})
     setSubmitting(true)
     try {
-      const res = await api.post('/inquiries', form)
-      setSuccess(res)
+      const res = await api.post('/inquiries', { ...form, recipient: named?.code || '', submissionKey: submissionKey.current })
+      setSuccess({ ...res, email: form.email })
       setForm(INITIAL)
+      submissionKey.current = newSubmissionKey()
     } catch (err) {
       const fieldMap = fieldErrorsFrom(err.data || {})
       if (Object.keys(fieldMap).length) setFieldErrors(fieldMap)
@@ -58,15 +73,19 @@ function InquiryForm() {
 
   if (success) {
     return (
-      <div className="bg-white rounded-2xl shadow-card border border-mist p-10 lg:p-12 text-center">
+      <div className="bg-white rounded-2xl shadow-card border border-mist p-6 sm:p-10 lg:p-12 text-center">
         <div className="w-16 h-16 mx-auto bg-success-light rounded-full flex items-center justify-center mb-5 animate-toast-in">
           <CheckCircle2 size={32} className="text-success" aria-hidden="true" />
         </div>
-        <h2 className="font-heading text-2xl font-bold text-ink mb-2">Message received</h2>
+        <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">Message received</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
-          Thanks — a member of our team will respond within one business day. Reference{' '}
-          <strong className="text-ink">{success.id}</strong>.
+          {success.recipient
+            ? <>Only <strong className="text-ink">{recipientLabel(success.recipient)}</strong> has your message and will reply to you directly within one business day.</>
+            : 'We will reply within one business day.'}
+          {success.emailed && <> We sent a confirmation to <strong className="text-ink break-all">{success.email}</strong>.</>}
         </p>
+        <p className="mt-5 text-sm text-slate">Your reference</p>
+        <p className="font-heading text-xl font-bold text-primary">{success.reference}</p>
         <Button variant="outline" size="sm" className="mt-6" onClick={() => setSuccess(null)}>
           Send another message
         </Button>
@@ -75,9 +94,9 @@ function InquiryForm() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-card border border-mist p-8 lg:p-10">
-      <h2 className="font-heading text-2xl font-bold text-ink mb-2">Send us a message</h2>
-      <p className="text-slate text-sm mb-8">Fill in the form and we'll get back to you within 24 hours — or book an expert directly.</p>
+    <div className="bg-white relative rounded-2xl shadow-card border border-mist p-6 sm:p-8 lg:p-10">
+      <h2 className="font-heading text-2xl font-bold text-ink mb-2">Send a private message</h2>
+      <p className="text-slate text-sm mb-8">Your message goes to one person at Comet, never to a shared list. You’ll get a reply within one business day.</p>
       <form className="space-y-5" onSubmit={submit} noValidate>
         {error && <Alert type="error">{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-5">
@@ -96,20 +115,28 @@ function InquiryForm() {
             <Input id="c-phone" type="tel" value={form.phone} onChange={setField('phone')} placeholder="+254 7xx xxx xxx" autoComplete="tel" />
           </Field>
         </div>
-        <Field label="Topic" htmlFor="c-kind">
-          <Select id="c-kind" value={form.kind} onChange={setField('kind')}>
-            <option value="CONTACT">General inquiry</option>
-            <option value="CDMO">CDMO / contract manufacturing</option>
-            <option value="CATALOG">Product catalogue & pricing</option>
-          </Select>
-        </Field>
+        <div className="grid sm:grid-cols-2 gap-5">
+          <Field label="Topic" htmlFor="c-topic">
+            <Select id="c-topic" value={form.topic} onChange={setField('topic')}>
+              {topics.map((topic) => <option key={topic.code} value={topic.code}>{topic.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Send to" htmlFor="c-recipient">
+            <Select id="c-recipient" value={named ? form.recipient : ''} onChange={setField('recipient')} disabled={!people.length}>
+              <option value="">The person for this topic</option>
+              {people.map((person) => <option key={person.code} value={person.code}>{recipientLabel(person)}</option>)}
+            </Select>
+          </Field>
+        </div>
+        <RecipientNote recipient={recipient} loading={loading} />
         <Field label="Subject" htmlFor="c-subject">
           <Input id="c-subject" value={form.subject} onChange={setField('subject')} placeholder="What's this about?" />
         </Field>
         <Field label="Message" htmlFor="c-msg" error={fieldErrors.message} required>
-          <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="How can we help you? Be specific — it helps us route you to the right expert." />
+          <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="How can we help you? Be specific: it helps us give you a useful first answer." />
         </Field>
-        <Button type="submit" size="md" loading={submitting}>
+        <SpamTrap value={form.website} onChange={setField('website')} />
+        <Button type="submit" size="md" loading={submitting} disabled={submitting}>
           Send Message <Send size={16} aria-hidden="true" />
         </Button>
         <p className="text-xs text-slate mt-3">
@@ -192,7 +219,7 @@ export default function Contact() {
               </SectionReveal>
             </div>
 
-            <div className="lg:col-span-3">
+            <div id="message" className="lg:col-span-3 scroll-mt-32">
               <SectionReveal delay={150}>
                 <InquiryForm />
               </SectionReveal>
