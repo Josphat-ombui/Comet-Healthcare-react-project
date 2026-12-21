@@ -58,6 +58,7 @@ export default function Book() {
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
   const [bookingRef, setBookingRef] = useState(null)
+  const [confirmationEmailed, setConfirmationEmailed] = useState(false)
   const [slotsVersion, setSlotsVersion] = useState(0)
   const [query, setQuery] = useState('')
 
@@ -226,7 +227,7 @@ export default function Book() {
     setServerError('')
     setSubmitting(true)
     try {
-      const { appointment } = await api.post('/appointments', {
+      const { appointment, emailed } = await api.post('/appointments', {
         providerSlug: activeProvider.slug,
         date: selectedDate,
         startTime: selectedSlot.start,
@@ -239,6 +240,7 @@ export default function Book() {
       })
       push(`Consultation booked — reference ${appointment.code}`, 'success')
       setBookingRef(appointment.code)
+      setConfirmationEmailed(Boolean(emailed))
       setStep(STEPS.done)
       setForm((f) => ({ ...f, notes: '' }))
     } catch (err) {
@@ -270,7 +272,9 @@ export default function Book() {
           </div>
           <h1 className="mb-3 font-heading text-3xl font-bold text-ink">Consultation booked</h1>
           <p className="leading-relaxed text-slate mb-2">
-            We've sent a confirmation to <strong className="text-ink">{form.patientEmail}</strong>.
+            {confirmationEmailed && (
+              <>We've sent a confirmation to <strong className="text-ink">{form.patientEmail}</strong>. </>
+            )}
             Keep this reference: <strong className="text-primary">{bookingRef ?? 'CMT-…'}</strong>
           </p>
           <div className="card mt-6 space-y-1.5 p-5 text-left text-sm">

@@ -266,6 +266,26 @@ docs/
   openapi/            Developer API contract (1.0.0; Phase 15 complete)
 ```
 
+## Hosted database (Neon + Vercel)
+
+Vercel serves the website and runs the API as one function (`api/index.js`); Neon hosts PostgreSQL.
+Each production deployment runs `scripts/vercel-build.js`, which prepares the restricted `comet_app`
+role, applies migrations and tops up reference data with `prisma/seed-production.js` (no demo
+records). Preview deployments get no database and answer 503.
+
+Production-only environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon direct connection, owner role (migrations only) |
+| `DATABASE_URL_APP` | Neon pooled connection as `comet_app` with a strong password, plus `pgbouncer=true&connection_limit=5` |
+| `JWT_SECRET`, `OBJECT_ENCRYPTION_KEY` | Generated as described in `.env.example` |
+| `QUEUES_ENABLED` | `false` (no Redis or workers are hosted) |
+| `APP_URL` | Public site address |
+| `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` | First administrator; the password is set once at `/reset-password?token=…` within 7 days |
+
+Not hosted: realtime messaging, background jobs, file storage and photo uploads. Email needs `SMTP_*`.
+
 ## Production-readiness notes
 
 This codebase is a solid foundation, not a finished compliance deliverable.

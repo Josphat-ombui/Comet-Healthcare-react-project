@@ -33,6 +33,7 @@
     "db:push": "npm run db:push -w @comet/api",
     "db:reset": "npm run db:reset -w @comet/api",
     "db:seed": "npm run db:seed -w @comet/api",
+    "db:seed:production": "node prisma/seed-production.js",
     "db:studio": "npm run db:studio -w @comet/api",
     "test": "npm run test -w @comet/api",
     "test:smoke": "npm run test:smoke -w @comet/web",

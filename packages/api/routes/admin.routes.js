@@ -6,6 +6,7 @@ import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
 import { requireRole } from '../lib/auth.js'
 import { appointmentStatusSchema, inquiryStatusSchema, documentGenerateSchema, documentPatchSchema, companyProfileSchema, siteContentSchema } from '../lib/validation.js'
+import { HttpError, isUniqueViolation } from '../lib/util.js'
 import { addDays, localIsoDay } from '../lib/slots.js'
 import { DOCUMENT_KINDS, getCompanyProfile, upsertCompanyProfile, nextDocumentNumber, computeLine, computeTotals, toPublicDocument } from '../lib/documents.js'
 import { DEFAULT_SITE_CONTENT, getSiteContent, setSiteContent } from '../lib/content.js'
@@ -77,10 +78,10 @@ adminRouter.get('/appointments', async (req, res) => {
   if (q && String(q).trim()) {
     const term = String(q).trim()
     where.OR = [
-      { patientName: { contains: term } },
-      { patientEmail: { contains: term } },
-      { code: { contains: term } },
-      { company: { contains: term } },
+      { patientName: { contains: term, mode: 'insensitive' } },
+      { patientEmail: { contains: term, mode: 'insensitive' } },
+      { code: { contains: term, mode: 'insensitive' } },
+      { company: { contains: term, mode: 'insensitive' } },
     ]
   }
   const items = await prisma.appointment.findMany({
@@ -101,6 +102,9 @@ adminRouter.patch('/appointments/:id', async (req, res) => {
     where: { id: existing.id },
     data: { status },
     include: { provider: { select: { id: true, name: true, title: true, specialty: true } } },
+  }).catch((error) => {
+    if (isUniqueViolation(error)) throw new HttpError(409, 'Another booking already holds that time')
+    throw error
   })
   return res.json({ item })
 })
@@ -113,10 +117,10 @@ adminRouter.get('/inquiries', async (req, res) => {
   if (q && String(q).trim()) {
     const term = String(q).trim()
     where.OR = [
-      { name: { contains: term } },
-      { email: { contains: term } },
-      { company: { contains: term } },
-      { subject: { contains: term } },
+      { name: { contains: term, mode: 'insensitive' } },
+      { email: { contains: term, mode: 'insensitive' } },
+      { company: { contains: term, mode: 'insensitive' } },
+      { subject: { contains: term, mode: 'insensitive' } },
     ]
   }
   const items = await prisma.inquiry.findMany({
@@ -163,11 +167,11 @@ adminRouter.get('/documents', async (req, res) => {
   if (q && String(q).trim()) {
     const term = String(q).trim()
     where.OR = [
-      { number: { contains: term } },
-      { title: { contains: term } },
-      { clientName: { contains: term } },
-      { clientCompany: { contains: term } },
-      { clientEmail: { contains: term } },
+      { number: { contains: term, mode: 'insensitive' } },
+      { title: { contains: term, mode: 'insensitive' } },
+      { clientName: { contains: term, mode: 'insensitive' } },
+      { clientCompany: { contains: term, mode: 'insensitive' } },
+      { clientEmail: { contains: term, mode: 'insensitive' } },
     ]
   }
   const items = await prisma.businessDocument.findMany({

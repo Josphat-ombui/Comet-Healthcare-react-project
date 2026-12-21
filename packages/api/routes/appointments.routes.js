@@ -5,10 +5,19 @@ import { prisma } from '../lib/prisma.js'
 import { requireAuth, optionalAuth } from '../lib/auth.js'
 import { bookSchema, rescheduleSchema, cancelSchema } from '../lib/validation.js'
 import { generateSlots, timeToMinutes, minutesToTime } from '../lib/slots.js'
-import { genBookingCode } from '../lib/util.js'
-import { sendMail } from '../lib/mailer.js'
+import { genBookingCode, HttpError, isUniqueViolation } from '../lib/util.js'
+import { trySendMail } from '../lib/mailer.js'
 
 export const appointmentRouter = Router()
+
+// The database's unique slot index is the final word when two people submit the
+// same time at once and both pass the availability check.
+function slotTaken(error) {
+  if (isUniqueViolation(error)) {
+    throw new HttpError(409, 'That time has just been taken. Please pick another slot.')
+  }
+  throw error
+}
 
 function toPublicAppointment(a) {
   return {
@@ -92,9 +101,9 @@ appointmentRouter.post('/', optionalAuth, async (req, res) => {
       status: 'SCHEDULED',
     },
     include: { provider: true },
-  })
+  }).catch(slotTaken)
 
-  await sendMail({
+  const emailed = await trySendMail({
     to: body.patientEmail,
     subject: `Consultation confirmed — ${provider.name} (ref ${appointment.code})`,
     text: [
@@ -109,7 +118,7 @@ appointmentRouter.post('/', optionalAuth, async (req, res) => {
     ].join('\n'),
   })
 
-  return res.status(201).json({ appointment: toPublicAppointment(appointment) })
+  return res.status(201).json({ appointment: toPublicAppointment(appointment), emailed })
 })
 
 // GET /api/appointments/mine
@@ -145,7 +154,7 @@ appointmentRouter.patch('/:code', requireAuth, async (req, res) => {
       data: { status: 'CANCELLED' },
       include: { provider: true },
     })
-    await sendMail({
+    await trySendMail({
       to: appointment.patientEmail,
       subject: `Booking ${appointment.code} cancelled`,
       text: `Hi ${appointment.patientName},\n\nYour consultation with ${appointment.provider.name} on ${appointment.date} at ${appointment.startTime} (ref ${appointment.code}) has been cancelled.\n\nYou can book a new time on our website.`,
@@ -163,8 +172,8 @@ appointmentRouter.patch('/:code', requireAuth, async (req, res) => {
     where: { id: appointment.id },
     data: { date: body.date, startTime: body.startTime, endTime: slot.endTime, status: 'SCHEDULED' },
     include: { provider: true },
-  })
-  await sendMail({
+  }).catch(slotTaken)
+  await trySendMail({
     to: appointment.patientEmail,
     subject: `Booking ${appointment.code} rescheduled`,
     text: [

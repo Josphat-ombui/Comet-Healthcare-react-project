@@ -27,6 +27,11 @@ export class HttpError extends Error {
   }
 }
 
+/** True when a write lost to a unique index, e.g. two people taking one slot. */
+export function isUniqueViolation(error) {
+  return error?.code === 'P2002'
+}
+
 /** Simple in-memory, per-IP sliding-window rate limiter. Fine for a dev/preview
  *  deployment; swap for redis/rate-limiter in production. */
 export function rateLimit({ windowMs = 60_000, max = 60 } = {}) {

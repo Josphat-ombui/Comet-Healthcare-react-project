@@ -851,6 +851,7 @@ model User {
   apiKeys              ApiKey[]
   passwordHistory      PasswordHistory[]
   groupMembers         GroupMember[]
+  inquiries          Inquiry[]
   userRoles            UserRole[]
   inboxMemberships     InboxMembership[]
   ownedInboxes         Inbox[]             @relation("InboxOwner")
@@ -1750,12 +1751,15 @@ model Appointment {
 
   @@index([companyId, providerId, date, status])
   @@index([companyId, patientId])
+  @@index([companyId, date])
 }
 
 model Inquiry {
   id        String        @id @default(cuid())
   companyId String        @default("cmp_comet")
   tenant    Company       @relation(fields: [companyId], references: [id])
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
   kind      InquiryKind
   name      String
   company   String?
@@ -1768,6 +1772,8 @@ model Inquiry {
   deletedAt DateTime?
 
   @@index([companyId, status])
+  @@index([companyId, createdAt])
+  @@index([userId])
 }
 
 model Testimonial {

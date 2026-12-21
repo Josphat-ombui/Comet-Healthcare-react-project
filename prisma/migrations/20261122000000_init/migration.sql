@@ -1165,8 +1165,16 @@ END
 $$;
 
 -- Safe single-tenant default until per-request context lands in Phase 3.
-ALTER ROLE comet_app SET app.company_id = 'cmp_comet';
-ALTER ROLE comet_app SET app.branch_id = '';
+-- Managed Postgres (Neon and similar) reserves role-level custom settings for
+-- superusers. The later app_company_id() migration supplies the same default.
+DO $$
+BEGIN
+  ALTER ROLE comet_app SET app.company_id = 'cmp_comet';
+  ALTER ROLE comet_app SET app.branch_id = '';
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'Skipping role-level tenant defaults: superuser required';
+END
+$$;
 
 GRANT USAGE ON SCHEMA public TO comet_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO comet_app;
