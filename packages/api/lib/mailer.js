@@ -35,6 +35,11 @@ function getTransporter() {
 export async function sendMail({ to, subject, text, html }) {
   const bareTo = Array.isArray(to) ? to.join(', ') : to
   const active = getTransporter()
+  if (!active && config.isProd) {
+    // Never write message bodies (names, phone numbers, reset links) to hosted logs.
+    console.warn('Email not sent: SMTP is not configured')
+    return { dev: true, to: bareTo }
+  }
   if (!active) {
     // DEV MAIL MODE — do not ship raw mail to a log in production without
     // reviewing what PII appears here. See README -> "Production readiness".
@@ -54,6 +59,17 @@ export async function sendMail({ to, subject, text, html }) {
     html,
   })
   return result
+}
+
+/** Send without failing the request. Resolves to true only if really delivered. */
+export async function trySendMail(message) {
+  try {
+    const result = await sendMail(message)
+    return !result.dev
+  } catch (err) {
+    console.error('Failed to send email:', err.message)
+    return false
+  }
 }
 
 /** Notify staff about a new inquiry/lead. Ends up in INQUIRIES_TO inboxes. */

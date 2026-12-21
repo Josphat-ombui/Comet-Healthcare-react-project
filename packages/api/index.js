@@ -59,6 +59,7 @@ import { manufacturingRouter } from './routes/manufacturing.routes.js'
 import { reportingRouter } from './routes/reporting.routes.js'
 import { publicV1Router } from './routes/public-v1.routes.js'
 import { webhooksRouter } from './routes/webhooks.routes.js'
+import { prisma } from './lib/prisma.js'
 import { storageMode } from './lib/object-storage.js'
 import { requireAuth } from './lib/auth.js'
 import { resolvePrincipal } from './lib/authorize.js'
@@ -98,15 +99,18 @@ app.use((req, res, next) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'comet-api', time: new Date().toISOString() }))
 app.get('/api/health/live', (_req, res) => res.json({ status: 'ok', service: 'comet-api' }))
-app.get('/api/health/ready', (_req, res) => res.json({
-  status: 'ok',
-  service: 'comet-api',
-  checks: {
-    postgres: 'ok',
-    redis: config.events.redisUrl ? 'configured' : 'not-configured',
-    objectStorage: storageMode() === 'R2' ? 'r2' : 'local-encrypted',
-  },
-}))
+app.get('/api/health/ready', async (_req, res) => {
+  const postgres = await prisma.$queryRaw`SELECT 1`.then(() => 'ok', () => 'unavailable')
+  return res.status(postgres === 'ok' ? 200 : 503).json({
+    status: postgres === 'ok' ? 'ok' : 'degraded',
+    service: 'comet-api',
+    checks: {
+      postgres,
+      redis: config.events.redisUrl ? 'configured' : 'not-configured',
+      objectStorage: storageMode() === 'R2' ? 'r2' : 'local-encrypted',
+    },
+  })
+})
 
 // Slow down the write endpoints a little for public internet deployments.
 app.use('/api', rateLimit({ windowMs: 60_000, max: 120 }))
@@ -205,9 +209,12 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ error: 'Something went wrong on our side' })
 })
 
-app.listen(config.port, () => {
-  console.log(`Comet Healthcare API listening on http://localhost:${config.port} (${config.nodeEnv})`)
-  if (config.isProd) console.log(`Serving frontend from ${dist}`)
-})
+// Vercel imports the app as a function (api/index.js) and does its own listening.
+if (!process.env.VERCEL) {
+  app.listen(config.port, () => {
+    console.log(`Comet Healthcare API listening on http://localhost:${config.port} (${config.nodeEnv})`)
+    if (config.isProd) console.log(`Serving frontend from ${dist}`)
+  })
+}
 
 export default app

@@ -10,6 +10,14 @@ const int = (value, fallback) => {
   return Number.isNaN(parsed) ? fallback : parsed
 }
 
+// The development fallbacks are public in this repository, so production must
+// never sign sessions or encrypt data with them.
+if (process.env.NODE_ENV === 'production') {
+  const unset = (value) => !value || value.startsWith('replace-')
+  const missing = ['JWT_SECRET', 'OBJECT_ENCRYPTION_KEY'].filter((name) => unset(process.env[name]))
+  if (missing.length) throw new Error(`Missing production secrets: ${missing.join(', ')}`)
+}
+
 export const config = {
   port: int(process.env.PORT, 4000),
   nodeEnv: process.env.NODE_ENV || 'development',

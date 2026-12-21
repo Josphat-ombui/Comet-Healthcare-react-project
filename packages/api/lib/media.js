@@ -6,9 +6,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { HttpError } from './util.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export const GALLERY_DIR = path.resolve(__dirname, '../../web/public/images/gallery')
+
+// Hosted functions have no gallery folder or lasting disk; the build writes this
+// listing instead (scripts/vercel-build.js) and the CDN serves the photos.
+const MANIFEST = path.resolve(__dirname, '../gallery-manifest.json')
+const READ_ONLY = Boolean(process.env.VERCEL)
+
+function assertWritable() {
+  if (READ_ONLY) throw new HttpError(409, 'Photo changes are not available on the live site yet. Add photos to the repository instead.')
+}
 
 const ALLOWED_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
 export const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
@@ -32,6 +42,11 @@ export function ensureGalleryDir() {
 
 /** List the media library sorted by name. Returns [{ url, name, size, mtime }]. */
 export function listMedia() {
+  if (READ_ONLY) return fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : []
+  return scanGallery()
+}
+
+export function scanGallery() {
   ensureGalleryDir()
   return fs
     .readdirSync(GALLERY_DIR)
@@ -50,6 +65,7 @@ export function listMedia() {
 
 /** Persist a raw image buffer under a unique name. Returns the public URL. */
 export function saveMedia(buffer, ext, originalName) {
+  assertWritable()
   ensureGalleryDir()
   const safeExt = ALLOWED_EXT.has(ext) ? ext : '.jpg'
   const base = path.basename(originalName || '', path.extname(originalName || '')).replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 40)
@@ -62,6 +78,7 @@ export function saveMedia(buffer, ext, originalName) {
 
 /** Delete a media file by public URL. Returns false if it didn't exist. */
 export function deleteMedia(url) {
+  assertWritable()
   const name = path.basename(url)
   if (!ALLOWED_EXT.has(path.extname(name).toLowerCase())) return false
   ensureGalleryDir()

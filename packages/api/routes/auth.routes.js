@@ -168,7 +168,8 @@ authRouter.post('/register', async (req, res) => {
     await audit(req, 'USER_CREATED', created.id, { role: created.role })
     return created
   })
-  return res.status(201).json(await completeSignIn(user, req, res))
+  res.status(201)
+  return completeSignIn(user, req, res)
 })
 
 // ---------------------------------------------------------------- local login

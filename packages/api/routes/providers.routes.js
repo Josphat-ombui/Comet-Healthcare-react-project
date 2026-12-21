@@ -51,11 +51,11 @@ providerRouter.get('/', async (req, res) => {
   if (q && String(q).trim()) {
     const term = String(q).trim()
     where.OR = [
-      { name: { contains: term } },
-      { title: { contains: term } },
-      { specialty: { contains: term } },
-      { location: { contains: term } },
-      { bio: { contains: term } },
+      { name: { contains: term, mode: 'insensitive' } },
+      { title: { contains: term, mode: 'insensitive' } },
+      { specialty: { contains: term, mode: 'insensitive' } },
+      { location: { contains: term, mode: 'insensitive' } },
+      { bio: { contains: term, mode: 'insensitive' } },
     ]
   }
 
