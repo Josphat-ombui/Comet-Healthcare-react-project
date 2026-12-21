@@ -11,58 +11,13 @@
 // it may be a full tree or a partial; missing branches fall through to the
 // defaults below.
 
-import { DEFAULT_MEDIA, gallery, photoSrc, photoWebp } from '../../web/src/lib/media.js'
+import { DEFAULT_MEDIA, photoSrc, photoWebp } from '../../web/src/lib/media.js'
 import { DEFAULT_GLOBAL } from '../../web/src/lib/site.js'
-
-const G = gallery
-
-// Curated from the client photo pool (photos/compressjpeg, ~20MP DSLR shots).
-// Landscape masters for full-bleed heroes, spread across shoots for variety.
-const HERO_SLIDES = [
-  { image: G('DSC_0481.jpg'), alt: 'Pharmaceutical production line at Comet Healthcare', position: 'center 55%' },
-  { image: G('DSC_2989.jpg'), alt: 'Quality control laboratory at Comet Healthcare', position: 'center 45%' },
-  { image: G('DSC_3017.jpg'), alt: 'Comet Healthcare manufacturing facility', position: 'center 40%' },
-  { image: G('DSC_3275.jpg'), alt: 'Analytical instruments in the quality control lab', position: 'center 50%' },
-  { image: G('DSC_3122.jpg'), alt: 'Pharmaceutical packaging area', position: 'center 55%' },
-  { image: G('DSC_3234.jpg'), alt: 'Laboratory research and testing', position: 'center 45%' },
-  { image: G('DSC_3348.jpg'), alt: 'Manufacturing operations at Comet Healthcare', position: 'center 50%' },
-  { image: G('DSC_3434.jpg'), alt: 'Tablet production and finishing', position: 'center 55%' },
-  { image: G('DSC_3513.jpg'), alt: 'GMP-compliant production environment', position: 'center 45%' },
-  { image: G('DSC_2897.jpg'), alt: 'Pharmaceutical facility exterior', position: 'center 50%' },
-]
-
-const PRODUCT_GALLERY = [
-  { image: G('DSC_0475.jpg'), alt: 'Comet Healthcare product 1' },
-  { image: G('DSC_0481.jpg'), alt: 'Comet Healthcare product 2' },
-  { image: G('DSC_2897.jpg'), alt: 'Comet Healthcare product 3' },
-  { image: G('DSC_2997.jpg'), alt: 'Comet Healthcare product 4' },
-  { image: G('DSC_3000.jpg'), alt: 'Comet Healthcare product 5' },
-  { image: G('DSC_3004.jpg'), alt: 'Comet Healthcare product 6' },
-  { image: G('DSC_3007.jpg'), alt: 'Comet Healthcare product 7' },
-  { image: G('DSC_3009.jpg'), alt: 'Comet Healthcare product 8' },
-  { image: G('DSC_3014.jpg'), alt: 'Comet Healthcare product 9' },
-  { image: G('DSC_3021.jpg'), alt: 'Comet Healthcare product 10' },
-  { image: G('DSC_3119.jpg'), alt: 'Comet Healthcare product 11' },
-  { image: G('DSC_3135.jpg'), alt: 'Comet Healthcare product 12' },
-  { image: G('DSC_3147.jpg'), alt: 'Comet Healthcare product 13' },
-  { image: G('DSC_3159.jpg'), alt: 'Comet Healthcare product 14' },
-  { image: G('DSC_3165.jpg'), alt: 'Comet Healthcare product 15' },
-  { image: G('DSC_3177.jpg'), alt: 'Comet Healthcare product 16' },
-  { image: G('DSC_3189.jpg'), alt: 'Comet Healthcare product 17' },
-  { image: G('DSC_3197.jpg'), alt: 'Comet Healthcare product 18' },
-  { image: G('DSC_3205.jpg'), alt: 'Comet Healthcare product 19' },
-  { image: G('DSC_3219.jpg'), alt: 'Comet Healthcare product 20' },
-  { image: G('DSC_3232.jpg'), alt: 'Comet Healthcare product 21' },
-  { image: G('DSC_3259.jpg'), alt: 'Comet Healthcare product 22' },
-  { image: G('DSC_3280.jpg'), alt: 'Comet Healthcare product 23' },
-  { image: G('DSC_3304.jpg'), alt: 'Comet Healthcare product 24' },
-  { image: G('DSC_3317.jpg'), alt: 'Comet Healthcare product 25' },
-  { image: G('DSC_3333.jpg'), alt: 'Comet Healthcare product 26' },
-  { image: G('DSC_3358.jpg'), alt: 'Comet Healthcare product 27' },
-  { image: G('DSC_3367.jpg'), alt: 'Comet Healthcare product 28' },
-  { image: G('DSC_3388.jpg'), alt: 'Comet Healthcare product 29' },
-  { image: G('DSC_3456.jpg'), alt: 'Comet Healthcare product 30' },
-]
+import {
+  CONSULTATION, CULTURE_DAY, ENQUIRY_GUIDE, HERO_SLIDES, HOME_PLANT, LAB_JOURNEY,
+  MISSION_PROMISE, PLANT_TOUR, PRODUCT_GALLERY, PRODUCT_RANGE, PRODUCTION_ROUTE,
+  PURPOSE_JOURNEY, TEAM_FLOOR, TEAM_LEADERSHIP, VISIT,
+} from '../../web/src/lib/pageExtras.js'
 
 export const DEFAULT_SITE_CONTENT = {
   // Shared contact details used by the nav bar, footer and contact page.
@@ -71,6 +26,8 @@ export const DEFAULT_SITE_CONTENT = {
   // every page and the provider seed resolves images through the same keys.
   media: DEFAULT_MEDIA,
   home: {
+    range: PRODUCT_RANGE,
+    plant: HOME_PLANT,
     hero: {
       badge: '20+ years of GMP manufacturing · Kenya & East Africa',
       title: 'Expert guidance for the journey from',
@@ -127,6 +84,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   products: {
+    range: PRODUCT_RANGE,
     hero: {
       eyebrow: 'Our Portfolio',
       title: 'Products built on 20 years of GMP discipline',
@@ -155,6 +113,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   about: {
+    plant: PLANT_TOUR,
     hero: { eyebrow: 'About Us', title: 'About Comet Healthcare', lead: 'Building a distinguished reputation and gaining extensive experience over 20 years of pharmaceutical excellence in Kenya and East Africa.' },
     story: {
       eyebrow: 'Our Story',
@@ -196,6 +155,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   mission: {
+    promise: MISSION_PROMISE,
     seo: {
       title: 'Our Mission & Vision',
       description: 'Comet Healthcare exists to close the gap between scientific possibility and affordable, reliable medicine — building a pharmaceutical partner Kenya and East Africa can trust.',
@@ -215,7 +175,7 @@ export const DEFAULT_SITE_CONTENT = {
         'Every batch is tested, documented and released with the same discipline. For us, reliability is not a claim made in a brochure — it is a daily practice on the factory floor, in the lab and in every partnership we hold.',
       ],
       image: photoSrc(DEFAULT_MEDIA, 'mission.gmp'),
-      imageAlt: 'GMP-compliant production environment at Comet Healthcare',
+      imageAlt: 'Analysts carrying out in-process checks at Comet Healthcare',
       stats: [
         { value: '20+', label: 'Years of practice' },
         { value: 'PPB', label: 'Registered operations' },
@@ -278,6 +238,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   culture: {
+    day: CULTURE_DAY,
     seo: {
       title: 'Our Culture',
       description: 'Meet the culture behind Comet Healthcare: accountable, collaborative and quality-obsessed people building affordable medicines for Kenya and East Africa.',
@@ -295,8 +256,8 @@ export const DEFAULT_SITE_CONTENT = {
         'Our people vision is simple: bring skilled, committed people together around a clear purpose and give them the trust to do their best work. From formulation scientists and QA specialists to production operators and warehouse teams, every role protects the same promise — safe, effective medicine that reaches the people who need it.',
         'We celebrate discipline and we celebrate initiative. We want colleagues who ask better questions, challenge respectfully and improve the way we work, because continuous improvement is how a twenty-year-old company stays relevant.',
       ],
-      image: photoSrc(DEFAULT_MEDIA, 'culture.hero'),
-      imageAlt: 'Comet Healthcare manufacturing team at work',
+      image: photoSrc(DEFAULT_MEDIA, 'culture.teamwork'),
+      imageAlt: 'Comet Healthcare team briefing around a meeting table',
       stats: [
         { value: '20+', label: 'Years of shared practice' },
         { value: '100+', label: 'People across our teams' },
@@ -375,6 +336,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   purpose: {
+    journey: PURPOSE_JOURNEY,
     seo: {
       title: 'Our Purpose',
       description: 'Comet Healthcare exists to restore hope and expand access to quality, affordable medicines across Kenya and East Africa — guided by integrity, excellence and human-centred service.',
@@ -387,7 +349,7 @@ export const DEFAULT_SITE_CONTENT = {
     belief: {
       eyebrow: 'Why we exist',
       title: 'Healthcare is a fundamental human right',
-      image: G('DSC_3122.jpg'),
+      image: photoSrc(DEFAULT_MEDIA, 'facility.packaging'),
       imageAlt: 'Pharmaceutical packaging and distribution at Comet Healthcare',
       quote: 'Access to quality pharmaceutical care is a right, not a privilege.',
       paragraphs: [
@@ -404,7 +366,7 @@ export const DEFAULT_SITE_CONTENT = {
         summary: 'Transparent, accountable and ethical — from the factory floor to after-sales service.',
         body: 'Integrity is our non-negotiable compass. Every process — from pharmaceutical manufacturing to after-sales service — is carried out with transparency and accountability. Regulators, partners and patients can trust that our actions are ethical and our commitments are genuine.',
         proof: 'Documented at every stage — audited batches, traceable records and open communication.',
-        image: G('DSC_2989.jpg'), imageAlt: 'Quality control laboratory at Comet Healthcare',
+        image: photoSrc(DEFAULT_MEDIA, 'facility.qualityLab'), imageAlt: 'Quality control laboratory at Comet Healthcare',
         action: { label: 'About Comet', to: '/about' },
       },
       {
@@ -413,7 +375,7 @@ export const DEFAULT_SITE_CONTENT = {
         summary: 'Strict standards in production, compliance and service delivery build partnerships that last.',
         body: 'Trust is earned through consistent quality. We maintain strict standards in production, compliance and service delivery, backed by current Good Manufacturing Practice and the discipline of a 20-year GMP heritage. Every interaction with Comet reinforces reliability and makes excellence the foundation of long-term partnerships.',
         proof: 'PPB-registered operations, cGMP-aligned facilities and batch testing before release.',
-        image: G('DSC_3434.jpg'), imageAlt: 'Tablet production and finishing at Comet Healthcare',
+        image: photoSrc(DEFAULT_MEDIA, 'facility.tablets'), imageAlt: 'Tablet production and finishing at Comet Healthcare',
         action: { label: 'See our services', to: '/services' },
       },
       {
@@ -422,7 +384,7 @@ export const DEFAULT_SITE_CONTENT = {
         summary: 'Support that continues long after a product leaves our facility.',
         body: 'Patients and communities are at the heart of our work. Beyond products, Comet provides after-sales support that ensures continuity of care. This human-centred approach builds deeper connections with healthcare providers and patients — showing that we value individuals as much as outcomes.',
         proof: 'Responsive regulatory, quality and commercial teams, available when partners need them.',
-        image: G('DSC_3234.jpg'), imageAlt: 'Research and testing supporting patient outcomes',
+        image: photoSrc(DEFAULT_MEDIA, 'facility.research'), imageAlt: 'Research and testing supporting patient outcomes',
         action: { label: 'Talk to our experts', to: '/experts' },
       },
     ],
@@ -432,7 +394,7 @@ export const DEFAULT_SITE_CONTENT = {
         'Comet Healthcare exists to improve lives by producing medicines and healthcare solutions that meet international standards. Our focus is not only on treating illness, but also on strengthening prevention and long-term wellbeing.',
         'Every product we deliver is designed to make a measurable difference in patient health outcomes and community resilience — from essential generics at scale to specialised treatments for evolving healthcare needs.',
       ],
-      image: G('DSC_3348.jpg'), imageAlt: 'Manufacturing operations supporting healthcare across East Africa',
+      image: photoSrc(DEFAULT_MEDIA, 'facility.operations'), imageAlt: 'Manufacturing operations supporting healthcare across East Africa',
       imageCaption: 'From Machakos to the region',
       metrics: [
         { value: 20, suffix: '+', label: 'Years of GMP practice', detail: 'Continuous pharmaceutical experience' },
@@ -467,6 +429,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   science: {
+    journey: LAB_JOURNEY,
     hero: { eyebrow: 'Our Expertise', title: 'Our Science', lead: "The Science and Soul Behind Our Formulations. We don't chase trends—we anticipate them, building formulations that perform under pressure while infusing every product with purpose." },
     approach: {
       title: 'Our Scientific Approach',
@@ -494,6 +457,7 @@ export const DEFAULT_SITE_CONTENT = {
     },
   },
   services: {
+    route: PRODUCTION_ROUTE,
     hero: {
       eyebrow: 'What We Offer',
       title: 'Services built for the whole drug lifecycle',
@@ -510,6 +474,8 @@ export const DEFAULT_SITE_CONTENT = {
     ],
   },
   team: {
+    floor: TEAM_FLOOR,
+    leadership: TEAM_LEADERSHIP,
     hero: { eyebrow: 'Our People', title: 'Our Team', lead: 'Since our founding in 2006, Comet Healthcare has remained committed to transforming every challenge into meaningful progress. Our professional team embodies hope, integrity, and innovation.' },
     members: [
       { name: "Dr. Peter Ochieng' Asingo", role: 'CEO & Founder', bio: 'A career pharmacist endowed with immense experience and practice having served in government at different capacities, and in pharmaceutical supply chain. His leadership advocates strict compliance to cGMP standards with a focus on Safety, Efficacy, and Quality.', email: 'info@comethealthcares.com', image: photoSrc(DEFAULT_MEDIA, 'team.peterAsingo') },
@@ -523,6 +489,7 @@ export const DEFAULT_SITE_CONTENT = {
     ],
   },
   book: {
+    expect: CONSULTATION,
     seo: {
       title: 'Book a Consultation',
       description: 'Book a direct consultation with Comet Healthcare’s senior pharmaceutical specialists. Real availability, focused 30-minute sessions and clear written next steps.',
@@ -590,6 +557,8 @@ export const DEFAULT_SITE_CONTENT = {
     ],
   },
   contact: {
+    visit: VISIT,
+    guide: ENQUIRY_GUIDE,
     hero: { eyebrow: 'Get in Touch', title: 'Contact Comet Healthcare', lead: 'Product inquiries, CDMO partnerships, catalogue requests or support — our team is ready with reliable answers.' },
     locations: [
       { icon: 'map', place: 'Head office & plant', detail: 'Mua-Kitanga Road, off Mombasa Road, Machakos, Kenya' },

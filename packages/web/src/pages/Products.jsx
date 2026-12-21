@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
+import ProductRange from '../components/ProductRange.jsx'
 import ProductSlider from '../components/ProductSlider.jsx'
 import CTASection from '../components/CTASection.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -9,43 +10,12 @@ import { Field, Input, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { Icon } from '../lib/icons.jsx'
-import { gallery } from '../lib/media.js'
-import { useContent } from '../context/ContentContext.jsx'
+import { photoSrc } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { PRODUCT_GALLERY, PRODUCT_RANGE } from '../lib/pageExtras.js'
+import { useContent, useMedia } from '../context/ContentContext.jsx'
 
 // Fallbacks mirror the server CMS defaults so the page renders if the API is down.
-const FALLBACK_ITEMS = [
-  { image: gallery('DSC_0475.jpg'), alt: 'Comet Healthcare product 1' },
-  { image: gallery('DSC_0481.jpg'), alt: 'Comet Healthcare product 2' },
-  { image: gallery('DSC_2897.jpg'), alt: 'Comet Healthcare product 3' },
-  { image: gallery('DSC_2997.jpg'), alt: 'Comet Healthcare product 4' },
-  { image: gallery('DSC_3000.jpg'), alt: 'Comet Healthcare product 5' },
-  { image: gallery('DSC_3004.jpg'), alt: 'Comet Healthcare product 6' },
-  { image: gallery('DSC_3007.jpg'), alt: 'Comet Healthcare product 7' },
-  { image: gallery('DSC_3009.jpg'), alt: 'Comet Healthcare product 8' },
-  { image: gallery('DSC_3014.jpg'), alt: 'Comet Healthcare product 9' },
-  { image: gallery('DSC_3021.jpg'), alt: 'Comet Healthcare product 10' },
-  { image: gallery('DSC_3119.jpg'), alt: 'Comet Healthcare product 11' },
-  { image: gallery('DSC_3135.jpg'), alt: 'Comet Healthcare product 12' },
-  { image: gallery('DSC_3147.jpg'), alt: 'Comet Healthcare product 13' },
-  { image: gallery('DSC_3159.jpg'), alt: 'Comet Healthcare product 14' },
-  { image: gallery('DSC_3165.jpg'), alt: 'Comet Healthcare product 15' },
-  { image: gallery('DSC_3177.jpg'), alt: 'Comet Healthcare product 16' },
-  { image: gallery('DSC_3189.jpg'), alt: 'Comet Healthcare product 17' },
-  { image: gallery('DSC_3197.jpg'), alt: 'Comet Healthcare product 18' },
-  { image: gallery('DSC_3205.jpg'), alt: 'Comet Healthcare product 19' },
-  { image: gallery('DSC_3219.jpg'), alt: 'Comet Healthcare product 20' },
-  { image: gallery('DSC_3232.jpg'), alt: 'Comet Healthcare product 21' },
-  { image: gallery('DSC_3259.jpg'), alt: 'Comet Healthcare product 22' },
-  { image: gallery('DSC_3280.jpg'), alt: 'Comet Healthcare product 23' },
-  { image: gallery('DSC_3304.jpg'), alt: 'Comet Healthcare product 24' },
-  { image: gallery('DSC_3317.jpg'), alt: 'Comet Healthcare product 25' },
-  { image: gallery('DSC_3333.jpg'), alt: 'Comet Healthcare product 26' },
-  { image: gallery('DSC_3358.jpg'), alt: 'Comet Healthcare product 27' },
-  { image: gallery('DSC_3367.jpg'), alt: 'Comet Healthcare product 28' },
-  { image: gallery('DSC_3388.jpg'), alt: 'Comet Healthcare product 29' },
-  { image: gallery('DSC_3456.jpg'), alt: 'Comet Healthcare product 30' },
-]
-
 const FALLBACK_SERVICES = [
   { icon: 'shield', title: 'Quality Assurance & GMP Compliance', desc: 'Every product meets Kenyan and international standards through batch testing, SOP development, supplier verification and continuous improvement.' },
   { icon: 'file', title: 'Regulatory Affairs & Product Registration', desc: 'Full PPB compliance through dossier preparation, product registration and renewals — regional pathways included.' },
@@ -97,7 +67,7 @@ function CatalogRequest() {
   return (
     <form className="rounded-2xl border border-primary/10 bg-white p-8 shadow-card space-y-4" onSubmit={submit} noValidate>
       {error && <Alert type="error">{error}</Alert>}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
           <Input id="cat-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder="Jane Doe" />
         </Field>
@@ -123,13 +93,16 @@ function CatalogRequest() {
 
 export default function Products() {
   const { site } = useContent()
+  const media = useMedia()
   const products = site?.products || {}
   const hero = products.hero || {}
   const gallery = products.gallery || {}
   const services = products.services?.items || FALLBACK_SERVICES
   const catalogue = products.catalogue || {}
 
-  const items = (gallery.items?.length ? gallery.items : FALLBACK_ITEMS).slice(0, 30)
+  const items = (gallery.items?.length ? gallery.items : PRODUCT_GALLERY).slice(0, 30)
+
+  usePageMeta({ title: 'Our Products', description: hero.lead })
 
   return (
     <>
@@ -137,13 +110,18 @@ export default function Products() {
         eyebrow={hero.eyebrow || 'Our Portfolio'}
         title={hero.title || 'Products built on 20 years of GMP discipline'}
         lead={hero.lead || 'A curated portfolio of medications that combine scientific innovation with proven therapeutic value — every batch quality-assured.'}
+        image={photoSrc(media, 'facility.packaging')}
+        imageAlt="Packing team preparing medicine cartons at Comet Healthcare"
+        imagePosition="center 35%"
       >
         <Button to="/contact" size="lg">
           Request the catalogue <ArrowRight size={16} aria-hidden="true" />
         </Button>
       </PageHero>
 
-      <section className="py-20 lg:py-24">
+      <ProductRange content={{ ...PRODUCT_RANGE, ...products.range }} />
+
+      <section className="bg-ice py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-12">
@@ -165,7 +143,7 @@ export default function Products() {
         </div>
       </section>
 
-      <section className="py-20 lg:py-24 bg-cream">
+      <section className="py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-14">
@@ -196,15 +174,13 @@ export default function Products() {
       <section id="catalogue" className="py-20 lg:py-24 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
-            <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-primary-50 to-primary-100 p-10 shadow-card lg:p-14">
-              <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-primary-light/20 blur-3xl" aria-hidden="true" />
-              <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
               <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-primary uppercase tracking-wider text-sm font-semibold">{catalogue.eyebrow || 'Request a Catalogue'}</span>
+                    <span className="text-primary text-sm font-semibold">{catalogue.eyebrow || 'Request a Catalogue'}</span>
                   </div>
-                  <h2 className="font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink md:text-4xl">{catalogue.title || 'New customer?'}</h2>
+                  <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink md:text-4xl">{catalogue.title || 'New customer?'}</h2>
                   <p className="leading-relaxed text-slate">
                     {catalogue.lead || 'Request our distributor catalogue and price list. Bulk ordering, county facility supply and NGO partnerships all start with the same conversation.'}
                   </p>

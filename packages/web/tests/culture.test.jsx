@@ -40,6 +40,8 @@ describe('Our Culture page', () => {
   it('appears in the About dropdown and exposes section and CTA links', async () => {
     await renderPage()
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(mainNav).queryByRole('link', { name: /our culture/i })).not.toBeInTheDocument()
+    fireEvent.click(within(mainNav).getByRole('button', { name: 'Show About pages' }))
     expect(within(mainNav).getByRole('link', { name: /our culture/i })).toHaveAttribute('href', '/culture')
 
     const sectionNav = await screen.findByRole('navigation', { name: 'On this page' })

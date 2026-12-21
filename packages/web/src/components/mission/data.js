@@ -52,7 +52,7 @@ export const MISSION = {
     'Every batch is tested, documented and released with the same discipline. For us, reliability is not a claim made in a brochure — it is a daily practice on the factory floor, in the lab and in every partnership we hold.',
   ],
   image: IMAGES.mission,
-  imageAlt: 'GMP-compliant production environment at Comet Healthcare',
+  imageAlt: 'Analysts carrying out in-process checks at Comet Healthcare',
   stats: [
     { value: '20+', label: 'Years of practice' },
     { value: 'PPB', label: 'Registered operations' },

@@ -12,13 +12,13 @@ const BENEFITS = [
 
 export default function WhyChooseUs() {
   return (
-    <section id="why-us" className="relative overflow-hidden bg-gradient-to-b from-white via-ice/60 to-white py-24 lg:py-32" aria-labelledby="why-title">
+    <section id="why-us" className="relative overflow-hidden bg-white py-24 lg:py-32" aria-labelledby="why-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Copy */}
           <Reveal>
             <span className="eyebrow">Why Comet</span>
-            <h2 id="why-title" className="mt-4 font-heading text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
+            <h2 id="why-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
               The difference is in <span className="text-gradient">how we work.</span>
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate">
@@ -56,22 +56,19 @@ export default function WhyChooseUs() {
           {/* Comparison card */}
           <Reveal delay={0.15} y={34}>
             <div className="relative">
-              <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-primary/10 via-primary-light/10 to-transparent blur-2xl" aria-hidden="true" />
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-mist bg-white shadow-card-hover">
+              <div className="relative overflow-hidden border border-mist bg-white shadow-card-hover">
                 {/* Header */}
                 <div className="relative overflow-hidden border-b border-primary/20 bg-blue-deep px-6 py-7 sm:px-8">
-                  <div className="absolute inset-0 bg-grid opacity-[0.12]" aria-hidden="true" />
-                  <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-azure/25 blur-2xl" aria-hidden="true" />
                   <div className="relative">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-azure">The Comet difference</span>
-                    <h3 className="mt-2 font-heading text-2xl font-extrabold text-white">What sets us apart</h3>
+                    <span className="text-xs font-bold text-azure">The Comet difference</span>
+                    <h3 className="mt-2 font-heading text-2xl font-semibold text-white">What sets us apart</h3>
                     <p className="mt-1.5 text-sm text-white/70">A clear comparison, based on how we work every day.</p>
                   </div>
                 </div>
 
                 {/* Table */}
                 <div className="px-4 py-3 sm:px-6 sm:py-4">
-                  <div className="grid grid-cols-[1fr_1.15fr_1fr] gap-2 border-b border-mist px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate sm:text-[11px]">
+                  <div className="grid grid-cols-[1fr_1.15fr_1fr] gap-2 border-b border-mist px-3 py-2.5 text-xs font-bold text-slate sm:text-[11px]">
                     <span>Area</span>
                     <span className="text-primary">Comet Healthcare</span>
                     <span>Typical approach</span>
@@ -91,7 +88,7 @@ export default function WhyChooseUs() {
                   ))}
                 </div>
 
-                <div className="border-t border-mist bg-cream/60 px-7 py-4 text-[11px] leading-relaxed text-slate">
+                <div className="border-t border-mist bg-cream/60 px-7 py-4 text-xs leading-relaxed text-slate">
                   Based on our 20+ years supporting regulated manufacturers across East Africa.
                 </div>
               </div>

@@ -10,7 +10,7 @@ import { DEFAULT_MEDIA, photoSrc } from '../../lib/media.js'
 export function getImages(media = DEFAULT_MEDIA) {
   return {
     hero: photoSrc(media, 'culture.hero'),
-    peopleVision: photoSrc(media, 'culture.hero'),
+    peopleVision: photoSrc(media, 'culture.teamwork'),
     culture: photoSrc(media, 'culture.facility'),
     teamwork: photoSrc(media, 'culture.teamwork'),
     focus: photoSrc(media, 'culture.work'),
@@ -52,7 +52,7 @@ export const PEOPLE_VISION = {
     'We celebrate discipline and we celebrate initiative. We want colleagues who ask better questions, challenge respectfully and improve the way we work, because continuous improvement is how a twenty-year-old company stays relevant.',
   ],
   image: IMAGES.peopleVision,
-  imageAlt: 'Comet Healthcare manufacturing team at work',
+  imageAlt: 'Comet Healthcare team briefing around a meeting table',
   stats: [
     { value: '20+', label: 'Years of shared practice' },
     { value: '100+', label: 'People across our teams' },

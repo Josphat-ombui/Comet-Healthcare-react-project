@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
 import { api } from '../lib/api.js'
-import { useMedia } from '../context/ContentContext.jsx'
+import { useContent, useMedia } from '../context/ContentContext.jsx'
 import { canonicalizeProvider } from '../lib/experts.js'
+import { CONSULTATION } from '../lib/pageExtras.js'
+import PhotoPanel from '../components/PhotoPanel.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
@@ -24,6 +26,7 @@ export default function ExpertProfile() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const media = useMedia()
+  const { site } = useContent()
   const person = useMemo(() => canonicalizeProvider(provider, media), [provider, media])
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export default function ExpertProfile() {
         <Button to={`/book/${person.slug}`} size="lg">
           <CalendarDays size={17} aria-hidden="true" /> Book a consultation
         </Button>
-        <Button to="/experts" variant="outlineLight" size="lg">
+        <Button to="/experts" variant="outline" size="lg">
           <ChevronLeft size={16} aria-hidden="true" /> All experts
         </Button>
       </PageHero>
@@ -84,21 +87,21 @@ export default function ExpertProfile() {
                 <div className="rounded-2xl overflow-hidden mb-5">
                   <img src={person.image} alt={`Portrait of ${person.name}`} className="w-full h-72 object-cover" loading="lazy" />
                 </div>
-                <dl className="space-y-3.5 text-sm">
+                <div className="space-y-3.5 text-sm">
                   <div className="flex items-start gap-3">
                     <MapPin size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs text-slate uppercase tracking-wide">Location</dt>
-                      <dd className="font-semibold text-ink">{person.location}</dd>
+                      <div className="text-xs text-slate">Location</div>
+                      <div className="font-semibold text-ink">{person.location}</div>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Star size={17} className="text-secondary mt-0.5 shrink-0" aria-hidden="true" />
+                    <Star size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs text-slate uppercase tracking-wide">Rating</dt>
-                      <dd className="font-semibold text-ink">
+                      <div className="text-xs text-slate">Rating</div>
+                      <div className="font-semibold text-ink">
                         {Number(person.rating).toFixed(1)} · {person.reviewsCount} consultations
-                      </dd>
+                      </div>
                     </div>
                   </div>
                   {person.phone && (
@@ -116,11 +119,11 @@ export default function ExpertProfile() {
                   <div className="flex items-start gap-3">
                     <Clock size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs text-slate uppercase tracking-wide">Availability</dt>
-                      <dd className="font-semibold text-ink leading-relaxed">{scheduleLabel(schedules)}</dd>
+                      <div className="text-xs text-slate">Availability</div>
+                      <div className="font-semibold text-ink leading-relaxed">{scheduleLabel(schedules)}</div>
                     </div>
                   </div>
-                </dl>
+                </div>
                 <Button to={`/book/${person.slug}`} block size="md" className="mt-6">
                   Book a consultation
                 </Button>
@@ -163,6 +166,12 @@ export default function ExpertProfile() {
           </div>
         </div>
       </section>
+
+      <PhotoPanel
+        id="expect"
+        muted
+        content={{ ...CONSULTATION, ...site?.book?.expect, link: { label: 'Book a consultation', to: `/book/${person.slug}` } }}
+      />
     </>
   )
 }

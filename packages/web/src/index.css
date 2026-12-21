@@ -4,8 +4,8 @@
 
 /* ==========================================================================
    Comet Healthcare — design tokens ("Comet Blue")
-   A premium blue & white system: deep royal primary, electric secondary,
-   luminous cyan accent, on cool soft-white neutrals.
+   Flat, square blocks in navy, blue and pale blue on white. Large plant
+   photography is overlapped by solid panels. Change the palette here.
    Headings: Manrope (modern geometric). Body: Inter (high legibility).
    ========================================================================== */
 
@@ -59,13 +59,21 @@
   --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgba(11, 27, 51, 0.04), 0 10px 30px -14px rgba(0, 82, 204, 0.16);
-  --shadow-card-hover: 0 2px 6px rgba(11, 27, 51, 0.05), 0 26px 54px -18px rgba(0, 82, 204, 0.28);
-  --shadow-soft: 0 1px 2px rgba(11, 27, 51, 0.04);
-  --shadow-pop: 0 28px 70px -22px rgba(0, 43, 102, 0.42);
-  --shadow-glow: 0 22px 60px -20px rgba(0, 123, 255, 0.6);
-  --shadow-deep: 0 40px 90px -32px rgba(2, 27, 68, 0.55);
+  /* Shape: flat, square blocks */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
+  /* Elevation: just enough to lift a panel off a photo */
+  --shadow-card: 0 1px 3px rgba(4, 28, 68, 0.1), 0 6px 20px -12px rgba(4, 28, 68, 0.2);
+  --shadow-card-hover: 0 2px 6px rgba(4, 28, 68, 0.12), 0 14px 30px -14px rgba(4, 28, 68, 0.3);
+  --shadow-soft: 0 1px 2px rgba(4, 28, 68, 0.06);
+  --shadow-pop: 0 14px 36px -12px rgba(4, 28, 68, 0.35);
+  --shadow-glow: 0 0 0 0 transparent;
+  --shadow-deep: 0 14px 36px -16px rgba(4, 28, 68, 0.35);
 }
 
 @layer base {
@@ -95,9 +103,8 @@
 
   /* Keyboard accessibility: visible focus everywhere, only when using a keyboard. */
   :focus-visible {
-    outline: 3px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
+    outline: 3px solid var(--color-primary-strong);
     outline-offset: 2px;
-    border-radius: 6px;
   }
 
   img {
@@ -117,34 +124,31 @@
 @layer components {
   /* ---------- Buttons ---------- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold
-      transition-all duration-200 select-none whitespace-nowrap cursor-pointer
+    @apply inline-flex min-h-11 items-center justify-center gap-2 text-center text-sm font-semibold
+      transition-colors duration-200 select-none cursor-pointer
       disabled:cursor-not-allowed disabled:opacity-55 disabled:pointer-events-none;
   }
   .btn-primary {
-    @apply text-white bg-gradient-to-r from-primary via-primary-strong to-primary hover:-translate-y-0.5 hover:from-primary-dark hover:to-primary-strong active:translate-y-0 active:scale-[0.98]
-      shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_16px_34px_-12px_rgba(0,123,255,0.75)];
+    @apply bg-primary text-white hover:bg-primary-deeper;
   }
   .btn-secondary {
-    @apply bg-white text-primary hover:bg-primary-50 active:scale-[0.98] border border-primary/15
-      shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_10px_22px_-12px_rgba(0,82,204,0.35)];
+    @apply border border-primary/20 bg-white text-primary hover:bg-primary-50;
   }
   .btn-outline {
-    @apply border-2 border-mist text-ink hover:border-primary hover:text-primary
-      hover:bg-primary-50 active:scale-[0.98] bg-white;
+    @apply border border-primary bg-white text-primary hover:bg-primary hover:text-white;
   }
   .btn-outline-light {
-    @apply border-2 border-white/35 text-white hover:border-white hover:bg-white/10 active:scale-[0.98];
+    @apply border border-white/60 text-white hover:border-white hover:bg-white/10;
   }
   .btn-ghost {
     @apply text-primary hover:bg-primary-50 active:bg-primary-100;
   }
   .btn-danger {
-    @apply bg-danger text-white hover:brightness-110 active:scale-[0.98];
+    @apply bg-danger text-white hover:brightness-110;
   }
   .btn-sm { @apply px-4 py-2 text-[13px]; }
-  .btn-md { @apply px-6 py-3; }
-  .btn-lg { @apply px-8 py-4; }
+  .btn-md { @apply px-6 py-2.5; }
+  .btn-lg { @apply px-7 py-3.5; }
   .btn-block { @apply w-full; }
 
   /* ---------- Forms ---------- */
@@ -158,8 +162,8 @@
     @apply text-xs font-medium text-danger mt-1.5 flex items-center gap-1;
   }
   .input, .select, .textarea {
-    @apply w-full bg-white border border-mist rounded-xl px-4 py-3 text-sm text-ink
-      placeholder:text-slate/70 transition-all duration-200;
+    @apply w-full bg-white border border-mist rounded-xl px-4 py-3 text-base text-ink
+      placeholder:text-slate transition-all duration-200;
   }
   .input:focus, .select:focus, .textarea:focus {
     @apply outline-none border-primary ring-4 ring-primary/15;
@@ -174,11 +178,11 @@
 
   /* ---------- Surfaces ---------- */
   .card {
-    @apply bg-white rounded-2xl border border-mist shadow-card transition-all duration-300;
+    @apply bg-white rounded-2xl border border-mist shadow-card transition-shadow duration-300;
   }
-  .card-hover { @apply hover:-translate-y-1 hover:shadow-card-hover; }
+  .card-hover { @apply hover:shadow-card-hover; }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold;
   }
 
   /* ---------- Tables ---------- */
@@ -186,7 +190,7 @@
     @apply w-full text-sm border-collapse;
   }
   .tbl thead th {
-    @apply text-left text-[11px] uppercase tracking-wider text-slate font-semibold
+    @apply text-left text-[11px] text-slate font-semibold
       px-4 py-3 bg-cream border-b border-mist whitespace-nowrap;
   }
   .tbl tbody td {
@@ -202,7 +206,7 @@
     @apply border-mist bg-white text-ink hover:border-primary hover:bg-primary-50 hover:text-primary cursor-pointer;
   }
   .slot-sel {
-    @apply border-primary bg-primary text-white shadow-[0_10px_20px_-8px_rgba(20,71,135,0.5)] cursor-pointer;
+    @apply border-primary bg-primary text-white cursor-pointer;
   }
   .slot-dis {
     @apply border-mist/60 bg-cream/70 text-slate/50 cursor-not-allowed line-through;
@@ -210,86 +214,31 @@
 
   /* ---------- Misc ---------- */
   .link-underline {
-    @apply text-primary font-semibold hover:text-primary-light inline-flex items-center gap-1 transition-colors;
+    @apply text-primary font-semibold hover:text-primary-deeper hover:underline underline-offset-4 inline-flex items-center gap-1.5 transition-colors;
   }
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em]
-      text-primary;
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-primary;
   }
-  /* ---------- Premium surfaces ---------- */
-  .glass {
-    @apply bg-white/10 backdrop-blur-xl border border-white/20;
+  /* ---------- Surfaces ---------- */
+  .text-gradient, .text-gradient-blue { color: var(--color-primary); }
+  .text-gradient-light { color: var(--color-azure); }
+  .eyebrow-line { @apply inline-flex items-center text-sm font-semibold text-primary; }
+  .bg-blue-field { background-color: var(--color-ice); }
+  .bg-blue-deep { background-color: var(--color-primary-deeper); }
+  .glass, .glass-deep { @apply border border-white/25 bg-white/10; }
+  .glass-light { @apply border border-mist bg-white; }
+
+  /* Photo cards: a swipeable row on phones, a grid from 640px up. */
+  .photo-row {
+    @apply -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3
+      sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3;
+    scroll-padding-inline: 1rem;
   }
-  .glass-light {
-    @apply bg-white/70 backdrop-blur-xl border border-white/70;
-  }
-  .text-gradient {
-    background-image: linear-gradient(100deg, #003B99 0%, #0052CC 50%, #007BFF 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .text-gradient-light {
-    background-image: linear-gradient(100deg, #FFFFFF 0%, #DCEBFF 45%, #8FE1FF 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .text-gradient-blue {
-    background-image: linear-gradient(100deg, #003B99 0%, #0052CC 42%, #00AEEF 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .eyebrow-line {
-    @apply inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary;
-  }
-  .eyebrow-line::before {
-    content: "";
-    width: 26px;
-    height: 2px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
-  }
-  .bg-blue-field {
-    background-image:
-      radial-gradient(circle at 8% 12%, rgba(63, 169, 245, 0.18), transparent 36%),
-      radial-gradient(circle at 92% 6%, rgba(0, 174, 239, 0.16), transparent 34%),
-      linear-gradient(160deg, #F8FBFF 0%, #EAF2FF 48%, #F8FBFF 100%);
-  }
-  .bg-blue-deep {
-    background-image:
-      radial-gradient(circle at 12% 10%, rgba(0, 123, 255, 0.45), transparent 42%),
-      radial-gradient(circle at 88% 85%, rgba(0, 174, 239, 0.3), transparent 38%),
-      linear-gradient(125deg, #041C44 0%, #002B66 48%, #003B99 100%);
-  }
-  /* Soft, local readability scrim for hero copy — the global photo veil stays ~50%. */
-  .hero-copy-scrim {
-    background-image: radial-gradient(
-      ellipse at 26% 45%,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.3) 38%,
-      rgba(255, 255, 255, 0) 72%
-    );
-  }
-  .glass-deep {
-    @apply border border-white/20 bg-white/10 backdrop-blur-xl;
-  }
-  .ring-blue {
-    box-shadow: 0 0 0 1px rgba(0, 82, 204, 0.12), 0 0 0 8px rgba(0, 174, 239, 0.05);
-  }
-  .bg-mesh {
-    background-image:
-      radial-gradient(circle at 15% 15%, rgba(0, 123, 255, 0.14), transparent 42%),
-      radial-gradient(circle at 85% 0%, rgba(0, 174, 239, 0.12), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(0, 82, 204, 0.1), transparent 45%);
-  }
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgba(148, 180, 225, 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 180, 225, 0.16) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
+  .photo-row > * { @apply w-[82%] shrink-0 snap-start sm:w-auto; }
+  .photo-row-3 { @apply md:grid-cols-3; }
+  .photo-row-4 { @apply lg:grid-cols-4; }
+  .photo-row-5 { @apply sm:gap-4 lg:grid-cols-5; }
+  .photo-row-5 > * { @apply w-[62%] sm:w-auto; }
 
   .bg-stone {
     background-color: var(--color-stone);
@@ -319,7 +268,7 @@
   50% { transform: translateY(-10px); }
 }
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes shimmer {
@@ -335,32 +284,11 @@
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes kenburns {
-  0% { transform: scale(1.04) translate3d(0, 0, 0); }
-  100% { transform: scale(1.16) translate3d(-1.5%, -1%, 0); }
-}
-@keyframes orbitPulse {
-  0%, 100% { transform: scale(1); opacity: 0.35; }
-  50% { transform: scale(1.08); opacity: 0.7; }
-}
-@keyframes driftSlow {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(24px, -18px, 0); }
-}
-@keyframes glowSweep {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(220%); }
-}
-
 .animate-float { animation: float 3s ease-in-out infinite; }
-.animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+.animate-fade-in-up { animation: fadeInUp 0.25s ease-out forwards; }
 .animate-shimmer { animation: shimmer 2s infinite; }
 .animate-shake { animation: shake 0.35s ease-in-out; }
 .animate-toast-in { animation: toastIn 0.25s ease-out forwards; }
-.animate-kenburns { animation: kenburns 18s ease-out forwards; }
-.animate-orbit { animation: orbitPulse 8s ease-in-out infinite; }
-.animate-drift { animation: driftSlow 14s ease-in-out infinite; }
-.animate-glow-sweep { animation: glowSweep 4.5s ease-in-out infinite; }
 
 @layer utilities {
   .scrollbar-none {

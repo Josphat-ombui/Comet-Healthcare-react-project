@@ -1,32 +1,10 @@
 // Homepage editorial content. CMS values flow in from Home.jsx where available;
 // photos resolve through the shared registry so one edit applies everywhere.
 
-import { gallery, photoSrc } from '../../lib/media.js'
+import { gallerySlide, photoSrc } from '../../lib/media.js'
+import { HERO_SLIDES } from '../../lib/pageExtras.js'
 
-// Ten authentic facility photographs, each with responsive WebP variants so a
-// phone downloads ~10–50 KB instead of the full 1920px original.
-const heroSlide = (id, alt, position = 'center') => ({
-  id,
-  src: gallery(`${id}.jpg`),
-  srcSet: `/images/hero-slider/${id}-640.webp 640w, /images/hero-slider/${id}-1080.webp 1080w, /images/hero-slider/${id}-1600.webp 1600w`,
-  sizes: '100vw',
-  preview: `/images/hero-slider/${id}-1080.webp`,
-  alt,
-  position,
-})
-
-export const HERO_IMAGES = [
-  heroSlide('DSC_0481', 'Pharmaceutical production line at Comet Healthcare', 'center 55%'),
-  heroSlide('DSC_2989', 'Quality control laboratory at Comet Healthcare', 'center 45%'),
-  heroSlide('DSC_3017', 'Comet Healthcare manufacturing facility', 'center 40%'),
-  heroSlide('DSC_3275', 'Analytical instruments in the quality control lab', 'center 50%'),
-  heroSlide('DSC_3122', 'Pharmaceutical packaging area', 'center 55%'),
-  heroSlide('DSC_3234', 'Laboratory research and testing', 'center 45%'),
-  heroSlide('DSC_3348', 'Manufacturing operations at Comet Healthcare', 'center 50%'),
-  heroSlide('DSC_3434', 'Tablet production and finishing', 'center 55%'),
-  heroSlide('DSC_3513', 'GMP-compliant production environment', 'center 45%'),
-  heroSlide('DSC_2897', 'Pharmaceutical facility exterior', 'center 50%'),
-]
+export const HERO_IMAGES = HERO_SLIDES.map((slide) => gallerySlide(slide))
 
 export const ACCREDITATIONS = [
   { icon: 'shieldcheck', title: 'PPB Certified', detail: 'Fully licensed by the Pharmacy & Poisons Board' },
@@ -43,7 +21,7 @@ export const IMPACT_STATS = [
 
 export const getInnovations = (media) => [
   {
-    image: photoSrc(media, 'facility.hero'),
+    image: photoSrc(media, 'facility.operations'),
     category: 'Manufacturing',
     title: 'A facility built for precision',
     desc: 'Modern production lines, controlled environments and disciplined processes under one roof.',
@@ -85,7 +63,7 @@ export const getInsights = (media) => [
     to: '/services',
   },
   {
-    image: photoSrc(media, 'site.community'),
+    image: photoSrc(media, 'culture.teamwork'),
     category: 'Partnerships',
     title: 'Choosing the right CDMO partner for your portfolio',
     desc: 'Five questions to ask before you commit your formulation, timeline and reputation.',

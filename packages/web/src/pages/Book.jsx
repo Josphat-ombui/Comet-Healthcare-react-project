@@ -311,15 +311,15 @@ export default function Book() {
               disabled
                 ? 'cursor-not-allowed border-mist/60 bg-cream/70 text-slate/40'
                 : selected
-                  ? 'border-primary bg-primary text-white shadow-[0_10px_20px_-8px_rgba(20,71,135,0.5)]'
+                  ? 'border-primary bg-primary text-white '
                   : 'cursor-pointer border-mist bg-white text-ink hover:border-primary hover:bg-primary-50'
             }`}
           >
-            <span className="text-[10px] uppercase tracking-wide">{label.weekday}</span>
+            <span className="text-xs">{label.weekday}</span>
             <span className="font-heading text-lg font-bold leading-tight">{label.day}</span>
-            <span className="text-[10px]">{label.month}</span>
+            <span className="text-xs">{label.month}</span>
             {avail !== undefined && (
-              <span className={`text-[10px] font-semibold ${disabled ? 'text-slate/40' : selected ? 'text-white/80' : 'text-primary'}`}>
+              <span className={`text-xs font-semibold ${disabled ? 'text-slate/40' : selected ? 'text-white/80' : 'text-primary'}`}>
                 {avail} {avail === 1 ? 'slot' : 'slots'}
               </span>
             )}
@@ -352,7 +352,7 @@ export default function Book() {
                 <Icon name={item.icon} size={19} aria-hidden="true" />
               </span>
               <span>
-                <span className="block font-heading text-lg font-extrabold text-ink">{item.value}</span>
+                <span className="block font-heading text-lg font-semibold text-ink">{item.value}</span>
                 <span className="block text-xs leading-snug text-slate">{item.label}</span>
               </span>
             </Reveal>
@@ -365,7 +365,7 @@ export default function Book() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">Consultation topics</span>
-            <h2 id="book-topics-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-topics-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Start with the outcome you need
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
@@ -389,14 +389,14 @@ export default function Book() {
                         {image.webp && <source type="image/webp" srcSet={image.webp} />}
                         <img src={image.src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       </picture>
-                      <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-primary shadow-sm backdrop-blur">
+                      <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary">
                         <Icon name={topic.icon} size={19} aria-hidden="true" />
                       </span>
                     </div>
                     <div className="p-5">
                       <h3 className="font-heading text-base font-bold text-ink">{topic.title}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-slate">{topic.desc}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary group-hover:gap-2.5 transition-all">
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
                         Book this topic <ArrowRight size={13} aria-hidden="true" />
                       </span>
                     </div>
@@ -413,7 +413,7 @@ export default function Book() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8 max-w-2xl">
             <span className="eyebrow">Live scheduling</span>
-            <h2 id="book-wizard-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-wizard-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Book your consultation
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
@@ -429,10 +429,10 @@ export default function Book() {
             ].map((item, i) => (
               <span key={item.n} className="flex items-center gap-2">
                 {i > 0 && <ChevronRight size={14} className="text-mist" aria-hidden="true" />}
-                <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ${
+                <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 ${
                   step >= item.n ? 'bg-primary text-white' : 'border border-mist bg-white text-slate'
                 }`}>
-                  <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${step >= item.n ? 'bg-white/20' : 'bg-cream text-slate'}`}>
+                  <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${step >= item.n ? 'bg-white/20' : 'bg-cream text-slate'}`}>
                     {item.n}
                   </span>
                   {item.label}
@@ -638,7 +638,7 @@ export default function Book() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">How it works</span>
-            <h2 id="book-process-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-process-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               A clear path from question to next step
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
@@ -650,7 +650,7 @@ export default function Book() {
             {content.process.map((item, i) => (
               <StaggerItem key={`${item.step}-${i}`}>
                 <div className="card h-full p-6">
-                  <span className="font-heading text-4xl font-extrabold text-primary/20">{item.step}</span>
+                  <span className="font-heading text-4xl font-semibold text-primary">{item.step}</span>
                   <h3 className="mt-3 font-heading text-lg font-bold text-ink">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{item.desc}</p>
                 </div>
@@ -664,7 +664,7 @@ export default function Book() {
       <section className="bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white/70 p-2 shadow-card">
+            <div className="relative overflow-hidden rounded-3xl bg-white/70 shadow-card">
               <picture className="contents">
                 {trustImage.webp && <source type="image/webp" srcSet={trustImage.webp} />}
                 <img src={trustImage.src} alt="Comet Healthcare quality and manufacturing team at work" className="h-80 w-full rounded-2xl object-cover" loading="lazy" />
@@ -673,7 +673,7 @@ export default function Book() {
           </Reveal>
           <Reveal delay={0.1}>
             <span className="eyebrow">{content.trust.eyebrow}</span>
-            <h2 id="book-trust-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-trust-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               {content.trust.title}
             </h2>
             <p className="mt-4 leading-relaxed text-slate">{content.trust.lead}</p>
@@ -699,7 +699,7 @@ export default function Book() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <span className="eyebrow">What to expect</span>
-            <h2 id="book-expect-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-expect-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               A useful conversation, not a sales call
             </h2>
             <ul className="mt-8 space-y-4">
@@ -717,7 +717,7 @@ export default function Book() {
 
           <Reveal delay={0.1}>
             <span className="eyebrow">FAQ</span>
-            <h2 id="book-faq-title" className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+            <h2 id="book-faq-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Frequently asked questions
             </h2>
             <div className="mt-8 space-y-3">
@@ -732,10 +732,10 @@ export default function Book() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-br from-primary-deeper via-primary-dark to-primary py-14 text-white" aria-labelledby="book-cta-title">
+      <section className="bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
-            <h2 id="book-cta-title" className="font-heading text-2xl font-extrabold sm:text-3xl">Still not sure who to book?</h2>
+            <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">Still not sure who to book?</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/80">
               Tell us the challenge in a short message and we will point you to the right specialist — or explore the full team and their disciplines first.
             </p>

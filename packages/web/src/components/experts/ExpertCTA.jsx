@@ -10,25 +10,21 @@ export default function ExpertCTA() {
   const IMAGES = getImages(media)
   const WEBP = getWebp(media)
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-primary-deeper via-primary-dark to-primary py-20 lg:py-24" aria-labelledby="expert-cta-title">
+    <section className="relative isolate overflow-hidden bg-primary-deeper py-20 lg:py-24" aria-labelledby="expert-cta-title">
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <ExpertImage src={IMAGES.cta} webp={WEBP.cta} alt="" className="h-full w-full object-cover opacity-20 brightness-125" />
       </div>
-      <div className="absolute inset-0 -z-10 bg-mesh opacity-40" aria-hidden="true" />
-      <div className="absolute inset-0 -z-10 bg-grid opacity-10" aria-hidden="true" />
-      <div className="pointer-events-none absolute -left-24 top-1/2 h-[30rem] w-[30rem] -translate-y-1/2 rounded-full bg-primary-light/20 blur-[120px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-20 -top-20 h-[28rem] w-[28rem] rounded-full bg-white/10 blur-[110px]" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <Reveal>
-          <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white shadow-card">
+          <span className="glass inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white shadow-card">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
             {EXPERT_CTA.eyebrow}
           </span>
         </Reveal>
 
         <Reveal delay={0.08}>
-          <h2 id="expert-cta-title" className="mt-7 font-heading text-3xl font-extrabold leading-[1.12] tracking-[-0.035em] text-white sm:text-5xl text-balance">
+          <h2 id="expert-cta-title" className="mt-7 font-heading text-3xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl text-balance">
             {EXPERT_CTA.title}
           </h2>
         </Reveal>
@@ -41,7 +37,7 @@ export default function ExpertCTA() {
           <div className="mt-9 flex flex-col justify-center gap-3.5 sm:flex-row">
             <Link
               to="/contact"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold text-primary shadow-[0_18px_44px_-16px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-50"
+              className="group inline-flex items-center justify-center gap-2 bg-white px-8 py-4 text-sm font-bold text-primary transition-all duration-300 hover:bg-primary-50"
             >
               Contact Us
               <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

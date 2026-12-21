@@ -32,7 +32,7 @@ export default function FocusTabs({ content, items = [] }) {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>
-          <h2 id="mission-focus-title" className="mt-4 font-heading text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
+          <h2 id="mission-focus-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
             {content.title}
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate">{content.lead}</p>
@@ -56,15 +56,15 @@ export default function FocusTabs({ content, items = [] }) {
                 className={`group flex h-full items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-300 ${
                   selected
                     ? 'border-primary bg-white shadow-card ring-1 ring-primary/20'
-                    : 'border-mist/80 bg-cream/70 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-white hover:shadow-card'
+                    : 'border-mist/80 bg-cream/70 hover:border-primary/30 hover:bg-white hover:shadow-card'
                 }`}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${selected ? 'bg-gradient-to-br from-primary to-primary-strong text-white shadow-glow' : 'bg-primary-50 text-primary'}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${selected ? 'bg-primary text-white ' : 'bg-primary-50 text-primary'}`}>
                   <Icon name={item.icon} size={19} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-sm font-extrabold leading-snug text-ink">{item.tabLabel}</span>
-                  <span className="mt-1.5 block text-[12px] leading-relaxed text-slate">0{i + 1} / 04</span>
+                  <span className="block font-heading text-sm font-semibold leading-snug text-ink">{item.tabLabel}</span>
+                  <span className="mt-1.5 block text-xs leading-relaxed text-slate">0{i + 1} / 04</span>
                 </span>
               </button>
             )
@@ -92,7 +92,7 @@ export default function FocusTabs({ content, items = [] }) {
               role="tabpanel"
               aria-labelledby={`mission-focus-tab-${item.id}`}
               tabIndex={0}
-              className="animate-fade-in-up mt-6 grid overflow-hidden rounded-[1.75rem] border border-primary/10 bg-cream shadow-card lg:grid-cols-[0.85fr_1.15fr]"
+              className="animate-fade-in-up mt-6 grid overflow-hidden border border-primary/10 bg-cream shadow-card lg:grid-cols-[0.85fr_1.15fr]"
             >
               <div className="relative min-h-64 lg:min-h-[26rem]">
                 <SmartImage
@@ -102,21 +102,21 @@ export default function FocusTabs({ content, items = [] }) {
                   imgClassName="h-full w-full object-cover brightness-[1.05]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/65 via-transparent to-transparent" aria-hidden="true" />
-                <span className="absolute bottom-5 left-5 rounded-full border border-white/60 bg-white/90 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-primary shadow-card backdrop-blur-md">
+                <span className="absolute bottom-5 left-5 border border-white/60 bg-white px-4 py-2 text-xs font-bold text-primary shadow-card">
                   In practice
                 </span>
               </div>
 
               <div className="flex flex-col justify-center p-7 sm:p-10">
                 <span className="eyebrow">0{i + 1} / 04</span>
-                <h3 className="mt-3 font-heading text-2xl font-extrabold leading-tight text-ink sm:text-3xl text-balance">{item.title}</h3>
+                <h3 className="mt-3 font-heading text-2xl font-semibold leading-tight text-ink sm:text-3xl text-balance">{item.title}</h3>
                 <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[15px]">{item.body}</p>
 
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {(item.bullets || []).filter(Boolean).map((bullet, bulletIndex) => (
                     <li key={bulletIndex} className="flex items-start gap-2.5 rounded-xl border border-primary/10 bg-white/70 p-3">
                       <Check size={15} className="mt-0.5 shrink-0 text-primary-strong" aria-hidden="true" />
-                      <span className="text-[13px] leading-relaxed text-ink/80">{bullet}</span>
+                      <span className="text-sm leading-relaxed text-ink/80">{bullet}</span>
                     </li>
                   ))}
                 </ul>

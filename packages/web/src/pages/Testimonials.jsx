@@ -2,11 +2,15 @@ import { Star, Quote } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import PageHero from '../components/PageHero.jsx'
+import PhotoPanel from '../components/PhotoPanel.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
 import { SkeletonBlock } from '../components/ui/SmartImage.jsx'
 import Button from '../components/ui/Button.jsx'
 import CTASection from '../components/CTASection.jsx'
 import { useContent } from '../context/ContentContext.jsx'
+import { gallery } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { CONSULTATION } from '../lib/pageExtras.js'
 
 export default function Testimonials() {
   const { site } = useContent()
@@ -31,12 +35,17 @@ export default function Testimonials() {
     }
   }, [])
 
+  usePageMeta({ title: 'Client Stories', description: intro.lead })
+
   return (
     <>
       <PageHero
         eyebrow={intro.eyebrow}
         title={intro.title}
         lead={intro.lead}
+        image={gallery('DSC_3365.jpg')}
+        imageAlt="Meeting in the Comet Healthcare boardroom"
+        imagePosition="center 40%"
       >
         <Button to="/book" size="lg">
           Start a conversation
@@ -56,7 +65,7 @@ export default function Testimonials() {
               : items.map((t, i) => (
                   <SectionReveal key={t.id} delay={(i % 3) * 80}>
                     <figure className="card card-hover p-7 h-full flex flex-col">
-                      <Quote size={24} className="text-secondary mb-3" aria-hidden="true" />
+                      <Quote size={24} className="text-primary mb-3" aria-hidden="true" />
                       <blockquote className="text-sm text-ink/85 leading-relaxed flex-1">"{t.quote}"</blockquote>
                       <figcaption className="mt-5 pt-4 border-t border-mist/70 flex items-center justify-between">
                         <div>
@@ -65,7 +74,7 @@ export default function Testimonials() {
                         </div>
                         <div className="flex gap-0.5" aria-label={`${t.rating} out of 5 stars`}>
                           {Array.from({ length: t.rating }).map((_, s) => (
-                            <Star key={s} size={14} className="text-secondary fill-secondary" aria-hidden="true" />
+                            <Star key={s} size={14} className="text-primary fill-secondary" aria-hidden="true" />
                           ))}
                         </div>
                       </figcaption>
@@ -78,6 +87,7 @@ export default function Testimonials() {
           )}
         </div>
       </section>
+      <PhotoPanel id="expect" content={{ ...CONSULTATION, ...site?.book?.expect }} />
       <CTASection />
     </>
   )

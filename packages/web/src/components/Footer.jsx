@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Phone, Mail, MapPin, ArrowUpRight, ArrowRight } from 'lucide-react'
+import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
 import { footerCompanyLinks, footerExploreLinks, ROUTES } from '../lib/navigation.js'
@@ -16,12 +16,8 @@ export default function Footer() {
   const { site } = useContent()
   const global = { ...DEFAULT_GLOBAL, ...(site?.global || {}) }
   return (
-    <footer className="relative isolate overflow-hidden bg-gradient-to-br from-white via-primary-50 to-primary-100 text-ink">
+    <footer className="relative isolate overflow-hidden bg-ice text-ink">
       {/* Light ambient field */}
-      <div className="absolute -left-40 top-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-primary-light/20 blur-[120px]" aria-hidden="true" />
-      <div className="absolute -bottom-52 right-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-primary-strong/15 blur-[130px]" aria-hidden="true" />
-      <div className="absolute inset-0 -z-10 bg-grid opacity-25" aria-hidden="true" />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent" aria-hidden="true" />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
@@ -41,7 +37,7 @@ export default function Footer() {
                   aria-label={`Follow Comet Healthcare on ${label}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/10 bg-white/80 text-primary shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary transition-all duration-200 hover:bg-primary hover:text-white"
                 >
                   {node}
                 </a>
@@ -51,15 +47,12 @@ export default function Footer() {
 
           {/* Links */}
           <div className="lg:col-span-2">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Company</h2>
-            <ul className="mt-5 space-y-3">
+            <h2 className="text-xs font-bold text-primary">Company</h2>
+            <ul className="mt-3">
               {footerCompanyLinks.map((link) => (
                 <li key={link.path}>
-                  <Link to={link.path} className="group text-sm font-medium text-slate transition-colors hover:text-primary">
-                    <span className="flex items-center gap-2">
-                      <ArrowRight size={11} className="text-primary-strong opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-                      {link.name}
-                    </span>
+                  <Link to={link.path} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline lg:min-h-9">
+                    {link.name}
                   </Link>
                 </li>
               ))}
@@ -67,15 +60,12 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Explore</h2>
-            <ul className="mt-5 space-y-3">
+            <h2 className="text-xs font-bold text-primary">Explore</h2>
+            <ul className="mt-3">
               {footerExploreLinks.map((link) => (
                 <li key={link.path}>
-                  <Link to={link.path} className="group text-sm font-medium text-slate transition-colors hover:text-primary">
-                    <span className="flex items-center gap-2">
-                      <ArrowRight size={11} className="text-primary-strong opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-                      {link.name}
-                    </span>
+                  <Link to={link.path} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline lg:min-h-9">
+                    {link.name}
                   </Link>
                 </li>
               ))}
@@ -84,7 +74,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Get in touch</h2>
+            <h2 className="text-xs font-bold text-primary">Get in touch</h2>
             <ul className="mt-5 space-y-4 text-sm text-slate">
               <li className="flex items-start gap-3">
                 <MapPin size={17} className="mt-0.5 shrink-0 text-primary-strong" aria-hidden="true" />
@@ -106,7 +96,7 @@ export default function Footer() {
 
             <Link
               to={ROUTES.contact}
-              className="group mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-soft transition-all duration-200 hover:bg-primary hover:text-white"
+              className="group mt-6 inline-flex items-center gap-2 border border-primary/20 bg-white px-5 py-2.5 text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
               Start a conversation
               <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

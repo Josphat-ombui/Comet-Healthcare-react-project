@@ -21,12 +21,12 @@ export default function Experts({ experts = [], content = {} }) {
   const lead = content.lead || 'Senior pharmacists, scientists and regulatory specialists — available for direct consultation.'
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-ice/60 to-white py-24 lg:py-28" aria-labelledby="experts-title">
+    <section className="relative overflow-hidden bg-white py-24 lg:py-28" aria-labelledby="experts-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
             <span className="eyebrow">{eyebrow}</span>
-            <h2 id="experts-title" className="mt-4 font-heading text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
+            <h2 id="experts-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
               {title} <span className="text-gradient">{highlight}</span>
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate">{lead}</p>
@@ -53,7 +53,7 @@ export default function Experts({ experts = [], content = {} }) {
             <StaggerItem key={expert.slug || expert.name}>
               <Link
                 to={expert.slug ? `/experts/${expert.slug}` : '/experts'}
-                className="group relative flex items-center gap-5 overflow-hidden rounded-[1.5rem] border border-mist/80 bg-cream/50 p-5 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
+                className="group relative flex items-center gap-5 overflow-hidden border border-mist/80 bg-cream/50 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
               >
                 <SmartImage
                   src={portrait}
@@ -62,9 +62,9 @@ export default function Experts({ experts = [], content = {} }) {
                   imgClassName="h-full w-full object-cover"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-base font-extrabold leading-snug text-ink group-hover:text-primary sm:text-lg">{expert.name}</span>
+                  <span className="block font-heading text-base font-semibold leading-snug text-ink group-hover:text-primary sm:text-lg">{expert.name}</span>
                   <span className="mt-1 block text-sm text-slate">{expert.title || expert.specialty}</span>
-                  <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <span className="mt-2.5 inline-flex items-center gap-1.5 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary">
                     <CalendarDays size={11} aria-hidden="true" /> Available to consult
                   </span>
                 </span>

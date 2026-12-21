@@ -1,11 +1,24 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import PageHero from '../components/PageHero.jsx'
+import PhotoGrid from '../components/PhotoGrid.jsx'
 import SectionReveal from '../components/SectionReveal'
+import Button from '../components/ui/Button.jsx'
+import Photo from '../components/ui/Photo.jsx'
 import CTASection from '../components/CTASection'
 import { Icon } from '../lib/icons.jsx'
 import { ROUTES } from '../lib/navigation.js'
 import { useContent, useMedia } from '../context/ContentContext.jsx'
 import { photoSrc } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
+import { PLANT_TOUR } from '../lib/pageExtras.js'
+
+const CERTIFICATIONS = [
+  { icon: 'shieldcheck', title: 'PPB Certified', desc: 'Fully licensed by the Pharmacy & Poisons Board.' },
+  { icon: 'award', title: 'GMP Compliant', desc: 'Audited manufacturing to recognised quality standards.' },
+  { icon: 'globe', title: 'East Africa operations', desc: 'Serving Kenya, Uganda, Tanzania, Rwanda and South Sudan.' },
+]
 
 const FALLBACK = {
   hero: {
@@ -62,24 +75,20 @@ export default function About() {
   const journey = { ...FALLBACK.journey, ...(about.journey || {}) }
   const values = { ...FALLBACK.values, ...(about.values || {}) }
 
+  const global = { ...DEFAULT_GLOBAL, ...(site?.global || {}) }
+
+  usePageMeta({ title: hero.title, description: hero.lead })
+
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-white via-primary-50 to-primary-100 py-24 lg:py-32">
-        <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
-        <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary-light/20 blur-3xl" aria-hidden="true" />
-        <div className="absolute -bottom-28 -left-20 h-96 w-96 rounded-full bg-primary-strong/10 blur-3xl" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="text-primary font-semibold text-sm uppercase tracking-wider">{hero.eyebrow}</span>
-          <h1 className="mt-4 mb-6 font-heading text-4xl font-extrabold tracking-[-0.03em] text-ink md:text-5xl lg:text-6xl">
-            {hero.title}
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-slate">
-            {hero.lead}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        lead={hero.lead}
+        image={photoSrc(media, 'facility.exterior')}
+        imageAlt="Main entrance of the Comet Healthcare plant in Machakos"
+        imagePosition="center 60%"
+      />
 
       {/* Story */}
       <section className="py-20 lg:py-28">
@@ -87,12 +96,12 @@ export default function About() {
           <SectionReveal>
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               <div className="space-y-6">
-                <span className="text-secondary font-semibold text-sm uppercase tracking-wider">{story.eyebrow}</span>
-                <h2 className="text-3xl md:text-4xl font-bold text-dark font-heading leading-tight">
+                <span className="text-primary font-semibold text-sm">{story.eyebrow}</span>
+                <h2 className="text-3xl md:text-4xl font-bold text-ink font-heading leading-tight">
                   {story.title}
                 </h2>
                 {(story.paragraphs || []).map((p, i) => (
-                  <p key={i} className="text-gray-600 leading-relaxed">{p}</p>
+                  <p key={i} className="text-slate leading-relaxed">{p}</p>
                 ))}
                 <Link
                   to={ROUTES.purpose}
@@ -107,13 +116,13 @@ export default function About() {
                   {(story.stats || []).map((stat) => (
                     <div key={stat.label} className="bg-cream p-6 rounded-2xl text-center">
                       <Icon name={stat.icon} size={28} className="text-primary mx-auto mb-3" />
-                      <div className="text-3xl font-bold text-dark font-heading">{stat.value}</div>
-                      <div className="text-sm text-gray-500 mt-1">{stat.label}</div>
+                      <div className="text-3xl font-bold text-ink font-heading">{stat.value}</div>
+                      <div className="text-sm text-slate mt-1">{stat.label}</div>
                     </div>
                   ))}
                 </div>
-                <div className="rounded-2xl overflow-hidden shadow-lg">
-                  <img src={story.image || photoSrc(media, 'site.pharma')} alt="Pharmaceutical manufacturing" className="w-full h-56 object-cover" loading="lazy" />
+                <div className="rounded-2xl overflow-hidden">
+                  <Photo src={story.image || photoSrc(media, 'site.pharma')} alt="Quality control team at work in the Comet Healthcare laboratory" sizes="(min-width: 1024px) 600px, 100vw" className="aspect-[3/2] w-full object-cover" />
                 </div>
               </div>
             </div>
@@ -126,30 +135,19 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
-              <span className="text-secondary font-semibold text-sm uppercase tracking-wider">{journey.eyebrow}</span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-dark mt-3 font-heading">{journey.title}</h2>
+              <span className="text-primary font-semibold text-sm">{journey.eyebrow}</span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-ink mt-3 font-heading">{journey.title}</h2>
             </div>
           </SectionReveal>
-          <div className="relative max-w-3xl mx-auto">
-            <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-primary/20 -translate-x-1/2 hidden md:block" />
-            <div className="space-y-8">
-              {(journey.items || []).map((m, i) => (
-                <SectionReveal key={`${m.year}-${i}`} delay={i * 100}>
-                  <div className="flex flex-col md:flex-row items-center gap-4">
-                    <div className={`flex-1 ${i % 2 === 0 ? 'md:text-right' : 'md:text-left'}`}>
-                      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 inline-block max-w-sm">
-                        <span className="text-secondary font-bold text-sm">{m.year}</span>
-                        <h3 className="text-lg font-bold text-dark font-heading mt-1">{m.title}</h3>
-                        <p className="text-gray-600 text-sm mt-2">{m.desc}</p>
-                      </div>
-                    </div>
-                    <div className="w-4 h-4 bg-primary rounded-full border-4 border-white shadow-md z-10 shrink-0" />
-                    <div className="flex-1 hidden md:block" />
-                  </div>
-                </SectionReveal>
-              ))}
-            </div>
-          </div>
+          <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {(journey.items || []).map((m, i) => (
+              <li key={`${m.year}-${i}`} className="border-t-4 border-primary pt-5">
+                <span className="text-3xl font-medium text-primary">{m.year}</span>
+                <h3 className="mt-2 text-lg font-semibold text-ink">{m.title}</h3>
+                <p className="mt-2 leading-relaxed text-slate">{m.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -158,8 +156,8 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
-              <span className="text-secondary font-semibold text-sm uppercase tracking-wider">{values.eyebrow}</span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-dark mt-3 font-heading">{values.title}</h2>
+              <span className="text-primary font-semibold text-sm">{values.eyebrow}</span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-ink mt-3 font-heading">{values.title}</h2>
               <Link
                 to={ROUTES.culture}
                 className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
@@ -172,12 +170,12 @@ export default function About() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {(values.items || []).map((v, i) => (
               <SectionReveal key={`${v.title}-${i}`} delay={i * 100}>
-                <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 text-center">
+                <div className="bg-white p-8 rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist text-center">
                   <div className="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-5">
                     <Icon name={v.icon} size={28} className="text-primary" />
                   </div>
-                  <h3 className="text-xl font-bold text-dark mb-3 font-heading">{v.title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{v.desc}</p>
+                  <h3 className="text-xl font-bold text-ink mb-3 font-heading">{v.title}</h3>
+                  <p className="text-slate text-sm leading-relaxed">{v.desc}</p>
                 </div>
               </SectionReveal>
             ))}
@@ -185,7 +183,39 @@ export default function About() {
         </div>
       </section>
 
-            {/* Certifications & Credentials */      <section className=\"py-20 lg:py-28 bg-cream\">        <div className=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8\">          <div className=\"grid grid-cols-1 lg:grid-cols-3 gap-12\">            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">Certifications</h2>              <ul className=\"space-y-3 text-sm text-slate\">                <li className=\"flex items-start gap-2\">                  <ShieldCheck size={16} aria-hidden=\"true\" />                  <span>PPB Certified — Fully licensed by the Pharmacy & Poisons Board</span>                </li>                <li className=\"flex items-start gap-2\">                  <Award size={16} aria-hidden=\"true\" />                  <span>GMP Compliant — Audited manufacturing to recognized quality standards</span>                </li>                <li className=\"flex items-start gap-2\">                  <Globe size={16} aria-hidden=\"true\" />                  <span>East Africa Operations — Serving Kenya, Uganda, Tanzania, Rwanda, South Sudan</span>                </li>              </ul>            </div>            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">Credentials</h2>              <ul className=\"space-y-3 text-sm text-slate\">                <li className=\"flex items-start gap-2\">                  <CheckSquare size={16} aria-hidden=\"true\" />                  <span>ISO 9001:2015 Quality Management Certification</span>                </li>                <li className=\"flex items-start gap-2\">                  <CheckSquare size={16} aria-hidden=\"true\" />                  <span>HAZMAT Certified — Safe handling of pharmaceutical materials</span>                </li>              </ul>            </div>            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">Contact Location</h2>              <address className=\"space-y-3 text-sm text-slate\">                <p className=\"font-medium\">Comet Healthcare Ltd</p>                <p> Plot , Industrial Area, <br/>  Nairobi, Kenya</p>                <p className=\"break-all\">Email: <a href=\"mailto:info@comethealthcare.local\" className=\"transition-colors hover:text-primary\">info@comethealthcare.local</a></p>                <p>Phone: <a href=\"tel:+254725519844\" className=\"transition-colors hover:text-primary\">+254 725 519 844</a></p>              </address>            </div>          </div>        </div>      </section>
+      <PhotoGrid id="plant" content={{ ...PLANT_TOUR, ...about.plant }} muted />
+
+      <section className="py-16 lg:py-24" aria-labelledby="credentials-title">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+          <div>
+            <h2 id="credentials-title" className="text-2xl font-semibold text-ink sm:text-3xl">Certifications</h2>
+            <ul className="mt-6 divide-y divide-mist border-y border-mist">
+              {CERTIFICATIONS.map((item) => (
+                <li key={item.title} className="flex items-start gap-4 py-5">
+                  <Icon name={item.icon} size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <h3 className="font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate">{item.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">Contact and location</h2>
+            <address className="mt-6 space-y-3 border-l-4 border-primary bg-ice p-6 not-italic leading-relaxed text-slate sm:p-8">
+              <p className="text-lg font-semibold text-ink">Comet Healthcare Ltd</p>
+              <p>{global.address}</p>
+              <p>{global.poBox}</p>
+              <p><a href={contactHref(global.phone)} className="font-semibold text-primary hover:underline">{global.phone}</a></p>
+              <p><a href={contactHref(global.email, 'mailto')} className="break-all font-semibold text-primary hover:underline">{global.email}</a></p>
+              <p className="text-sm">{global.hours}</p>
+            </address>
+            <Button to="/contact" className="mt-6">Contact our team <ArrowRight size={16} aria-hidden="true" /></Button>
+          </div>
+        </div>
+      </section>
+
       <CTASection />
     </>
   )

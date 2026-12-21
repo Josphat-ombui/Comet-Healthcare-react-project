@@ -2,12 +2,23 @@ import {
   ArrowRight, CheckCircle2,
 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
+import PhotoGrid from '../components/PhotoGrid.jsx'
+import Photo from '../components/ui/Photo.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
 import Button from '../components/ui/Button.jsx'
 import CTA from '../components/CTASection.jsx'
 import { Icon } from '../lib/icons.jsx'
-import { useContent } from '../context/ContentContext.jsx'
+import { useContent, useMedia } from '../context/ContentContext.jsx'
+import { photoSrc } from '../lib/media.js'
+import usePageMeta from '../lib/usePageMeta.js'
+import { PRODUCTION_ROUTE, SERVICE_PHOTOS } from '../lib/pageExtras.js'
+
+const STEPS = [
+  { title: 'Share your brief', desc: 'Tell us about your product, timeline and goals. Our team will review it and match you with the right specialist.' },
+  { title: 'Receive a custom proposal', desc: 'We outline the scope, timeline and investment required, with no obligation.' },
+  { title: 'Start the partnership', desc: 'Begin with a consultation or pilot batch, and we will guide you through each phase from dossier to market.' },
+]
 
 const services = [
   {
@@ -34,7 +45,7 @@ const services = [
       'Post-approval change management',
     ],
     tag: 'Book a regulatory consultation',
-    slug: 'dr-grace-odhiambo',
+    slug: 'dr-peter-asingo',
   },
   {
     icon: 'shield',
@@ -47,7 +58,7 @@ const services = [
       'Internal audits & continuous improvement',
     ],
     tag: 'Book a QA consultation',
-    slug: 'james-karanja',
+    slug: 'dr-george-wafula',
   },
   {
     icon: 'microscope',
@@ -60,7 +71,7 @@ const services = [
       'Scale-up batch strategy',
     ],
     tag: 'Book an R&D consultation',
-    slug: 'dr-linda-mutua',
+    slug: 'christopher-musembi',
   },
   {
     icon: 'grad',
@@ -73,7 +84,7 @@ const services = [
       'Leadership & professional growth',
     ],
     tag: 'Book a training consultation',
-    slug: 'michael-kamau',
+    slug: 'dr-peter-asingo',
   },
   {
     icon: 'package',
@@ -98,12 +109,13 @@ const services = [
       'Community health outreach',
     ],
     tag: 'Talk to partnerships',
-    slug: 'samuel-otieno',
+    slug: 'peter-ngossi',
   },
 ]
 
 export default function Services() {
-  const { site, loading } = useContent()
+  const { site } = useContent()
+  const media = useMedia()
 
   // Use CMS data if available, otherwise fall back to local services
   const cmsServices = site?.services || {}
@@ -111,12 +123,16 @@ export default function Services() {
   // Render from CMS if items exist, otherwise use local services fallback
   const serviceList = cmsServices.items && cmsServices.items.length > 0 ? cmsServices.items : services
 
+  usePageMeta({ title: 'Our Services', description: hero.lead })
+
   return (
     <>
       <PageHero
         eyebrow={hero.eyebrow}
         title={hero.title}
         lead={hero.lead}
+        image={photoSrc(media, 'facility.production')}
+        imageAlt="Liquid filling and capping line at Comet Healthcare"
       >
         <Button to="/book" size="lg">
           Book a consultation <ArrowRight size={16} aria-hidden="true" />
@@ -126,12 +142,23 @@ export default function Services() {
       <section className="py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {list.map((s, i) => (
-              <SectionReveal key={`${s.title}-${i}`} delay={(i % 3) * 80}>
-                <div className="card card-hover p-7 h-full flex flex-col">
-                  <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-5">
-                    <Icon name={s.icon} size={22} className="text-primary" aria-hidden="true" />
-                  </div>
+            {serviceList.map((s, i) => (
+              <SectionReveal
+                key={`${s.title}-${i}`}
+                delay={(i % 3) * 80}
+                className={i === serviceList.length - 1 && i % 6 === 0 ? 'md:col-span-2 lg:col-span-3 [&>.card]:md:flex-row [&_img]:md:w-1/2' : ''}
+              >
+                <div className="card card-hover flex h-full flex-col">
+                  {SERVICE_PHOTOS[s.icon] && (
+                    <Photo
+                      src={SERVICE_PHOTOS[s.icon].image}
+                      alt={SERVICE_PHOTOS[s.icon].alt}
+                      sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                      className="aspect-[2/1] w-full object-cover"
+                    />
+                  )}
+                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <Icon name={s.icon} size={28} className="mb-4 text-primary" aria-hidden="true" />
                   <h3 className="font-heading text-xl font-semibold text-ink mb-1.5">{s.title}</h3>
                   <p className="text-sm text-slate mb-4">{s.blurb}</p>
                   <ul className="space-y-2.5 mb-6 flex-1">
@@ -151,6 +178,7 @@ export default function Services() {
                       {s.tag} <ArrowRight size={14} aria-hidden="true" />
                     </Button>
                   )}
+                  </div>
                 </div>
               </SectionReveal>
             ))}
@@ -160,9 +188,7 @@ export default function Services() {
 
       <section className="pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-primary-50 to-primary-100 p-10 shadow-card lg:p-14">
-            <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-primary-light/20 blur-3xl" aria-hidden="true" />
-            <div className="absolute inset-0 bg-grid opacity-20" aria-hidden="true" />
+          <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
             <div className="relative">
               <SectionHeading
                 eyebrow="Not sure where to start?"
@@ -182,7 +208,41 @@ export default function Services() {
         </div>
       </section>
 
-            {/* How it works */      <section className=\"py-20 lg:py-28 bg-cream\">        <div className=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8\">          <div className=\"grid grid-cols-1 lg:grid-cols-3 gap-12\">            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">How it works</h2>              <ol className=\"space-y-4 text-sm text-slate\" start=\"1\">                <li className=\"flex items-start gap-3\"><span className=\"w-8 font-bold text-primary rounded-bg bg-primary/10 text-primary p-1\">1</span> <div> <strong>Share your brief</strong> <p>Tell us about your product, timeline, and goals — our team will review and match you with the right specialist.</p> </div> </li>                <li className=\"flex items-start gap-3\"><span className=\"w-8 font-bold text-primary rounded-bg bg-primary/10 text-primary p-1\">2</span> <div> <strong>Receive a custom proposal</strong> <p>We’ll outline the scope, timeline, and investment required — no obligation, just clarity.</p> </div> </li>                <li className=\"flex items-start gap-3\"><span className=\"w-8 font-bold text-primary rounded-bg bg-primary/10 text-primary p-1\">3</span> <div> <strong>Start the partnership</strong> <p>Begin with a consultation or pilot batch — we’ll guide you through every phase from dossier to market.</p> </div> </li>              </ol>            </div>            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">Our guarantees</h2>              <ul className=\"space-y-3 text-sm text-slate\">                <li className=\"flex items-start gap-3\"><CheckCircle2 size={16} aria-hidden=\"true\" className=\"text-primary shrink-0 mt-0.5\" /> <span>20+ years GMP expertise</span> </li>                <li className=\"flex items-start gap-3\"><CheckCircle2 size={16} aria-hidden=\"true\" className=\"text-primary shrink-0 mt-0.5\" /> <span>End-to-end CDMO capabilities</span> </li>                <li className=\"flex items-start gap-3\"><CheckCircle2 size={16} aria-hidden=\"true\" className=\"text-primary shrink-0 mt-0.5\" /> <span>Regulatory mastery across East Africa</span> </li>              </ul>            </div>            <div>              <h2 className=\"text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-6\">Industries we serve</h2>              <p className=\"text-sm text-slate leading-relaxed\">Pharmaceuticals, biotechnology, medical devices, and nutrition — from early-stage development to commercial-scale manufacturing.</p>            </div>          </div>        </div>      </section>
+      <PhotoGrid id="route" content={{ ...PRODUCTION_ROUTE, ...cmsServices.route }} numbered muted />
+
+      <section className="py-16 lg:py-24" aria-labelledby="how-title">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading id="how-title" title="How it works" />
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="border-t-4 border-primary pt-5">
+                <span className="text-3xl font-medium text-primary">{i + 1}</span>
+                <h3 className="mt-2 text-xl font-semibold text-ink">{step.title}</h3>
+                <p className="mt-2 leading-relaxed text-slate">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 grid gap-8 bg-ice p-6 sm:p-10 md:grid-cols-2">
+            <div>
+              <h3 className="text-xl font-semibold text-ink">What you can rely on</h3>
+              <ul className="mt-4 space-y-3 text-slate">
+                {['20+ years GMP expertise', 'End-to-end CDMO capabilities', 'Regulatory experience across East Africa'].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <CheckCircle2 size={19} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" /> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold text-ink">Industries we serve</h3>
+              <p className="mt-4 leading-relaxed text-slate">
+                Pharmaceuticals, biotechnology, medical devices and nutrition, from early-stage development to commercial-scale manufacturing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <CTA />
     </>
   )
