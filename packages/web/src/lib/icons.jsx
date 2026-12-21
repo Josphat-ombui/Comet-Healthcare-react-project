@@ -5,7 +5,8 @@ import {
   Shield, ShieldCheck, FlaskConical, FileCheck2, GraduationCap, TrendingUp,
   Package, Microscope, BellRing, CalendarDays, ClipboardCheck, CheckCircle2,
   Award, Lightbulb, Heart, Users, Building2, Globe, Target, Beaker, Tablet,
-  Atom, TestTube, Pill, Star, Quote, MapPin, Clock,
+  Atom, TestTube, Pill, Star, Quote, MapPin, Clock, Globe2, Layers3, Mail, Phone, Truck,
+  Leaf, HandHeart, Factory, Stethoscope, BadgeCheck,
 } from 'lucide-react'
 
 export const ICONS = {
@@ -37,21 +38,19 @@ export const ICONS = {
   quote: Quote,
   map: MapPin,
   clock: Clock,
-  mail: FileCheck2,
+  mail: Mail,
+  phone: Phone,
+  layers: Layers3,
+  earth: Globe2,
+  truck: Truck,
+  leaf: Leaf,
+  care: HandHeart,
+  factory: Factory,
+  medical: Stethoscope,
+  badge: BadgeCheck,
 }
 
 export const Icon = ({ name, ...props }) => {
   const Cmp = ICONS[name] || Pill
   return <Cmp {...props} />
-}
-
-/** Thin helper: `useContentSection(site, 'home', fallback)` merges CMS section + fallback. */
-export function pick(site, path, fallback) {
-  const parts = path.split('.')
-  let node = site
-  for (const p of parts) {
-    if (node && typeof node === 'object') node = node[p]
-    else return fallback
-  }
-  return node ?? fallback
 }

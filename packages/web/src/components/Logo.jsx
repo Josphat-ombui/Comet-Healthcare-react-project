@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useContent } from '../context/ContentContext.jsx'
 
 /**
  * Comet Healthcare brand mark — a "Comet C": navy→azure gradient tile, a white
@@ -8,6 +9,10 @@ import { useId } from 'react'
  */
 export default function Logo({ lockup = true, onDark = false, markClassName = 'w-11 h-11 lg:w-12 lg:h-12' }) {
   const uid = useId()
+  const { global } = useContent().site
+  const [firstWord, ...otherWords] = global.brand.split(' ')
+
+  if (global.logo) return <img src={global.logo} alt={global.brand} className={`${markClassName} !w-auto max-w-56 object-contain`} />
   const tile = `${uid}-tile`
   const brass = `${uid}-brass`
   const tail = `${uid}-tail`
@@ -18,7 +23,7 @@ export default function Logo({ lockup = true, onDark = false, markClassName = 'w
         viewBox="0 0 48 48"
         className={`${markClassName} drop-shadow-[0_12px_26px_-10px_rgba(20,71,135,0.55)] shrink-0`}
         role="img"
-        aria-label="Comet Healthcare logo"
+        aria-label={`${global.brand} logo`}
       >
         <defs>
           <linearGradient id={tile} x1="0" y1="0" x2="1" y2="1">
@@ -78,14 +83,14 @@ export default function Logo({ lockup = true, onDark = false, markClassName = 'w
               onDark ? 'text-white' : 'text-ink'
             }`}
           >
-            Comet
+            {firstWord}
           </span>
           <span
             className={`block text-[10px] lg:text-[10.5px] tracking-[0.26em] uppercase font-semibold mt-1 ${
               onDark ? 'text-secondary-light' : 'text-primary-strong'
             }`}
           >
-            Healthcare
+            {otherWords.join(' ')}
           </span>
         </span>
       )}

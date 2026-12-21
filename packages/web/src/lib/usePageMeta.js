@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
+import { useContent } from '../context/ContentContext.jsx'
 
 /**
  * Route-level SEO metadata. The shell has sensible site-wide defaults in
  * index.html; a page can override the title/description while it is mounted
  * and everything is restored on unmount so client-side navigation stays clean.
  */
-export default function usePageMeta({ title, description } = {}) {
+export default function usePageMeta({ title, description, wholeTitle = false } = {}) {
+  const { brand } = useContent().site.global
   useEffect(() => {
     if (typeof document === 'undefined') return undefined
 
@@ -18,7 +20,7 @@ export default function usePageMeta({ title, description } = {}) {
     const previousTwitterTitle = twitterTitle?.getAttribute('content') || ''
 
     if (title) {
-      document.title = `${title} | Comet Healthcare`
+      document.title = wholeTitle ? title : `${title} | ${brand}`
       ogTitle?.setAttribute('content', title)
       twitterTitle?.setAttribute('content', title)
     }
@@ -34,5 +36,5 @@ export default function usePageMeta({ title, description } = {}) {
       ogTitle?.setAttribute('content', previousOgTitle)
       twitterTitle?.setAttribute('content', previousTwitterTitle)
     }
-  }, [title, description])
+  }, [title, description, wholeTitle, brand])
 }

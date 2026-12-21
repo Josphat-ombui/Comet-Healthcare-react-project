@@ -18,14 +18,14 @@ export default function PhotoGrid({ content, id, numbered = false, muted = false
         </Reveal>
         <List
           aria-labelledby={titleId}
-          className={`photo-row mt-10 lg:mt-12 ${content.items?.length === 3 ? 'photo-row-3' : ''}`}
+          className={`photo-row mt-10 lg:mt-12 ${content.items.length === 3 ? 'photo-row-3' : ''}`}
         >
-          {(content.items || []).map((item, i) => (
-            <li key={item.title} className="group flex flex-col bg-white shadow-card">
+          {content.items.map((item, i) => (
+            <li key={i} className="group flex flex-col bg-white shadow-card">
               <div className="aspect-[3/2] overflow-hidden bg-cream-dark">
                 <Photo
                   src={item.image}
-                  alt={item.alt || ''}
+                  alt={item.alt}
                   sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 82vw"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />

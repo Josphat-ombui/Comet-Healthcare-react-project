@@ -18,7 +18,7 @@ const routes = [
   { path: '/team', heading: /^our team$/i },
   { path: '/experts', heading: /senior specialists, ready to consult/i },
   { path: '/book', heading: /find a time that works/i },
-  { path: '/testimonials', heading: /the partners and facilities who trust comet/i },
+  { path: '/testimonials', heading: /trusted by facilities, distributors and partners/i },
   { path: '/contact', heading: /contact comet healthcare/i },
   { path: '/login', heading: /welcome back/i },
 ]

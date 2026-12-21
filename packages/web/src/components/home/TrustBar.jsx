@@ -1,30 +1,29 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
-import { ACCREDITATIONS } from './data.js'
 
-export default function TrustBar() {
+export default function TrustBar({ content }) {
   return (
     <section id="accreditations" className="relative overflow-hidden border-b border-mist bg-white" aria-labelledby="trust-title">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <Reveal className="mb-9 text-center">
-          <p id="trust-title" className="eyebrow justify-center">Accredited &amp; trusted</p>
+          <p id="trust-title" className="eyebrow justify-center">{content.eyebrow}</p>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
-           Built on regulated processes, independent certification and two decades of serving healthcare partners across the region.
+            {content.lead}
           </p>
         </Reveal>
 
         <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
-          {ACCREDITATIONS.map((item) => (
-            <StaggerItem key={item.title}>
+          {content.items.map((item, i) => (
+            <StaggerItem key={i}>
               <div className="group relative h-full overflow-hidden rounded-2xl border border-mist/80 bg-cream/70 p-5 text-center transition-all duration-300 hover:border-primary/30 hover:bg-white hover:shadow-card sm:p-6">
                 <div className="absolute inset-x-0 top-0 h-[3px] scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-primary-strong group-hover:text-white group-hover:shadow-glow">
                   <Icon name={item.icon} size={22} aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 font-heading text-base font-bold text-ink sm:text-lg">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate">{item.detail}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate">{item.desc}</p>
               </div>
             </StaggerItem>
           ))}
@@ -32,15 +31,15 @@ export default function TrustBar() {
 
         <Reveal delay={0.2} className="mt-10 flex flex-col items-center gap-5 border-t border-mist/80 pt-8 lg:flex-row lg:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 lg:justify-start">
-            <span className="text-xs font-bold text-slate">Trusted across</span>
-            {['Hospitals', 'Retail pharmacy', 'Distributors', 'Manufacturers', 'Clinics'].map((name) => (
-              <span key={name} className="font-heading text-sm font-semibold text-slate transition-colors hover:text-primary">
+            <span className="text-xs font-bold text-slate">{content.partnersLabel}</span>
+            {content.partners.map((name, i) => (
+              <span key={i} className="font-heading text-sm font-semibold text-slate transition-colors hover:text-primary">
                 {name}
               </span>
             ))}
           </div>
-          <Link to="/about" className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-            See why partners trust us
+          <Link cta={content.link} className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+            {content.link.label}
             <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </Reveal>

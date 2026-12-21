@@ -1,0 +1,339 @@
+// What the website editor calls things, in plain words. Every part of the
+// content tree belongs to exactly one place here (checked by tests).
+
+import { DEFAULT_SITE_CONTENT } from '../../../content/index.js'
+import { getAt, isObject } from '../../../content/model.js'
+import { ROUTES } from '../../../lib/navigation.js'
+
+// `path` is where a section's content is stored. `fixed` sections are needed
+// for the page to work, so they cannot be hidden. `extra` ones are not a block
+// on the page itself and have no position.
+const section = (page, id, label, options = {}) => ({ id, label, path: `${page}.${id}`, page, ...options })
+const page = (id, label, desc, url, sections) => ({
+  id,
+  label,
+  desc,
+  url,
+  image: `${id}.hero.image`,
+  sections: [
+    ...sections.map(([sectionId, sectionLabel, options]) => section(id, sectionId, sectionLabel, options)),
+    section(id, 'seo', 'Google search result', { extra: true, help: 'The name and description people see in Google and on the browser tab. Leave a box empty to use the website’s standard text.' }),
+  ],
+})
+
+const TOP = ['hero', 'Top of the page', { fixed: true }]
+const CLOSING = ['finalCta', 'Closing banner', { path: 'home.finalCta', shared: 'This banner is the same on every page that shows it, so you only change it once.' }]
+
+export const PAGES = [
+  page('home', 'Home', 'The first page visitors see', ROUTES.home, [
+    TOP, ['trust', 'Reasons to trust you'], ['next', 'Where to go next'], ['valueProps', 'What you offer'],
+    ['range', 'Medicines you make', { help: 'The medicines themselves are on the Products page.' }], ['impact', 'Your impact'], ['innovations', 'Innovations'],
+    ['plant', 'Inside the plant'], ['experts', 'Meet the experts', { help: 'The people shown here are your specialists. Change them under Specialists.' }],
+    ['whyUs', 'Why choose you'], ['insights', 'Insights'], ['finalCta', 'Closing banner', { shared: CLOSING[2].shared }],
+  ]),
+  page('about', 'About us', 'Your story, milestones and values', ROUTES.about, [
+    TOP, ['story', 'Your story'], ['journey', 'Milestones'], ['values', 'Values'], ['plant', 'Photos of the plant'],
+    ['credentials', 'Certificates and contact'], CLOSING,
+  ]),
+  page('services', 'Services', 'What clients can hire you for', ROUTES.services, [
+    TOP, ['list', 'Services'], ['brief', 'Send a brief'], ['route', 'How a product is made'], ['how', 'How it works'], CLOSING,
+  ]),
+  page('products', 'Products', 'Medicines, photos and catalogue requests', ROUTES.products, [
+    TOP, ['range', 'Medicines'], ['gallery', 'Photo gallery'], ['services', 'Beyond the products'],
+    ['catalogue', 'Catalogue request', { fixed: true }], CLOSING,
+  ]),
+  page('experts', 'Experts', 'Your specialists and how they work', ROUTES.experts, [
+    TOP, ['story', 'Story'], ['purpose', 'Purpose'], ['how', 'How you work'], ['missionVision', 'Mission and vision'],
+    ['services', 'Services'], ['leadership', 'Leadership'], ['directory', 'Find a specialist', { fixed: true, help: 'The people in this list are your specialists. Change them under Specialists.' }], ['cta', 'Closing banner'],
+  ]),
+  page('team', 'Team', 'The people behind the company', ROUTES.team, [
+    TOP, ['members', 'Team members'], ['leadership', 'Leadership'], ['floor', 'Photos of the team at work'], CLOSING,
+  ]),
+  page('purpose', 'Our purpose', 'What you believe in', ROUTES.purpose, [
+    TOP, ['belief', 'What you believe'], ['principles', 'Principles'], ['wellbeing', 'Wellbeing'], ['service', 'How you serve'],
+    ['journey', 'Photo story'], ['people', 'People'], ['cta', 'Closing banner'],
+  ]),
+  page('mission', 'Mission and vision', 'Where you are going', ROUTES.mission, [
+    TOP, ['mission', 'Mission'], ['vision', 'Vision'], ['values', 'Values'], ['focus', 'How you deliver'], ['promise', 'Promise'], ['cta', 'Closing banner'],
+  ]),
+  page('culture', 'Culture', 'What it is like to work here', ROUTES.culture, [
+    TOP, ['peopleVision', 'People vision'], ['culture', 'Why culture matters'], ['day', 'A day at work'], ['focus', 'Focus areas'],
+    ['values', 'Values'], ['people', 'People'], ['cta', 'Closing banner'],
+  ]),
+  page('science', 'Science', 'The laboratory and research', ROUTES.science, [
+    TOP, ['approach', 'Approach'], ['feature', 'Research highlight'], ['journey', 'Photos from the laboratory'], CLOSING,
+  ]),
+  page('testimonials', 'Client stories', 'What clients say about you', ROUTES.testimonials, [
+    TOP, ['list', 'Client stories', { help: 'Add only words a client really gave you, with their permission.' }],
+    ['expect', 'What to expect', { path: 'book.expect', shared: 'This is also shown on every specialist’s own page.' }], CLOSING,
+  ]),
+  page('book', 'Book a consultation', 'Topics, booking steps and questions', ROUTES.book, [
+    TOP, ['assurances', 'Quick facts'], ['topics', 'Consultation topics'], ['wizard', 'Booking form', { fixed: true, help: 'Booking times come from each specialist’s calendar.' }],
+    ['process', 'How it works'], ['trust', 'Why book with you'], ['faq', 'Questions and answers'], ['cta', 'Closing banner'],
+  ]),
+  page('contact', 'Contact', 'Message form, places and map', ROUTES.contact, [
+    TOP, ['details', 'Contact cards and message form', { fixed: true, help: 'The phone number, email and address are under Contact details.' }],
+    ['locations', 'Locations'], ['guide', 'Before you write'], ['visit', 'Visit us'],
+  ]),
+]
+
+const single = (id, label, desc, url, options = {}) => ({
+  id, label, desc, url, sections: [{ id, label, path: id, page: null, extra: true, ...options }],
+})
+
+/** Things that show on many pages. */
+export const SHARED = [
+  single('global', 'Contact details', 'Phone, email, address, logo and social links', ROUTES.contact, {
+    help: 'Change these once and every page follows. A new email here changes what visitors see. Where website messages are delivered is set under Inboxes in the admin portal.',
+  }),
+  {
+    id: 'specialists',
+    label: 'Specialists',
+    desc: 'The people visitors can read about and book',
+    url: ROUTES.experts,
+    sections: [
+      { id: 'profiles', label: 'People', path: 'experts.profiles', page: null, extra: true, help: 'A new person can be booked Monday to Friday, 9:00 to 16:00, once you publish. Their bookings show in the admin portal. Where messages are delivered is set under Inboxes.' },
+      { id: 'profilePage', label: 'Words on every specialist’s page', path: 'experts.profilePage', page: null, extra: true },
+    ],
+  },
+  single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
+  single('footer', 'Footer', 'Links and words at the bottom of every page', ROUTES.home),
+]
+
+export const PLACES = [...PAGES, ...SHARED]
+
+export const findPlace = (id) => PLACES.find((place) => place.id === id) || null
+export const findSection = (place, id) => place?.sections.find((item) => item.id === id) || null
+
+/** The place and section where the content at `path` is edited. */
+export function locate(path) {
+  let best = null
+  for (const place of PLACES) {
+    for (const item of place.sections) {
+      if (path !== item.path && !path.startsWith(`${item.path}.`)) continue
+      // Shared banners belong to the page that stores them.
+      const home = item.path === `${place.id}.${item.id}` || !item.page
+      if (!best || item.path.length > best.section.path.length || (home && !best.home)) best = { place, section: item, home }
+    }
+  }
+  return best
+}
+
+/** Where to show a section in the preview. */
+export function previewUrl(place, item, content, fieldPath = '') {
+  if (place.id !== 'specialists') return place.url
+  const people = content.experts.profiles.items
+  const index = Number(fieldPath.match(/^experts\.profiles\.items\.(\d+)/)?.[1] ?? (item?.id === 'profilePage' ? 0 : -1))
+  return people[index]?.slug && people[index].visible ? `${ROUTES.experts}/${people[index].slug}` : place.url
+}
+
+// ---------------------------------------------------------------- field names
+
+const FIELD_LABELS = {
+  eyebrow: 'Small heading above the title',
+  title: 'Title',
+  highlight: 'Title, second part',
+  lead: 'Introduction',
+  sub: 'Introduction',
+  body: 'Text',
+  desc: 'Description',
+  description: 'Description',
+  paragraphs: 'Paragraphs',
+  badge: 'Label',
+  badges: 'Short points',
+  note: 'Note',
+  noteEyebrow: 'Heading above the note',
+  image: 'Photo',
+  alt: 'What is in the photo',
+  imageAlt: 'What is in the photo',
+  secondaryImageAlt: 'What is in the second photo',
+  secondaryImage: 'Second photo',
+  slides: 'Large photos',
+  photos: 'Photos',
+  logo: 'Logo',
+  link: 'Link',
+  links: 'Links',
+  primary: 'Main button',
+  secondary: 'Second button',
+  tertiary: 'Third button',
+  button: 'Button',
+  action: 'Button',
+  featureLink: 'Link on the photo',
+  helpLink: 'Link after the help text',
+  linkLabel: 'Words on each link',
+  cardLink: 'Words on each card’s link',
+  buttonLabel: 'Words on the button',
+  navLabel: 'Name in the “On this page” menu',
+  tabLabel: 'Name on the tab',
+  moreLabel: 'Heading above the links',
+  partnersLabel: 'Heading above the partners',
+  partners: 'Partners',
+  items: 'Cards',
+  points: 'Points',
+  bullets: 'Points',
+  commitments: 'Commitments',
+  assurances: 'Short points',
+  stats: 'Numbers',
+  metrics: 'Numbers',
+  value: 'Number or word',
+  statValue: 'Number',
+  statLabel: 'Words under the number',
+  detail: 'Small text',
+  story: 'Quote',
+  quote: 'Quote',
+  rating: 'Stars out of 5',
+  icon: 'Icon',
+  visible: 'Show this person on the website',
+  wholePhoto: 'Show the whole photo without cropping',
+  name: 'Name',
+  role: 'Job title',
+  bio: 'About this person',
+  bioMore: 'More about this person',
+  specialty: 'Speciality',
+  location: 'Location',
+  yearsExperience: 'Years of experience',
+  reviewsCount: 'Number of consultations',
+  email: 'Email',
+  phone: 'Phone',
+  whatsapp: 'WhatsApp number',
+  brand: 'Company name',
+  legalName: 'Full legal name',
+  poBox: 'Post address',
+  hours: 'Opening hours',
+  socials: 'Social media',
+  facebook: 'Facebook address',
+  x: 'X (Twitter) address',
+  linkedin: 'LinkedIn address',
+  aboutLinks: 'Links under “About”',
+  signInLabel: 'Sign in link',
+  portalLabel: 'Portal link when signed in',
+  homeCrumb: 'Word for the home page above titles',
+  aboutCrumb: 'Word for the About page above titles',
+  about: 'About the company',
+  rights: 'Copyright words',
+  credentials: 'Certificates line',
+  generic: 'Active ingredient',
+  use: 'What it is for',
+  pack: 'Pack size',
+  more: 'Last card',
+  compare: 'Comparison table',
+  rows: 'Rows',
+  other: 'Others',
+  comet: 'You',
+  areaLabel: 'Heading of the first column',
+  cometLabel: 'Heading of your column',
+  otherLabel: 'Heading of the other column',
+  year: 'Year',
+  faq: 'Questions',
+  specialist: 'Who takes these bookings',
+  left: 'Left side',
+  right: 'Right side',
+  members: 'People',
+  pillars: 'Pillars',
+  types: 'Choices in the booking form',
+  blurb: 'Short text',
+  emptyNote: 'Text when there are no stories yet',
+  kicker: 'Line under the title',
+  proof: 'Proof',
+  tag: 'Label on each photo',
+  labels: 'Words before each detail',
+  browseTitle: 'Heading above the small photos',
+  talkText: 'Question under the form',
+  talkWhatsapp: 'WhatsApp link under the form',
+  talkOr: 'Word between the two links',
+  talkBook: 'Booking link under the form',
+  visitTitle: 'Heading of the address card',
+  callTitle: 'Heading of the phone card',
+  emailTitle: 'Heading of the email card',
+  hoursTitle: 'Heading of the hours card',
+  supportTitle: 'Heading of the WhatsApp card',
+  supportBody: 'Text on the WhatsApp card',
+  whatsappLabel: 'Button on the WhatsApp card',
+  formTitle: 'Heading of the message form',
+  formLead: 'Text above the message form',
+  sendLabel: 'Send button',
+  mapLabel: 'Map button',
+  bookLabel: 'Booking button',
+  backLabel: 'Link back to all specialists',
+  messageLabel: 'Message button',
+  availabilityLabel: 'Link to the calendar',
+  expectTitle: 'Heading of “What to expect”',
+  expectEyebrow: 'Small heading of “What to expect”',
+  expectPoints: 'Points of “What to expect”',
+  chooseTitle: 'Heading above the specialists',
+  chooseLead: 'Text above the specialists',
+  readTime: 'Reading time',
+  imageCaption: 'Words on the photo',
+  caption: 'Words on the photo',
+  captionEyebrow: 'Small heading on the photo',
+}
+
+const BY_PATH = {
+  'home.hero.links': 'Links under the buttons',
+  'products.range.items': 'Medicines',
+  'products.gallery.items': 'Photos',
+  'services.list.items': 'Services',
+  'about.journey.items': 'Milestones',
+  'testimonials.list.items': 'Stories',
+  'experts.profiles.items': 'Specialists',
+  'team.members.items': 'Team members',
+  'book.topics.items': 'Topics',
+  'book.process.items': 'Steps',
+  'services.how.items': 'Steps',
+  'contact.locations.items': 'Locations',
+  'book.faq.items': 'Questions',
+  'footer.about': 'About the company',
+}
+
+const humanise = (key) => {
+  const words = key.replace(/([A-Z])/g, ' $1').toLowerCase()
+  return words[0].toUpperCase() + words.slice(1)
+}
+
+export function fieldLabel(path) {
+  const key = path.split('.').pop()
+  if (BY_PATH[path]) return BY_PATH[path]
+  if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`
+  if (path.endsWith('.seo.title')) return 'Page name in Google'
+  if (path.endsWith('.seo.description')) return 'Text in Google'
+  return FIELD_LABELS[key] || humanise(key)
+}
+
+/** The words that best describe an entry, for list cards. */
+export function itemTitle(item) {
+  if (!isObject(item)) return String(item || '')
+  for (const key of ['name', 'title', 'label', 'question', 'feature', 'quote', 'alt', 'caption', 'value']) {
+    if (item[key]) return [item.year, item[key]].filter(Boolean).join(' · ')
+  }
+  return ''
+}
+
+export const itemPhoto = (item) => (isObject(item) ? item.image : undefined)
+
+/** A line of text that shows what a section says now. */
+export function sectionPreview(content, item) {
+  const value = getAt(content, item.path)
+  const text = value.title || value.legalName || value.about || itemTitle(value.items?.[0]) || value.links?.map((link) => link.label).join(', ') || value.expectTitle || value.visitTitle
+  return [text, value.highlight].filter(Boolean).join(' ')
+}
+
+export function sectionPhoto(content, item) {
+  const value = getAt(content, item.path)
+  return value.image || itemPhoto(value.slides?.[0]) || itemPhoto(value.items?.[0]) || itemPhoto(value.members?.[0]) || ''
+}
+
+/** "Home, Top of the page, Title" for a path in the content. */
+export function describePath(path) {
+  const found = locate(path)
+  if (!found) return { place: 'Website', section: '', field: fieldLabel(path) }
+  const rest = path.slice(found.section.path.length + 1)
+  return {
+    place: found.place.label,
+    section: found.section.label === found.place.label ? '' : found.section.label,
+    field: rest ? fieldLabel(path) : '',
+  }
+}
+
+export const partLabel = (key) => ({ experts: 'Experts and specialists' }[key] || findPlace(key)?.label || key)
+
+export const isOriginal = (content, path) => getAt(content, path) === getAt(DEFAULT_SITE_CONTENT, path)

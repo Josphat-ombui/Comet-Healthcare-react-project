@@ -2,17 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
-
-const MEDIA_OVERRIDES = {
-  team: {
-    peterAsingo: { src: '/uploads/shared-peter.png', webp: '' },
-  },
-  facility: {
-    exterior: { src: '/uploads/shared-exterior.jpg', webp: '' },
-    production: { src: '/uploads/shared-production.jpg', webp: '' },
-    story: { src: '/uploads/shared-story.jpg', webp: '' },
-  },
-}
+import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 
 const PROVIDERS = [
   {
@@ -43,7 +33,12 @@ const PROVIDERS = [
   },
 ]
 
+const profiles = DEFAULT_SITE_CONTENT.experts.profiles.items.map((person) => (
+  person.slug === 'dr-peter-asingo' ? { ...person, image: '/api/content/photos/peter' } : person
+))
+
 const SITE = {
+  experts: { profiles: { items: profiles } },
   book: {
     seo: {
       title: 'Book a Comet Specialist',
@@ -53,59 +48,57 @@ const SITE = {
       eyebrow: 'Consult a specialist',
       title: 'Book a Comet specialist',
       lead: 'CMS-led introduction to Comet consultations.',
-      imageKey: 'facility.exterior',
+      image: '/api/content/photos/exterior',
     },
-    assurances: [
+    assurances: { items: [
       { icon: 'shieldcheck', value: '20+', label: 'Years of GMP practice' },
       { icon: 'users', value: '8', label: 'Senior specialists' },
       { icon: 'clock', value: '30 min', label: 'Focused sessions' },
       { icon: 'file', value: 'Written', label: 'Follow-up notes' },
-    ],
-    types: ['CDMO consultation', 'Regulatory consultation', 'General consultation'],
-    process: [
-      { step: '01', title: 'Choose the right specialist', desc: 'Match your question to the right discipline.' },
-      { step: '02', title: 'Pick a live slot', desc: 'Availability comes from our scheduling system.' },
-      { step: '03', title: 'Confirm and prepare', desc: 'Get a reference and share a short brief.' },
-    ],
+    ] },
+    wizard: { types: ['CDMO consultation', 'Regulatory consultation', 'General consultation'] },
+    process: { items: [
+      { title: 'Choose the right specialist', desc: 'Match your question to the right discipline.' },
+      { title: 'Pick a live slot', desc: 'Availability comes from our scheduling system.' },
+      { title: 'Confirm and prepare', desc: 'Get a reference and share a short brief.' },
+    ] },
     trust: {
       eyebrow: 'Why Comet',
       title: 'Guidance from inside the plant',
       lead: 'CMS trust section: advice grounded in an active GMP facility.',
-      imageKey: 'facility.story',
+      image: '/api/content/photos/story',
       points: [
         { icon: 'building', title: 'Grounded in a real plant', desc: 'Advice from active production teams.' },
         { icon: 'shieldcheck', title: 'Quality is the baseline', desc: 'Every conversation starts with patient safety.' },
         { icon: 'globe', title: 'Built for East Africa', desc: 'We understand local regulatory pathways.' },
       ],
     },
-    topics: [
+    topics: { items: [
       {
         icon: 'flask',
         title: 'CDMO & manufacturing',
         desc: 'Formulation, scale-up and contract manufacturing.',
-        slug: 'christopher-musembi',
-        photoKey: 'facility.production',
+        specialist: 'christopher-musembi',
+        image: '/api/content/photos/production',
       },
       {
         icon: 'file',
         title: 'Regulatory & registration',
         desc: 'PPB and East African dossier strategy.',
-        slug: 'dr-peter-asingo',
-        photoKey: 'facility.gmp',
+        specialist: 'dr-peter-asingo',
+        image: '/images/gallery/DSC_0481.jpg',
       },
-    ],
-    expectations: [
+    ] },
+    faq: { expectPoints: [
       'A focused 30-minute conversation about your question.',
       'A short written summary with proposed next steps.',
-    ],
-    faqs: [
+    ], items: [
       {
-        q: 'How long is a consultation?',
-        a: 'CMS answer: sessions are 30 minutes and include written follow-up.',
+        question: 'How long is a consultation?',
+        answer: 'CMS answer: sessions are 30 minutes and include written follow-up.',
       },
-    ],
+    ] },
   },
-  media: MEDIA_OVERRIDES,
 }
 
 const SLOTS = [
@@ -133,8 +126,7 @@ describe('Book page', () => {
     fetchMock = vi.fn(async (input) => {
       const url = String(input)
 
-      if (url === '/api/content/site') return json({ site: SITE })
-      if (url === '/api/content/media') return json({ items: [] })
+      if (url === '/api/content/site') return json({ changes: SITE, version: 1 })
       if (url === '/api/providers?pageSize=50') {
         return json({ items: PROVIDERS, total: PROVIDERS.length })
       }
@@ -158,7 +150,7 @@ describe('Book page', () => {
     localStorage.clear()
   })
 
-  it('renders CMS-backed guidance using shared registry photography', async () => {
+  it('renders CMS-backed guidance using edited photos', async () => {
     const { container } = renderBook()
 
     await screen.findByRole(
@@ -178,19 +170,18 @@ describe('Book page', () => {
     expect(screen.getByText('How long is a consultation?')).toBeInTheDocument()
     expect(screen.getByText('CMS answer: sessions are 30 minutes and include written follow-up.')).toBeInTheDocument()
 
-    // Facility photography resolves through the single shared registry.
     expect(screen.getByRole('img', { name: 'Comet Healthcare manufacturing facility in Machakos' }))
-      .toHaveAttribute('src', '/uploads/shared-exterior.jpg')
-    expect(container.querySelector('img[src="/uploads/shared-production.jpg"]')).toBeInTheDocument()
-    expect(container.querySelector('img[src="/uploads/shared-story.jpg"]')).toBeInTheDocument()
+      .toHaveAttribute('src', '/api/content/photos/exterior')
+    expect(container.querySelector('img[src="/api/content/photos/production"]')).toBeInTheDocument()
+    expect(container.querySelector('img[src="/api/content/photos/story"]')).toBeInTheDocument()
 
-    // Provider API records are canonicalised to real Comet people and portraits.
+    // Provider API records are shown with the people's details from the website editor.
     const portrait = await screen.findByAltText(
       "Portrait of Dr. Peter Ochieng' Asingo",
       {},
       { timeout: 10000 }
     )
-    expect(portrait).toHaveAttribute('src', '/uploads/shared-peter.png')
+    expect(portrait).toHaveAttribute('src', '/api/content/photos/peter?size=small')
     expect(screen.queryByText('Legacy demo placeholder')).not.toBeInTheDocument()
   })
 
@@ -207,7 +198,7 @@ describe('Book page', () => {
       {},
       { timeout: 10000 }
     )
-    expect(portrait).toHaveAttribute('src', '/uploads/shared-peter.png')
+    expect(portrait).toHaveAttribute('src', '/api/content/photos/peter?size=small')
 
     expect(
       await screen.findByRole(

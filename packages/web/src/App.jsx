@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext.jsx'
 import { ContentProvider } from './context/ContentContext.jsx'
 import { Spinner } from './components/ui/Alert.jsx'
 import { ROUTES } from './lib/navigation.js'
+import { IS_PREVIEW } from './lib/preview.js'
 
 // Code-split every route so the shell stays light (Lighthouse friendly).
 const Home = lazy(() => import('./pages/Home.jsx'))
@@ -26,6 +27,10 @@ const Team = lazy(() => import('./pages/Team.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
 const AuthPages = lazy(() => import('./pages/auth/AuthPages.jsx'))
 const Portal = lazy(() => import('./pages/portal/Portal.jsx'))
+const PreviewBridge = lazy(() => import('./components/PreviewBridge.jsx'))
+
+// The website editor uses the whole screen, without the site's menu and footer.
+const EDITOR_PATH = '/portal/admin/website'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -61,6 +66,7 @@ function Fallback() {
 }
 
 export default function App() {
+  const editing = useLocation().pathname === EDITOR_PATH
   return (
     <AuthProvider>
       <ToastProvider>
@@ -74,7 +80,8 @@ export default function App() {
               Skip to content
             </a>
             {/* In dev, Vite proxies /api to the Express server on :4000 (see vite.config.js). */}
-            <Navbar />
+            {!editing && <Navbar />}
+            {IS_PREVIEW && <Suspense fallback={null}><PreviewBridge /></Suspense>}
             <main id="main-content" className="flex-1">
               <Suspense fallback={<Fallback />}>
                 <Routes>
@@ -100,12 +107,13 @@ export default function App() {
                   <Route path="/forgot-password" element={<AuthPages mode="forgot" />} />
                   <Route path="/reset-password" element={<AuthPages mode="reset" />} />
                   <Route path="/portal" element={<Portal view="client" />} />
+                  <Route path={EDITOR_PATH} element={<Portal view="website" />} />
                   <Route path="/portal/admin" element={<Portal view="admin" />} />
                   <Route path="*" element={<Home />} />
                 </Routes>
               </Suspense>
             </main>
-            <Footer />
+            {!editing && <Footer />}
           </div>
         </ContentProvider>
       </ToastProvider>

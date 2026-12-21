@@ -17,6 +17,7 @@ const SITE = {
       slides: [
         { image: '/images/gallery/DSC_0481.jpg', alt: 'CMS high-resolution Comet production line' },
       ],
+      image: '/api/content/photos/lab1',
     },
     experts: {
       eyebrow: 'CMS experts',
@@ -31,11 +32,7 @@ const SITE = {
       lead: 'CMS final call to action lead paragraph.',
       primary: { label: 'CMS Book Now', to: '/book' },
       secondary: { label: 'CMS Send Inquiry', to: '/contact' },
-      imageKey: 'site.factory',
     },
-  },
-  media: {
-    site: { lab: { src: '/uploads/shared-lab.jpg', webp: '' } },
   },
 }
 
@@ -58,10 +55,8 @@ describe('CMS-driven homepage and calls to action', () => {
     localStorage.clear()
     fetchMock = vi.fn(async (input) => {
       const url = String(input)
-      if (url === '/api/content/site') return json({ site: SITE })
-      if (url === '/api/content/media') return json({ items: [] })
-      if (url === '/api/providers?pageSize=3') return json({ items: [] })
-      if (url === '/api/content/testimonials') return json({ items: [] })
+      if (url === '/api/content/site') return json({ changes: SITE, version: 1 })
+      if (url === '/api/providers?pageSize=50') return json({ items: [] })
       if (url === '/api/auth/me') return json({ user: null }, false)
       throw new Error(`Unexpected fetch in home test: ${url}`)
     })
@@ -88,10 +83,10 @@ describe('CMS-driven homepage and calls to action', () => {
     expect(slide).toHaveAttribute('src', '/images/gallery/DSC_0481.jpg')
     expect(slide).toHaveAttribute('srcset', expect.stringContaining('DSC_0481-1600.webp'))
 
-    // Shared Photos overrides propagate to the hero's supporting image.
+    // An uploaded photo keeps the original description until that is changed.
     expect(within(document.body).getByAltText(
       'Scientists and analytical equipment in the Comet Healthcare quality control laboratory'
-    )).toHaveAttribute('src', '/uploads/shared-lab.jpg')
+    )).toHaveAttribute('src', '/api/content/photos/lab1')
   })
 
   it('renders CMS-led call-to-action copy and links on the homepage', async () => {
@@ -101,6 +96,17 @@ describe('CMS-driven homepage and calls to action', () => {
     expect(screen.getByText('CMS final call to action lead paragraph.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /CMS Book Now/ })).toHaveAttribute('href', '/book')
     expect(screen.getByRole('link', { name: /CMS Send Inquiry/ })).toHaveAttribute('href', '/contact')
+  })
+
+  it('leaves out hidden sections and moves the others', async () => {
+    SITE.layout = { home: { hidden: ['trust'], order: ['whyUs', 'next'] } }
+    renderRoute('/')
+
+    const why = await screen.findByRole('heading', { name: /the difference is in how we work/i }, { timeout: 30000 })
+    const next = screen.getByRole('heading', { name: /three ways to move your product/i })
+    expect(why.compareDocumentPosition(next)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(screen.queryByText(/fully licensed by the pharmacy/i)).not.toBeInTheDocument()
+    delete SITE.layout
   })
 
   it('uses the homepage CTA branch for the shared inner-page CTA band', async () => {

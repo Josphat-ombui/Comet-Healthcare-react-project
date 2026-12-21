@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api } from '../lib/api.js'
 import { useContent } from '../context/ContentContext.jsx'
+import usePageMeta from '../lib/usePageMeta.js'
+import PageSections, { Section } from '../components/PageSections.jsx'
 import Hero from '../components/home/Hero.jsx'
 import TrustBar from '../components/home/TrustBar.jsx'
 import QuickLinks from '../components/home/QuickLinks.jsx'
@@ -13,62 +13,25 @@ import Insights from '../components/home/Insights.jsx'
 import CTASection from '../components/CTASection.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import ProductRange from '../components/ProductRange.jsx'
-import { HOME_PLANT, PRODUCT_RANGE } from '../lib/pageExtras.js'
-import { IMPACT_STATS } from '../components/home/data.js'
-
-// Normalise CMS stats (e.g. "20+") into numeric values for the animated counters.
-function normaliseStats(stats) {
-  return IMPACT_STATS.map((base, i) => {
-    const fromCms = stats?.[i]
-    if (!fromCms) return base
-    const raw = String(fromCms.value ?? '')
-    const number = Number(raw.replace(/[^\d.]/g, ''))
-    const suffix = raw.replace(/[\d.,]/g, '') || base.suffix
-    return {
-      ...base,
-      value: Number.isFinite(number) ? number : base.value,
-      suffix,
-      label: fromCms.label || base.label,
-    }
-  })
-}
 
 export default function Home() {
-  const { site } = useContent()
-  const [experts, setExperts] = useState([])
-  const [testimonials, setTestimonials] = useState([])
-
-  useEffect(() => {
-    let active = true
-    Promise.all([api.get('/providers?pageSize=3'), api.get('/content/testimonials')])
-      .then(([expertsRes, tRes]) => {
-        if (!active) return
-        setExperts(expertsRes.items || [])
-        setTestimonials(tRes.items || [])
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const home = site?.home || {}
-  const valueProps = home.valueProps?.items || []
+  const { home, products } = useContent().site
+  usePageMeta({ ...home.seo, wholeTitle: true })
 
   return (
-    <>
-      <Hero content={home.hero || {}} />
-      <TrustBar />
-      <QuickLinks />
-      <Solutions items={valueProps} heading={home.valueProps || {}} />
-      <ProductRange content={{ ...PRODUCT_RANGE, ...home.range }} compact muted />
-      <Impact stats={normaliseStats(home.hero?.stats)} testimonials={testimonials} />
-      <Innovations />
-      <PhotoPanel id="plant" content={{ ...HOME_PLANT, ...home.plant }} />
-      <Experts experts={experts} content={home.experts || {}} />
-      <WhyChooseUs />
-      <Insights />
-      <CTASection />
-    </>
+    <PageSections page="home">
+      <Section id="hero"><Hero content={home.hero} /></Section>
+      <Section id="trust"><TrustBar content={home.trust} /></Section>
+      <Section id="next"><QuickLinks content={home.next} /></Section>
+      <Section id="valueProps"><Solutions content={home.valueProps} /></Section>
+      <Section id="range"><ProductRange content={home.range} items={products.range.items} link={home.range.link} compact muted /></Section>
+      <Section id="impact"><Impact content={home.impact} /></Section>
+      <Section id="innovations"><Innovations content={home.innovations} /></Section>
+      <Section id="plant"><PhotoPanel id="plant" content={home.plant} /></Section>
+      <Section id="experts"><Experts content={home.experts} /></Section>
+      <Section id="whyUs"><WhyChooseUs content={home.whyUs} /></Section>
+      <Section id="insights"><Insights content={home.insights} /></Section>
+      <Section id="finalCta"><CTASection /></Section>
+    </PageSections>
   )
 }

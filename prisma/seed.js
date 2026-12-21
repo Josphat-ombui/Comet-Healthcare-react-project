@@ -14,7 +14,6 @@ import { encryptString } from '../packages/api/lib/crypto.js'
 import { sha256 } from '../packages/api/lib/auth.js'
 import { addDays, localIsoDay } from '../packages/api/lib/slots.js'
 import { DEFAULT_COMPANY, computeLine, computeTotals } from '../packages/api/lib/documents.js'
-import { DEFAULT_SITE_CONTENT } from '../packages/api/lib/content.js'
 import { seedEnquiryInboxes, seedExperts, seedReferenceData } from './reference-data.js'
 
 const prisma = new PrismaClient()
@@ -267,17 +266,6 @@ async function main() {
     create: { key: 'company_profile', value: DEFAULT_COMPANY },
   })
   console.log('✓ Company template (letterhead) settings')
-
-  // ---- Site content (CMS defaults) ----
-  // Seed only when absent: re-running the seed must never overwrite copy or
-  // photo choices saved through Content Studio.
-  const existingSiteContent = await prisma.setting.findUnique({ where: { key: 'site_content' } })
-  if (existingSiteContent) {
-    console.log('✓ Site content (kept existing Content Studio edits)')
-  } else {
-    await prisma.setting.create({ data: { key: 'site_content', value: DEFAULT_SITE_CONTENT } })
-    console.log('✓ Site content (CMS defaults)')
-  }
 
   // ---- Sample business documents ----
   const client = await prisma.user.findUnique({ where: { companyId_email: { companyId, email: 'client@comethealthcare.local' } } })

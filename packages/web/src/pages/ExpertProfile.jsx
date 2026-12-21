@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Lock, MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
 import { api } from '../lib/api.js'
-import { useContent, useMedia } from '../context/ContentContext.jsx'
-import { canonicalizeProvider } from '../lib/experts.js'
-import { CONSULTATION } from '../lib/pageExtras.js'
+import { useContent } from '../context/ContentContext.jsx'
+import { withProfile } from '../lib/experts.js'
+import { contactHref } from '../lib/site.js'
+import { IS_PREVIEW } from '../lib/preview.js'
+import Photo from '../components/ui/Photo.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -25,9 +27,9 @@ export default function ExpertProfile() {
   const [schedules, setSchedules] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const media = useMedia()
   const { site } = useContent()
-  const person = useMemo(() => canonicalizeProvider(provider, media), [provider, media])
+  const { profilePage } = site.experts
+  const person = useMemo(() => withProfile(provider, site), [provider, site])
 
   useEffect(() => {
     setLoading(true)
@@ -64,17 +66,19 @@ export default function ExpertProfile() {
   }
 
   return (
-    <>
+    <div data-edit={IS_PREVIEW ? `profile.${person.slug}` : undefined}>
       <PageHero
-        eyebrow="Expert Profile"
-        title={person.name}
-        lead={`${person.title} · ${person.specialty}`}
+        content={{
+          eyebrow: profilePage.eyebrow,
+          title: person.name,
+          lead: [person.title, person.specialty].filter(Boolean).join(' · '),
+        }}
       >
-        <Button to={`/book/${person.slug}`} size="lg">
-          <CalendarDays size={17} aria-hidden="true" /> Book a consultation
+        <Button cta={{ label: profilePage.bookLabel, to: `/book/${person.slug}` }} size="lg">
+          <CalendarDays size={17} aria-hidden="true" /> {profilePage.bookLabel}
         </Button>
-        <Button to="/experts" variant="outline" size="lg">
-          <ChevronLeft size={16} aria-hidden="true" /> All experts
+        <Button cta={{ label: profilePage.backLabel, to: '/experts' }} variant="outline" size="lg">
+          <ChevronLeft size={16} aria-hidden="true" /> {profilePage.backLabel}
         </Button>
       </PageHero>
 
@@ -85,29 +89,29 @@ export default function ExpertProfile() {
               {/* Portrait card */}
               <div className="card p-6 sticky top-24">
                 <div className="rounded-2xl overflow-hidden mb-5">
-                  <img src={person.image} alt={`Portrait of ${person.name}`} className="w-full h-72 object-cover" loading="lazy" />
+                  <Photo src={person.image} alt={`Portrait of ${person.name}`} sizes="(min-width: 1024px) 340px, 100vw" className="w-full h-72 object-cover" />
                 </div>
                 <div className="space-y-3.5 text-sm">
-                  <div className="flex items-start gap-3">
+                  {person.location && <div className="flex items-start gap-3">
                     <MapPin size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
                       <div className="text-xs text-slate">Location</div>
                       <div className="font-semibold text-ink">{person.location}</div>
                     </div>
-                  </div>
-                  <div className="flex items-start gap-3">
+                  </div>}
+                  {(person.rating || person.reviewsCount) && <div className="flex items-start gap-3">
                     <Star size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
                       <div className="text-xs text-slate">Rating</div>
                       <div className="font-semibold text-ink">
-                        {Number(person.rating).toFixed(1)} · {person.reviewsCount} consultations
+                        {[person.rating, person.reviewsCount && `${person.reviewsCount} consultations`].filter(Boolean).join(' · ')}
                       </div>
                     </div>
-                  </div>
+                  </div>}
                   {person.phone && (
                     <div className="flex items-start gap-3">
                       <Phone size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                      <a href={`tel:${person.phone}`} className="font-semibold text-ink hover:text-primary">{person.phone}</a>
+                      <a href={contactHref(person.phone)} className="font-semibold text-ink hover:text-primary">{person.phone}</a>
                     </div>
                   )}
                   {person.email && (
@@ -124,11 +128,11 @@ export default function ExpertProfile() {
                     </div>
                   </div>
                 </div>
-                <Button to={`/book/${person.slug}`} block size="md" className="mt-6">
-                  Book a consultation
+                <Button cta={{ label: profilePage.bookLabel, to: `/book/${person.slug}` }} block size="md" className="mt-6">
+                  {profilePage.bookLabel}
                 </Button>
-                <Button to={`/contact?to=${person.slug}#message`} variant="outline" block size="md" className="mt-3">
-                  <Lock size={15} aria-hidden="true" /> Send a private message
+                <Button cta={{ label: profilePage.messageLabel, to: `/contact?to=${person.slug}#message` }} variant="outline" block size="md" className="mt-3">
+                  <Lock size={15} aria-hidden="true" /> {profilePage.messageLabel}
                 </Button>
               </div>
             </div>
@@ -137,23 +141,21 @@ export default function ExpertProfile() {
               <div className="card p-8">
                 <div className="flex flex-wrap items-center gap-3 mb-5">
                   <h2 className="font-heading text-2xl font-bold text-ink">About {person.name.split(' ')[0]}</h2>
-                  <Badge tone="primary">{person.specialty}</Badge>
-                  <Badge tone="success">
-                    <BadgeCheck size={13} aria-hidden="true" /> {person.yearsExperience}+ years
-                  </Badge>
+                  {person.specialty && <Badge tone="primary">{person.specialty}</Badge>}
+                  {person.yearsExperience && (
+                    <Badge tone="success">
+                      <BadgeCheck size={13} aria-hidden="true" /> {person.yearsExperience}+ years
+                    </Badge>
+                  )}
                 </div>
                 <p className="text-slate leading-relaxed">{person.bio}</p>
               </div>
 
               <div className="card p-8">
-                <h2 className="font-heading text-2xl font-bold text-ink mb-4">What to expect</h2>
+                <h2 className="font-heading text-2xl font-bold text-ink mb-4">{profilePage.expectTitle}</h2>
                 <ul className="space-y-3">
-                  {[
-                    'A focused consultation on your product, programme or compliance question.',
-                    'Straight answers grounded in real manufacturing and regulatory practice.',
-                    'A clear written follow-up and next steps — no obligation to proceed.',
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-3 text-slate text-sm leading-relaxed">
+                  {profilePage.expectPoints.map((point, i) => (
+                    <li key={i} className="flex items-start gap-3 text-slate text-sm leading-relaxed">
                       <CalendarDays size={16} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
                       {point}
                     </li>
@@ -161,7 +163,7 @@ export default function ExpertProfile() {
                 </ul>
                 <div className="mt-7 pt-6 border-t border-mist/70">
                   <Link to={`/book/${person.slug}`} className="link-underline">
-                    See live availability and book <span aria-hidden="true">→</span>
+                    {profilePage.availabilityLabel} <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
@@ -173,8 +175,8 @@ export default function ExpertProfile() {
       <PhotoPanel
         id="expect"
         muted
-        content={{ ...CONSULTATION, ...site?.book?.expect, link: { label: 'Book a consultation', to: `/book/${person.slug}` } }}
+        content={{ ...site.book.expect, link: { label: profilePage.bookLabel, to: `/book/${person.slug}` } }}
       />
-    </>
+    </div>
   )
 }

@@ -1,28 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowRight, CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
   ChevronRight, Clock, MapPin, Search, Star, UserCircle2,
 } from 'lucide-react'
+import { Link } from '../components/ui/SmartLink.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
-import { useContent, useMedia } from '../context/ContentContext.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Select, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import RecipientNote from '../components/RecipientNote.jsx'
-import { SkeletonBlock } from '../components/ui/SmartImage.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import { addDays, localIsoDay } from '../lib/dates.js'
 import usePageMeta from '../lib/usePageMeta.js'
-import { canonicalizeProvider, findExpertProfile } from '../lib/experts.js'
-import { mediaImage } from '../lib/media.js'
-import {
-  BOOKING_TYPES, FALLBACK_BOOK_EXPERTS, resolveBookContent,
-} from '../components/book/content.js'
+import { findExpertProfile, withProfile } from '../lib/experts.js'
+import { useExperts } from '../lib/useExperts.js'
+import { thumbnail } from '../lib/media.js'
+import Breadcrumb from '../components/Breadcrumb.jsx'
+import PageSections, { Section } from '../components/PageSections.jsx'
+import Photo from '../components/ui/Photo.jsx'
 
 const WINDOW_DAYS = 14
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -40,14 +41,12 @@ export default function Book() {
   const { user } = useAuth()
   const { push } = useToast()
   const { site } = useContent()
-  const media = useMedia()
-
-  const content = useMemo(() => resolveBookContent(site), [site])
+  const content = site.book
+  const { hero, wizard, trust, faq } = content
   usePageMeta(content.seo)
 
   // ---- data ----
-  const [experts, setExperts] = useState(FALLBACK_BOOK_EXPERTS)
-  const [expertsLoading, setExpertsLoading] = useState(true)
+  const { experts: visibleExperts, offline } = useExperts()
   const [provider, setProvider] = useState(null)
   const [daySlots, setDaySlots] = useState({})
   const [dates] = useState(() => Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(localIsoDay(), i)))
@@ -69,16 +68,12 @@ export default function Book() {
     patientEmail: '',
     patientPhone: '',
     company: '',
-    type: BOOKING_TYPES[0],
+    type: wizard.types[0] || '',
     notes: '',
   })
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const visibleExperts = useMemo(
-    () => experts.map((item) => canonicalizeProvider(item, media)),
-    [experts, media]
-  )
-  const activeProvider = useMemo(() => canonicalizeProvider(provider, media), [provider, media])
+  const activeProvider = useMemo(() => withProfile(provider, site), [provider, site])
   const filteredExperts = useMemo(() => {
     const term = query.trim().toLowerCase()
     if (!term) return visibleExperts
@@ -86,25 +81,6 @@ export default function Book() {
       `${expert.name} ${expert.title} ${expert.specialty}`.toLowerCase().includes(term)
     )
   }, [visibleExperts, query])
-
-  // Load expert list (for the picker), with real Comet profiles as a fallback.
-  useEffect(() => {
-    let active = true
-    api
-      .get('/providers?pageSize=50')
-      .then((res) => {
-        if (!active) return
-        const items = Array.isArray(res.items) ? res.items : []
-        setExperts(items.length ? items : FALLBACK_BOOK_EXPERTS)
-      })
-      .catch(() => {
-        if (!active) return
-        setExperts(FALLBACK_BOOK_EXPERTS)
-        setServerError('Live availability is temporarily unavailable. Specialist profiles are shown below.')
-      })
-      .finally(() => active && setExpertsLoading(false))
-    return () => { active = false }
-  }, [])
 
   const selectProvider = useCallback(
     (selected) => {
@@ -127,7 +103,6 @@ export default function Book() {
     }
     let active = true
     setProvider(null)
-    setExpertsLoading(true)
     api
       .get(`/providers/${slug}`)
       .then((res) => {
@@ -146,7 +121,7 @@ export default function Book() {
       })
       .catch(() => {
         if (!active) return
-        const profile = findExpertProfile(slug)
+        const profile = findExpertProfile(slug, site)
         if (profile) {
           setProvider({ ...profile, id: slug, active: true })
           setStep(STEPS.time)
@@ -156,7 +131,6 @@ export default function Book() {
           setServerError('We could not find that specialist — please pick one below.')
         }
       })
-      .finally(() => active && setExpertsLoading(false))
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
@@ -188,10 +162,10 @@ export default function Book() {
 
   // Keep the consultation type valid if the CMS list changes.
   useEffect(() => {
-    if (content.types.length && !content.types.includes(form.type)) {
-      setForm((f) => ({ ...f, type: content.types[0] }))
+    if (wizard.types.length && !wizard.types.includes(form.type)) {
+      setForm((f) => ({ ...f, type: wizard.types[0] }))
     }
-  }, [content.types, form.type])
+  }, [wizard.types, form.type])
 
   const availableSlots = useMemo(() => {
     if (!selectedDate) return []
@@ -216,7 +190,7 @@ export default function Book() {
   }
 
   function selectTopic(topic) {
-    const specialist = visibleExperts.find((item) => item.slug === topic.slug)
+    const specialist = visibleExperts.find((item) => item.slug === topic.specialist)
     setForm((f) => ({ ...f, type: `${topic.title} consultation` }))
     if (specialist) {
       selectProvider(specialist)
@@ -254,17 +228,6 @@ export default function Book() {
       setSubmitting(false)
     }
   }
-
-  const heroImage = mediaImage(media, content.hero.imageKey, content.hero.image, content.hero.imageWebp)
-  const trustImage = mediaImage(media, content.trust.imageKey, content.trust.image, content.trust.imageWebp)
-
-  const breadcrumb = (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate">
-      <Link to="/" className="transition-colors hover:text-primary">Home</Link>
-      <ChevronRight size={13} className="text-primary/50" aria-hidden="true" />
-      <span aria-current="page" className="text-primary">{content.hero.title}</span>
-    </nav>
-  )
 
   // ---------------------------------------------------------------- rendering
   if (step === STEPS.done) {
@@ -338,24 +301,19 @@ export default function Book() {
   )
 
   return (
-    <>
-      <PageHero
-        eyebrow={content.hero.eyebrow}
-        title={content.hero.title}
-        lead={content.hero.lead}
-        image={heroImage.src}
-        imageWebp={heroImage.webp}
-        imageAlt="Comet Healthcare manufacturing facility in Machakos"
-        breadcrumb={breadcrumb}
-      >
-        <Button href="#specialists" size="lg">Browse specialists</Button>
-        <Button href="#how-it-works" variant="outline" size="lg">How booking works</Button>
-      </PageHero>
+    <PageSections page="book">
+      <Section id="hero">
+        <PageHero content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+          <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
+          <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
+        </PageHero>
+      </Section>
 
+      <Section id="assurances">
       <section className="border-b border-mist bg-white py-8" aria-label="Booking assurances">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {content.assurances.map((item, i) => (
-            <Reveal key={item.label} delay={i * 60} className="flex items-center gap-3">
+          {content.assurances.items.map((item, i) => (
+            <Reveal key={i} delay={i * 60} className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                 <Icon name={item.icon} size={19} aria-hidden="true" />
               </span>
@@ -368,23 +326,23 @@ export default function Book() {
         </div>
       </section>
 
-      {/* Consultation topics */}
+      </Section>
+
+      <Section id="topics">
       <section id="topics" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
-            <span className="eyebrow">Consultation topics</span>
+            <span className="eyebrow">{content.topics.eyebrow}</span>
             <h2 id="book-topics-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Start with the outcome you need
+              {content.topics.title}
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
-              Each topic routes you to the specialist who owns that discipline. Pick one to pre-fill your consultation type and jump straight to their live availability.
+              {content.topics.lead}
             </p>
           </Reveal>
 
           <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {content.topics.map((topic, i) => {
-              const image = mediaImage(media, topic.photoKey, topic.image, topic.imageWebp)
-              return (
+            {content.topics.items.map((topic, i) => (
                 <StaggerItem key={`${topic.title}-${i}`}>
                   <button
                     type="button"
@@ -393,10 +351,7 @@ export default function Book() {
                     aria-label={`Book a consultation about ${topic.title}`}
                   >
                     <div className="relative h-28 overflow-hidden">
-                      <picture className="contents">
-                        {image.webp && <source type="image/webp" srcSet={image.webp} />}
-                        <img src={image.src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      </picture>
+                        <Photo src={topic.image} sizes="(min-width: 1024px) 400px, 100vw" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary">
                         <Icon name={topic.icon} size={19} aria-hidden="true" />
                       </span>
@@ -405,27 +360,28 @@ export default function Book() {
                       <h3 className="font-heading text-base font-bold text-ink">{topic.title}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-slate">{topic.desc}</p>
                       <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
-                        Book this topic <ArrowRight size={13} aria-hidden="true" />
+                        {content.topics.linkLabel} <ArrowRight size={13} aria-hidden="true" />
                       </span>
                     </div>
                   </button>
                 </StaggerItem>
-              )
-            })}
+            ))}
           </Stagger>
         </div>
       </section>
 
-      {/* Booking wizard */}
+      </Section>
+
+      <Section id="wizard" fixed>
       <section id="specialists" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8 max-w-2xl">
-            <span className="eyebrow">Live scheduling</span>
+            <span className="eyebrow">{wizard.eyebrow}</span>
             <h2 id="book-wizard-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Book your consultation
+              {wizard.title}
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
-              Three quick steps: choose a specialist, pick a live slot, then add a short brief so we come prepared.
+              {wizard.lead}
             </p>
           </Reveal>
 
@@ -449,13 +405,17 @@ export default function Book() {
             ))}
           </nav>
 
-          {serverError && <div className="mb-6"><Alert type="error">{serverError}</Alert></div>}
+          {(serverError || offline) && (
+            <div className="mb-6">
+              <Alert type="error">{serverError || 'Live availability is temporarily unavailable. Specialist profiles are shown below.'}</Alert>
+            </div>
+          )}
 
           {/* STEP 1 — choose expert */}
           {step === STEPS.expert && (
             <div className="card p-6 sm:p-8">
-              <h3 className="font-heading text-xl font-bold text-ink mb-1.5">Choose a specialist</h3>
-              <p className="mb-6 text-sm text-slate">Every consultant is a senior member of the Comet team, not an anonymous advisor.</p>
+              <h3 className="font-heading text-xl font-bold text-ink mb-1.5">{wizard.chooseTitle}</h3>
+              <p className="mb-6 text-sm text-slate">{wizard.chooseLead}</p>
 
               <div className="relative mb-6">
                 <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate" aria-hidden="true" />
@@ -469,21 +429,17 @@ export default function Book() {
                 />
               </div>
 
-              {expertsLoading ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {Array.from({ length: 6 }).map((_, i) => <SkeletonBlock key={i} className="h-24 w-full" />)}
-                </div>
-              ) : filteredExperts.length === 0 ? (
+              {filteredExperts.length === 0 ? (
                 <p className="rounded-xl border border-mist bg-cream/60 p-5 text-sm text-slate">
                   No specialist matches that search. Try a broader term or contact us for a recommendation.
                 </p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {filteredExperts.map((expert) => {
-                    const active = activeProvider?.id === expert.id
+                    const active = activeProvider?.slug === expert.slug
                     return (
                       <button
-                        key={expert.id}
+                        key={expert.slug}
                         type="button"
                         onClick={() => selectProvider(expert)}
                         aria-pressed={active}
@@ -493,15 +449,17 @@ export default function Book() {
                             : 'cursor-pointer border-mist bg-white hover:border-primary hover:shadow-card'
                         }`}
                       >
-                        <img src={expert.image} alt={`Portrait of ${expert.name}`} className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+                        <img src={thumbnail(expert.image)} alt={`Portrait of ${expert.name}`} className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-ink">{expert.name}</span>
                           <span className="block truncate text-xs text-slate">{expert.title}</span>
                           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate">
-                            <span className="inline-flex items-center gap-1">
-                              <Star size={11} className="fill-secondary text-secondary" aria-hidden="true" />
-                              {Number(expert.rating || 0).toFixed(1)}
-                            </span>
+                            {expert.rating && (
+                              <span className="inline-flex items-center gap-1">
+                                <Star size={11} className="fill-secondary text-secondary" aria-hidden="true" />
+                                {expert.rating}
+                              </span>
+                            )}
                             <span className="inline-flex items-center gap-1">
                               <MapPin size={11} className="text-primary" aria-hidden="true" />{expert.location}
                             </span>
@@ -521,7 +479,7 @@ export default function Book() {
             <div className="space-y-6">
               <div className="card p-6 sm:p-8">
                 <div className="mb-6 flex items-start gap-4">
-                  <img src={activeProvider.image} alt={`Portrait of ${activeProvider.name}`} className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
+                  <img src={thumbnail(activeProvider.image)} alt={`Portrait of ${activeProvider.name}`} className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
                   <div className="min-w-0 flex-1">
                     <h3 className="font-heading text-xl font-bold text-ink">{activeProvider.name}</h3>
                     <p className="text-sm text-slate">{activeProvider.title}</p>
@@ -614,7 +572,7 @@ export default function Book() {
 
               <Field label="Consultation type" htmlFor="bk-type">
                 <Select id="bk-type" value={form.type} onChange={setField('type')}>
-                  {content.types.map((type) => <option key={type} value={type}>{type}</option>)}
+                  {wizard.types.map((type) => <option key={type} value={type}>{type}</option>)}
                 </Select>
               </Field>
 
@@ -638,29 +596,31 @@ export default function Book() {
           )}
 
           <p className="mt-6 text-center text-xs text-slate">
-            Need something less structured? <Link to="/contact" className="font-semibold text-primary hover:underline">Send us an inquiry</Link> instead.
+            {wizard.helpText} <Link cta={wizard.helpLink} className="font-semibold text-primary hover:underline">{wizard.helpLink.label}</Link>
           </p>
         </div>
       </section>
 
-      {/* How it works */}
+      </Section>
+
+      <Section id="process">
       <section id="how-it-works" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
-            <span className="eyebrow">How it works</span>
+            <span className="eyebrow">{content.process.eyebrow}</span>
             <h2 id="book-process-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              A clear path from question to next step
+              {content.process.title}
             </h2>
             <p className="mt-4 leading-relaxed text-slate">
-              No sales funnel and no vague hand-offs. You get a named specialist, a confirmed slot and a written summary you can act on.
+              {content.process.lead}
             </p>
           </Reveal>
 
           <Stagger className="mt-10 grid gap-5 md:grid-cols-3">
-            {content.process.map((item, i) => (
-              <StaggerItem key={`${item.step}-${i}`}>
+            {content.process.items.map((item, i) => (
+              <StaggerItem key={i}>
                 <div className="card h-full p-6">
-                  <span className="font-heading text-4xl font-semibold text-primary">{item.step}</span>
+                  <span className="font-heading text-4xl font-semibold text-primary">{String(i + 1).padStart(2, '0')}</span>
                   <h3 className="mt-3 font-heading text-lg font-bold text-ink">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{item.desc}</p>
                 </div>
@@ -670,25 +630,24 @@ export default function Book() {
         </div>
       </section>
 
-      {/* Trust / why Comet */}
+      </Section>
+
+      <Section id="trust">
       <section className="bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-white/70 shadow-card">
-              <picture className="contents">
-                {trustImage.webp && <source type="image/webp" srcSet={trustImage.webp} />}
-                <img src={trustImage.src} alt="Comet Healthcare quality and manufacturing team at work" className="h-80 w-full rounded-2xl object-cover" loading="lazy" />
-              </picture>
+              <Photo src={trust.image} alt={trust.imageAlt} sizes="(min-width: 1024px) 600px, 100vw" className="h-80 w-full rounded-2xl object-cover" />
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <span className="eyebrow">{content.trust.eyebrow}</span>
+            <span className="eyebrow">{trust.eyebrow}</span>
             <h2 id="book-trust-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {content.trust.title}
+              {trust.title}
             </h2>
-            <p className="mt-4 leading-relaxed text-slate">{content.trust.lead}</p>
+            <p className="mt-4 leading-relaxed text-slate">{trust.lead}</p>
             <div className="mt-8 space-y-5">
-              {content.trustPoints.map((point, i) => (
+              {trust.points.map((point, i) => (
                 <div key={`${point.title}-${i}`} className="flex gap-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                     <Icon name={point.icon} size={20} aria-hidden="true" />
@@ -704,16 +663,18 @@ export default function Book() {
         </div>
       </section>
 
-      {/* Expectations + FAQ */}
+      </Section>
+
+      <Section id="faq">
       <section className="bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
-            <span className="eyebrow">What to expect</span>
+            <span className="eyebrow">{faq.expectEyebrow}</span>
             <h2 id="book-expect-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              A useful conversation, not a sales call
+              {faq.expectTitle}
             </h2>
             <ul className="mt-8 space-y-4">
-              {content.expectations.map((point, i) => (
+              {faq.expectPoints.map((point, i) => (
                 <li key={`${point}-${i}`} className="flex gap-3 text-sm leading-relaxed text-slate">
                   <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   {point}
@@ -721,20 +682,20 @@ export default function Book() {
               ))}
             </ul>
             <div className="mt-8">
-              <Button href="#specialists" size="lg">See live availability <CalendarDays size={16} aria-hidden="true" /></Button>
+              <Button cta={faq.button} size="lg">{faq.button.label} <CalendarDays size={16} aria-hidden="true" /></Button>
             </div>
           </Reveal>
 
           <Reveal delay={0.1}>
-            <span className="eyebrow">FAQ</span>
+            <span className="eyebrow">{faq.eyebrow}</span>
             <h2 id="book-faq-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Frequently asked questions
+              {faq.title}
             </h2>
             <div className="mt-8 space-y-3">
-              {content.faqs.map((item, i) => (
-                <details key={`${item.q}-${i}`} className="group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
-                  <summary className="cursor-pointer font-heading text-sm font-bold text-ink marker:text-primary">{item.q}</summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate">{item.a}</p>
+              {faq.items.map((item, i) => (
+                <details key={i} className="group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
+                  <summary className="cursor-pointer font-heading text-sm font-bold text-ink marker:text-primary">{item.question}</summary>
+                  <p className="mt-3 text-sm leading-relaxed text-slate">{item.answer}</p>
                 </details>
               ))}
             </div>
@@ -742,20 +703,24 @@ export default function Book() {
         </div>
       </section>
 
+      </Section>
+
+      <Section id="cta">
       <section className="bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
-            <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">Still not sure who to book?</h2>
+            <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">{content.cta.title}</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/80">
-              Tell us the challenge in a short message and we will point you to the right specialist — or explore the full team and their disciplines first.
+              {content.cta.body}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button to="/contact" variant="outlineLight" size="lg">Ask us a question</Button>
-            <Button to="/experts" variant="outlineLight" size="lg">Meet all experts</Button>
+            <Button cta={content.cta.primary} variant="outlineLight" size="lg">{content.cta.primary.label}</Button>
+            <Button cta={content.cta.secondary} variant="outlineLight" size="lg">{content.cta.secondary.label}</Button>
           </div>
         </div>
       </section>
-    </>
+      </Section>
+    </PageSections>
   )
 }

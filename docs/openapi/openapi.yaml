@@ -9377,11 +9377,12 @@ paths:
   /api/content/site:
     get:
       tags: [Website]
-      summary: 'Site text and photo choices'
+      summary: 'Published edits to the website'
+      description: 'Only the differences from the original content in `packages/web/src/content/defaults`.'
       security: []
       responses:
         '200':
-          description: '`{ site }`'
+          description: '`{ changes, version }`'
   /api/content/testimonials:
     get:
       tags: [Website]
@@ -9390,14 +9391,19 @@ paths:
       responses:
         '200':
           description: '`{ items }`'
-  /api/content/media:
+  /api/content/photos/{id}:
     get:
       tags: [Website]
-      summary: 'Photo library'
+      summary: 'An uploaded photo'
       security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: size, in: query, schema: { type: string, enum: [small] } }
       responses:
         '200':
-          description: '`{ items }`'
+          description: 'The image. It never changes, so it can be cached for good.'
+        '404':
+          description: 'No such photo.'
   /api/providers:
     get:
       tags: [Website]
@@ -9542,7 +9548,7 @@ paths:
               schema: { $ref: '#/components/schemas/InquiryReceipt' }
         '400':
           description: 'Invalid details; `error` and `details` say which field.'
-        '422':
+        '409':
           description: 'The chosen person cannot receive messages.'
         '429':
           description: 'Too many messages from this address.'
@@ -9895,67 +9901,103 @@ paths:
   /api/admin/content:
     get:
       tags: [Admin]
-      summary: 'Editable site content'
+      summary: 'What is live, the draft and its revision'
       responses:
         '200':
-          description: '`{ site }`'
+          description: 'The state the website editor opens with.'
+  /api/admin/content/draft:
     put:
       tags: [Admin]
-      summary: 'Save site content'
+      summary: 'Save the draft'
+      description: 'Visitors see nothing until it is published.'
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object }
+            schema: { type: object, required: [changes, revision], properties: { changes: { type: object }, revision: { type: integer } } }
       responses:
         '200':
-          description: '`{ site }`'
+          description: 'Saved, with the new `revision`.'
         '400':
           description: 'Invalid details; `error` and `details` say which field.'
-  /api/admin/content/reset:
+        '409':
+          description: 'Someone else saved since this `revision`.'
+  /api/admin/content/publish:
     post:
       tags: [Admin]
-      summary: 'Restore the default content'
+      summary: 'Make the draft live'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [revision], properties: { revision: { type: integer } } }
       responses:
         '200':
-          description: '`{ site }`'
-  /api/admin/media:
+          description: 'Published as a new version.'
+        '409':
+          description: 'Someone else saved since this `revision`.'
+        '422':
+          description: 'The draft cannot go live yet; `issues` lists what to fix.'
+  /api/admin/content/versions:
     get:
       tags: [Admin]
-      summary: 'Photo library'
+      summary: 'Published versions, newest first'
       responses:
         '200':
           description: '`{ items }`'
-  /api/admin/media/upload:
+  /api/admin/content/versions/{number}:
+    get:
+      tags: [Admin]
+      summary: 'One version, to load into the draft'
+      parameters:
+        - { name: number, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: 'The version and its changes.'
+        '404':
+          description: 'No such version.'
+  /api/admin/photos:
+    get:
+      tags: [Admin]
+      summary: 'Every photo the website can use'
+      responses:
+        '200':
+          description: '`{ items }`'
     post:
       tags: [Admin]
       summary: 'Upload a photo'
-      description: 'Send the raw image bytes. Not available on the hosted site, which has no file storage.'
+      description: 'Send the raw image bytes, 4 MB at most. The editor shrinks photos before sending.'
       parameters:
         - { name: name, in: query, schema: { type: string } }
       responses:
         '201':
-          description: '`{ url, name, items }`'
-        '400':
-          description: 'Empty upload.'
+          description: 'The stored photo.'
+        '413':
+          description: 'Too large.'
         '415':
-          description: 'Not a JPG, PNG, WebP or GIF.'
-  /api/admin/media/delete:
-    post:
+          description: 'Not a supported image.'
+  /api/admin/photos/{id}/small:
+    put:
       tags: [Admin]
-      summary: 'Delete an unused photo'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { type: object, required: [url], properties: { url: { type: string } } }
+      summary: 'Add a smaller copy of a photo'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         '200':
-          description: '`{ ok, items }`'
-        '400':
-          description: 'Invalid details; `error` and `details` say which field.'
+          description: 'Saved.'
+        '404':
+          description: 'No such photo.'
+  /api/admin/photos/{id}:
+    delete:
+      tags: [Admin]
+      summary: 'Delete an unused photo'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 'Deleted.'
         '409':
-          description: 'Built in, or still used on the site.'
+          description: 'Still used by the website, the draft or a saved version.'
 components:
   securitySchemes:
     bearerAuth:

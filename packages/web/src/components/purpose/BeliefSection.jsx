@@ -18,7 +18,7 @@ export default function BeliefSection({ content }) {
               <div className="mt-6 max-w-2xl space-y-5">
                 {content.paragraphs.map((paragraph, i) => (
                   <p
-                    key={paragraph}
+                    key={i}
                     className={`leading-relaxed ${i === 0 ? 'text-base font-medium text-ink/80 sm:text-[17px]' : 'text-sm text-slate sm:text-[15px]'}`}
                   >
                     {paragraph}
@@ -28,8 +28,8 @@ export default function BeliefSection({ content }) {
             </Reveal>
 
             <Stagger className="mt-8 flex flex-wrap gap-2.5" stagger={0.07}>
-              {content.commitments.map((commitment) => (
-                <StaggerItem key={commitment}>
+              {content.commitments.map((commitment, i) => (
+                <StaggerItem key={i}>
                   <span className="chip border border-primary/15 bg-primary-50 text-primary">
                     <Icon name="check" size={14} aria-hidden="true" /> {commitment}
                   </span>
@@ -49,22 +49,26 @@ export default function BeliefSection({ content }) {
                     imgClassName="h-full w-full object-cover brightness-[1.05] transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/85 via-primary-deeper/20 to-transparent" aria-hidden="true" />
-                  <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/70 bg-white p-5 shadow-card">
-                    <Icon name="quote" size={20} className="text-primary" aria-hidden="true" />
-                    <p className="mt-2 font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
-                      {content.quote}
-                    </p>
-                  </div>
-                  <span className="absolute left-5 top-5 inline-flex items-center gap-2 border border-white/30 bg-white/20 px-3.5 py-1.5 text-xs font-bold text-white">
-                    <ShieldCheck size={14} aria-hidden="true" /> {content.badge.label}
-                  </span>
+                  {content.quote && (
+                    <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/70 bg-white p-5 shadow-card">
+                      <Icon name="quote" size={20} className="text-primary" aria-hidden="true" />
+                      <p className="mt-2 font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
+                        {content.quote}
+                      </p>
+                    </div>
+                  )}
+                  {content.badge && (
+                    <span className="absolute left-5 top-5 inline-flex items-center gap-2 border border-white/30 bg-white/20 px-3.5 py-1.5 text-xs font-bold text-white">
+                      <ShieldCheck size={14} aria-hidden="true" /> {content.badge}
+                    </span>
+                  )}
                 </div>
               </div>
             </Reveal>
-            <Reveal delay={0.2} className="mt-4 rounded-2xl border border-primary/10 bg-cream/70 px-5 py-4 text-center">
-              <span className="font-heading text-2xl font-semibold tracking-tight text-gradient">{content.badge.value}</span>
-              <span className="ml-2 text-xs font-semibold text-slate">of continuous pharmaceutical practice</span>
-            </Reveal>
+            {content.statValue && <Reveal delay={0.2} className="mt-4 rounded-2xl border border-primary/10 bg-cream/70 px-5 py-4 text-center">
+              <span className="font-heading text-2xl font-semibold tracking-tight text-gradient">{content.statValue}</span>
+              <span className="ml-2 text-xs font-semibold text-slate">{content.statLabel}</span>
+            </Reveal>}
           </div>
         </div>
       </div>

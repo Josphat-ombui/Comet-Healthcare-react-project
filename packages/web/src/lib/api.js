@@ -48,29 +48,17 @@ export const api = {
   post: (path, body, opts) => request(path, { ...opts, method: 'POST', body }),
   patch: (path, body, opts) => request(path, { ...opts, method: 'PATCH', body }),
   put: (path, body, opts) => request(path, { ...opts, method: 'PUT', body }),
+  delete: (path, opts) => request(path, { ...opts, method: 'DELETE' }),
 }
 
-/** Upload a raw image file to the admin media library. Returns {url, name, items}. */
-export async function uploadMedia(file, name = file.name) {
-  const res = await fetch(`/api/admin/media/upload?name=${encodeURIComponent(name)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${getToken()}`,
-      'Content-Type': file.type,
-    },
-    body: file,
+/** Send a photo's bytes to the photo library. */
+export async function sendPhoto(path, blob, method = 'POST') {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': blob.type },
+    body: blob,
   })
-  let data = null
-  try {
-    data = await res.json()
-  } catch {
-    data = null
-  }
-  if (!res.ok) {
-    const error = new Error(data?.error || 'Upload failed — please try a JPG, PNG, WebP or GIF under 25MB.')
-    error.status = res.status
-    error.data = data
-    throw error
-  }
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(data?.error || 'The photo could not be uploaded. Please try again.')
   return data
 }

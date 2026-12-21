@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Menu, X, Phone, Mail, ChevronDown, CalendarDays, UserCircle2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useContent } from '../context/ContentContext.jsx'
-import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
-import { primaryNav, isActivePath, isAboutActive } from '../lib/navigation.js'
+import { contactHref } from '../lib/site.js'
+import { isActivePath, ROUTES } from '../lib/navigation.js'
+import { IS_PREVIEW } from '../lib/preview.js'
+import { Link } from './ui/SmartLink.jsx'
 import Button from './ui/Button.jsx'
 import Logo from './Logo.jsx'
 
@@ -19,7 +21,7 @@ const linkClass = (active) =>
     active ? 'border-b-primary text-primary' : 'border-b-transparent text-ink hover:border-b-primary-200 hover:text-primary'
   }`
 
-function AboutMenu({ link, active, pathname }) {
+function AboutMenu({ link, pages, active, pathname }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const buttonRef = useRef(null)
@@ -39,15 +41,15 @@ function AboutMenu({ link, active, pathname }) {
         buttonRef.current?.focus()
       }}
     >
-      <Link to={link.path} aria-current={pathname === link.path ? 'page' : undefined} className={`${linkClass(active)} pr-1 2xl:pr-1`}>
-        {link.name}
+      <Link to={link.to} aria-current={pathname === link.to ? 'page' : undefined} className={`${linkClass(active)} pr-1 2xl:pr-1`}>
+        {link.label}
       </Link>
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls="about-menu"
-        aria-label="Show About pages"
+        aria-label={`Show ${link.label} pages`}
         onClick={() => setOpen((v) => !v)}
         className={`flex w-8 items-center justify-center ${active ? 'text-primary' : 'text-ink hover:text-primary'}`}
       >
@@ -55,15 +57,15 @@ function AboutMenu({ link, active, pathname }) {
       </button>
 
       <ul id="about-menu" hidden={!open} className="absolute left-0 top-full w-72 bg-primary-deeper py-3 shadow-pop">
-        {link.children.map((child) => (
-          <li key={child.path}>
+        {pages.map((child, i) => (
+          <li key={i}>
             <Link
-              to={child.path}
+              to={child.to}
               onClick={() => setOpen(false)}
-              aria-current={pathname === child.path ? 'page' : undefined}
-              className={`block border-l-4 px-5 py-3 text-white transition-colors hover:bg-white/10 ${pathname === child.path ? 'border-azure' : 'border-transparent'}`}
+              aria-current={pathname === child.to ? 'page' : undefined}
+              className={`block border-l-4 px-5 py-3 text-white transition-colors hover:bg-white/10 ${pathname === child.to ? 'border-azure' : 'border-transparent'}`}
             >
-              <span className="block text-[15px] font-semibold">{child.name}</span>
+              <span className="block text-[15px] font-semibold">{child.label}</span>
               <span className="mt-0.5 block text-sm text-white/75">{child.desc}</span>
             </Link>
           </li>
@@ -78,8 +80,12 @@ export default function Navbar() {
   const toggleRef = useRef(null)
   const { user } = useAuth()
   const { site } = useContent()
-  const global = { ...DEFAULT_GLOBAL, ...(site?.global || {}) }
+  const { global, menu } = site
   const { pathname } = useLocation()
+  const links = menu.links.filter((link) => link.label)
+  // The About link opens the list of pages about the company.
+  const isAboutMenu = (link) => link.to === ROUTES.about && menu.aboutLinks.length > 0
+  const isAboutActive = isActivePath(pathname, ROUTES.about) || menu.aboutLinks.some((link) => isActivePath(pathname, link.to))
   const portalPath = user?.role === 'ADMIN' ? '/portal/admin' : '/portal'
 
   useEffect(() => {
@@ -102,8 +108,9 @@ export default function Navbar() {
     }
   }, [isOpen])
 
+  // `contents` keeps the sticky menu attached to the page, not to the wrapper.
   return (
-    <>
+    <div className="contents" data-edit={IS_PREVIEW ? 'menu' : undefined}>
       <div className="hidden bg-primary-deeper text-sm text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
@@ -120,21 +127,21 @@ export default function Navbar() {
 
       <nav className="sticky top-0 z-50 border-b border-mist bg-white" aria-label="Main navigation">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[5.25rem] lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Comet Healthcare home">
+          <Link to="/" className="flex shrink-0 items-center" aria-label={`${global.brand} home`}>
             <Logo markClassName="h-11 w-11 lg:h-12 lg:w-12" />
           </Link>
 
           <div className="hidden h-full items-center xl:flex">
-            {primaryNav.map((link) => (link.children ? (
-              <AboutMenu key={link.name} link={link} active={isAboutActive(pathname)} pathname={pathname} />
+            {links.map((link, i) => (isAboutMenu(link) ? (
+              <AboutMenu key={i} link={link} pages={menu.aboutLinks} active={isAboutActive} pathname={pathname} />
             ) : (
               <Link
-                key={link.name}
-                to={link.path}
-                className={linkClass(isActivePath(pathname, link))}
-                aria-current={isActivePath(pathname, link) ? 'page' : undefined}
+                key={i}
+                to={link.to}
+                className={linkClass(isActivePath(pathname, link.to))}
+                aria-current={isActivePath(pathname, link.to) ? 'page' : undefined}
               >
-                {link.name}
+                {link.label}
               </Link>
             )))}
           </div>
@@ -147,12 +154,12 @@ export default function Navbar() {
               </Link>
             ) : (
               <Link to="/login" className="hidden min-h-11 items-center gap-2 px-2 text-sm font-semibold text-ink hover:text-primary lg:inline-flex">
-                <UserCircle2 size={18} aria-hidden="true" /> Sign in
+                <UserCircle2 size={18} aria-hidden="true" /> {menu.signInLabel}
               </Link>
             )}
             <span className="hidden sm:block">
-              <Button to="/book">
-                <CalendarDays size={16} aria-hidden="true" /> Book a Consultation
+              <Button cta={menu.button}>
+                <CalendarDays size={16} aria-hidden="true" /> {menu.button.label}
               </Button>
             </span>
             <button
@@ -173,29 +180,29 @@ export default function Navbar() {
           <div id="mobile-menu" className="animate-fade-in-up absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-mist bg-white shadow-pop lg:max-h-[calc(100dvh-5.25rem)] xl:hidden">
             <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
               <ul className="divide-y divide-mist">
-                {primaryNav.map((link) => {
-                  const active = isActivePath(pathname, link)
+                {links.map((link, i) => {
+                  const active = isActivePath(pathname, link.to)
                   return (
-                    <li key={link.name}>
+                    <li key={i}>
                       <Link
-                        to={link.path}
+                        to={link.to}
                         onClick={() => setIsOpen(false)}
                         aria-current={active ? 'page' : undefined}
                         className={`flex min-h-12 items-center text-base font-semibold ${active ? 'text-primary' : 'text-ink'}`}
                       >
-                        {link.name}
+                        {link.label}
                       </Link>
-                      {link.children && (
+                      {isAboutMenu(link) && (
                         <ul className="mb-3 grid gap-x-6 border-l-4 border-primary-100 pl-4 sm:grid-cols-2">
-                          {link.children.map((child) => (
-                            <li key={child.path}>
+                          {menu.aboutLinks.map((child, c) => (
+                            <li key={c}>
                               <Link
-                                to={child.path}
+                                to={child.to}
                                 onClick={() => setIsOpen(false)}
-                                aria-current={pathname === child.path ? 'page' : undefined}
-                                className={`flex min-h-11 items-center text-[15px] ${pathname === child.path ? 'font-semibold text-primary' : 'text-slate'}`}
+                                aria-current={pathname === child.to ? 'page' : undefined}
+                                className={`flex min-h-11 items-center text-[15px] ${pathname === child.to ? 'font-semibold text-primary' : 'text-slate'}`}
                               >
-                                {child.name}
+                                {child.label}
                               </Link>
                             </li>
                           ))}
@@ -206,11 +213,11 @@ export default function Navbar() {
                 })}
               </ul>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Button to="/book" block>
-                  <CalendarDays size={16} aria-hidden="true" /> Book a Consultation
+                <Button cta={menu.button} block>
+                  <CalendarDays size={16} aria-hidden="true" /> {menu.button.label}
                 </Button>
                 <Button to={user ? portalPath : '/login'} variant="outline" block>
-                  <UserCircle2 size={16} aria-hidden="true" /> {user ? 'My Portal' : 'Sign in'}
+                  <UserCircle2 size={16} aria-hidden="true" /> {user ? menu.portalLabel : menu.signInLabel}
                 </Button>
               </div>
               <a href={contactHref(global.phone)} className="mt-4 flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary md:hidden">
@@ -220,6 +227,6 @@ export default function Navbar() {
           </div>
         )}
       </nav>
-    </>
+    </div>
   )
 }

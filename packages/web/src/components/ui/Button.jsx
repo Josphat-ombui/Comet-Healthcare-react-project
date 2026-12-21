@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link } from './SmartLink.jsx'
 
 // Polymorphic button — renders a <Link>, <a> or <button> based on `to`/`href`.
+// `cta` is an editable `{ label, to }`; the button disappears when it has no label.
 const VARIANTS = {
   primary: 'btn btn-primary',
   secondary: 'btn btn-secondary',
@@ -18,6 +19,7 @@ const SIZES = {
 
 export default function Button({
   to,
+  cta,
   href,
   variant = 'primary',
   size = 'md',
@@ -36,6 +38,8 @@ export default function Button({
     .filter(Boolean)
     .join(' ')
 
+  if (cta && !cta.label) return null
+
   const content = loading ? (
     <>
       <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
@@ -45,9 +49,9 @@ export default function Button({
     children
   )
 
-  if (to) {
+  if (to || cta) {
     return (
-      <Link to={to} className={classes} aria-busy={loading} {...rest}>
+      <Link to={cta ? cta.to : to} className={classes} aria-busy={loading} {...rest}>
         {content}
       </Link>
     )

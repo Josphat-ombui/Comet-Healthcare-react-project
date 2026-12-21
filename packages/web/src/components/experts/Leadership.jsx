@@ -1,43 +1,41 @@
 import { ArrowRight, BadgeCheck, Mail, Phone } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '../ui/SmartLink.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
-import { useMedia } from '../../context/ContentContext.jsx'
-import { personPhotoKey } from '../../lib/experts.js'
-import { photoSrc } from '../../lib/media.js'
-import { LEADERSHIP } from './data.js'
+import { contactHref } from '../../lib/site.js'
+import Photo from '../ui/Photo.jsx'
 
-export default function Leadership() {
-  const media = useMedia()
+export default function Leadership({ content }) {
   return (
     <section className="relative overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="expert-leadership-title">
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <span className="eyebrow justify-center">{LEADERSHIP.eyebrow}</span>
+          <span className="eyebrow justify-center">{content.eyebrow}</span>
           <h2 id="expert-leadership-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
-            {LEADERSHIP.title}
+            {content.title}
           </h2>
-          <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate sm:text-[15px]">{LEADERSHIP.lead}</p>
+          <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>
         </Reveal>
 
         <Stagger className="photo-row photo-row-3 mt-12" stagger={0.1}>
-          {LEADERSHIP.members.map((member) => (
-            <StaggerItem key={member.name}>
+          {content.members.map((member, i) => (
+            <StaggerItem key={i}>
               <article className="group flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/50 shadow-card transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
-                <div className={`relative h-72 overflow-hidden ${member.cutout ? 'bg-gradient-to-br from-primary-50 via-white to-primary-100' : 'bg-primary-50'}`}>
-                  <img
-                    src={photoSrc(media, personPhotoKey(member.name)) || member.image}
+                <div className={`relative h-72 overflow-hidden ${member.wholePhoto ? 'bg-gradient-to-br from-primary-50 via-white to-primary-100' : 'bg-primary-50'}`}>
+                  <Photo
+                    src={member.image}
                     alt={`Portrait of ${member.name}`}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(min-width: 1024px) 400px, 82vw"
                     className={`h-full w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06] ${
-                      member.cutout ? 'object-contain object-bottom p-3' : 'object-cover object-top'
+                      member.wholePhoto ? 'object-contain object-bottom p-3' : 'object-cover object-top'
                     }`}
                   />
                   <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/85 to-transparent" aria-hidden="true" />
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 border border-white/70 bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-card">
-                    <BadgeCheck size={13} aria-hidden="true" /> Leadership
-                  </span>
+                  {content.badge && (
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 border border-white/70 bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-card">
+                      <BadgeCheck size={13} aria-hidden="true" /> {content.badge}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-1 flex-col p-6 sm:p-7">
@@ -48,15 +46,15 @@ export default function Leadership() {
                     <p>{member.bioMore}</p>
                   </div>
                   <div className="mt-auto space-y-2 border-t border-mist/70 pt-5">
-                    <a
+                    {member.email && <a
                       href={`mailto:${member.email}`}
                       className="flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-strong"
                     >
                       <Mail size={14} aria-hidden="true" /> {member.email}
-                    </a>
+                    </a>}
                     {member.phone && (
                       <a
-                        href={`tel:${member.phone.replace(/[^+\d]/g, '')}`}
+                        href={contactHref(member.phone)}
                         className="flex items-center gap-2 text-sm font-semibold text-slate transition-colors hover:text-primary"
                       >
                         <Phone size={14} aria-hidden="true" /> {member.phone}
@@ -70,8 +68,8 @@ export default function Leadership() {
         </Stagger>
 
         <Reveal delay={0.15} className="mt-10 text-center">
-          <Link to="/team" className="group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-            Meet the full Comet team
+          <Link cta={content.link} className="group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+            {content.link.label}
             <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </Reveal>

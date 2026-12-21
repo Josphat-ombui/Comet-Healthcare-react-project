@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, Check } from 'lucide-react'
 import Photo from './ui/Photo.jsx'
 import { Reveal } from './home/motion.jsx'
@@ -12,7 +12,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
         <div className={`lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
           <Photo
             src={content.image}
-            alt={content.alt || ''}
+            alt={content.alt}
             sizes="(min-width: 1280px) 820px, 100vw"
             className="aspect-[3/2] w-full object-cover"
           />
@@ -26,8 +26,8 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
           <p className="mt-4 leading-relaxed text-white/85">{content.body}</p>
           {content.points?.length > 0 && (
             <ul className="mt-5 space-y-3">
-              {content.points.map((point) => (
-                <li key={point} className="flex items-start gap-3 text-[15px] leading-relaxed text-white/90">
+              {content.points.map((point, i) => (
+                <li key={i} className="flex items-start gap-3 text-[15px] leading-relaxed text-white/90">
                   <Check size={18} className="mt-0.5 shrink-0 text-azure" aria-hidden="true" /> {point}
                 </li>
               ))}
@@ -35,7 +35,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
           )}
           {children}
           {content.link && (
-            <Link to={content.link.to} className="btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
+            <Link cta={content.link} className="btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
               {content.link.label} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}

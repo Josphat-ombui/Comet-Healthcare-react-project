@@ -1,13 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link } from './ui/SmartLink.jsx'
 import { MapPin, Star, ArrowRight } from 'lucide-react'
 import Badge from './ui/Badge.jsx'
 import { SmartImage } from './ui/SmartImage.jsx'
-import { useMedia } from '../context/ContentContext.jsx'
-import { canonicalizeProvider } from '../lib/experts.js'
+import { useContent } from '../context/ContentContext.jsx'
 
-export default function ExpertCard({ expert, compact = false }) {
-  const media = useMedia()
-  const person = canonicalizeProvider(expert, media)
+export default function ExpertCard({ expert: person, compact = false }) {
+  const { site } = useContent()
 
   return (
     <Link
@@ -27,9 +25,7 @@ export default function ExpertCard({ expert, compact = false }) {
             {person.name}
           </h3>
           <p className="text-sm text-slate mt-0.5 leading-snug">{person.title}</p>
-          <Badge tone="primary" className="mt-2">
-            {person.specialty}
-          </Badge>
+          {person.specialty && <Badge tone="primary" className="mt-2">{person.specialty}</Badge>}
         </div>
       </div>
 
@@ -39,16 +35,20 @@ export default function ExpertCard({ expert, compact = false }) {
 
       <div className={`flex items-center justify-between ${compact ? 'mt-3' : 'mt-5'} border-t border-mist/70 pt-3.5`}>
         <div className="flex items-center gap-3 text-xs text-slate">
-          <span className="inline-flex items-center gap-1">
-            <MapPin size={12} className="text-primary" aria-hidden="true" /> {person.location}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Star size={12} className="text-primary fill-secondary" aria-hidden="true" />
-            <strong className="text-ink">{Number(person.rating).toFixed(1)}</strong>
-          </span>
+          {person.location && (
+            <span className="inline-flex items-center gap-1">
+              <MapPin size={12} className="text-primary" aria-hidden="true" /> {person.location}
+            </span>
+          )}
+          {person.rating && (
+            <span className="inline-flex items-center gap-1">
+              <Star size={12} className="text-primary fill-secondary" aria-hidden="true" />
+              <strong className="text-ink">{person.rating}</strong>
+            </span>
+          )}
         </div>
         <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary group-hover:gap-2 transition-all">
-          View profile <ArrowRight size={13} aria-hidden="true" />
+          {site.experts.directory.cardLink} <ArrowRight size={13} aria-hidden="true" />
         </span>
       </div>
     </Link>

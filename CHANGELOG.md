@@ -8,6 +8,24 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Website editor
+
+**Added**
+
+- `/portal/admin/website`: edit the text, photos, links, sections, team, products and contact details
+  of every page from cards or by clicking the preview, on a computer or a phone.
+- Drafts, undo, publish checks and version history. Visitors see nothing until a draft is published.
+- Photo uploads on the hosted site, stored in the database.
+
+**Changed**
+
+- Every page reads its content from `packages/web/src/content`. Content Studio and its
+  `/api/admin/media` and `/api/admin/content/reset` endpoints are gone.
+
+**Fixed**
+
+- The API contract listed 422 for an unavailable recipient on `POST /api/inquiries`; it is 409.
+
 ### Private message routing
 
 **Added**

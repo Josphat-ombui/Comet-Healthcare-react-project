@@ -178,15 +178,22 @@ general one goes to the owner of its topic, or to the info inbox. Nobody else is
 
 Design and trade-offs: `docs/decisions/ADR-0021-private-message-routing.md`.
 
-#### Privacy tests
+### Website editor
 
-`packages/api/tests/private-routing.test.js` needs an empty PostgreSQL database and is skipped
-without one. With `DATABASE_URL` (owner) and `DATABASE_URL_APP` (`comet_app`) pointing at it:
+Administrators edit every page at `/portal/admin/website`: click any words or photo in the preview,
+change it, then publish. Edits stay in a draft until then, and any earlier version can be brought back.
+Original content is in `packages/web/src/content/defaults`; the database holds only the changes.
+Design and limits: `docs/decisions/ADR-0022-website-editor.md`.
+
+#### Database tests
+
+`private-routing.test.js` and `website-editor.test.js` in `packages/api/tests` need an empty
+PostgreSQL database and are skipped without one. With `DATABASE_URL` (owner) and `DATABASE_URL_APP` (`comet_app`) pointing at it:
 
 ```bash
 npm run db:deploy && node prisma/seed-production.js
 TEST_DATABASE_URL=$DATABASE_URL TEST_DATABASE_URL_APP=$DATABASE_URL_APP \
-  node --test packages/api/tests/private-routing.test.js
+  node --test packages/api/tests/private-routing.test.js packages/api/tests/website-editor.test.js
 ```
 
 ### API namespaces
@@ -279,7 +286,7 @@ packages/
   shared/             Zod event/permission/constant contracts
   api/                Express app: index.js, lib/, routes/, tests/
   web/                Storefront: src/, public/, tests/, Vite config
-  cms/                Content Studio workspace scaffold
+  cms/                Workspace scaffold (the website editor is in packages/web)
   erp/                Internal suite: ERP shell + messaging UI + Finance/Sales/Inventory/Procurement/Service/HR/Projects/Manufacturing/Reporting/Developer-API tabs (public/, static server)
   realtime/           Socket.IO server, Redis adapter and stream relay (Phase 4/15)
   workers/            Outbox publisher + BullMQ job processors (Phase 5/6/14/15)
@@ -289,7 +296,7 @@ prisma/
   seed.js             Tenant, branches, departments, inboxes, demo data
 docs/
   architecture/       Phase 1 architecture + Phase 3 ERD
-  decisions/          ADRs (0001-0021; finance in ADR-0011, sales in ADR-0012, inventory in ADR-0013, procurement in ADR-0014, service in ADR-0015, payroll rates in ADR-0016, project budget links in ADR-0017, GMP batch records in ADR-0018, report allow-list in ADR-0019, public API and webhooks in ADR-0020, private message routing in ADR-0021)
+  decisions/          ADRs (0001-0022; finance in ADR-0011, sales in ADR-0012, inventory in ADR-0013, procurement in ADR-0014, service in ADR-0015, payroll rates in ADR-0016, project budget links in ADR-0017, GMP batch records in ADR-0018, report allow-list in ADR-0019, public API and webhooks in ADR-0020, private message routing in ADR-0021, website editor in ADR-0022)
   openapi/            Developer API contract (1.0.0; Phase 15 complete)
 ```
 
@@ -313,7 +320,8 @@ Production-only environment variables:
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | The mailbox that sends email. `MAIL_FROM` must be on a domain whose SPF and DKIM records allow that server |
 | `CRON_SECRET` | Random string; lets Vercel's daily job retry waiting email |
 
-Not hosted: realtime messaging, background jobs, file storage and photo uploads.
+Not hosted: realtime messaging, background jobs and file storage. Website photos are kept in the
+database.
 
 ## Production-readiness notes
 
