@@ -2,7 +2,7 @@
 // custom roles are checked against the database so admin changes take effect
 // without waiting for token expiry.
 
-import { hasPermission } from '../../shared/src/permissions.js'
+import { effectiveRoles, hasPermission } from '../../shared/src/permissions.js'
 import { DEFAULT_COMPANY_ID } from '../../shared/src/constants.js'
 import { db, withTenant } from './tenant.js'
 import { verifyAccessToken } from './session.js'
@@ -10,16 +10,23 @@ import { verifyAccessToken } from './session.js'
 export async function resolvePrincipal(req, _res, next) {
   const header = req.headers.authorization || ''
   const token = header.startsWith('Bearer ') ? header.slice(7) : null
-  if (token) {
+  let payload = null
+  try {
+    payload = token && verifyAccessToken(token)
+  } catch {
+    // Invalid tokens are ignored; protected routes still reject via requireAuth.
+  }
+  if (payload) {
     try {
-      const payload = verifyAccessToken(token)
       const companyId = payload.companyId || DEFAULT_COMPANY_ID
       const principal = await withTenant({ companyId }, async () => {
         const user = await db.user.findFirst({
           where: { id: payload.sub, companyId, status: 'ACTIVE' },
-          select: { id: true, companyId: true, branchId: true, departmentId: true, role: true, status: true },
+          select: { id: true, companyId: true, branchId: true, departmentId: true, role: true, status: true, passwordChangedAt: true },
         })
         if (!user) return null
+        // A new password ends every earlier sign-in, including tokens with no session.
+        if (user.passwordChangedAt && payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null
         if (payload.sessionId) {
           const session = await db.session.findFirst({
             where: { id: payload.sessionId, userId: user.id, revokedAt: null, expiresAt: { gt: new Date() } },
@@ -35,7 +42,7 @@ export async function resolvePrincipal(req, _res, next) {
       })
 
       if (principal) {
-        const roles = principal.roles.length ? principal.roles : [principal.user.role]
+        const roles = effectiveRoles(principal.user.role, principal.roles)
         req.auth = {
           userId: principal.user.id,
           companyId,
@@ -48,8 +55,8 @@ export async function resolvePrincipal(req, _res, next) {
           correlationId: req.correlationId,
         }
       }
-    } catch {
-      // Invalid tokens are ignored; protected routes still reject via requireAuth.
+    } catch (error) {
+      return next(error)
     }
   }
   return next()

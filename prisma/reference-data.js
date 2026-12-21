@@ -3,6 +3,7 @@
 
 import { SEED_EXPERTS as EXPERTS } from '../packages/web/src/lib/experts.js'
 import { PERMISSIONS, ROLE_PERMISSIONS } from '../packages/shared/src/permissions.js'
+import { resolveTopic } from '../packages/shared/src/enquiries.js'
 
 const DEPARTMENTS = [
   { code: 'sales', name: 'Sales', address: 'sales@internal' },
@@ -135,5 +136,69 @@ export async function seedExperts(prisma) {
     console.log(`✓ Seeded ${EXPERTS.length} experts with schedules`)
   } else {
     console.log('∏ Experts already present, skipping')
+  }
+}
+
+// First owner of each website topic. Administrators change these in the portal;
+// 'general' needs no entry because it always goes to the default inbox.
+const TOPIC_OWNERS = {
+  cdmo: 'christopher-musembi',
+  catalogue: 'peter-ngossi',
+  quality: 'dr-george-wafula',
+  laboratory: 'bramwel-wambua',
+  production: 'julius-mala',
+  delivery: 'ben-nyarondia',
+  facilities: 'josphat-ombui',
+}
+const DEFAULT_OWNER = 'dr-peter-asingo'
+
+/** One private inbox per expert. Runs once: later changes belong to administrators. */
+export async function seedEnquiryInboxes(prisma, companyId) {
+  if ((await prisma.inbox.count({ where: { companyId, receivesEnquiries: true } })) === 0) {
+    const inboxIds = new Map()
+    for (const expert of EXPERTS) {
+      const provider = await prisma.provider.findUnique({ where: { slug: expert.slug } })
+      const inbox = await prisma.inbox.create({
+        data: {
+          companyId,
+          kind: 'PERSONAL',
+          code: expert.slug,
+          name: expert.name,
+          description: expert.title,
+          internalAddress: `${expert.slug}@internal`,
+          classification: 'CONFIDENTIAL',
+          receivesEnquiries: true,
+          isDefault: expert.slug === DEFAULT_OWNER,
+          providerId: provider?.id,
+          // Confirmed by Comet on 2026-12-22.
+          email: expert.email,
+          emailConfirmedAt: new Date(),
+        },
+      })
+      inboxIds.set(expert.slug, inbox.id)
+    }
+    await prisma.routingRule.createMany({
+      data: Object.entries(TOPIC_OWNERS).map(([topic, slug]) => ({
+        companyId,
+        name: `Website topic: ${topic}`,
+        matchType: 'FORM_TYPE',
+        matchValue: topic,
+        targetInboxId: inboxIds.get(slug),
+      })),
+    })
+    console.log(`✓ Private inboxes: ${inboxIds.size}`)
+  }
+
+  // Inquiries saved before private routing existed go to their topic's owner.
+  const unrouted = await prisma.inquiry.findMany({ where: { companyId, inboxId: null }, select: { id: true, kind: true } })
+  if (!unrouted.length) return
+  const [rules, fallback] = await Promise.all([
+    prisma.routingRule.findMany({ where: { companyId, matchType: 'FORM_TYPE' } }),
+    prisma.inbox.findFirst({ where: { companyId, isDefault: true } }),
+  ])
+  for (const { id, kind } of unrouted) {
+    const topic = resolveTopic(null, kind).code
+    const rule = rules.find((item) => item.matchValue === topic)
+    await prisma.inquiry.update({ where: { id }, data: { topic, inboxId: rule?.targetInboxId || fallback?.id } })
   }
 }

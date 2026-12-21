@@ -24,6 +24,14 @@ export const INQUIRY_TONE = {
   ARCHIVED: 'neutral',
 }
 
+// Email delivery → tone
+export const EMAIL_TONE = {
+  SENT: 'success',
+  PENDING: 'warning',
+  FAILED: 'danger',
+  CANCELLED: 'neutral',
+}
+
 // Role (client  = PATIENT in DB)
 export const ROLE_TONE = {
   ADMIN: 'danger',

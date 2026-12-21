@@ -15,7 +15,7 @@ import { sha256 } from '../packages/api/lib/auth.js'
 import { addDays, localIsoDay } from '../packages/api/lib/slots.js'
 import { DEFAULT_COMPANY, computeLine, computeTotals } from '../packages/api/lib/documents.js'
 import { DEFAULT_SITE_CONTENT } from '../packages/api/lib/content.js'
-import { seedExperts, seedReferenceData } from './reference-data.js'
+import { seedEnquiryInboxes, seedExperts, seedReferenceData } from './reference-data.js'
 
 const prisma = new PrismaClient()
 
@@ -258,6 +258,7 @@ async function main() {
     }
     console.log(`✓ Seeded ${INQUIRIES.length} inquiries`)
   }
+  await seedEnquiryInboxes(prisma, companyId)
 
   // ---- Company template (letterhead) settings ----
   await prisma.setting.upsert({

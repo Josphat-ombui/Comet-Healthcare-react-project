@@ -63,7 +63,7 @@ Phase 5 does not change the seed accounts or their passwords.
 - **Client portal** (`/portal`) — upcoming/past consultations, cancel &
   reschedule, and a list of your submitted inquiries.
 - **Admin portal** (`/portal/admin`) — dashboard stats, manage all appointments
-  and inquiries (status changes).
+  and see where each message went. Message text stays private to its recipient.
 - **REST API** — `packages/api/routes/` with Zod validation, auth/role/permission
   guards, tenant-scoped Prisma proxy, rate limiting, and conflict-safe slot
   availability. All endpoints are under `/api`; contract: `docs/openapi/openapi.yaml`.
@@ -161,6 +161,33 @@ Phase 5 does not change the seed accounts or their passwords.
 > draft, but finance rejects invoice issue and HR rejects payroll calculation until a VERIFIED,
 > effective rate exists. eTIMS is a ready-only
 > internal queue; it is **not live KRA filing** and never submits to KRA.
+
+### Private message routing
+
+Every website message has exactly one holder. A message to a named person goes to that person; a
+general one goes to the owner of its topic, or to the info inbox. Nobody else is emailed or copied.
+
+- **Inboxes** (`/portal/admin`, Inboxes): name, address and topics. A new address works only after
+  the code sent to it is entered. The holder signs in through an invitation sent to that address.
+- **Reading**: only the holder can open a message, in `/portal`. Administrators see its reference,
+  topic, holder and email status. Opening someone else's message needs "Access to other people's
+  messages", which is given per person and logged each time.
+- **Passing on**: the holder can move a message to a colleague; who and when is recorded.
+- **Email**: messages are saved first, then sent from a queue with six attempts over about a day.
+  With no `SMTP_HOST` they wait, and staff can be neither invited nor given a new address.
+
+Design and trade-offs: `docs/decisions/ADR-0021-private-message-routing.md`.
+
+#### Privacy tests
+
+`packages/api/tests/private-routing.test.js` needs an empty PostgreSQL database and is skipped
+without one. With `DATABASE_URL` (owner) and `DATABASE_URL_APP` (`comet_app`) pointing at it:
+
+```bash
+npm run db:deploy && node prisma/seed-production.js
+TEST_DATABASE_URL=$DATABASE_URL TEST_DATABASE_URL_APP=$DATABASE_URL_APP \
+  node --test packages/api/tests/private-routing.test.js
+```
 
 ### API namespaces
 
@@ -262,7 +289,7 @@ prisma/
   seed.js             Tenant, branches, departments, inboxes, demo data
 docs/
   architecture/       Phase 1 architecture + Phase 3 ERD
-  decisions/          ADRs (0001-0020; finance in ADR-0011, sales in ADR-0012, inventory in ADR-0013, procurement in ADR-0014, service in ADR-0015, payroll rates in ADR-0016, project budget links in ADR-0017, GMP batch records in ADR-0018, report allow-list in ADR-0019, public API and webhooks in ADR-0020)
+  decisions/          ADRs (0001-0021; finance in ADR-0011, sales in ADR-0012, inventory in ADR-0013, procurement in ADR-0014, service in ADR-0015, payroll rates in ADR-0016, project budget links in ADR-0017, GMP batch records in ADR-0018, report allow-list in ADR-0019, public API and webhooks in ADR-0020, private message routing in ADR-0021)
   openapi/            Developer API contract (1.0.0; Phase 15 complete)
 ```
 
@@ -283,12 +310,18 @@ Production-only environment variables:
 | `QUEUES_ENABLED` | `false` (no Redis or workers are hosted) |
 | `APP_URL` | Public site address |
 | `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` | First administrator; the password is set once at `/reset-password?token=…` within 7 days |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | The mailbox that sends email. `MAIL_FROM` must be on a domain whose SPF and DKIM records allow that server |
+| `CRON_SECRET` | Random string; lets Vercel's daily job retry waiting email |
 
-Not hosted: realtime messaging, background jobs, file storage and photo uploads. Email needs `SMTP_*`.
+Not hosted: realtime messaging, background jobs, file storage and photo uploads.
 
 ## Production-readiness notes
 
 This codebase is a solid foundation, not a finished compliance deliverable.
+
+- **Kenya Data Protection Act** — needs review before launch: there is no privacy notice, no
+  retention period for messages and bookings, and data is stored in Frankfurt. Check whether Comet
+  must register with the ODPC.
 
 - **Not HIPAA compliant** and not suited to storing clinical data without a full
   privacy/security program (encryption at rest, audit logs, BAA, DR, staff

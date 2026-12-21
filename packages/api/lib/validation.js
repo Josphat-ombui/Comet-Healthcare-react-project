@@ -207,13 +207,53 @@ export const bookSchema = z.object({
 })
 
 export const inquirySchema = z.object({
-  kind: z.enum(['CONTACT', 'CATALOG', 'CDMO']),
+  kind: z.enum(['CONTACT', 'CATALOG', 'CDMO']).default('CONTACT'),
   name: z.string().trim().min(2, 'Please enter your name').max(120),
   company: z.string().trim().max(120).optional().or(z.literal('')),
   email: emailSchema,
   phone: z.string().trim().max(40).optional().or(z.literal('')),
   subject: z.string().trim().max(160).optional().or(z.literal('')),
   message: z.string().trim().min(10, 'Please tell us a little more (at least 10 characters)').max(4000),
+  topic: z.string().trim().max(40).optional(),
+  // A named person's inbox code. Without it, the topic decides who receives the message.
+  recipient: z.string().trim().max(80).optional().or(z.literal('')),
+  submissionKey: z.string().uuid().optional(),
+  // Hidden from people; only automated senders fill it in.
+  website: z.string().max(0, 'This message could not be sent').optional(),
+})
+
+export const inquiryTransferSchema = z.object({
+  recipient: z.string().trim().min(1, 'Choose a colleague').max(80),
+})
+
+export const inquiryListSchema = z.object({
+  status: z.enum(['NEW', 'REVIEWED', 'ARCHIVED']).optional().or(z.literal('')),
+  q: z.string().trim().max(120).optional(),
+})
+
+export const mailboxCreateSchema = z.object({
+  name: z.string().trim().min(2, 'Enter a name').max(120),
+  title: z.string().trim().max(120).optional().or(z.literal('')),
+  email: emailSchema,
+})
+
+export const mailboxUpdateSchema = z.object({
+  name: z.string().trim().min(2, 'Enter a name').max(120).optional(),
+  title: z.string().trim().max(120).optional().or(z.literal('')),
+  email: emailSchema.optional(),
+  isActive: z.boolean().optional(),
+})
+
+export const mailboxCodeSchema = z.object({
+  code: z.string().trim().min(1, 'Enter the code from the email').max(20),
+})
+
+export const topicOwnerSchema = z.object({
+  mailboxId: z.string().min(1, 'Choose an inbox').max(60),
+})
+
+export const oversightSchema = z.object({
+  granted: z.boolean(),
 })
 
 export const rescheduleSchema = z.object({

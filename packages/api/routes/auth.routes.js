@@ -8,6 +8,7 @@ import crypto from 'node:crypto'
 import { Router } from 'express'
 import { DEFAULT_COMPANY_ID } from '../../shared/src/constants.js'
 import { PASSWORD_POLICY } from '../../shared/src/identity.js'
+import { effectiveRoles } from '../../shared/src/permissions.js'
 import { db, withTenant } from '../lib/tenant.js'
 import { hashPassword, verifyPassword, signToken, requireAuth, createResetToken, sha256, toPublicUser } from '../lib/auth.js'
 import {
@@ -20,7 +21,7 @@ import {
   oidcCallbackSchema,
 } from '../lib/validation.js'
 import { config } from '../lib/config.js'
-import { sendMail } from '../lib/mailer.js'
+import { trySendMail } from '../lib/mailer.js'
 import { assertPasswordAllowed, PasswordPolicyError } from '../lib/password.js'
 import { decryptString, encryptString } from '../lib/crypto.js'
 import { buildOtpauthUri, generateRecoveryCodes, generateTotpSecret, hashRecoveryCode, verifyTotpCode } from '../lib/totp.js'
@@ -50,7 +51,7 @@ async function rolesFor(user) {
     where: { companyId: user.companyId, userId: user.id },
     select: { role: { select: { code: true } } },
   })
-  return assignments.length ? assignments.map((a) => a.role.code) : [user.role]
+  return effectiveRoles(user.role, assignments.map((a) => a.role.code))
 }
 
 async function previousHashes(user) {
@@ -124,7 +125,8 @@ async function issuePasswordReset(user, req) {
     await db.user.update({ where: { id: user.id }, data: { resetTokenHash: hash, resetTokenExp: expiresAt } })
     await audit(req, 'PASSWORD_RESET_REQUESTED', user.id, {}, user.companyId)
   })
-  await sendMail({
+  // Never fail here: an error would reveal that the address has an account.
+  await trySendMail({
     to: user.email,
     subject: 'Reset your Comet Healthcare password',
     text: `Hi ${user.firstName},\n\nWe received a request to reset your password.\nOpen the link below to choose a new one (valid for ${Math.round(config.resetTokenTtlSeconds / 3600)} hours):\n\n${config.appUrl}/reset-password?token=${raw}\n\nIf you did not request this, you can safely ignore this email.`,
@@ -500,7 +502,7 @@ authRouter.post('/reset-password', async (req, res) => {
   await withTenant({ companyId: user.companyId, actorId: user.id }, async () => {
     await db.user.update({
       where: { id: user.id },
-      data: { passwordHash: hash, passwordChangedAt: new Date(), resetTokenHash: null, resetTokenExp: null, failedLoginAttempts: 0, lockoutUntil: null },
+      data: { passwordHash: hash, passwordChangedAt: new Date(), resetTokenHash: null, resetTokenExp: null, failedLoginAttempts: 0, lockoutUntil: null, ...(user.status === 'INVITED' ? { status: 'ACTIVE' } : {}) },
     })
     await rememberPassword(user, hash)
     await db.session.updateMany({ where: { companyId: user.companyId, userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } })

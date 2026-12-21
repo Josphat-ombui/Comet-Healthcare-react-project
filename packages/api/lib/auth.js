@@ -5,7 +5,6 @@ import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { config } from './config.js'
-import { DEFAULT_COMPANY_ID } from '../../shared/src/constants.js'
 
 export const SALT_ROUNDS = 12
 
@@ -38,55 +37,13 @@ export function sha256(value) {
 
 // ---------------------------------------------------------------- middlewares
 
-/** Parse the "Authorization: Bearer <token>" header and verify it. */
+/** Require a signed-in account. resolvePrincipal has already checked the token
+ *  against the account and session; a valid signature alone is not enough,
+ *  because the session may be signed out or the account disabled. */
 export function requireAuth(req, res, next) {
-  // Phase 3: resolvePrincipal already validated the token and checked the
-  // session/account status. Preserve its richer auth object.
   if (req.auth?.userId) return next()
-  const header = req.headers.authorization || ''
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null
-  if (!token) {
-    return res.status(401).json({ error: 'Authentication required' })
-  }
-  try {
-    const payload = jwt.verify(token, config.jwtSecret)
-    req.auth = {
-      userId: payload.sub,
-      role: payload.role,
-      roles: payload.roles || (payload.role ? [payload.role] : []),
-      companyId: payload.companyId || DEFAULT_COMPANY_ID,
-      branchId: payload.branchId || null,
-      branchIds: payload.branchIds || [],
-      sessionId: payload.sessionId || null,
-    }
-    return next()
-  } catch {
-    return res.status(401).json({ error: 'Session expired or invalid' })
-  }
-}
-
-/** Populate req.auth when a valid Bearer token is present; never rejects.
- *  Used on public endpoints (like booking) where auth is optional. */
-export function optionalAuth(req, _res, next) {
-  const header = req.headers.authorization || ''
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null
-  if (token && !req.auth?.userId) {
-    try {
-      const payload = jwt.verify(token, config.jwtSecret)
-      req.auth = {
-        userId: payload.sub,
-        role: payload.role,
-        roles: payload.roles || (payload.role ? [payload.role] : []),
-        companyId: payload.companyId || DEFAULT_COMPANY_ID,
-        branchId: payload.branchId || null,
-        branchIds: payload.branchIds || [],
-        sessionId: payload.sessionId || null,
-      }
-    } catch {
-      // Ignore invalid/expired tokens on optional routes.
-    }
-  }
-  return next()
+  const sent = (req.headers.authorization || '').startsWith('Bearer ')
+  return res.status(401).json({ error: sent ? 'Session expired or invalid' : 'Authentication required' })
 }
 
 /** Restrict a route to specific roles, e.g. requireAuth, requireRole('ADMIN'). */

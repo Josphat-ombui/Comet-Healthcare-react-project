@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
@@ -8,7 +8,10 @@ import CTASection from '../components/CTASection.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
+import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import { photoSrc } from '../lib/media.js'
 import usePageMeta from '../lib/usePageMeta.js'
@@ -23,13 +26,23 @@ const FALLBACK_SERVICES = [
   { icon: 'package', title: 'Contract Manufacturing (CDMO)', desc: 'Bespoke end-to-end CDMO support for your complete drug lifecycle at any scale.' },
 ]
 
+const EMPTY_REQUEST = { name: '', company: '', email: '', message: '', website: '' }
+
 function CatalogRequest() {
-  const [form, setForm] = useState({ name: '', company: '', email: '', message: '' })
+  const [form, setForm] = useState(EMPTY_REQUEST)
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const submissionKey = useRef(newSubmissionKey())
+  const doneRef = useRef(null)
+  const { topics, loading } = useRecipients()
+  const recipient = topics.find((topic) => topic.code === 'catalogue')?.recipient
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  useEffect(() => {
+    if (done) doneRef.current?.focus()
+  }, [done])
 
   async function submit(e) {
     e.preventDefault()
@@ -37,9 +50,9 @@ function CatalogRequest() {
     setFieldErrors({})
     setSubmitting(true)
     try {
-      await api.post('/inquiries', { kind: 'CATALOG', ...form })
-      setDone(true)
-      setForm({ name: '', company: '', email: '', message: '' })
+      setDone(await api.post('/inquiries', { topic: 'catalogue', ...form, submissionKey: submissionKey.current }))
+      setForm(EMPTY_REQUEST)
+      submissionKey.current = newSubmissionKey()
     } catch (err) {
       const fieldMap = fieldErrorsFrom(err.data || {})
       if (Object.keys(fieldMap).length) setFieldErrors(fieldMap)
@@ -53,11 +66,12 @@ function CatalogRequest() {
     return (
       <div className="rounded-2xl border border-primary/10 bg-white p-8 text-center shadow-card">
         <CheckCircle2 size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
-        <h3 className="text-xl font-bold font-heading text-ink mb-2">Request received</h3>
+        <h3 ref={doneRef} tabIndex={-1} className="text-xl font-bold font-heading text-ink mb-2 outline-none">Request received</h3>
         <p className="text-slate text-sm leading-relaxed">
-          Thanks — our team will email you the catalogue and price list within one business day.
+          {done.recipient ? <strong className="text-ink">{recipientLabel(done.recipient)}</strong> : 'Our team'} will email you the catalogue and price list within one business day.
         </p>
-        <Button variant="primary" size="sm" className="mt-5" onClick={() => setDone(false)}>
+        <p className="mt-3 text-sm text-slate">Reference <strong className="text-primary">{done.reference}</strong></p>
+        <Button variant="primary" size="sm" className="mt-5" onClick={() => setDone(null)}>
           Send another request
         </Button>
       </div>
@@ -65,7 +79,7 @@ function CatalogRequest() {
   }
 
   return (
-    <form className="rounded-2xl border border-primary/10 bg-white p-8 shadow-card space-y-4" onSubmit={submit} noValidate>
+    <form className="relative rounded-2xl border border-primary/10 bg-white p-8 shadow-card space-y-4" onSubmit={submit} noValidate>
       {error && <Alert type="error">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
@@ -81,7 +95,9 @@ function CatalogRequest() {
       <Field label="Message" htmlFor="cat-msg" error={fieldErrors.message} required>
         <Textarea id="cat-msg" rows={4} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="e.g. We'd like the distributor price list and catalogue for our pharmacy chain." />
       </Field>
-      <Button type="submit" variant="primary" block size="md" loading={submitting}>
+      <RecipientNote recipient={recipient} loading={loading} />
+      <SpamTrap value={form.website} onChange={setField('website')} />
+      <Button type="submit" variant="primary" block size="md" loading={submitting} disabled={submitting}>
         Submit Request <ArrowRight size={16} aria-hidden="true" />
       </Button>
       <p className="text-slate text-xs text-center">

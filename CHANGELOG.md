@@ -8,6 +8,29 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Private message routing
+
+**Added**
+
+- One private inbox per person, one owner per topic, and a "Send to" choice on the contact form.
+  Visitors see who will receive a message before sending and get a reference afterwards.
+- `/portal` shows staff their own messages and consultations; `/portal/admin` gains a message log,
+  inbox and topic settings, and per-person logged access to other people's messages.
+- Email queue with retries and delivery status, and a daily retry job. `CRON_SECRET` is new.
+
+**Changed**
+
+- Administrators can no longer read website messages, booking notes or internal threads that are not
+  theirs without `messaging.oversight.read`.
+- `INQUIRIES_TO` is gone; inboxes are set in the admin portal.
+
+**Fixed**
+
+- Signed-out sessions and disabled accounts kept working until their token expired.
+- Invited staff could not sign in after setting a password.
+- Experts were not told about bookings, and some visitors received two emails.
+- A failing password-reset email revealed which addresses have accounts.
+
 ### Phase 15 — Public API and webhooks
 
 **Added**

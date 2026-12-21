@@ -132,7 +132,7 @@ export default function AuthPages({ mode }) {
 
   if (mode === 'reset') {
     return (
-      <AuthShell title="Choose a new password" subtitle="Make it at least 8 characters — you'll use it to sign in.">
+      <AuthShell title="Choose a new password" subtitle="Use at least 12 characters, with upper and lower case letters, a number and a symbol.">
         {info ? (
           <div className="space-y-5">
             <Alert type="success"><span className="inline-flex items-center gap-2"><KeyRound size={16} aria-hidden="true" /> {info}</span></Alert>
@@ -142,7 +142,7 @@ export default function AuthPages({ mode }) {
           <form onSubmit={submit} className="space-y-4" noValidate>
             {error && <Alert type="error">{error}</Alert>}
             <Field label="New password" htmlFor="rs-pass" required>
-              <Input id="rs-pass" type="password" required value={form.password} onChange={setField('password')} placeholder="At least 8 characters" autoComplete="new-password" />
+              <Input id="rs-pass" type="password" required value={form.password} onChange={setField('password')} placeholder="At least 12 characters" autoComplete="new-password" />
             </Field>
             <Field label="Confirm password" htmlFor="rs-pass2" error={fieldErrors.confirm} required>
               <Input id="rs-pass2" type="password" required invalid={!!fieldErrors.confirm} value={form.confirm} onChange={setField('confirm')} placeholder="Repeat password" autoComplete="new-password" />
@@ -189,7 +189,7 @@ export default function AuthPages({ mode }) {
             <Input id="a-phone" type="tel" value={form.phone} onChange={setField('phone')} placeholder="+254 7xx xxx xxx" autoComplete="tel" />
           </Field>
         )}
-        <Field label="Password" htmlFor="a-pass" error={fieldErrors.password} hint={isLogin ? undefined : 'At least 8 characters.'} required>
+        <Field label="Password" htmlFor="a-pass" error={fieldErrors.password} hint={isLogin ? undefined : 'At least 12 characters, with upper and lower case letters, a number and a symbol.'} required>
           <Input id="a-pass" type="password" required invalid={!!fieldErrors.password} value={form.password} onChange={setField('password')} placeholder="••••••••" autoComplete={isLogin ? 'current-password' : 'new-password'} />
         </Field>
         {!isLogin && (

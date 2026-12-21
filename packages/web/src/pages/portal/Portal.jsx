@@ -14,6 +14,9 @@ import { Spinner } from '../../components/ui/Alert.jsx'
 import { SkeletonBlock } from '../../components/ui/SmartImage.jsx'
 import { prettyDate, addDays, localIsoDay } from '../../lib/dates.js'
 import ContentStudio from './ContentStudio.jsx'
+import PrivateInbox from './PrivateInbox.jsx'
+import MessageRouting from './MessageRouting.jsx'
+import MessageLog from './MessageLog.jsx'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const fmtDay = (iso) => {
@@ -199,6 +202,7 @@ function ClientDashboard() {
                         <span className="text-sm font-semibold text-ink">{i.subject || i.kind.toLowerCase()}</span>
                         <Badge tone={INQUIRY_TONE[i.status]}>{i.status}</Badge>
                       </div>
+                      <p className="text-xs text-slate mt-1">{i.reference}{i.recipient ? ` · with ${i.recipient.name}` : ''}</p>
                       <p className="text-xs text-slate mt-1 line-clamp-2">{i.message}</p>
                     </div>
                   ))
@@ -341,10 +345,23 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
   )
 }
 
+/* ============================================================= STAFF VIEW */
+
+function StaffDashboard() {
+  const { user, logout } = useAuth()
+  return (
+    <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <PortalHeader title="Your private inbox" subtitle={`Signed in as ${user.email}`} user={user} onLogout={logout} />
+        <PrivateInbox />
+      </div>
+    </section>
+  )
+}
+
 /* ============================================================= ADMIN VIEW */
 
 const APP_STATUSES = ['SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED']
-const INQ_STATUSES = ['NEW', 'REVIEWED', 'ARCHIVED']
 
 function AdminDashboard() {
   const { user, logout } = useAuth()
@@ -353,8 +370,6 @@ function AdminDashboard() {
   const [appointments, setAppointments] = useState([])
   const [apptFilter, setApptFilter] = useState('')
   const [apptQuery, setApptQuery] = useState('')
-  const [inquiries, setInquiries] = useState([])
-  const [inquiryFilter, setInquiryFilter] = useState('')
   const [tab, setTab] = useState('overview')
   const [loading, setLoading] = useState(true)
 
@@ -365,14 +380,9 @@ function AdminDashboard() {
     if (q && q.trim()) p.set('q', q.trim())
     return api.get(`/admin/appointments?${p.toString()}`).then((res) => setAppointments(res.items))
   }, [])
-  const loadInquiries = useCallback((status) => {
-    const p = new URLSearchParams()
-    if (status) p.set('status', status)
-    return api.get(`/admin/inquiries?${p.toString()}`).then((res) => setInquiries(res.items))
-  }, [])
 
   useEffect(() => {
-    Promise.allSettled([loadStats(), loadAppointments('', ''), loadInquiries('')]).finally(() => setLoading(false))
+    Promise.allSettled([loadStats(), loadAppointments('', '')]).finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -381,16 +391,6 @@ function AdminDashboard() {
       await api.patch(`/admin/appointments/${id}`, { status })
       push(`Booking marked ${status}`, 'success')
       await Promise.allSettled([loadStats(), loadAppointments(apptFilter, apptQuery)])
-    } catch (err) {
-      push(err.message, 'error')
-    }
-  }
-
-  async function changeInquiryStatus(id, status) {
-    try {
-      await api.patch(`/admin/inquiries/${id}`, { status })
-      push(`Inquiry marked ${status}`, 'success')
-      await Promise.allSettled([loadStats(), loadInquiries(inquiryFilter)])
     } catch (err) {
       push(err.message, 'error')
     }
@@ -407,7 +407,9 @@ function AdminDashboard() {
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Flame },
     { id: 'appointments', label: 'Appointments', icon: CalendarDays },
-    { id: 'inquiries', label: 'Inquiries', icon: Mail },
+    { id: 'mine', label: 'My messages', icon: Mail },
+    { id: 'inquiries', label: 'Message log', icon: Inbox },
+    { id: 'routing', label: 'Inboxes', icon: Users },
     { id: 'content', label: 'Content studio', icon: Shield },
   ]
 
@@ -429,14 +431,14 @@ function AdminDashboard() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <PortalHeader title="Admin dashboard" subtitle="Manage consultations, leads and operations" user={user} onLogout={logout} />
 
-        <div className="flex gap-1.5 bg-white border border-mist rounded-xl p-1.5 mb-8 w-fit" role="tablist" aria-label="Admin sections">
+        <div className="flex gap-1.5 overflow-x-auto bg-white border border-mist rounded-xl p-1.5 mb-8 w-fit max-w-full" role="tablist" aria-label="Admin sections">
           {tabs.map((t) => (
             <button
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+              className={`inline-flex shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
                 tab === t.id ? 'bg-primary text-white' : 'text-slate hover:text-primary'
               }`}
             >
@@ -553,41 +555,9 @@ function AdminDashboard() {
 
         {tab === 'content' && <ContentStudio />}
 
-        {tab === 'inquiries' && (
-          <div className="card overflow-hidden">
-            <div className="p-5 border-b border-mist">
-              {statusButtons(inquiryFilter, (s) => { setInquiryFilter(s); loadInquiries(s) }, INQ_STATUSES)}
-            </div>
-            <div className="divide-y divide-mist/70">
-              {inquiries.length === 0 && <p className="text-center text-slate py-10">No inquiries found.</p>}
-              {inquiries.map((i) => (
-                <div key={i.id} className="p-5">
-                  <div className="flex flex-wrap items-center gap-3 justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-ink">
-                        {i.name}{i.company ? ` · ${i.company}` : ''} <span className="text-slate font-normal">— {i.kind.toLowerCase()}</span>
-                      </p>
-                      <p className="text-xs text-slate">{i.email}{i.phone ? ` · ${i.phone}` : ''} · {new Date(i.createdAt).toLocaleString()}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge tone={INQUIRY_TONE[i.status]}>{i.status}</Badge>
-                      <select
-                        aria-label={`Change status for inquiry from ${i.name}`}
-                        className="select py-1.5 px-3 text-xs"
-                        value={i.status}
-                        onChange={(e) => changeInquiryStatus(i.id, e.target.value)}
-                      >
-                        {INQ_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                  {i.subject && <p className="text-sm font-semibold text-ink mt-2">{i.subject}</p>}
-                  <p className="text-sm text-slate mt-1 leading-relaxed">{i.message}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {tab === 'mine' && <PrivateInbox />}
+        {tab === 'inquiries' && <MessageLog />}
+        {tab === 'routing' && <MessageRouting />}
       </div>
     </section>
   )
@@ -614,5 +584,5 @@ export default function Portal({ view }) {
   if (view === 'admin') {
     return <AdminDashboard key={user.id} />
   }
-  return <ClientDashboard key={user.id} />
+  return user.role === 'PATIENT' ? <ClientDashboard key={user.id} /> : <StaffDashboard key={user.id} />
 }

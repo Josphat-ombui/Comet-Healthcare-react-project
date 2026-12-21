@@ -15,7 +15,8 @@ export function AuthProvider({ children }) {
     }
     request('/auth/me')
       .then(({ user: me }) => setUser(me))
-      .catch(() => clearToken())
+      // Only a rejected token signs the person out, not a brief connection problem.
+      .catch((err) => err.status === 401 && clearToken())
       .finally(() => setLoading(false))
   }, [])
 
@@ -34,6 +35,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
+    // End the session on the server too, so a copied token stops working.
+    request('/auth/logout', { method: 'POST' }).catch(() => {})
     clearToken()
     setUser(null)
   }, [])

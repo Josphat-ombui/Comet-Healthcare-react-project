@@ -119,12 +119,10 @@ export const config = {
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'Comet Healthcare <no-reply@comethealthcare.local>',
-    // Comma-separated inboxes that receive inquiry / lead notifications.
-    inquiriesTo: (process.env.INQUIRIES_TO || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
   },
+
+  // Shared secret for the scheduled email retry (Vercel sends it as a bearer token).
+  cronSecret: process.env.CRON_SECRET || '',
 
   appUrl: process.env.APP_URL || 'http://localhost:5173',
 }

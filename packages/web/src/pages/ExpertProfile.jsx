@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
+import { Lock, MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
 import { api } from '../lib/api.js'
 import { useContent, useMedia } from '../context/ContentContext.jsx'
 import { canonicalizeProvider } from '../lib/experts.js'
@@ -126,6 +126,9 @@ export default function ExpertProfile() {
                 </div>
                 <Button to={`/book/${person.slug}`} block size="md" className="mt-6">
                   Book a consultation
+                </Button>
+                <Button to={`/contact?to=${person.slug}#message`} variant="outline" block size="md" className="mt-3">
+                  <Lock size={15} aria-hidden="true" /> Send a private message
                 </Button>
               </div>
             </div>

@@ -2,11 +2,17 @@
 // `db` proxy; callers also pass companyId explicitly for defence in depth.
 
 import { db } from './tenant.js'
+import { hasPermission } from '../../shared/src/permissions.js'
 import { HttpError } from './util.js'
 
+/** May open messages addressed to others. Never implied by a job role. */
 export function isOrgWide(principal) {
-  const roles = principal.roles || []
-  return roles.includes('ADMIN') || roles.includes('COMPLIANCE')
+  return hasPermission(principal.roles || [], 'messaging.oversight.read')
+}
+
+/** May see which inboxes and channels exist, but not what is in them. */
+function managesInboxes(principal) {
+  return hasPermission(principal.roles || [], 'messaging.inbox.manage')
 }
 
 const INBOX_SELECT = {
@@ -31,7 +37,7 @@ const MESSAGE_SELECT = {
 
 export async function listInboxes(companyId, principal) {
   const where = { companyId, isActive: true, deletedAt: null }
-  if (!isOrgWide(principal) && principal.branchIds?.length) {
+  if (!managesInboxes(principal) && principal.branchIds?.length) {
     where.branchId = { in: [...principal.branchIds, null] }
   }
   return db.inbox.findMany({ where, orderBy: { name: 'asc' }, select: INBOX_SELECT })
@@ -83,7 +89,7 @@ export async function getInboxAccess(companyId, principal, inboxId) {
     where: { companyId, inboxId, userId: principal.userId },
     select: { role: true, canAssign: true },
   })
-  if (!membership) return null
+  if (!membership) return (await accessibleInboxIds(companyId, principal)).includes(inboxId) ? 'MEMBER' : null
   return membership.role === 'MANAGER' ? 'MANAGER' : membership.canAssign ? 'AGENT' : 'MEMBER'
 }
 
@@ -106,7 +112,7 @@ export async function accessibleInboxIds(companyId, principal) {
       inbox.ownerUserId === principal.userId ||
       (inbox.departmentId && inbox.departmentId === principal.departmentId) ||
       (inbox.kind === 'BRANCH' && inbox.branchId && (principal.branchIds || []).includes(inbox.branchId)) ||
-      (inbox.kind === 'ROLE' && roleCodes.some((code) => inbox.code.toLowerCase().includes(code)))
+      (inbox.kind === 'ROLE' && roleCodes.some((code) => [code, `inbox_${code}`].includes(inbox.code.toLowerCase())))
     ))
     .map((inbox) => inbox.id)
 }
@@ -199,6 +205,13 @@ export async function updateThread(companyId, threadId, patch) {
     },
     select: THREAD_SELECT,
   })
+}
+
+export async function isActiveStaff(companyId, userId) {
+  return Boolean(await db.user.findFirst({
+    where: { id: userId, companyId, status: 'ACTIVE', role: { not: 'PATIENT' } },
+    select: { id: true },
+  }))
 }
 
 export async function assignThread(companyId, threadId, assignedToId) {
