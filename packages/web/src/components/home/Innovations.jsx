@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
@@ -5,8 +6,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Innovations({ content }) {
   return (
-    <section id="innovations" className="relative overflow-hidden bg-cream py-24 lg:py-32" aria-labelledby="innovations-title">
-
+    <section id="innovations" className="isolate overflow-clip relative bg-cream py-24 lg:py-32" aria-labelledby="innovations-title">
+      <ScienceArt kind="cetirizine" quiet />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
@@ -23,12 +24,12 @@ export default function Innovations({ content }) {
           </Reveal>
         </div>
 
-        <Stagger className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.11}>
+        <Stagger from="hex" className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.11}>
           {content.items.map((item, i) => (
-            <StaggerItem key={i}>
+            <StaggerItem key={i} from="photo">
               <Link
                 to={item.to}
-                className="group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
+                className="lift lift-line group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[4/3.1] overflow-hidden">
                   <Photo

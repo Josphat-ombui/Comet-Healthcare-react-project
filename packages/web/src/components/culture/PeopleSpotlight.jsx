@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -5,8 +6,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function PeopleSpotlight({ content }) {
   return (
-    <section id="people" className="relative scroll-mt-36 overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="culture-people-title">
-
+    <section id="people" className="isolate overflow-clip relative scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="culture-people-title">
+      <ScienceArt kind="carbon" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>
@@ -16,12 +17,12 @@ export default function PeopleSpotlight({ content }) {
           <p className="mt-4 text-base leading-relaxed text-slate">{content.lead}</p>
         </Reveal>
 
-        <Stagger className="photo-row photo-row-4 mt-12" delay={0.1} stagger={0.08}>
+        <Stagger from="hex" className="photo-row photo-row-4 mt-12" delay={0.1} stagger={0.08}>
           {content.members.map((member, i) => (
             <StaggerItem key={i} className="group h-full">
               <Link
                 to={member.to}
-                className="block h-full overflow-hidden border border-primary/10 bg-white transition-all duration-300 hover:shadow-card"
+                className="lift lift-line block h-full overflow-hidden border border-primary/10 bg-white transition-all duration-300 hover:shadow-card"
               >
                 <div className="relative h-64 overflow-hidden bg-primary-50">
                   <Photo

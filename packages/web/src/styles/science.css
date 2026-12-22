@@ -1,0 +1,99 @@
+/* ==========================================================================
+   The laboratory drawings at the edges of sections (components/ScienceArt.jsx).
+   They draw themselves once, then only follow the visitor's own scrolling, so
+   nothing keeps moving beside text that someone is reading.
+   ========================================================================== */
+
+@layer components {
+  .art {
+    /* Pixels per unit of the drawing, so line weights match between drawings. */
+    --art-scale: 0.62;
+    @apply pointer-events-none absolute -z-10 text-primary/20 select-none;
+    width: calc(var(--art-w) * var(--art-scale) * 1px);
+  }
+  .art svg { @apply block h-auto w-full overflow-visible; }
+  .art-dark { @apply text-azure/25; }
+
+  .art-quiet svg { @apply opacity-50; }
+
+  .art-top-right { @apply -right-10 top-3; }
+  .art-top-left { @apply -left-10 top-3; }
+  .art-bottom-right { @apply -bottom-4 -right-10; }
+  .art-bottom-left { @apply -bottom-4 -left-10; }
+  /* Under the title panel of a page, with the name beside it. */
+  .art-hero { @apply static mx-auto -mt-5 flex w-fit max-w-full items-center gap-5 px-4 pb-9 text-primary/55; }
+  .art-hero svg { width: min(calc(var(--art-w) * 0.55px), 13rem); max-height: 9rem; }
+  .art-hero .art-name { @apply mt-0; }
+  .art-hero .art-name span { @apply ml-0 block; }
+  /* In the flow of a card, under the details of a medicine. */
+  .art-card { @apply static mt-5 max-w-full text-primary/70; --art-scale: 0.6; }
+  .art[data-art="helix"] { --art-scale: 0.5; }
+  .art[data-art="helix"]:is(.art-top-right, .art-bottom-right) { @apply -right-10; }
+  .art[data-art="helix"]:is(.art-top-left, .art-bottom-left) { @apply -left-10; }
+
+  @media (width >= 64rem) {
+    .art:not(.art-card) { --art-scale: 1; }
+    .art:not(.art-card, .art-dark) { @apply text-primary/30; }
+    .art-dark { @apply text-azure/35; }
+    .art-top-right { @apply right-4 top-8; }
+    .art-top-left { @apply left-4 top-8; }
+    .art-bottom-right { @apply bottom-4 right-4; }
+    .art-bottom-left { @apply bottom-4 left-4; }
+    .art[data-art="helix"] { --art-scale: 1; }
+    .art[data-art="lattice"]:is(.art-top-right, .art-bottom-right) { @apply -right-6 -top-6; }
+    /* Beside the title panel of a page. */
+    .art-hero {
+      @apply absolute mx-0 mt-0 block p-0 text-primary/55;
+      bottom: 3rem;
+      left: calc(max(50% - 40rem, 0px) + 56rem + 3.5rem);
+      width: min(calc(var(--art-w) * 1px), max(50% - 40rem, 0px) + 18rem);
+      max-width: calc(100% - max(50% - 40rem, 0px) - 61rem);
+    }
+    .art-hero svg { @apply max-h-34 w-full; }
+    /* The pages with these drawings have a taller panel. */
+    .art-hero:is([data-art="lattice"], [data-art="glass"], [data-art="tablets"], [data-art="chlorpheniramine"]) svg { @apply max-h-52; }
+    .art-hero .art-name { @apply mt-3; }
+    .art-hero .art-name span { @apply ml-1 inline; }
+  }
+
+  .art-fill { @apply fill-current stroke-none; }
+  .art-tint { fill: color-mix(in srgb, currentcolor 28%, transparent); @apply stroke-none; }
+  .art-ball { fill: color-mix(in srgb, currentcolor 35%, transparent); }
+  .art-atom { @apply fill-current stroke-none font-heading text-[16px] font-semibold; }
+  .art-small { @apply text-[13px]; }
+  .art-name { @apply mt-3 text-sm font-semibold text-primary; }
+  .art-name span { @apply ml-1 font-normal text-slate; }
+
+  /* Icons sit in a carbon ring. */
+  .icon-tile { clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art-line { stroke-dasharray: 1; transition: stroke-dashoffset 0.5s ease-out calc(0.15s + var(--i, 0) * 45ms); }
+  .art-long { transition-duration: 2.4s; }
+  .art-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 0.4s ease-out, scale 0.6s var(--ease-out-strong);
+    transition-delay: calc(0.35s + var(--i, 0) * 45ms);
+  }
+  html:not(.edit-preview) .art:not([data-shown]) .art-line { stroke-dashoffset: 1; }
+  html:not(.edit-preview) .art:not([data-shown]) .art-pop { opacity: 0; scale: 0.3; }
+
+  /* Tied to scrolling, where the browser can do it by itself. */
+  @supports (animation-timeline: view()) {
+    .art:not(.art-hero, .art-card) svg, .art-slide, .art-rise, .art-turn { animation: art-float linear both; animation-timeline: view(); }
+    .art-slide { animation-name: art-slide; }
+    .art-rise { animation-name: art-rise; }
+    .art-turn { animation-name: art-turn; }
+    .art[data-art="lattice"] svg { animation-name: art-tilt; }
+  }
+}
+
+@keyframes art-float { from { translate: 0 36px; } to { translate: 0 -36px; } }
+@keyframes art-tilt { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes art-slide { from { translate: 0 0; } to { translate: 0 -110px; } }
+@keyframes art-rise { from { translate: 0 14px; } to { translate: 0 -26px; } }
+@keyframes art-turn { from { rotate: -28deg; } to { rotate: 28deg; } }
+
+@media print { .art { display: none; } }

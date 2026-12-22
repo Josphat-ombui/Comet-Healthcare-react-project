@@ -1,6 +1,8 @@
 /* Restrict Tailwind's class scan to app source. Without this, Tailwind walks
    the whole project root (including the multi-GB raw photos library). */
 @import "tailwindcss" source("../src");
+@import "./styles/motion.css";
+@import "./styles/science.css";
 
 /* ==========================================================================
    Comet Healthcare — design tokens ("Comet Blue")

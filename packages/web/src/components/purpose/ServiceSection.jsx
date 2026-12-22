@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
@@ -5,8 +6,8 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function ServiceSection({ content }) {
   return (
-    <section id="service" className="scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-service-title">
-
+    <section id="service" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-service-title">
+      <ScienceArt kind="tablets" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal className="max-w-2xl">
@@ -20,13 +21,12 @@ export default function ServiceSection({ content }) {
           </Reveal>
         </div>
 
-        <Stagger className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.08}>
+        <Stagger from="tilt" className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i}>
-              <article className="group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
-                <div className="absolute inset-x-0 top-0 h-[3px] bg-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+              <article className="lift lift-line group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white transition-transform duration-300 group-hover:scale-110">
+                  <span className="icon-tile flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white">
                     <Icon name={item.icon} size={21} aria-hidden="true" />
                   </span>
                 </div>

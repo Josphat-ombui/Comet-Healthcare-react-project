@@ -1,32 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { animate, useInView, useReducedMotion } from 'framer-motion'
+import { revealWhenSeen } from '../../lib/reveal.js'
 
-/** Counts from 0 → value the first time it scrolls into view. */
-export default function AnimatedCounter({ value, suffix = '', prefix = '', duration = 1.9 }) {
+/**
+ * Counts from 0 to `value` the first time it is seen. CSS does the counting on
+ * top of the real number, so the text is always right and never changes width.
+ */
+export default function AnimatedCounter({ value, suffix = '', prefix = '' }) {
   const ref = useRef(null)
-  const numberRef = useRef(null)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
-  const reduce = useReducedMotion()
-
-  useEffect(() => {
-    if (!inView || !numberRef.current) return undefined
-    const node = numberRef.current
-    if (reduce) {
-      node.textContent = String(value)
-      return undefined
-    }
-    const controls = animate(0, value, {
-      duration,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => { node.textContent = String(Math.round(latest)) },
-    })
-    return () => controls.stop()
-  }, [inView, value, duration, reduce])
-
+  useEffect(() => revealWhenSeen(ref.current), [])
   return (
-    <span ref={ref}>
-      <span className="sr-only">{`${prefix}${value}${suffix}`}</span>
-      <span aria-hidden="true">{prefix}<span ref={numberRef}>0</span>{suffix}</span>
-    </span>
+    <span>{prefix}<span ref={ref} className="count-up" style={{ '--count-to': value }}>{value}</span>{suffix}</span>
   )
 }

@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Compass, Target } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -5,8 +6,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function MissionVision({ content }) {
   return (
-    <section className="relative isolate overflow-hidden bg-ice py-20 lg:py-28" aria-labelledby="expert-mission-title">
-
+    <section className="overflow-clip relative isolate bg-ice py-20 lg:py-28" aria-labelledby="expert-mission-title">
+      <ScienceArt kind="helix" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>

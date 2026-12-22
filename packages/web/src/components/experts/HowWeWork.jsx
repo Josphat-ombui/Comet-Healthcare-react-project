@@ -1,11 +1,12 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Icon } from '../../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 import Photo from '../ui/Photo.jsx'
 
 export default function HowWeWork({ content }) {
   return (
-    <section className="relative overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="expert-how-title">
-
+    <section className="isolate overflow-clip relative bg-white py-20 lg:py-28" aria-labelledby="expert-how-title">
+      <ScienceArt kind="glass" at="bottom-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal className="max-w-2xl">
@@ -42,13 +43,13 @@ export default function HowWeWork({ content }) {
           </div>
 
           {/* Principles */}
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-8" stagger={0.07}>
+          <Stagger from="flip" className="grid gap-4 sm:grid-cols-2 lg:col-span-8" stagger={0.07}>
             {content.items.map((item, i) => (
               <StaggerItem key={i}>
-                <div className="group relative h-full overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover sm:p-6">
+                <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover sm:p-6">
                   <div className="absolute inset-x-0 top-0 h-[3px] bg-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
                   <div className="flex items-start gap-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+                    <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                       <Icon name={item.icon} size={20} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">

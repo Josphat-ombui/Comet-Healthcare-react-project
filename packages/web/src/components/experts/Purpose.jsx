@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Check, HeartHandshake, Target } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 import Photo from '../ui/Photo.jsx'
@@ -5,8 +6,8 @@ import Photo from '../ui/Photo.jsx'
 export default function Purpose({ content }) {
   const { left, right } = content
   return (
-    <section className="relative overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="expert-purpose-title">
-
+    <section className="isolate overflow-clip relative bg-cream py-20 lg:py-28" aria-labelledby="expert-purpose-title">
+      <ScienceArt kind="carbon" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>
@@ -39,7 +40,7 @@ export default function Purpose({ content }) {
             </article>
           </Reveal>
 
-          <Reveal delay={0.16} y={32}>
+          <Reveal delay={0.16} from="right">
             <article className="flex h-full flex-col overflow-hidden border border-mist bg-white shadow-card">
               <div className="relative h-48 overflow-hidden sm:h-56">
                 <Photo

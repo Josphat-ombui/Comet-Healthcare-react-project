@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import Photo from '../ui/Photo.jsx'
 import { ArrowRight, ArrowUpRight, FlaskConical } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
@@ -8,8 +9,8 @@ export default function Solutions({ content }) {
   const [featured, ...rest] = content.items
 
   return (
-    <section id="solutions" className="relative overflow-hidden bg-white py-24 lg:py-32" aria-labelledby="solutions-title">
-
+    <section id="solutions" className="isolate overflow-clip relative bg-white py-24 lg:py-32" aria-labelledby="solutions-title">
+      <ScienceArt kind="glass" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <Reveal className="max-w-2xl">
@@ -63,9 +64,9 @@ export default function Solutions({ content }) {
               <StaggerItem key={i} className="h-full">
                 <Link
                   to={item.to}
-                  className="group relative flex h-full items-start gap-5 overflow-hidden rounded-2xl border border-mist bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
+                  className="lift lift-line group relative flex h-full items-start gap-5 overflow-hidden rounded-2xl border border-mist bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-white">
+                  <span className="icon-tile flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-white">
                     <Icon name={item.icon} size={22} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">

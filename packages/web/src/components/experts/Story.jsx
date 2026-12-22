@@ -1,11 +1,12 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { BadgeCheck, Building2 } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 import Photo from '../ui/Photo.jsx'
 
 export default function Story({ content }) {
   return (
-    <section className="relative overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="expert-story-title">
-
+    <section className="isolate overflow-clip relative bg-white py-20 lg:py-28" aria-labelledby="expert-story-title">
+      <ScienceArt kind="ibuprofen" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
@@ -28,7 +29,7 @@ export default function Story({ content }) {
           </div>
 
           <div className="lg:col-span-6">
-            <Reveal delay={0.12} y={34}>
+            <Reveal delay={0.12} from="right">
               <div className="group relative overflow-hidden bg-primary-50 shadow-card">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Photo
@@ -55,7 +56,7 @@ export default function Story({ content }) {
               </div>
             </Reveal>
 
-            <Stagger className="mt-6 grid grid-cols-2 gap-3 sm:gap-4" stagger={0.08}>
+            <Stagger from="zoom" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4" stagger={0.08}>
               {content.stats.map((stat, i) => (
                 <StaggerItem key={i}>
                   <div className="rounded-2xl border border-primary/10 bg-cream/70 px-4 py-5 text-center transition-colors hover:bg-white hover:shadow-card sm:px-5">

@@ -24,10 +24,10 @@ export default function Home() {
       <Section id="trust"><TrustBar content={home.trust} /></Section>
       <Section id="next"><QuickLinks content={home.next} /></Section>
       <Section id="valueProps"><Solutions content={home.valueProps} /></Section>
-      <Section id="range"><ProductRange content={home.range} items={products.range.items} link={home.range.link} compact muted /></Section>
+      <Section id="range"><ProductRange art="paracetamol" content={home.range} items={products.range.items} link={home.range.link} compact muted /></Section>
       <Section id="impact"><Impact content={home.impact} /></Section>
       <Section id="innovations"><Innovations content={home.innovations} /></Section>
-      <Section id="plant"><PhotoPanel id="plant" content={home.plant} /></Section>
+      <Section id="plant"><PhotoPanel id="plant" art="tablets" content={home.plant} /></Section>
       <Section id="experts"><Experts content={home.experts} /></Section>
       <Section id="whyUs"><WhyChooseUs content={home.whyUs} /></Section>
       <Section id="insights"><Insights content={home.insights} /></Section>

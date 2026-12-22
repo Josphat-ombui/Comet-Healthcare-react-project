@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, Quote, Star } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
@@ -9,8 +10,8 @@ export default function Impact({ content }) {
   const stars = Math.min(5, Math.round(Number(story.rating)) || 0)
 
   return (
-    <section id="impact" className="relative isolate overflow-hidden bg-blue-field py-24 lg:py-32" aria-labelledby="impact-title">
-
+    <section id="impact" className="overflow-clip relative isolate bg-blue-field py-24 lg:py-32" aria-labelledby="impact-title">
+      <ScienceArt kind="chlorpheniramine" at="top-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <span className="eyebrow justify-center">{content.eyebrow}</span>
@@ -41,7 +42,7 @@ export default function Impact({ content }) {
           ))}
         </Stagger>
 
-        <Reveal delay={0.15} className="mt-20">
+        <Reveal delay={0.15} from="zoom" className="mt-20">
           <div className="relative overflow-hidden border border-primary/10 bg-white p-7 shadow-card sm:p-10">
             <div className="relative grid gap-9 lg:grid-cols-5 lg:items-center lg:gap-12">
               {/* Story */}

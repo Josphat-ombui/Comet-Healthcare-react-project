@@ -1,8 +1,10 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowRight, CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
   ChevronRight, Clock, MapPin, Search, Star, UserCircle2,
+  Plus,
 } from 'lucide-react'
 import { Link } from '../components/ui/SmartLink.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
@@ -303,7 +305,7 @@ export default function Book() {
   return (
     <PageSections page="book">
       <Section id="hero">
-        <PageHero content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero art="tablets" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
@@ -313,7 +315,7 @@ export default function Book() {
       <section className="border-b border-mist bg-white py-8" aria-label="Booking assurances">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           {content.assurances.items.map((item, i) => (
-            <Reveal key={i} delay={i * 60} className="flex items-center gap-3">
+            <Reveal key={i} delay={i * 0.06} className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                 <Icon name={item.icon} size={19} aria-hidden="true" />
               </span>
@@ -329,7 +331,8 @@ export default function Book() {
       </Section>
 
       <Section id="topics">
-      <section id="topics" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
+      <section id="topics" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
+        <ScienceArt kind="tablets" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">{content.topics.eyebrow}</span>
@@ -341,13 +344,13 @@ export default function Book() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger from="tilt" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {content.topics.items.map((topic, i) => (
                 <StaggerItem key={`${topic.title}-${i}`}>
                   <button
                     type="button"
                     onClick={() => selectTopic(topic)}
-                    className="card card-hover group h-full w-full overflow-hidden text-left"
+                    className="lift lift-line card card-hover group h-full w-full overflow-hidden text-left"
                     aria-label={`Book a consultation about ${topic.title}`}
                   >
                     <div className="relative h-28 overflow-hidden">
@@ -604,7 +607,8 @@ export default function Book() {
       </Section>
 
       <Section id="process">
-      <section id="how-it-works" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
+      <section id="how-it-works" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
+        <ScienceArt kind="glass" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">{content.process.eyebrow}</span>
@@ -616,7 +620,7 @@ export default function Book() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-10 grid gap-5 md:grid-cols-3">
+          <Stagger from="tilt" className="mt-10 grid gap-5 md:grid-cols-3">
             {content.process.items.map((item, i) => (
               <StaggerItem key={i}>
                 <div className="card h-full p-6">
@@ -633,7 +637,8 @@ export default function Book() {
       </Section>
 
       <Section id="trust">
-      <section className="bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
+      <section className="relative isolate overflow-clip bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
+        <ScienceArt kind="paracetamol" at="bottom-left" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-white/70 shadow-card">
@@ -649,7 +654,7 @@ export default function Book() {
             <div className="mt-8 space-y-5">
               {trust.points.map((point, i) => (
                 <div key={`${point.title}-${i}`} className="flex gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
+                  <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                     <Icon name={point.icon} size={20} aria-hidden="true" />
                   </span>
                   <div>
@@ -666,7 +671,8 @@ export default function Book() {
       </Section>
 
       <Section id="faq">
-      <section className="bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
+      <section className="relative isolate overflow-clip bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
+        <ScienceArt kind="helix" />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <span className="eyebrow">{faq.expectEyebrow}</span>
@@ -693,8 +699,11 @@ export default function Book() {
             </h2>
             <div className="mt-8 space-y-3">
               {faq.items.map((item, i) => (
-                <details key={i} className="group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
-                  <summary className="cursor-pointer font-heading text-sm font-bold text-ink marker:text-primary">{item.question}</summary>
+                <details key={i} className="answer group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
+                  <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <Plus size={18} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-open:rotate-45" />
+                  </summary>
                   <p className="mt-3 text-sm leading-relaxed text-slate">{item.answer}</p>
                 </details>
               ))}
@@ -706,8 +715,9 @@ export default function Book() {
       </Section>
 
       <Section id="cta">
-      <section className="bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+      <section className="relative isolate overflow-clip bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
+        <ScienceArt kind="lattice" dark />
+        <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
             <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">{content.cta.title}</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/80">
@@ -718,7 +728,7 @@ export default function Book() {
             <Button cta={content.cta.primary} variant="outlineLight" size="lg">{content.cta.primary.label}</Button>
             <Button cta={content.cta.secondary} variant="outlineLight" size="lg">{content.cta.secondary.label}</Button>
           </div>
-        </div>
+        </Reveal>
       </section>
       </Section>
     </PageSections>
