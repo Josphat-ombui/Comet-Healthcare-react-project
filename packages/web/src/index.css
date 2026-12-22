@@ -111,6 +111,13 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Very large browser text on a phone: long words break inside their column instead of being cut off. */
+  @media (width < 16rem) {
+    body {
+      overflow-wrap: anywhere;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     letter-spacing: -0.01em;

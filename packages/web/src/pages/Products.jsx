@@ -159,8 +159,8 @@ export default function Products() {
           <div className="grid sm:grid-cols-2 gap-6">
             {services.items.map((s, i) => (
               <SectionReveal key={`${s.title}-${i}`} delay={i * 100}>
-                <div className="lift lift-line card card-hover p-8">
-                  <div className="flex items-center gap-4 mb-5">
+                <div className="lift lift-line card card-hover p-8 max-[16rem]:p-4">
+                  <div className="flex max-[16rem]:flex-wrap items-center gap-4 mb-5">
                     <div className="icon-tile w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shrink-0">
                       <Icon name={s.icon} size={26} className="text-primary" aria-hidden="true" />
                     </div>
@@ -181,7 +181,7 @@ export default function Products() {
         <ScienceArt kind="trimethoprim" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
-            <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
+            <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-5 sm:p-10 shadow-card lg:p-14">
               <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
