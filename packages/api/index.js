@@ -44,7 +44,7 @@ import { appointmentRouter } from './routes/appointments.routes.js'
 import { jobsRouter } from './routes/jobs.routes.js'
 import { inquiryRouter } from './routes/inquiries.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
-import { contentRouter } from './routes/content.routes.js'
+import { contentRouter, photoRouter } from './routes/content.routes.js'
 import { documentsRouter } from './routes/documents.routes.js'
 import { filesRouter } from './routes/files.routes.js'
 import { workflowRouter } from './routes/workflow.routes.js'
@@ -114,6 +114,8 @@ app.get('/api/health/ready', async (_req, res) => {
   })
 })
 
+app.use('/api/content/photos', photoRouter)
+
 // Slow down the write endpoints a little for public internet deployments.
 app.use('/api', rateLimit({ windowMs: 60_000, max: 120 }))
 
@@ -168,8 +170,7 @@ app.use((req, res, next) => {
   return res.sendFile(file, { maxAge: '7d', headers: { 'Content-Type': 'image/webp' } })
 })
 
-// Serve the media library + static images from public/ in ALL environments so
-// admin-uploaded photos work identically in dev and production.
+// Serve the photos that ship with the website from public/ in all environments.
 app.use('/images', express.static(path.join(publicDir, 'images'), { maxAge: '7d' }))
 
 if (config.isProd) {
@@ -204,6 +205,7 @@ app.use((err, _req, res, _next) => {
   if (err?.status && err.status >= 400 && err.status < 500) {
     const body = { error: err.message }
     if (err.types) body.types = err.types
+    if (err.issues) body.issues = err.issues
     if (err.invalid) body.invalid = err.invalid
     return res.status(err.status).json(body)
   }

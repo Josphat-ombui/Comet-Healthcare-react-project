@@ -1,34 +1,20 @@
-import { Link } from 'react-router-dom'
+import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react'
-import { useContent, useMedia } from '../context/ContentContext.jsx'
-import { photoSrc } from '../lib/media.js'
+import { useContent } from '../context/ContentContext.jsx'
 import Photo from './ui/Photo.jsx'
 
-// The shared conversion band used at the end of the homepage and inner pages.
-// Copy and photo come from the CMS `home.finalCta` branch so every page stays
-// in sync.
+// The shared band at the end of the homepage and inner pages. It is edited once,
+// on the Home page.
 export default function CTASection() {
   const { site } = useContent()
-  const media = useMedia()
-  const cta = {
-    badge: "Let's build what's next",
-    title: 'Have a product question worth',
-    highlight: "an expert's time?",
-    lead: "Book a direct consultation or start the conversation with our business development team — from formulation to registration, we've done it before.",
-    primary: { label: 'Book a Consultation', to: '/book' },
-    secondary: { label: 'Send an Inquiry', to: '/contact' },
-    tertiary: { label: 'Explore our services', to: '/services' },
-    assurances: ['PPB Certified', 'GMP Compliant', 'Senior specialists', 'East Africa'],
-    panelImageKey: 'facility.hero',
-    ...(site?.home?.finalCta || {}),
-  }
+  const cta = site.home.finalCta
 
   return (
     <section className="bg-primary-deeper text-white" aria-labelledby="cta-title">
       <div className="lg:grid lg:min-h-[30rem] lg:grid-cols-2">
         <div className="relative h-56 sm:h-80 lg:order-2 lg:h-auto">
           <Photo
-            src={photoSrc(media, cta.panelImageKey || 'facility.hero')}
+            src={cta.image}
             alt=""
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="absolute inset-0 h-full w-full object-cover"
@@ -41,17 +27,17 @@ export default function CTASection() {
           </h2>
           <p className="mt-5 max-w-xl leading-relaxed text-white/85 sm:text-lg">{cta.lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link to={cta.primary?.to || '/book'} className="btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
-              <CalendarDays size={17} aria-hidden="true" /> {cta.primary?.label || 'Book a Consultation'}
+            <Link cta={cta.primary} className="btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
+              <CalendarDays size={17} aria-hidden="true" /> {cta.primary.label}
             </Link>
-            <Link to={cta.secondary?.to || '/contact'} className="btn btn-lg btn-outline-light">
-              {cta.secondary?.label || 'Send an Inquiry'}
+            <Link cta={cta.secondary} className="btn btn-lg btn-outline-light">
+              {cta.secondary.label}
             </Link>
           </div>
-          <Link to={cta.tertiary?.to || '/services'} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline">
-            {cta.tertiary?.label || 'Explore our services'} <ArrowRight size={15} aria-hidden="true" />
+          <Link cta={cta.tertiary} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline">
+            {cta.tertiary.label} <ArrowRight size={15} aria-hidden="true" />
           </Link>
-          {(cta.assurances || []).length > 0 && (
+          {cta.assurances.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/20 pt-6 text-sm text-white/85">
               {cta.assurances.map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">

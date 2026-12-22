@@ -13,22 +13,13 @@ import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
-import { photoSrc } from '../lib/media.js'
+import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
-import { PRODUCT_GALLERY, PRODUCT_RANGE } from '../lib/pageExtras.js'
-import { useContent, useMedia } from '../context/ContentContext.jsx'
-
-// Fallbacks mirror the server CMS defaults so the page renders if the API is down.
-const FALLBACK_SERVICES = [
-  { icon: 'shield', title: 'Quality Assurance & GMP Compliance', desc: 'Every product meets Kenyan and international standards through batch testing, SOP development, supplier verification and continuous improvement.' },
-  { icon: 'file', title: 'Regulatory Affairs & Product Registration', desc: 'Full PPB compliance through dossier preparation, product registration and renewals — regional pathways included.' },
-  { icon: 'trend', title: 'Affordable Access Initiatives', desc: 'Collaboration with county health facilities and NGOs to keep essential medicines accessible and affordable.' },
-  { icon: 'package', title: 'Contract Manufacturing (CDMO)', desc: 'Bespoke end-to-end CDMO support for your complete drug lifecycle at any scale.' },
-]
+import { useContent } from '../context/ContentContext.jsx'
 
 const EMPTY_REQUEST = { name: '', company: '', email: '', message: '', website: '' }
 
-function CatalogRequest() {
+function CatalogRequest({ content }) {
   const [form, setForm] = useState(EMPTY_REQUEST)
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
@@ -98,79 +89,71 @@ function CatalogRequest() {
       <RecipientNote recipient={recipient} loading={loading} />
       <SpamTrap value={form.website} onChange={setField('website')} />
       <Button type="submit" variant="primary" block size="md" loading={submitting} disabled={submitting}>
-        Submit Request <ArrowRight size={16} aria-hidden="true" />
+        {content.buttonLabel} <ArrowRight size={16} aria-hidden="true" />
       </Button>
       <p className="text-slate text-xs text-center">
-        Our team responds within one business day.
+        {content.note}
       </p>
     </form>
   )
 }
 
 export default function Products() {
-  const { site } = useContent()
-  const media = useMedia()
-  const products = site?.products || {}
-  const hero = products.hero || {}
-  const gallery = products.gallery || {}
-  const services = products.services?.items || FALLBACK_SERVICES
-  const catalogue = products.catalogue || {}
+  const { products } = useContent().site
+  const { hero, gallery, services, catalogue } = products
 
-  const items = (gallery.items?.length ? gallery.items : PRODUCT_GALLERY).slice(0, 30)
-
-  usePageMeta({ title: 'Our Products', description: hero.lead })
+  usePageMeta(products.seo)
 
   return (
-    <>
-      <PageHero
-        eyebrow={hero.eyebrow || 'Our Portfolio'}
-        title={hero.title || 'Products built on 20 years of GMP discipline'}
-        lead={hero.lead || 'A curated portfolio of medications that combine scientific innovation with proven therapeutic value — every batch quality-assured.'}
-        image={photoSrc(media, 'facility.packaging')}
-        imageAlt="Packing team preparing medicine cartons at Comet Healthcare"
-        imagePosition="center 35%"
-      >
-        <Button to="/contact" size="lg">
-          Request the catalogue <ArrowRight size={16} aria-hidden="true" />
-        </Button>
-      </PageHero>
+    <PageSections page="products">
+      <Section id="hero">
+        <PageHero content={hero}>
+          <Button cta={hero.primary} size="lg">
+            {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+        </PageHero>
+      </Section>
 
-      <ProductRange content={{ ...PRODUCT_RANGE, ...products.range }} />
+      <Section id="range"><ProductRange content={products.range} items={products.range.items} /></Section>
 
+      <Section id="gallery">
       <section className="bg-ice py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow">{gallery.eyebrow || 'Product Showcase'}</span>
+              <span className="eyebrow">{gallery.eyebrow}</span>
               <h2 className="font-heading text-3xl md:text-4xl font-bold text-ink mt-3">
-                {gallery.title || 'Browse the range'}
+                {gallery.title}
               </h2>
               {gallery.lead && <p className="text-slate mt-4 max-w-2xl mx-auto">{gallery.lead}</p>}
             </div>
           </SectionReveal>
 
           <SectionReveal>
-            <ProductSlider items={items} />
+            <ProductSlider items={gallery.items} browseTitle={gallery.browseTitle} />
           </SectionReveal>
 
           <p className="text-center text-xs text-slate mt-8">
-            {gallery.notes || 'Photos shown are representative of our manufacturing, quality and packaging operations. Request the catalogue below for the full product list and specifications.'}
+            {gallery.note}
           </p>
         </div>
       </section>
 
+      </Section>
+
+      <Section id="services">
       <section className="py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-14">
-              <span className="eyebrow">{products.services?.eyebrow || 'Our Offerings'}</span>
+              <span className="eyebrow">{services.eyebrow}</span>
               <h2 className="font-heading text-3xl md:text-4xl font-bold text-ink mt-3">
-                {products.services?.title || 'Beyond the products'}
+                {services.title}
               </h2>
             </div>
           </SectionReveal>
           <div className="grid sm:grid-cols-2 gap-6">
-            {services.map((s, i) => (
+            {services.items.map((s, i) => (
               <SectionReveal key={`${s.title}-${i}`} delay={i * 100}>
                 <div className="card card-hover p-8">
                   <div className="flex items-center gap-4 mb-5">
@@ -187,6 +170,9 @@ export default function Products() {
         </div>
       </section>
 
+      </Section>
+
+      <Section id="catalogue" fixed>
       <section id="catalogue" className="py-20 lg:py-24 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -194,21 +180,23 @@ export default function Products() {
               <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-primary text-sm font-semibold">{catalogue.eyebrow || 'Request a Catalogue'}</span>
+                    <span className="text-primary text-sm font-semibold">{catalogue.eyebrow}</span>
                   </div>
-                  <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink md:text-4xl">{catalogue.title || 'New customer?'}</h2>
+                  <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink md:text-4xl">{catalogue.title}</h2>
                   <p className="leading-relaxed text-slate">
-                    {catalogue.lead || 'Request our distributor catalogue and price list. Bulk ordering, county facility supply and NGO partnerships all start with the same conversation.'}
+                    {catalogue.lead}
                   </p>
                 </div>
-                <CatalogRequest />
+                <CatalogRequest content={catalogue} />
               </div>
             </div>
           </SectionReveal>
         </div>
       </section>
 
-      <CTASection />
-    </>
+      </Section>
+
+      <Section id="finalCta"><CTASection /></Section>
+    </PageSections>
   )
 }

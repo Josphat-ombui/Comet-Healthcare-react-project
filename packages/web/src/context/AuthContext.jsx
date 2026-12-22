@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { IS_PREVIEW } from '../lib/preview.js'
 import { getToken, setToken, clearToken, request } from '../lib/api.js'
 
 const AuthContext = createContext(null)
@@ -8,8 +9,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const token = getToken()
-    if (!token) {
+    // The editor's preview shows the website as a visitor sees it.
+    if (IS_PREVIEW || !getToken()) {
       setLoading(false)
       return
     }

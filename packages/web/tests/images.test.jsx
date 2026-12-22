@@ -1,9 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import * as extras from '../src/lib/pageExtras.js'
-import * as media from '../src/lib/media.js'
-import { DEFAULT_SITE_CONTENT } from '../../api/lib/content.js'
+import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 
 const publicDir = path.resolve(import.meta.dirname, '../public')
 
@@ -17,7 +15,7 @@ function imagePaths(value, found = new Set()) {
 }
 
 describe('site images', () => {
-  const used = [...imagePaths([{ ...extras }, { ...media }, DEFAULT_SITE_CONTENT])]
+  const used = [...imagePaths(DEFAULT_SITE_CONTENT)]
 
   it('finds the images the pages use', () => {
     expect(used.length).toBeGreaterThan(20)

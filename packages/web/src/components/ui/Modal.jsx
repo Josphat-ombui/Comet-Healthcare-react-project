@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { X } from 'lucide-react'
 
 // Accessible modal: focus trap + Escape to close + scroll lock.
-export default function Modal({ open, onClose, title, children, footer, labelledBy }) {
+export default function Modal({ open, onClose, title, children, footer, labelledBy, wide = false }) {
   useEffect(() => {
     if (!open) return undefined
     const handleKey = (e) => {
@@ -34,7 +34,7 @@ export default function Modal({ open, onClose, title, children, footer, labelled
         aria-modal="true"
         aria-labelledby={labelledBy || undefined}
         tabIndex={-1}
-        className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl animate-fade-in-up max-h-[88vh] flex flex-col outline-none"
+        className={`relative w-full ${wide ? 'sm:max-w-5xl' : 'sm:max-w-lg'} bg-white rounded-t-2xl sm:rounded-2xl animate-fade-in-up max-h-[88vh] flex flex-col outline-none`}
       >
         <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-mist">
           <h3 id={labelledBy} className="font-heading text-xl font-semibold text-ink">

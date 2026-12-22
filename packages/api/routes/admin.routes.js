@@ -5,7 +5,7 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
 import { requireRole } from '../lib/auth.js'
-import { appointmentStatusSchema, inquiryListSchema, mailboxCreateSchema, mailboxUpdateSchema, mailboxCodeSchema, topicOwnerSchema, oversightSchema, documentGenerateSchema, documentPatchSchema, companyProfileSchema, siteContentSchema } from '../lib/validation.js'
+import { appointmentStatusSchema, inquiryListSchema, mailboxCreateSchema, mailboxUpdateSchema, mailboxCodeSchema, topicOwnerSchema, oversightSchema, documentGenerateSchema, documentPatchSchema, companyProfileSchema, siteDraftSchema, siteRevisionSchema } from '../lib/validation.js'
 import { hasOversight, listForAdmin } from '../lib/enquiries.js'
 import { confirmMailbox, createMailbox, inviteHolder, listMailboxes, listOversight, setOversight, setTopicOwner, updateMailbox } from '../lib/mailboxes.js'
 import { deliverDue, retryDelivery } from '../lib/email-queue.js'
@@ -13,25 +13,9 @@ import { mailConfigured } from '../lib/mailer.js'
 import { changeBookingStatus } from '../lib/bookings.js'
 import { addDays, localIsoDay } from '../lib/slots.js'
 import { DOCUMENT_KINDS, getCompanyProfile, upsertCompanyProfile, nextDocumentNumber, computeLine, computeTotals, toPublicDocument } from '../lib/documents.js'
-import { DEFAULT_SITE_CONTENT, getSiteContent, setSiteContent } from '../lib/content.js'
-import { listMedia, saveMedia, deleteMedia, ALLOWED_MIME } from '../lib/media.js'
-import { DEFAULT_MEDIA } from '../../web/src/lib/media.js'
+import { getEditorState, getVersion, listVersions, publishDraft, saveDraft } from '../lib/content.js'
+import { deletePhoto, listPhotos, MAX_PHOTO_BYTES, savePhoto, saveSmallPhoto } from '../lib/media.js'
 import express from 'express'
-
-// Factory photos are committed source files referenced by the CMS defaults.
-// Collect their URLs once so they can never be deleted from the media library
-// (which would leave the site broken after a Content Studio reset).
-function collectGalleryUrls(value, out = new Set()) {
-  if (typeof value === 'string') {
-    if (value.startsWith('/images/gallery/')) out.add(value)
-  } else if (Array.isArray(value)) {
-    for (const item of value) collectGalleryUrls(item, out)
-  } else if (value && typeof value === 'object') {
-    for (const item of Object.values(value)) collectGalleryUrls(item, out)
-  }
-  return out
-}
-const FACTORY_MEDIA_URLS = collectGalleryUrls({ site: DEFAULT_SITE_CONTENT, media: DEFAULT_MEDIA })
 
 export const adminRouter = Router()
 adminRouter.use(requireRole('ADMIN'))
@@ -285,81 +269,46 @@ adminRouter.patch('/company', async (req, res) => {
   return res.json({ company: profile })
 })
 
-// ------------------------------------------------------- site content (CMS)
+// ------------------------------------------------------------ website editor
 
-// GET /api/admin/content — the full resolved site content tree.
-adminRouter.get('/content', async (_req, res) => {
-  const site = await getSiteContent(prisma)
-  return res.json({ site })
+// GET /api/admin/content — what is live, the draft and the draft's revision.
+adminRouter.get('/content', async (_req, res) => res.json(await getEditorState()))
+
+// PUT /api/admin/content/draft — { changes, revision }. Visitors see nothing yet.
+adminRouter.put('/content/draft', async (req, res) => {
+  const { changes, revision } = siteDraftSchema.parse(req.body)
+  return res.json(await saveDraft(changes, revision))
 })
 
-// PUT /api/admin/content — save an edit. Accepts either the whole content
-// tree or a partial (`{ site: {...} }` is also accepted); defaults fill gaps.
-adminRouter.put('/content', async (req, res) => {
-  const body = req.body?.site ?? req.body
-  const parsed = siteContentSchema.safeParse(body)
-  if (!parsed.success) {
-    return res.status(400).json({
-      error: 'Invalid content payload',
-      details: parsed.error.issues.slice(0, 8).map((issue) => `${issue.path.join('.') || 'content'}: ${issue.message}`),
-    })
-  }
-  const site = await setSiteContent(prisma, parsed.data)
-  return res.json({ site })
+// POST /api/admin/content/publish — { revision }. Makes the draft live.
+adminRouter.post('/content/publish', async (req, res) => {
+  const { revision } = siteRevisionSchema.parse(req.body)
+  return res.json(await publishDraft(req, revision))
 })
 
-// POST /api/admin/content/reset — restore the factory defaults.
-adminRouter.post('/content/reset', async (_req, res) => {
-  const site = await setSiteContent(prisma, {})
-  return res.json({ site })
+// GET /api/admin/content/versions — published versions, newest first.
+adminRouter.get('/content/versions', async (_req, res) => res.json({ items: await listVersions() }))
+
+// GET /api/admin/content/versions/:number — one version, to load into the draft.
+adminRouter.get('/content/versions/:number', async (req, res) => res.json(await getVersion(Number(req.params.number))))
+
+// GET /api/admin/photos — every photo the website can use.
+adminRouter.get('/photos', async (_req, res) => res.json({ items: await listPhotos() }))
+
+const photoBody = express.raw({ type: 'image/*', limit: MAX_PHOTO_BYTES })
+
+// POST /api/admin/photos?name= — the photo's bytes as the request body.
+adminRouter.post('/photos', photoBody, async (req, res) =>
+  res.status(201).json(await savePhoto(req.body, String(req.query.name || ''), req.auth.userId)))
+
+// PUT /api/admin/photos/:id/small — the same photo at a smaller size.
+adminRouter.put('/photos/:id/small', photoBody, async (req, res) => {
+  await saveSmallPhoto(req.params.id, req.body)
+  return res.json({ ok: true })
 })
 
-// GET /api/admin/media — the photo library.
-adminRouter.get('/media', async (_req, res) => {
-  return res.json({ items: listMedia() })
-})
-
-// POST /api/admin/media/upload — raw image upload
-// (send file bytes with Content-Type image/*, ?name=photo.jpg).
-adminRouter.post(
-  '/media/upload',
-  express.raw({ type: [...ALLOWED_MIME], limit: '25mb' }),
-  async (req, res) => {
-    const contentType = req.headers['content-type'] || ''
-    const allowed = [...ALLOWED_MIME].some((m) => contentType.startsWith(m))
-    if (!allowed) return res.status(415).json({ error: 'Only JPG, PNG, WebP or GIF uploads are supported' })
-    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
-      return res.status(400).json({ error: 'Empty upload' })
-    }
-    const ext = {
-      'image/jpeg': '.jpg',
-      'image/png': '.png',
-      'image/webp': '.webp',
-      'image/gif': '.gif',
-    }[contentType.split(';')[0].trim()]
-    const name = String(req.query.name || '')
-    const url = saveMedia(req.body, ext, name)
-    return res.status(201).json({ url, name: url.split('/').pop(), items: listMedia() })
-  }
-)
-
-// POST /api/admin/media/delete — { url } removes a photo from the library.
-adminRouter.post('/media/delete', async (req, res) => {
-  const url = req.body?.url
-  if (typeof url !== 'string' || !url.startsWith('/images/gallery/')) {
-    return res.status(400).json({ error: 'Invalid media url' })
-  }
-  if (typeof req.auth?.userId === 'string' && listMedia().some((m) => m.url === url)) {
-    // Built-in gallery photos back the factory content and media registry —
-    // deleting one would break the defaults and cannot be undone from the UI.
-    if (FACTORY_MEDIA_URLS.has(url)) {
-      return res.status(409).json({ error: 'This is one of Comet’s built-in photos and cannot be deleted.' })
-    }
-    // Guard: never delete the last copy of an image still referenced in content.
-    const site = await getSiteContent(prisma)
-    const used = JSON.stringify(site).includes(url)
-    if (used) return res.status(409).json({ error: 'This photo is still used on the site. Remove it from the hero/products first, then delete.' })
-  }
-  const ok = deleteMedia(url)
-  return res.json({ ok, items: listMedia() })
+// DELETE /api/admin/photos/:id — refused while anything still uses the photo.
+adminRouter.delete('/photos/:id', async (req, res) => {
+  await deletePhoto(req.params.id)
+  return res.json({ ok: true })
 })

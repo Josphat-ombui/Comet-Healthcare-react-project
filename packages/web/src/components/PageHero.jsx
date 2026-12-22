@@ -4,19 +4,13 @@ import Photo from './ui/Photo.jsx'
  * Inner-page banner: a wide photo with a solid panel overlapping its lower
  * edge. Without a photo the panel sits on a plain tinted band.
  */
-export default function PageHero({ eyebrow, title, lead, children, image, imageWebp, imageAlt, imagePosition = 'center', breadcrumb }) {
+export default function PageHero({ content, children, breadcrumb }) {
+  const { eyebrow, title, lead, image, imageAlt, focus } = content
   return (
     <section className="bg-ice">
       {image && (
         <div className="h-56 overflow-hidden bg-primary-100 sm:h-80 lg:h-[26rem]">
-          {imageWebp && !image.includes('/images/gallery/') ? (
-            <picture className="contents">
-              <source type="image/webp" srcSet={imageWebp} />
-              <img src={image} alt={imageAlt || ''} fetchPriority="high" style={{ objectPosition: imagePosition }} className="h-full w-full object-cover" />
-            </picture>
-          ) : (
-            <Photo src={image} alt={imageAlt || ''} eager style={{ objectPosition: imagePosition }} className="h-full w-full object-cover" />
-          )}
+          <Photo src={image} alt={imageAlt} eager style={{ objectPosition: focus }} className="h-full w-full object-cover" />
         </div>
       )}
       <div className={`mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8 lg:pb-16 ${image ? '' : 'pt-12 lg:pt-16'}`}>

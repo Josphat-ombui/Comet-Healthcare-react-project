@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import {
   CalendarDays, CalendarCheck2, LogOut, Mail, Shield, Users, Inbox,
-  Search, XCircle, CheckCircle2, Flame,
+  Search, XCircle, CheckCircle2, Flame, PenLine, ArrowRight,
 } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -13,10 +13,11 @@ import Badge, { APPOINTMENT_TONE, INQUIRY_TONE } from '../../components/ui/Badge
 import { Spinner } from '../../components/ui/Alert.jsx'
 import { SkeletonBlock } from '../../components/ui/SmartImage.jsx'
 import { prettyDate, addDays, localIsoDay } from '../../lib/dates.js'
-import ContentStudio from './ContentStudio.jsx'
 import PrivateInbox from './PrivateInbox.jsx'
 import MessageRouting from './MessageRouting.jsx'
 import MessageLog from './MessageLog.jsx'
+
+const WebsiteEditor = lazy(() => import('./editor/WebsiteEditor.jsx'))
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const fmtDay = (iso) => {
@@ -410,7 +411,6 @@ function AdminDashboard() {
     { id: 'mine', label: 'My messages', icon: Mail },
     { id: 'inquiries', label: 'Message log', icon: Inbox },
     { id: 'routing', label: 'Inboxes', icon: Users },
-    { id: 'content', label: 'Content studio', icon: Shield },
   ]
 
   const statusButtons = (active, onPick, statuses) => (
@@ -430,6 +430,15 @@ function AdminDashboard() {
     <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <PortalHeader title="Admin dashboard" subtitle="Manage consultations, leads and operations" user={user} onLogout={logout} />
+
+        <Link to="/portal/admin/website" className="group mb-8 flex items-center gap-5 bg-primary-deeper p-6 text-white transition-colors hover:bg-primary">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center bg-white text-primary sm:flex"><PenLine size={22} aria-hidden="true" /></span>
+          <span className="flex-1">
+            <span className="block font-heading text-lg font-semibold">Edit your website</span>
+            <span className="mt-1 block text-sm text-white/80">Change words, photos, buttons, people and products on any page.</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
 
         <div className="flex gap-1.5 overflow-x-auto bg-white border border-mist rounded-xl p-1.5 mb-8 w-fit max-w-full" role="tablist" aria-label="Admin sections">
           {tabs.map((t) => (
@@ -553,8 +562,6 @@ function AdminDashboard() {
           </div>
         )}
 
-        {tab === 'content' && <ContentStudio />}
-
         {tab === 'mine' && <PrivateInbox />}
         {tab === 'inquiries' && <MessageLog />}
         {tab === 'routing' && <MessageRouting />}
@@ -578,8 +585,11 @@ export default function Portal({ view }) {
   if (!user) {
     return <Navigate to="/login" replace />
   }
-  if (view === 'admin' && user.role !== 'ADMIN') {
+  if (view !== 'client' && user.role !== 'ADMIN') {
     return <Navigate to="/portal" replace />
+  }
+  if (view === 'website') {
+    return <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Spinner label="Opening the editor…" /></div>}><WebsiteEditor /></Suspense>
   }
   if (view === 'admin') {
     return <AdminDashboard key={user.id} />

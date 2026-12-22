@@ -18,6 +18,11 @@ function useImageLoaded(src) {
 
 // Lazy image with a skeleton placeholder — keeps CLS low and pages feeling fast.
 export function SmartImage({ src, alt, className = '', imgClassName = '', eager = false, ...rest }) {
+  if (!src) return null
+  return <LoadedImage {...{ src, alt, className, imgClassName, eager, ...rest }} />
+}
+
+function LoadedImage({ src, alt, className, imgClassName, eager, ...rest }) {
   const loaded = useImageLoaded(src)
   return (
     <div className={`relative overflow-hidden ${className}`} {...rest}>

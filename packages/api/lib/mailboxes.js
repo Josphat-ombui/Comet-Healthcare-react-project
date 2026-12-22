@@ -12,7 +12,7 @@ import { config } from './config.js'
 import { LIVE_INBOX, listRecipients } from './enquiries.js'
 import { mailConfigured, trySendMail } from './mailer.js'
 import { db, inScopedTransaction } from './tenant.js'
-import { HttpError, isUniqueViolation, randomCode } from './util.js'
+import { HttpError, isUniqueViolation, randomCode, slugify } from './util.js'
 
 const CODE_TTL = 30 * 60_000
 const MAX_CODE_ATTEMPTS = 5
@@ -88,8 +88,6 @@ async function startConfirmation(req, inbox, email) {
   })
   if (!sent) throw new HttpError(502, 'The confirmation email could not be sent. Check the address and try again.')
 }
-
-const slugify = (name) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 
 export async function createMailbox(req, body) {
   requireMail()

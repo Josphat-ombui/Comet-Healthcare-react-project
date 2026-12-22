@@ -4,12 +4,12 @@ import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
 import { isValidIsoDate, generateSlots } from '../lib/slots.js'
 import { getSiteContent } from '../lib/content.js'
-import { canonicalizeProvider } from '../../web/src/lib/experts.js'
+import { withProfile } from '../../web/src/lib/experts.js'
 
 export const providerRouter = Router()
 
-function toPublicProvider(p, media) {
-  const expert = canonicalizeProvider(p, media)
+function toPublicProvider(provider, site) {
+  const expert = withProfile(provider, site)
   return {
     id: expert.id,
     slug: expert.slug,
@@ -19,10 +19,9 @@ function toPublicProvider(p, media) {
     location: expert.location,
     bio: expert.bio,
     image: expert.image,
-    photoKey: expert.photoKey || null,
-    yearsExperience: expert.yearsExperience,
-    rating: Number(expert.rating),
-    reviewsCount: expert.reviewsCount,
+    yearsExperience: Number(expert.yearsExperience) || null,
+    rating: Number(expert.rating) || null,
+    reviewsCount: Number(expert.reviewsCount) || null,
     email: expert.email,
     phone: expert.phone,
     active: expert.active,
@@ -68,11 +67,11 @@ providerRouter.get('/', async (req, res) => {
     }),
     prisma.provider.count({ where }),
     fetchFilters(),
-    getSiteContent(prisma),
+    getSiteContent(),
   ])
 
   return res.json({
-    items: items.map((p) => toPublicProvider(p, site.media)),
+    items: items.map((p) => toPublicProvider(p, site)),
     total,
     page,
     pageSize,
@@ -89,8 +88,8 @@ providerRouter.get('/:slug', async (req, res) => {
   if (!provider) {
     return res.status(404).json({ error: 'Expert not found' })
   }
-  const site = await getSiteContent(prisma)
-  return res.json({ provider: toPublicProvider(provider, site.media), schedules: provider.schedules })
+  const site = await getSiteContent()
+  return res.json({ provider: toPublicProvider(provider, site), schedules: provider.schedules })
 })
 
 // GET /api/providers/:slug/slots?date=2026-09-14

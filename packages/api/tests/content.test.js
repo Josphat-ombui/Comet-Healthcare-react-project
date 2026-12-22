@@ -1,68 +1,66 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { siteContentSchema } from '../lib/validation.js'
-import { deepMerge, DEFAULT_SITE_CONTENT, resolveContent } from '../lib/content.js'
-import { DEFAULT_MEDIA, updateSharedPhoto } from '../../web/src/lib/media.js'
+import { siteDraftSchema } from '../lib/validation.js'
+import { changedParts, DEFAULT_SITE_CONTENT, resolveContent, uploadedPhotoIds } from '../lib/content.js'
+import { imageType, scanGallery, webpForGalleryUrl } from '../lib/media.js'
+import { publicExperts, SEED_EXPERTS, withProfile } from '../../web/src/lib/experts.js'
 
-test('siteContentSchema accepts a realistic CMS payload', () => {
-  const payload = {
-    global: { email: 'info@comethealthcares.com', phone: '+254 725 519 844' },
-    home: {
-      hero: {
-        title: 'Expert guidance',
-        highlight: 'molecule to market',
-        badges: ['GMP Certified', 'PPB Registered'],
-        slides: [{ image: '/images/gallery/DSC_3017.jpg', alt: 'Facility' }],
-      },
-      finalCta: {
-        title: 'Have a product question worth',
-        primary: { label: 'Book a Consultation', to: '/book' },
-      },
-    },
-    media: { site: { factory: { src: '/images/gallery/DSC_0481.jpg', webp: '' } } },
-  }
+const accepts = (changes) => siteDraftSchema.safeParse({ changes, revision: 0 }).success
 
-  const parsed = siteContentSchema.safeParse(payload)
-  assert.equal(parsed.success, true, parsed.success ? '' : JSON.stringify(parsed.error.issues))
-  assert.equal(parsed.data.home.hero.slides.length, 1)
+test('a draft is a plain object with bounded texts and lists', () => {
+  assert.equal(accepts({ home: { hero: { title: 'Expert guidance', slides: [{ image: '/images/gallery/DSC_3017.jpg', alt: 'Plant' }] } } }), true)
+  assert.equal(accepts([]), false)
+  assert.equal(accepts('nope'), false)
+  assert.equal(accepts(null), false)
+  assert.equal(accepts({ note: 'a'.repeat(20001) }), false)
+  assert.equal(accepts({ items: Array.from({ length: 501 }, () => 1) }), false)
+  assert.equal(siteDraftSchema.safeParse({ changes: {}, revision: -1 }).success, false)
 })
 
-test('siteContentSchema rejects arrays, primitives and prototype-polluting keys', () => {
-  assert.equal(siteContentSchema.safeParse([]).success, false)
-  assert.equal(siteContentSchema.safeParse('nope').success, false)
-  assert.equal(siteContentSchema.safeParse(null).success, false)
+test('a draft cannot carry prototype-polluting keys', () => {
   // JSON.parse creates these as own keys; an object literal would only set the prototype.
-  assert.equal(siteContentSchema.safeParse(JSON.parse('{"home":{"__proto__":{"hacked":true}}}')).success, false)
-  assert.equal(siteContentSchema.safeParse(JSON.parse('{"home":{"constructor":{"prototype":{"x":1}}}}')).success, false)
-})
-
-test('siteContentSchema bounds oversized payloads', () => {
-  assert.equal(siteContentSchema.safeParse({ note: 'a'.repeat(20001) }).success, false)
-  assert.equal(siteContentSchema.safeParse({ items: Array.from({ length: 501 }, () => 1) }).success, false)
-})
-
-test('deepMerge ignores unsafe keys so stored data cannot poison defaults', () => {
-  const merged = deepMerge({ safe: true }, JSON.parse('{"__proto__":{"polluted":true},"safe":false}'))
-  assert.equal(merged.safe, false)
+  assert.equal(accepts(JSON.parse('{"home":{"__proto__":{"hacked":true}}}')), false)
+  assert.equal(accepts(JSON.parse('{"home":{"constructor":{"prototype":{"x":1}}}}')), false)
+  assert.equal(resolveContent(JSON.parse('{"__proto__":{"polluted":true}}')).polluted, undefined)
   assert.equal({}.polluted, undefined)
-  assert.equal(Object.prototype.polluted, undefined)
 })
 
-test('resolveContent keeps factory content when an override omits it', () => {
-  const resolved = resolveContent({ home: { hero: { title: 'Custom title' } } })
-  assert.equal(resolved.home.hero.title, 'Custom title')
-  assert.equal(resolved.home.hero.highlight, DEFAULT_SITE_CONTENT.home.hero.highlight)
-  assert.deepEqual(resolved.media, DEFAULT_MEDIA)
+test('a version names the parts of the website it changed', () => {
+  assert.deepEqual(changedParts({}, { home: { hero: { title: 'New' } }, layout: { about: { hidden: ['values'] } } }), ['home', 'about'])
+  assert.deepEqual(changedParts({}, { home: { hero: { title: DEFAULT_SITE_CONTENT.home.hero.title } } }), [])
 })
 
-test('updateSharedPhoto writes to the media branch, never a nested media.media branch', () => {
-  const updated = updateSharedPhoto(
-    { team: { peterAsingo: { src: DEFAULT_MEDIA.team.peterAsingo.src, webp: '' } } },
-    'team.peterAsingo',
-    { src: '/uploads/new-peter.png', webp: '' }
-  )
+test('uploaded photos are found wherever they are used', () => {
+  const ids = uploadedPhotoIds({ a: [{ image: '/api/content/photos/abc' }], b: '/api/content/photos/d-e_f', c: '/images/gallery/DSC_1.jpg' })
+  assert.deepEqual([...ids], ['abc', 'd-e_f'])
+})
 
-  assert.equal(updated.team.peterAsingo.src, '/uploads/new-peter.png')
-  assert.equal(updated.media, undefined, 'must not create a duplicate `media` branch')
-  assert.deepEqual(Object.keys(updated), ['team'])
+test('a file is a photo by its content, not its name', () => {
+  const pad = Buffer.alloc(16)
+  assert.equal(imageType(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), pad])), 'image/jpeg')
+  assert.equal(imageType(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pad])), 'image/png')
+  assert.equal(imageType(Buffer.from('RIFF0000WEBPVP8 ')), 'image/webp')
+  assert.equal(imageType(Buffer.from('<svg onload="alert(1)"></svg>')), null)
+  assert.equal(imageType(Buffer.from('<!doctype html><script>')), null)
+  assert.equal(imageType(Buffer.alloc(0)), null)
+})
+
+test('the photo picker lists originals once, without their generated versions', () => {
+  const photos = scanGallery()
+  assert.ok(photos.length > 20)
+  assert.ok(photos.every((photo) => !/-\d+\.webp$/.test(photo.url)))
+  assert.equal(webpForGalleryUrl('/images/gallery/DSC_3017.jpg'), '/images/gallery/DSC_3017-1080.webp')
+  assert.equal(webpForGalleryUrl('/images/team/peter-asingo.jpg'), '')
+  assert.equal(webpForGalleryUrl('/images/gallery/DSC_3017-1080.webp'), '')
+})
+
+test('a specialist shows edited details but keeps the booking record’s id and address', () => {
+  const site = resolveContent({})
+  const old = { id: 'provider-42', slug: 'dr-grace-odhiambo', name: 'Legacy demo placeholder', image: '/x.jpg', active: true }
+  const shown = withProfile(old, site)
+  assert.equal(shown.id, 'provider-42')
+  assert.equal(shown.slug, 'dr-grace-odhiambo')
+  assert.equal(shown.name, 'Dr. George Wafula')
+  assert.equal(publicExperts(site).length, 8)
+  assert.ok(SEED_EXPERTS.every((expert) => expert.days.length && Number.isInteger(expert.yearsExperience)))
 })

@@ -432,12 +432,11 @@ export const companyProfileSchema = z.object({
   footerNote: z.string().trim().max(2000).optional().or(z.literal('')),
 })
 
-// ------------------------------------------------------- site content (CMS)
+// ------------------------------------------------------------ website editor
 //
-// The CMS tree is deliberately open-ended — Content Studio can add new copy
-// fields without a deploy — so validation focuses on shape and safety rather
-// than enumerating every branch: a plain object, bounded strings/arrays, and
-// no prototype-polluting keys that could poison `deepMerge` on the server.
+// Only shape and safety are checked here: a plain object, bounded texts and
+// lists, and no prototype-polluting keys. What each field may hold is defined
+// by the website's content model (packages/web/src/content/model.js).
 
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
@@ -474,10 +473,14 @@ export const siteContentSchema = z.intersection(
   cmsValue
     .refine((value) => value !== null && typeof value === 'object' && !Array.isArray(value), 'Content must be a JSON object')
     .refine(
-      (value) => JSON.stringify(value).length <= 2_000_000,
+      (value) => JSON.stringify(value).length <= 900_000,
       'Content payload is too large'
     )
 )
+
+const siteRevision = z.number().int().min(0)
+export const siteRevisionSchema = z.object({ revision: siteRevision })
+export const siteDraftSchema = z.object({ changes: siteContentSchema, revision: siteRevision })
 
 // ------------------------------------------------------------ phase 6 finance
 //

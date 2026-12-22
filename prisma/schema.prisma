@@ -522,6 +522,8 @@ model Company {
   deletedAt DateTime?
 
   settings           Setting[]
+  siteVersions       SiteVersion[]
+  sitePhotos         SitePhoto[]
   users              User[]
   providers          Provider[]
   providerSchedules  ProviderSchedule[]
@@ -878,6 +880,8 @@ model User {
   workflowRequests     WorkflowInstance[]  @relation("WorkflowRequester")
   workflowAssignments  WorkflowTask[]      @relation("WorkflowAssignee")
   workflowDelegationsFrom WorkflowTask[]   @relation("WorkflowDelegatedFrom")
+  siteVersions         SiteVersion[]
+  sitePhotos           SitePhoto[]
   financeAccountsCreated   FinanceAccount[]  @relation("FinanceAccountCreatedBy")
   financePartiesCreated    FinanceParty[]    @relation("FinancePartyCreatedBy")
   statutoryRatesCreated    StatutoryRate[]   @relation("StatutoryRateCreatedBy")
@@ -1703,6 +1707,40 @@ model Setting {
   companyId String  @default("cmp_comet")
   tenant    Company @relation(fields: [companyId], references: [id])
   value     Json?
+}
+
+// Every published state of the website, so an earlier one can be restored.
+model SiteVersion {
+  id            String   @id @default(cuid())
+  companyId     String   @default("cmp_comet")
+  tenant        Company  @relation(fields: [companyId], references: [id])
+  number        Int
+  // Only what differs from the original content in packages/web/src/content.
+  changes       Json
+  summary       String[]
+  publishedBy   User?    @relation(fields: [publishedById], references: [id], onDelete: SetNull)
+  publishedById String?
+  createdAt     DateTime @default(now())
+
+  @@unique([companyId, number])
+}
+
+// Photos uploaded in the website editor. Hosted functions have no lasting disk.
+model SitePhoto {
+  id           String   @id @default(cuid())
+  companyId    String   @default("cmp_comet")
+  tenant       Company  @relation(fields: [companyId], references: [id])
+  name         String
+  contentType  String
+  bytes        Int
+  full         Bytes
+  small        Bytes?
+  smallType    String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
 }
 
 model Provider {

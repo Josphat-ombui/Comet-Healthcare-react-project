@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Photo from './ui/Photo.jsx'
 
-export default function ProductSlider({ items = [] }) {
+export default function ProductSlider({ items, browseTitle = [] }) {
   const [active, setActive] = useState(0)
   const [thumbPos, setThumbPos] = useState(0)
   const stripRef = useRef(null)
@@ -33,7 +33,7 @@ export default function ProductSlider({ items = [] }) {
   }, [go])
 
   if (count === 0) return null
-  const current = items[active]
+  const current = items[active % count]
 
   return (
     <div className="grid lg:grid-cols-12 gap-6 items-start" role="region" aria-label="Product photo gallery">
@@ -50,8 +50,8 @@ export default function ProductSlider({ items = [] }) {
           </div>
           <div className="flex items-stretch justify-between bg-primary-deeper text-white">
             <p className="self-center px-4 py-3 text-sm font-semibold sm:px-5 sm:text-base" aria-live="polite">
-              {current.caption || current.alt || `Product ${active + 1}`}
-              <span className="ml-3 font-normal text-white/75">{active + 1} / {count}</span>
+              {current.alt}
+              <span className="ml-3 font-normal text-white/75">{(active % count) + 1} / {count}</span>
             </p>
             <div className="flex shrink-0">
               <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="flex w-12 cursor-pointer items-center justify-center transition-colors hover:bg-white/15">
@@ -68,7 +68,7 @@ export default function ProductSlider({ items = [] }) {
       {/* Thumbnail filmstrip */}
       <div className="min-w-0 lg:col-span-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-ink font-heading">Browse the gallery</h3>
+          <h3 className="text-sm font-semibold text-ink font-heading">{browseTitle}</h3>
           <div className="flex items-center gap-2 lg:hidden">
             <button type="button" onClick={() => scrollThumbs(-1)} aria-label="Scroll thumbs back" className="w-11 h-11 border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
               <ChevronLeft size={15} aria-hidden="true" />

@@ -1,33 +1,26 @@
 import { Check, Minus, ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '../ui/SmartLink.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
-import { COMPARISON } from './data.js'
 
-const BENEFITS = [
-  { title: 'One accountable partner', desc: 'Manufacturing, quality and regulatory expertise coordinated under one roof.' },
-  { title: 'Senior people, directly', desc: 'Speak with the specialists who actually do the work — not a call centre.' },
-  { title: 'Quality as a system', desc: 'Documented SOPs, batch testing and audits that hold up to scrutiny.' },
-  { title: 'Built for East Africa', desc: 'Local knowledge of PPB processes and regional distribution realities.' },
-]
-
-export default function WhyChooseUs() {
+export default function WhyChooseUs({ content }) {
+  const { compare } = content
   return (
     <section id="why-us" className="relative overflow-hidden bg-white py-24 lg:py-32" aria-labelledby="why-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Copy */}
           <Reveal>
-            <span className="eyebrow">Why Comet</span>
+            <span className="eyebrow">{content.eyebrow}</span>
             <h2 id="why-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
-              The difference is in <span className="text-gradient">how we work.</span>
+              {content.title} <span className="text-gradient">{content.highlight}</span>
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate">
-              Choosing a manufacturing partner is a long-term decision. Here is what partners get when they work with Comet Healthcare.
+              {content.lead}
             </p>
 
             <Stagger className="mt-9 space-y-4" stagger={0.08}>
-              {BENEFITS.map((benefit) => (
-                <StaggerItem key={benefit.title}>
+              {content.items.map((benefit, i) => (
+                <StaggerItem key={i}>
                   <div className="flex gap-4">
                     <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
                       <Check size={16} strokeWidth={3} aria-hidden="true" />
@@ -42,12 +35,12 @@ export default function WhyChooseUs() {
             </Stagger>
 
             <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-              <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-                More about Comet
+              <Link cta={content.primary} className="group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+                {content.primary.label}
                 <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link to="/book" className="btn btn-primary btn-md group">
-                Book a consultation
+              <Link cta={content.secondary} className="btn btn-primary btn-md group">
+                {content.secondary.label}
                 <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
@@ -60,21 +53,21 @@ export default function WhyChooseUs() {
                 {/* Header */}
                 <div className="relative overflow-hidden border-b border-primary/20 bg-blue-deep px-6 py-7 sm:px-8">
                   <div className="relative">
-                    <span className="text-xs font-bold text-azure">The Comet difference</span>
-                    <h3 className="mt-2 font-heading text-2xl font-semibold text-white">What sets us apart</h3>
-                    <p className="mt-1.5 text-sm text-white/70">A clear comparison, based on how we work every day.</p>
+                    <span className="text-xs font-bold text-azure">{compare.eyebrow}</span>
+                    <h3 className="mt-2 font-heading text-2xl font-semibold text-white">{compare.title}</h3>
+                    <p className="mt-1.5 text-sm text-white/70">{compare.lead}</p>
                   </div>
                 </div>
 
                 {/* Table */}
                 <div className="px-4 py-3 sm:px-6 sm:py-4">
                   <div className="grid grid-cols-[1fr_1.15fr_1fr] gap-2 border-b border-mist px-3 py-2.5 text-xs font-bold text-slate sm:text-[11px]">
-                    <span>Area</span>
-                    <span className="text-primary">Comet Healthcare</span>
-                    <span>Typical approach</span>
+                    <span>{compare.areaLabel}</span>
+                    <span className="text-primary">{compare.cometLabel}</span>
+                    <span>{compare.otherLabel}</span>
                   </div>
-                  {COMPARISON.map((row) => (
-                    <div key={row.feature} className="grid grid-cols-[1fr_1.15fr_1fr] items-start gap-2 border-b border-mist/70 px-3 py-4 text-xs last:border-0 sm:text-sm">
+                  {compare.rows.map((row, i) => (
+                    <div key={i} className="grid grid-cols-[1fr_1.15fr_1fr] items-start gap-2 border-b border-mist/70 px-3 py-4 text-xs last:border-0 sm:text-sm">
                       <span className="font-bold leading-snug text-ink">{row.feature}</span>
                       <span className="flex items-start gap-1.5 font-semibold leading-snug text-primary">
                         <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -88,9 +81,7 @@ export default function WhyChooseUs() {
                   ))}
                 </div>
 
-                <div className="border-t border-mist bg-cream/60 px-7 py-4 text-xs leading-relaxed text-slate">
-                  Based on our 20+ years supporting regulated manufacturers across East Africa.
-                </div>
+                {compare.note && <p className="border-t border-mist bg-cream/60 px-7 py-4 text-xs leading-relaxed text-slate">{compare.note}</p>}
               </div>
             </div>
           </Reveal>

@@ -1,60 +1,59 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight, Clock3 } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
-import { getInsights } from './data.js'
-import { useMedia } from '../../context/ContentContext.jsx'
+import Photo from '../ui/Photo.jsx'
 
-export default function Insights() {
-  const media = useMedia()
-  const insights = getInsights(media)
+export default function Insights({ content }) {
   return (
     <section id="insights" className="relative overflow-hidden bg-ice py-24 lg:py-32" aria-labelledby="insights-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
-            <span className="eyebrow">News &amp; insights</span>
+            <span className="eyebrow">{content.eyebrow}</span>
             <h2 id="insights-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
-              Thinking from the <span className="text-gradient">front line of pharma.</span>
+              {content.title} <span className="text-gradient">{content.highlight}</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <Link to="/science" className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-              More resources
+            <Link cta={content.link} className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+              {content.link.label}
               <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </Reveal>
         </div>
 
         <Stagger className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.1}>
-          {insights.map((article) => (
-            <StaggerItem key={article.title}>
+          {content.items.map((article, i) => (
+            <StaggerItem key={i}>
               <Link
                 to={article.to}
                 className="group flex h-full flex-col overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
-                  <img
+                  <Photo
                     src={article.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(min-width: 1024px) 400px, 82vw"
                     className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/45 to-transparent" aria-hidden="true" />
-                  <span className="absolute left-5 top-5 bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
-                    {article.category}
-                  </span>
+                  {article.category && (
+                    <span className="absolute left-5 top-5 bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
+                      {article.category}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate">
-                    <Clock3 size={13} aria-hidden="true" /> 5 min read
-                  </span>
+                  {content.readTime && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate">
+                      <Clock3 size={13} aria-hidden="true" /> {content.readTime}
+                    </span>
+                  )}
                   <h3 className="mt-3 font-heading text-lg font-semibold leading-snug text-ink transition-colors group-hover:text-primary sm:text-xl">
                     {article.title}
                   </h3>
                   <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate">{article.desc}</p>
                   <span className="mt-5 inline-flex items-center gap-2 border-t border-mist/80 pt-4 text-sm font-bold text-primary">
-                    Read insight
+                    {content.linkLabel}
                     <ArrowUpRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
                 </div>
@@ -65,18 +64,18 @@ export default function Insights() {
 
         <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <span className="eyebrow-line">Keep the conversation going</span>
+            <span className="eyebrow-line">{content.noteEyebrow}</span>
             <p className="mt-3 max-w-xl font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
-              Have a regulatory or formulation question these articles don't cover?
+              {content.note}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link to="/contact" className="btn btn-primary btn-md group">
-              Talk to our team
+            <Link cta={content.primary} className="btn btn-primary btn-md group">
+              {content.primary.label}
               <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link to="/science" className="btn btn-outline btn-md">
-              Explore our science
+            <Link cta={content.secondary} className="btn btn-outline btn-md">
+              {content.secondary.label}
             </Link>
           </div>
         </Reveal>

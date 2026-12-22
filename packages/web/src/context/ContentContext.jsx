@@ -1,59 +1,79 @@
-// ContentContext — loads the CMS-driven site content once and shares it with
-// every page. Pages read `site.<section>` (falling back to their own local
-// defaults when the API is unavailable). The admin "Content Studio" calls
-// `refresh()` after saving so changes appear immediately.
+// Loads the website's edited content once and shares it with every page.
+// `site` is always the complete tree, so pages read it without fallbacks.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api.js'
-import { applyMediaRegistry, resolveMedia } from '../lib/media.js'
+import { IS_PREVIEW } from '../lib/preview.js'
+import { resolveContent } from '../content/model.js'
 
-const ContentContext = createContext({
-  site: null,
-  media: [],
-  mediaRegistry: resolveMedia(),
-  loading: true,
-  refresh: async () => {},
-})
+const CACHE_KEY = 'comet.site'
+// A first visit waits this long at most for edits, to avoid showing old wording first.
+const FIRST_PAINT_WAIT = 1000
+
+const ORIGINAL = resolveContent()
+const ContentContext = createContext({ site: ORIGINAL, showChanges: () => {} })
+
+function readCache() {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY)) || null
+  } catch {
+    return null
+  }
+}
+
+function writeCache(changes) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(changes))
+  } catch {
+    // Private browsing or full storage: the next visit simply loads it again.
+  }
+}
 
 export function ContentProvider({ children }) {
-  const [site, setSite] = useState(null)
-  const [media, setMedia] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [changes, setChanges] = useState(() => (IS_PREVIEW ? null : readCache()))
+  const [waiting, setWaiting] = useState(changes === null)
 
-  const refresh = useCallback(async (opts) => {
-    if (opts?.silent !== true) setLoading(true)
-    try {
-      const [s, m] = await Promise.all([
-        api.get('/content/site'),
-        api.get('/content/media'),
-      ])
-      setSite(s.site)
-      setMedia(m.items || [])
-    } catch {
-      // Keep whatever we already have; pages fall back to local defaults.
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    if (IS_PREVIEW) {
+      const onMessage = (event) => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return
+        if (event.data?.type !== 'comet:content') return
+        setChanges(event.data.changes)
+        setWaiting(false)
+      }
+      window.addEventListener('message', onMessage)
+      window.parent.postMessage({ type: 'comet:ready' }, window.location.origin)
+      return () => window.removeEventListener('message', onMessage)
+    }
+
+    let active = true
+    const timer = setTimeout(() => setWaiting(false), FIRST_PAINT_WAIT)
+    api.get('/content/site')
+      .then((res) => {
+        if (!active) return
+        writeCache(res.changes || {})
+        setChanges(res.changes || {})
+      })
+      .catch(() => {}) // The original content is already complete.
+      .finally(() => active && setWaiting(false))
+    return () => {
+      active = false
+      clearTimeout(timer)
     }
   }, [])
 
-  useEffect(() => {
-    refresh()
-  }, [refresh])
+  /** Show just-published content at once, without waiting for the server. */
+  const showChanges = useCallback((next) => {
+    writeCache(next)
+    setChanges(next)
+  }, [])
 
-  const resolvedSite = useMemo(() => (site ? applyMediaRegistry(site) : site), [site])
+  const site = useMemo(() => resolveContent(changes), [changes])
+  const value = useMemo(() => ({ site, showChanges }), [site, showChanges])
 
-  const value = useMemo(
-    () => ({ site: resolvedSite, media, mediaRegistry: resolveMedia(resolvedSite?.media), loading, refresh }),
-    [resolvedSite, media, loading, refresh]
-  )
-  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>
+  return <ContentContext.Provider value={value}>{waiting ? null : children}</ContentContext.Provider>
 }
 
 export function useContent() {
   return useContext(ContentContext)
-}
-
-/** The shared photo registry, including any Content Studio overrides. */
-export function useMedia() {
-  return useContext(ContentContext).mediaRegistry
 }

@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react'
-import { api } from '../lib/api.js'
 import PageHero from '../components/PageHero.jsx'
 import ExpertCard from '../components/ExpertCard.jsx'
 import { Select, Input } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
-import { SkeletonBlock } from '../components/ui/SmartImage.jsx'
 import { ArrowRight } from 'lucide-react'
 import Story from '../components/experts/Story.jsx'
 import Purpose from '../components/experts/Purpose.jsx'
@@ -14,101 +12,59 @@ import MissionVision from '../components/experts/MissionVision.jsx'
 import Services from '../components/experts/Services.jsx'
 import Leadership from '../components/experts/Leadership.jsx'
 import ExpertCTA from '../components/experts/ExpertCTA.jsx'
-import { getImages, getWebp } from '../components/experts/data.js'
-import { useMedia } from '../context/ContentContext.jsx'
+import PageSections, { Section } from '../components/PageSections.jsx'
+import { useContent } from '../context/ContentContext.jsx'
+import { useExperts } from '../lib/useExperts.js'
+import usePageMeta from '../lib/usePageMeta.js'
 
-const PAGE_SIZE = 12
+const optionsFrom = (experts, key) => [...new Set(experts.map((expert) => expert[key]).filter(Boolean))].sort()
 
 export default function Experts() {
-  const media = useMedia()
-  const IMAGES = getImages(media)
-  const WEBP = getWebp(media)
+  const content = useContent().site.experts
+  const { hero } = content
+  usePageMeta(content.seo)
   const [query, setQuery] = useState('')
   const [specialty, setSpecialty] = useState('')
   const [location, setLocation] = useState('')
-  const [options, setOptions] = useState({ specialties: [], locations: [] })
-  const [items, setItems] = useState([])
-  const [total, setTotal] = useState(0)
-  const [page, setPage] = useState(1)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const searchTimer = useRef()
+  const { experts } = useExperts()
 
-  // Keep filter options cached from the first response.
-  const syncOptions = useCallback((meta) => {
-    setOptions((prev) =>
-      prev.specialties.length || prev.locations.length
-        ? prev
-        : { specialties: meta.specialties || [], locations: meta.locations || [] }
-    )
-  }, [])
-
-  useEffect(() => {
-    return () => clearTimeout(searchTimer.current)
-  }, [])
-
-  useEffect(() => {
-    setLoading(true)
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
-      if (query.trim()) params.set('q', query.trim())
-      if (specialty) params.set('specialty', specialty)
-      if (location) params.set('location', location)
-
-      api
-        .get(`/providers?${params.toString()}`)
-        .then((res) => {
-          setItems(res.items)
-          setTotal(res.total)
-          syncOptions(res.meta)
-          setError('')
-        })
-        .catch(() => setError('Could not load the expert directory. Please try again.'))
-        .finally(() => setLoading(false))
-    }, 150)
-    return () => clearTimeout(timer)
-  }, [query, specialty, location, page, syncOptions])
-
-  // Reset page when filters change.
-  const requestFilterChange = (setter) => (value) => {
-    setter(value)
-    setPage(1)
-  }
+  const items = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    return experts.filter((expert) =>
+      (!specialty || expert.specialty === specialty)
+      && (!location || expert.location === location)
+      && [expert.name, expert.title, expert.specialty, expert.location, expert.bio].join(' ').toLowerCase().includes(term))
+  }, [experts, query, specialty, location])
 
   const hasFilters = query.trim() || specialty || location
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <>
-      <PageHero
-        eyebrow="About Comet · Expert Directory"
-        title="Senior specialists, ready to consult"
-        lead="Regulatory, CDMO, quality, R&D, training and partnerships — meet the people and the 20-year GMP heritage behind Comet's manufacturing reputation."
-        image={IMAGES.facility}
-        imageWebp={WEBP.facility}
-        imageAlt="Comet Healthcare pharmaceutical manufacturing facility"
-      >
-        <Button to="/book" size="lg">
-          Book a consultation <ArrowRight size={16} aria-hidden="true" />
-        </Button>
-      </PageHero>
+    <PageSections page="experts">
+      <Section id="hero">
+        <PageHero content={hero}>
+          <Button cta={hero.primary} size="lg">
+            {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+        </PageHero>
+      </Section>
 
-      <Story />
-      <Purpose />
-      <HowWeWork />
-      <MissionVision />
-      <Services />
-      <Leadership />
+      <Section id="story"><Story content={content.story} /></Section>
+      <Section id="purpose"><Purpose content={content.purpose} /></Section>
+      <Section id="how"><HowWeWork content={content.how} /></Section>
+      <Section id="missionVision"><MissionVision content={content.missionVision} /></Section>
+      <Section id="services"><Services content={content.services} /></Section>
+      <Section id="leadership"><Leadership content={content.leadership} /></Section>
 
+      <Section id="directory" fixed>
       <section id="expert-directory" className="scroll-mt-24 bg-cream py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl">
-            <span className="eyebrow">Consult our experts</span>
+            <span className="eyebrow">{content.directory.eyebrow}</span>
             <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
-              Find the specialist for your question
+              {content.directory.title}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[15px]">
-              Search the team behind Comet&apos;s quality, regulatory and manufacturing reputation — then book a direct consultation.
+              {content.directory.lead}
             </p>
           </div>
 
@@ -123,7 +79,7 @@ export default function Experts() {
                   type="search"
                   placeholder="Name, specialty, keyword…"
                   value={query}
-                  onChange={(e) => requestFilterChange(setQuery)(e.target.value)}
+                  onChange={(e) => setQuery(e.target.value)}
                   aria-label="Search experts"
                 />
               </label>
@@ -131,9 +87,9 @@ export default function Experts() {
                 <span className="label">
                   <SlidersHorizontal size={13} className="inline mr-1 text-primary" aria-hidden="true" /> Specialty
                 </span>
-                <Select value={specialty} onChange={(e) => requestFilterChange(setSpecialty)(e.target.value)} aria-label="Filter by specialty">
+                <Select value={specialty} onChange={(e) => setSpecialty(e.target.value)} aria-label="Filter by specialty">
                   <option value="">All specialties</option>
-                  {options.specialties.map((s) => (
+                  {optionsFrom(experts, 'specialty').map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </Select>
@@ -142,9 +98,9 @@ export default function Experts() {
                 <span className="label">
                   <MapPin size={13} className="inline mr-1 text-primary" aria-hidden="true" /> Location
                 </span>
-                <Select value={location} onChange={(e) => requestFilterChange(setLocation)(e.target.value)} aria-label="Filter by location">
+                <Select value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Filter by location">
                   <option value="">All locations</option>
-                  {options.locations.map((l) => (
+                  {optionsFrom(experts, 'location').map((l) => (
                     <option key={l} value={l}>{l}</option>
                   ))}
                 </Select>
@@ -153,7 +109,7 @@ export default function Experts() {
             {hasFilters && (
               <div className="mt-3 flex justify-between items-center">
                 <p className="text-sm text-slate" role="status">
-                  {total} {total === 1 ? 'expert' : 'experts'} match your filters
+                  {items.length} {items.length === 1 ? 'expert' : 'experts'} match your filters
                 </p>
                 <Button
                   variant="ghost"
@@ -162,7 +118,6 @@ export default function Experts() {
                     setQuery('')
                     setSpecialty('')
                     setLocation('')
-                    setPage(1)
                   }}
                 >
                   <X size={14} aria-hidden="true" /> Clear filters
@@ -171,54 +126,20 @@ export default function Experts() {
             )}
           </div>
 
-          {error && (
-            <div role="alert" className="mb-8">
-              <p className="text-sm text-danger bg-danger-light border border-danger/20 rounded-xl px-4 py-3">{error}</p>
-            </div>
-          )}
-
           {/* Directory grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-busy={loading}>
-            {loading
-              ? Array.from({ length: PAGE_SIZE }).map((_, i) => (
-                  <div key={i} className="card p-6 space-y-3">
-                    <div className="flex gap-4">
-                      <SkeletonBlock className="w-16 h-16 rounded-xl" />
-                      <div className="flex-1 space-y-2">
-                        <SkeletonBlock className="h-4 w-4/5" />
-                        <SkeletonBlock className="h-3 w-3/5" />
-                        <SkeletonBlock className="h-5 w-28 rounded-full" />
-                      </div>
-                    </div>
-                    <SkeletonBlock className="h-3 w-full" />
-                    <SkeletonBlock className="h-3 w-2/3" />
-                  </div>
-                ))
-              : items.map((expert) => <ExpertCard key={expert.id} expert={expert} />)}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {items.map((expert) => <ExpertCard key={expert.id} expert={expert} />)}
           </div>
 
-          {!loading && items.length === 0 && (
+          {items.length === 0 && (
             <p className="text-center text-slate py-12">No experts match those filters yet.</p>
-          )}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-                Previous
-              </Button>
-              <span className="px-3 text-sm text-slate" aria-live="polite">
-                Page {page} of {totalPages}
-              </span>
-              <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
-                Next
-              </Button>
-            </nav>
           )}
         </div>
       </section>
 
-      <ExpertCTA />
-    </>
+      </Section>
+
+      <Section id="cta"><ExpertCTA content={content.cta} /></Section>
+    </PageSections>
   )
 }

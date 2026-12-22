@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
 import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
+import { Link } from '../components/ui/SmartLink.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
@@ -14,26 +15,13 @@ import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
-import { contactHref, DEFAULT_GLOBAL } from '../lib/site.js'
-import { gallery } from '../lib/media.js'
+import { contactHref, whatsappHref } from '../lib/site.js'
+import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
-import { ENQUIRY_GUIDE, VISIT } from '../lib/pageExtras.js'
-
-const FALLBACK_HERO = {
-  eyebrow: 'Get in Touch',
-  title: 'Contact Comet Healthcare',
-  lead: 'Product inquiries, CDMO partnerships, catalogue requests or support — our team is ready with reliable answers.',
-}
-
-const FALLBACK_LOCATIONS = [
-  { icon: 'map', place: 'Head office & plant', detail: 'Mua-Kitanga Road, off Mombasa Road, Machakos, Kenya' },
-  { icon: 'mail', place: 'Commercial & regulatory', detail: 'P.O. BOX 6293, Nairobi, Kenya 00300' },
-  { icon: 'clock', place: 'Service hours (all sites)', detail: 'Mon–Fri 8:00am–5:00pm · Sat 8:30am–3:00pm' },
-]
 
 const INITIAL = { topic: 'general', recipient: '', name: '', company: '', email: '', phone: '', subject: '', message: '', website: '' }
 
-function InquiryForm() {
+function InquiryForm({ content, whatsapp }) {
   const [params] = useSearchParams()
   const [form, setForm] = useState(() => ({ ...INITIAL, recipient: params.get('to') || '' }))
   const [fieldErrors, setFieldErrors] = useState({})
@@ -95,8 +83,8 @@ function InquiryForm() {
 
   return (
     <div className="bg-white relative rounded-2xl shadow-card border border-mist p-6 sm:p-8 lg:p-10">
-      <h2 className="font-heading text-2xl font-bold text-ink mb-2">Send a private message</h2>
-      <p className="text-slate text-sm mb-8">Your message goes to one person at Comet, never to a shared list. You’ll get a reply within one business day.</p>
+      <h2 className="font-heading text-2xl font-bold text-ink mb-2">{content.formTitle}</h2>
+      <p className="text-slate text-sm mb-8">{content.formLead}</p>
       <form className="space-y-5" onSubmit={submit} noValidate>
         {error && <Alert type="error">{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-5">
@@ -137,11 +125,11 @@ function InquiryForm() {
         </Field>
         <SpamTrap value={form.website} onChange={setField('website')} />
         <Button type="submit" size="md" loading={submitting} disabled={submitting}>
-          Send Message <Send size={16} aria-hidden="true" />
+          {content.sendLabel} <Send size={16} aria-hidden="true" />
         </Button>
         <p className="text-xs text-slate mt-3">
-          Prefer to talk? <a href="https://wa.me/254725519844" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">WhatsApp us</a> or{' '}
-          <Link to="/book" className="font-semibold text-primary hover:underline">book a consultation</Link> for a scheduled call.
+          {content.talkText} {whatsapp && <><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{content.talkWhatsapp}</a> {content.talkBook.label && content.talkOr}{' '}</>}
+          <Link cta={content.talkBook} className="font-semibold text-primary hover:underline">{content.talkBook.label}</Link>
         </p>
       </form>
     </div>
@@ -149,45 +137,36 @@ function InquiryForm() {
 }
 
 export default function Contact() {
-  const { site } = useContent()
-  const global = { ...DEFAULT_GLOBAL, ...(site?.global || {}) }
-  const hero = { ...FALLBACK_HERO, ...(site?.contact?.hero || {}) }
-  const locations = site?.contact?.locations?.length ? site.contact.locations : FALLBACK_LOCATIONS
+  const { contact, global } = useContent().site
+  const { hero, details, locations, guide, visit } = contact
+  const whatsapp = whatsappHref(global.whatsapp)
   const contactInfo = [
-    { icon: MapPin, title: 'Visit Us', lines: [global.address, global.poBox] },
-    { icon: Phone, title: 'Call Us', lines: [global.phone], href: contactHref(global.phone) },
-    { icon: Mail, title: 'Email Us', lines: [global.email], href: contactHref(global.email, 'mailto') },
-    { icon: Clock, title: 'Working Hours', lines: [global.hours] },
+    { icon: MapPin, title: details.visitTitle, lines: [global.address, global.poBox] },
+    { icon: Phone, title: details.callTitle, lines: [global.phone], href: contactHref(global.phone) },
+    { icon: Mail, title: details.emailTitle, lines: [global.email], href: contactHref(global.email, 'mailto') },
+    { icon: Clock, title: details.hoursTitle, lines: [global.hours] },
   ]
 
-  const guide = { ...ENQUIRY_GUIDE, ...site?.contact?.guide }
-
-  usePageMeta({ title: 'Contact Us', description: hero.lead })
+  usePageMeta(contact.seo)
 
   return (
-    <>
-      <PageHero
-        eyebrow={hero.eyebrow}
-        title={hero.title}
-        lead={hero.lead}
-        image={gallery('DSC_3219.jpg')}
-        imageAlt="Comet Healthcare colleague answering enquiries at a desk"
-        imagePosition="center 40%"
-      />
+    <PageSections page="contact">
+      <Section id="hero"><PageHero content={hero} /></Section>
 
+      <Section id="details" fixed>
       <section className="py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2 space-y-4">
               {contactInfo.map((info, i) => (
-                <SectionReveal key={info.title} delay={i * 80}>
+                <SectionReveal key={i} delay={i * 80}>
                   <div className="card card-hover p-6 flex items-start gap-4">
                     <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
                       <info.icon size={20} className="text-primary" aria-hidden="true" />
                     </div>
                     <div>
                       <h3 className="font-heading font-bold text-ink mb-1">{info.title}</h3>
-                      {info.lines.map((line, idx) =>
+                      {info.lines.filter(Boolean).map((line, idx) =>
                         info.href && idx === 0 ? (
                           <a key={line} href={info.href} className="block text-slate text-sm hover:text-primary transition-colors">
                             {line}
@@ -200,45 +179,48 @@ export default function Contact() {
                   </div>
                 </SectionReveal>
               ))}
-              <SectionReveal delay={400}>
+              {whatsapp && <SectionReveal delay={400}>
                 <div className="rounded-2xl border border-primary/10 bg-white p-6 shadow-card">
                   <div className="flex items-center gap-3 mb-3">
                     <MessageCircle size={20} className="text-primary-strong" aria-hidden="true" />
-                    <h3 className="font-heading font-bold text-ink">Quick support</h3>
+                    <h3 className="font-heading font-bold text-ink">{details.supportTitle}</h3>
                   </div>
-                  <p className="text-sm text-slate mb-4">For urgent scheduling questions, reach us on WhatsApp.</p>
+                  <p className="text-sm text-slate mb-4">{details.supportBody}</p>
                   <a
-                    href="https://wa.me/254725519844"
+                    href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
                   >
-                    <MessageCircle size={16} aria-hidden="true" /> WhatsApp Us
+                    <MessageCircle size={16} aria-hidden="true" /> {details.whatsappLabel}
                   </a>
                 </div>
-              </SectionReveal>
+              </SectionReveal>}
             </div>
 
             <div id="message" className="lg:col-span-3 scroll-mt-32">
               <SectionReveal delay={150}>
-                <InquiryForm />
+                <InquiryForm content={details} whatsapp={whatsapp} />
               </SectionReveal>
             </div>
           </div>
         </div>
       </section>
 
+      </Section>
+
+      <Section id="locations">
       <section className="pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="rounded-3xl bg-cream p-10 lg:p-12">
-              <h2 className="font-heading text-2xl lg:text-3xl font-bold text-ink mb-6">Locations</h2>
+              <h2 className="font-heading text-2xl lg:text-3xl font-bold text-ink mb-6">{locations.title}</h2>
               <div className="grid md:grid-cols-3 gap-6">
-                {locations.map((loc) => (
-                  <div key={loc.place} className="rounded-2xl bg-white p-6 border border-mist">
+                {locations.items.map((loc, i) => (
+                  <div key={i} className="rounded-2xl bg-white p-6 border border-mist">
                     <Icon name={loc.icon} size={20} className="text-primary mb-3" aria-hidden="true" />
-                    <h3 className="font-heading font-semibold text-ink mb-1">{loc.place}</h3>
-                    <p className="text-sm text-slate leading-relaxed">{loc.detail}</p>
+                    <h3 className="font-heading font-semibold text-ink mb-1">{loc.title}</h3>
+                    <p className="text-sm text-slate leading-relaxed">{loc.desc}</p>
                   </div>
                 ))}
               </div>
@@ -247,12 +229,15 @@ export default function Contact() {
         </div>
       </section>
 
+      </Section>
+
+      <Section id="guide">
       <section className="bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} />
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
-            {guide.items.map((item) => (
-              <li key={item.title} className="border-t-4 border-primary bg-white p-6 sm:p-7">
+            {guide.items.map((item, i) => (
+              <li key={i} className="border-t-4 border-primary bg-white p-6 sm:p-7">
                 <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
                 <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
@@ -262,17 +247,21 @@ export default function Contact() {
         </div>
       </section>
 
-      <PhotoPanel id="visit" content={{ ...VISIT, ...site?.contact?.visit }}>
+      </Section>
+
+      <Section id="visit">
+      <PhotoPanel id="visit" content={visit}>
         <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
         <a
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Comet Healthcare, ${global.address}`)}`}
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-md mt-6 bg-white text-primary-deeper hover:bg-primary-100"
         >
-          <MapPin size={16} aria-hidden="true" /> Open in Google Maps
+          <MapPin size={16} aria-hidden="true" /> {visit.mapLabel}
         </a>
       </PhotoPanel>
-    </>
+      </Section>
+    </PageSections>
   )
 }

@@ -27,6 +27,10 @@ export class HttpError extends Error {
   }
 }
 
+/** Lower-case words joined by dashes, for web addresses and codes. */
+export const slugify = (text) => text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
+
 /** True when a write lost to a unique index, e.g. two people taking one slot. */
 export function isUniqueViolation(error) {
   return error?.code === 'P2002'
