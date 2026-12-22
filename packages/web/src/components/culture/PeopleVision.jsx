@@ -6,7 +6,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function PeopleVision({ content }) {
   return (
-    <section id="people-vision" className="overflow-clip relative isolate scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="culture-people-vision-title">
+    <section id="people-vision" className="overflow-clip relative isolate scroll-mt-36 bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="culture-people-vision-title">
       <ScienceArt kind="ibuprofen" at="bottom-left" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:px-8">
         <div>
@@ -27,7 +27,7 @@ export default function PeopleVision({ content }) {
           <Reveal delay={0.16}>
             <div className="mt-6 space-y-4">
               {content.paragraphs.map((paragraph, i) => (
-                <p key={i} className="text-[15px] leading-relaxed text-slate">{paragraph}</p>
+                <p key={i} className="text-[0.9375rem] leading-relaxed text-slate">{paragraph}</p>
               ))}
             </div>
           </Reveal>

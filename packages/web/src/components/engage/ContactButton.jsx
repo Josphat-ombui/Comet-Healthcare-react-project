@@ -45,7 +45,7 @@ export default function ContactButton({ content, aside }) {
       className={`fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5 ${aside || (atTop && !IS_PREVIEW) ? 'max-sm:hidden' : 'max-sm:animate-pop'}`}
     >
       {open && (
-        <div id="contact-options" className="absolute bottom-full right-0 mb-3 w-72 max-w-[calc(100vw-2rem)] animate-pop border-t-4 border-primary bg-white shadow-pop">
+        <div id="contact-options" className="absolute bottom-full right-0 mb-3 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-var(--nav-h)-6rem)] animate-pop overflow-y-auto border-t-4 border-primary bg-white shadow-pop">
           <div className="px-5 pb-3 pt-4">
             <p className="font-heading text-lg font-semibold text-ink">{content.title}</p>
             {content.lead && <p className="mt-0.5 text-sm text-slate">{content.lead}</p>}

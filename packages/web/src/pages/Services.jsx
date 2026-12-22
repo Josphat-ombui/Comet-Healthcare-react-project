@@ -30,7 +30,7 @@ export default function Services() {
       </Section>
 
       <Section id="list">
-      <section className="relative isolate overflow-clip py-20 lg:py-24">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24">
         <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -76,7 +76,7 @@ export default function Services() {
       <section className="relative isolate overflow-clip pb-20">
         <ScienceArt kind="carbon" at="bottom-left" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
+          <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-6 shadow-card sm:p-10 lg:p-14">
             <div className="relative">
               <SectionHeading
                 eyebrow={brief.eyebrow}

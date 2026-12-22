@@ -6,7 +6,7 @@ import Photo from '../ui/Photo.jsx'
 export default function Purpose({ content }) {
   const { left, right } = content
   return (
-    <section className="isolate overflow-clip relative bg-cream py-20 lg:py-28" aria-labelledby="expert-purpose-title">
+    <section className="isolate overflow-clip relative bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="expert-purpose-title">
       <ScienceArt kind="carbon" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
@@ -35,7 +35,7 @@ export default function Purpose({ content }) {
                 <h3 className="mt-5 font-heading text-2xl font-semibold leading-tight text-ink sm:text-3xl text-balance">
                   {left.title}
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-slate sm:text-[15px]">{left.body}</p>
+                <p className="mt-4 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{left.body}</p>
               </div>
             </article>
           </Reveal>
@@ -58,7 +58,7 @@ export default function Purpose({ content }) {
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-9">
                 <h3 className="font-heading text-2xl font-semibold leading-tight text-ink sm:text-3xl">{right.title}</h3>
-                <p className="mt-4 text-sm leading-relaxed text-slate sm:text-[15px]">{right.body}</p>
+                <p className="mt-4 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{right.body}</p>
                 <Stagger className="mt-6 grid gap-2.5 sm:grid-cols-2" stagger={0.07}>
                   {right.points.map((area, i) => (
                     <StaggerItem key={i}>

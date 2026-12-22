@@ -8,7 +8,7 @@ import { sectionPhoto, sectionPreview } from './places.js'
 function SectionCard({ section, content, hidden, first, last, onOpen, onToggle, onMove }) {
   const photo = sectionPhoto(content, section)
   const movable = !section.extra && onMove
-  const tool = 'inline-flex h-10 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate hover:bg-primary-50 hover:text-primary disabled:opacity-35 disabled:hover:bg-transparent'
+  const tool = 'inline-flex h-11 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate hover:bg-primary-50 hover:text-primary disabled:opacity-35 disabled:hover:bg-transparent'
   return (
     <li className={`card overflow-hidden ${hidden ? 'bg-cream' : ''}`}>
       <button type="button" onClick={onOpen} className="group flex w-full items-center gap-4 p-3 text-left">

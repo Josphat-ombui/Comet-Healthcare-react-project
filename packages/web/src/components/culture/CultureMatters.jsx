@@ -5,7 +5,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function CultureMatters({ content }) {
   return (
-    <section id="culture" className="overflow-clip relative isolate scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="culture-matters-title">
+    <section id="culture" className="overflow-clip relative isolate scroll-mt-36 bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="culture-matters-title">
       <ScienceArt kind="helix" at="top-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -43,7 +43,7 @@ export default function CultureMatters({ content }) {
             <Reveal delay={0.08}>
               <div className="mt-6 space-y-4">
                 {content.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-[15px] leading-relaxed text-slate">{paragraph}</p>
+                  <p key={i} className="text-[0.9375rem] leading-relaxed text-slate">{paragraph}</p>
                 ))}
               </div>
             </Reveal>

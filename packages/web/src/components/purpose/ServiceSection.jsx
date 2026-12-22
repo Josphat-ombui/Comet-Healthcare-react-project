@@ -6,7 +6,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function ServiceSection({ content }) {
   return (
-    <section id="service" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-service-title">
+    <section id="service" className="relative isolate overflow-clip scroll-mt-36 bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="purpose-service-title">
       <ScienceArt kind="tablets" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -17,7 +17,7 @@ export default function ServiceSection({ content }) {
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="max-w-xl lg:text-right">
-            <p className="text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>
+            <p className="text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{content.lead}</p>
           </Reveal>
         </div>
 
@@ -36,7 +36,7 @@ export default function ServiceSection({ content }) {
                 <p className="mt-2 text-sm leading-relaxed text-slate sm:text-sm">{item.body}</p>
                 <Link
                   cta={item.link}
-                  className="group/link mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
+                  className="tap group/link mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
                 >
                   {item.link.label}
                   <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-300 group-hover/link:translate-x-1" />

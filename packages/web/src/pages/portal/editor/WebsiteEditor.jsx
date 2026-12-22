@@ -147,15 +147,15 @@ export default function WebsiteEditor() {
   return (
     <EditorContext.Provider value={context}>
       <div className={`flex flex-col bg-cream ${place ? 'h-dvh' : 'min-h-dvh'}`}>
-        <header className="sticky top-0 z-40 flex shrink-0 items-center gap-1 border-b border-mist bg-white px-2 py-2 shadow-soft sm:gap-2 sm:px-4">
-          <Link to="/portal/admin" className="inline-flex h-11 w-11 items-center justify-center text-slate hover:bg-cream hover:text-ink" aria-label="Leave the editor" title="Leave the editor"><X size={20} aria-hidden="true" /></Link>
+        <header className="sticky top-0 z-40 flex shrink-0 items-center gap-1 border-b max-[16rem]:flex-wrap border-mist bg-white px-2 py-2 shadow-soft sm:gap-2 sm:px-4">
+          <Link to="/portal/admin" className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-slate hover:bg-cream hover:text-ink" aria-label="Leave the editor" title="Leave the editor"><X size={20} aria-hidden="true" /></Link>
           <Logo lockup={false} markClassName="hidden h-9 sm:block" />
           <button type="button" onClick={() => open()} className="hidden min-h-11 px-2 font-heading font-semibold text-ink hover:text-primary sm:block">Website editor</button>
           <div className="flex-1" />
           <SaveState state={editor.saving} onRetry={save} />
-          <button type="button" onClick={undo} disabled={!editor.canUndo} aria-label="Undo" title="Undo" className="inline-flex h-11 w-11 items-center justify-center text-primary hover:bg-primary-50 disabled:text-slate/40 disabled:hover:bg-transparent"><Undo2 size={20} aria-hidden="true" /></button>
-          <button type="button" onClick={redo} disabled={!editor.canRedo} aria-label="Redo" title="Redo" className="inline-flex h-11 w-11 items-center justify-center text-primary hover:bg-primary-50 disabled:text-slate/40 disabled:hover:bg-transparent"><Redo2 size={20} aria-hidden="true" /></button>
-          <Button onClick={() => setDialog('publish')} disabled={!editor.unpublished} className="!px-5">{editor.unpublished ? 'Publish' : 'All published'}</Button>
+          <button type="button" onClick={undo} disabled={!editor.canUndo} aria-label="Undo" title="Undo" className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-primary hover:bg-primary-50 disabled:text-slate/40 disabled:hover:bg-transparent"><Undo2 size={20} aria-hidden="true" /></button>
+          <button type="button" onClick={redo} disabled={!editor.canRedo} aria-label="Redo" title="Redo" className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-primary hover:bg-primary-50 disabled:text-slate/40 disabled:hover:bg-transparent"><Redo2 size={20} aria-hidden="true" /></button>
+          <Button onClick={() => setDialog('publish')} disabled={!editor.unpublished} className="!px-3 sm:!px-5">{editor.unpublished ? 'Publish' : 'All published'}</Button>
         </header>
 
         {place ? (

@@ -8,7 +8,8 @@ import ChatMessageForm from './ChatMessageForm.jsx'
 import { contactWays } from './corner.js'
 import { useChat } from './useChat.js'
 
-const isPhone = () => window.matchMedia?.('(max-width: 639px)').matches
+// The chat fills a phone's screen, also one held sideways (the `low:` classes).
+const isPhone = () => window.matchMedia?.('(width < 40rem), (height < 30rem) and (orientation: landscape)').matches
 
 /** A carbon ring, the shape at the heart of most medicines. */
 const Ring = () => (
@@ -23,7 +24,7 @@ function Bubble({ turn, onLink, onOffer, offerLabel }) {
   return (
     <li className={`flex flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
       <span className="sr-only">{mine ? 'You:' : 'Assistant:'}</span>
-      <p className={`max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[15px] leading-relaxed wrap-anywhere ${mine ? 'bg-primary text-white' : `bg-white text-ink ${['urgent', 'safety'].includes(turn.kind) ? 'border-l-4 border-danger' : ''}`}`}>
+      <p className={`max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[0.9375rem] leading-relaxed wrap-anywhere ${mine ? 'bg-primary text-white' : `bg-white text-ink ${['urgent', 'safety'].includes(turn.kind) ? 'border-l-4 border-danger' : ''}`}`}>
         {turn.text}
       </p>
       {(turn.links?.length > 0 || turn.offer) && (
@@ -95,9 +96,9 @@ export default function ChatPanel({ content, contact, onClose }) {
         event.preventDefault()
         close()
       }}
-      className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem]"
+      className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem] low:inset-0 low:h-dvh low:w-full"
     >
-      <header className="flex items-center gap-3 bg-primary-deeper py-2 pl-4 pr-1 text-white">
+      <header className="flex items-center gap-3 bg-primary-deeper py-2 pl-4 low:py-0 pr-1 text-white">
         {writing === null ? <Ring /> : (
           <button type="button" onClick={() => finishMessage()} aria-label="Back to the chat" className={`${headerButton} -ml-3`}><ArrowLeft size={20} aria-hidden="true" /></button>
         )}
@@ -135,21 +136,21 @@ export default function ChatPanel({ content, contact, onClose }) {
             <div ref={end} className="scroll-mb-4" />
           </div>
 
-          <footer className="border-t border-mist bg-white">
-            <form onSubmit={send} className="flex items-stretch gap-2 p-3">
+          <footer className="max-h-[50%] shrink-0 overflow-y-auto border-t border-mist bg-white low:flex low:flex-wrap low:items-center">
+            <form onSubmit={send} className="flex items-stretch gap-2 p-3 low:min-w-40 low:flex-1 low:py-2">
               <label htmlFor="chat-question" className="sr-only">{content.placeholder || 'Your question'}</label>
               <input ref={field} id="chat-question" value={question} maxLength={MAX_QUESTION} onChange={(event) => setQuestion(event.target.value)} placeholder={content.placeholder} autoComplete="off" enterKeyHint="send" className="input min-w-0 flex-1 !text-base" />
               <button type="submit" aria-label="Send" aria-disabled={thinking || !question.trim()} className="btn btn-primary w-12 shrink-0"><Send size={18} aria-hidden="true" /></button>
             </form>
-            <div className="flex flex-wrap items-center justify-between gap-x-2 px-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 px-3 low:gap-x-0">
               <button type="button" onClick={() => startMessage()} className="min-h-11 cursor-pointer text-sm font-semibold text-primary underline-offset-4 hover:underline">{content.messageLabel || 'Send a message'}</button>
               <ul className="flex">
                 {ways.map(({ icon: Glyph, label, to }) => (
-                  <li key={label}><Link to={to} onClick={leaveForPage} aria-label={label} title={label} className="flex h-11 w-10 items-center justify-center text-primary transition-colors hover:bg-primary-50"><Glyph size={19} aria-hidden="true" /></Link></li>
+                  <li key={label}><Link to={to} onClick={leaveForPage} aria-label={label} title={label} className="flex h-11 w-11 items-center justify-center text-primary transition-colors hover:bg-primary-50"><Glyph size={19} aria-hidden="true" /></Link></li>
                 ))}
               </ul>
             </div>
-            {content.privacy && <p className="px-3 pb-3 text-xs leading-relaxed text-slate">{content.privacy}</p>}
+            {content.privacy && <p className="px-3 pb-3 text-xs leading-relaxed text-slate low:w-full low:pb-2">{content.privacy}</p>}
           </footer>
         </>
       )}

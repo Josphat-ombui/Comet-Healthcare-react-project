@@ -5,7 +5,7 @@ import Photo from '../ui/Photo.jsx'
 
 export default function HowWeWork({ content }) {
   return (
-    <section className="isolate overflow-clip relative bg-white py-20 lg:py-28" aria-labelledby="expert-how-title">
+    <section className="isolate overflow-clip relative bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="expert-how-title">
       <ScienceArt kind="glass" at="bottom-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -16,7 +16,7 @@ export default function HowWeWork({ content }) {
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="max-w-xl lg:text-right">
-            <p className="text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>
+            <p className="text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{content.lead}</p>
           </Reveal>
         </div>
 

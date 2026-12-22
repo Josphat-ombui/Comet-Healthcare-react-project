@@ -14,7 +14,7 @@ export default function MedicineDetails({ item, onClose }) {
   const { note, primary, secondary } = popups.medicine
   return (
     <Popup onClose={onClose} labelledBy="medicine-title" className="max-w-3xl">
-      <div className="grid sm:grid-cols-2">
+      <div className="grid sm:grid-cols-2 low:grid-cols-2">
         <div className="flex h-52 items-center justify-center border-b border-mist p-6 sm:h-auto sm:min-h-80 sm:border-b-0 sm:border-r">
           <Photo src={item.image} alt={item.alt} eager sizes="(min-width: 640px) 380px, 90vw" className="max-h-full w-auto max-w-full object-contain sm:max-h-80" />
         </div>

@@ -78,17 +78,35 @@
   --shadow-deep: 0 14px 36px -16px rgba(4, 28, 68, 0.35);
 }
 
+/* A phone held sideways: there is width, but hardly any height. */
+@custom-variant low (@media (height < 30rem) and (orientation: landscape));
+
 @layer base {
   html {
+    /* Height of the sticky menu. Everything that sits under it uses this. */
+    --nav-h: 4.5rem;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* All sizes are in rem. Up to 1920px wide they follow the visitor's own text
+       size; on wider screens the whole site grows with the window, to 150%. */
+    font-size: clamp(100%, calc(100% + (100vw - 120rem) * 0.0055), 150%);
   }
+  @media (width >= 64rem) { html { --nav-h: 5.25rem; } }
+  @media (height < 30rem) and (orientation: landscape) { html { --nav-h: 3.5rem; } }
+
+  /* Icons have sizes in pixels, so they are enlarged in steps. */
+  @media (width >= 150rem) { .lucide { zoom: 1.2; } }
+  @media (width >= 200rem) { .lucide { zoom: 1.45; } }
+
+  /* A long word breaks instead of making its column wider than the screen. */
+  :where(.grid) > * { min-width: 0; }
 
   body {
     font-family: var(--font-body);
     color: var(--color-ink);
     background-color: #ffffff;
     overflow-x: hidden;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -148,14 +166,14 @@
   .btn-danger {
     @apply bg-danger text-white hover:brightness-110;
   }
-  .btn-sm { @apply px-4 py-2 text-[13px]; }
-  .btn-md { @apply px-6 py-2.5; }
-  .btn-lg { @apply px-7 py-3.5; }
+  .btn-sm { @apply px-4 py-2 text-[0.8125rem]; }
+  .btn-md { @apply py-2.5; padding-inline: min(1.5rem, 6vw); }
+  .btn-lg { @apply py-3.5; padding-inline: min(1.75rem, 6vw); }
   .btn-block { @apply w-full; }
 
   /* ---------- Forms ---------- */
   .label {
-    @apply block text-[13px] font-semibold text-ink mb-1.5;
+    @apply block text-[0.8125rem] font-semibold text-ink mb-1.5;
   }
   .field-hint {
     @apply text-xs text-slate mt-1.5;
@@ -192,17 +210,25 @@
     @apply w-full text-sm border-collapse;
   }
   .tbl thead th {
-    @apply text-left text-[11px] text-slate font-semibold
+    @apply text-left text-xs text-slate font-semibold
       px-4 py-3 bg-cream border-b border-mist whitespace-nowrap;
   }
   .tbl tbody td {
     @apply px-4 py-3.5 border-b border-mist/70 align-middle;
   }
+  /* On a phone or tablet every row becomes a small card. */
+  @media (width < 64rem) {
+    .tbl thead { @apply sr-only; }
+    .tbl, .tbl tbody, .tbl tr, .tbl td { @apply block; }
+    .tbl tbody tr { @apply border-b border-mist px-5 py-4; }
+    .tbl tbody td { @apply border-0 px-0 py-1.5; }
+    .tbl tbody tr:has(td + td) { @apply sm:grid sm:grid-cols-3 sm:gap-x-6; }
+  }
   .tbl tbody tr { @apply transition-colors hover:bg-primary-50/60; }
 
   /* ---------- Bookable slot buttons ---------- */
   .slot-btn {
-    @apply relative w-full rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-150;
+    @apply relative min-h-11 w-full rounded-xl border px-1 py-2.5 text-sm font-medium transition-all duration-150;
   }
   .slot-avail {
     @apply border-mist bg-white text-ink hover:border-primary hover:bg-primary-50 hover:text-primary cursor-pointer;
@@ -215,6 +241,12 @@
   }
 
   /* ---------- Misc ---------- */
+  /* A text link that is easy to hit with a finger, without taking more room. */
+  .tap, .link-underline { @apply relative; }
+  .tap::after, .link-underline::after {
+    content: "";
+    @apply absolute left-1/2 top-1/2 h-full min-h-11 w-full min-w-11 -translate-1/2;
+  }
   .link-underline {
     @apply text-primary font-semibold hover:text-primary-deeper hover:underline underline-offset-4 inline-flex items-center gap-1.5 transition-colors;
   }
@@ -239,8 +271,9 @@
   .photo-row > * { @apply w-[82%] shrink-0 snap-start sm:w-auto; }
   .photo-row-3 { @apply md:grid-cols-3; }
   .photo-row-4 { @apply lg:grid-cols-4; }
-  .photo-row-5 { @apply sm:gap-4 lg:grid-cols-5; }
-  .photo-row-5 > * { @apply w-[62%] sm:w-auto; }
+  /* Five cards do not divide well on a tablet, so there the row stays swipeable. */
+  .photo-row-5 { @apply sm:-mx-6 sm:flex sm:gap-4 sm:overflow-x-auto sm:px-6 sm:pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0; }
+  .photo-row-5 > * { @apply w-[62%] sm:w-[31%] lg:w-auto; }
 
   /* People cards: two on a phone, and a short last row stays centred. */
   .people {

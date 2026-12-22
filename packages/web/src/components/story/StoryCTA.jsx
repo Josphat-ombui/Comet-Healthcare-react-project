@@ -6,7 +6,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function StoryCTA({ content }) {
   return (
-    <section id="next" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-20 lg:py-24" aria-labelledby="story-cta-title">
+    <section id="next" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-16 sm:py-20 lg:py-24" aria-labelledby="story-cta-title">
       <ScienceArt kind="lattice" dark />
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <Photo src={content.image} className="h-full w-full object-cover opacity-20 brightness-125" />
@@ -46,7 +46,7 @@ export default function StoryCTA({ content }) {
           </div>
           <Link
             cta={content.tertiary}
-            className="group mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white"
+            className="tap group mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white"
           >
             {content.tertiary.label}
             <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -61,7 +61,7 @@ export default function StoryCTA({ content }) {
                 <Link
                   key={i}
                   cta={item}
-                  className="glass inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
+                  className="glass inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white/80 transition-all duration-200 hover:bg-white/15 hover:text-white"
                 >
                   {item.label}
                   <ArrowRight size={13} aria-hidden="true" />

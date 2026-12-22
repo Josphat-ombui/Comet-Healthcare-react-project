@@ -10,7 +10,7 @@ export default function Impact({ content }) {
   const stars = Math.min(5, Math.round(Number(story.rating)) || 0)
 
   return (
-    <section id="impact" className="overflow-clip relative isolate bg-blue-field py-24 lg:py-32" aria-labelledby="impact-title">
+    <section id="impact" className="overflow-clip relative isolate bg-blue-field py-16 sm:py-24 lg:py-32" aria-labelledby="impact-title">
       <ScienceArt kind="chlorpheniramine" at="top-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
@@ -21,7 +21,7 @@ export default function Impact({ content }) {
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate">
             {content.lead}
           </p>
-          <Link cta={content.link} className="group mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong">
+          <Link cta={content.link} className="tap group mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong">
             {content.link.label}
             <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>

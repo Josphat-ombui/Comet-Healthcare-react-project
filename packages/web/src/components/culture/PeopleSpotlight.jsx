@@ -12,7 +12,7 @@ export default function PeopleSpotlight({ content }) {
   const quotes = Object.fromEntries(content.members.map((member) => [member.person, member.quote]))
 
   return (
-    <section id="people" className="isolate overflow-clip relative scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="culture-people-title">
+    <section id="people" className="isolate overflow-clip relative scroll-mt-36 bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="culture-people-title">
       <ScienceArt kind="carbon" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">

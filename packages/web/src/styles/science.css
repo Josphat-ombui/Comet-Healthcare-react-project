@@ -22,8 +22,8 @@
   .art-bottom-left { @apply -bottom-4 -left-10; }
   /* Under the title panel of a page, with the name beside it. */
   .art-hero { @apply static mx-auto -mt-5 flex w-fit max-w-full items-center gap-5 px-4 pb-9 text-primary/55; }
-  .art-hero svg { width: min(calc(var(--art-w) * 0.55px), 13rem); max-height: 9rem; }
-  .art-hero .art-name { @apply mt-0; }
+  .art-hero svg { width: min(calc(var(--art-w) * 0.55px), 13rem); max-height: 9rem; min-width: 0; flex: 0 1 auto; }
+  .art-hero .art-name { @apply mt-0 shrink-0; }
   .art-hero .art-name span { @apply ml-0 block; }
   /* In the flow of a card, under the details of a medicine. */
   .art-card { @apply static mt-5 max-w-full text-primary/70; --art-scale: 0.6; }

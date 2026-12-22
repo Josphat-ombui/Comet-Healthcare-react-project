@@ -49,7 +49,7 @@ export default function ProductSlider({ items, browseTitle = [] }) {
             />
           </div>
           <div className="flex items-stretch justify-between bg-primary-deeper text-white">
-            <p className="self-center px-4 py-3 text-sm font-semibold sm:px-5 sm:text-base" aria-live="polite">
+            <p className="min-w-0 self-center px-4 py-3 text-sm font-semibold sm:px-5 sm:text-base" aria-live="polite">
               {current.alt}
               <span className="ml-3 font-normal text-white/75">{(active % count) + 1} / {count}</span>
             </p>

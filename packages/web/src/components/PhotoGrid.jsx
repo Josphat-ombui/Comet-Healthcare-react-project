@@ -38,7 +38,7 @@ export default function PhotoGrid({ content, id, numbered = false, muted = false
                   {numbered && <span className="text-primary">{i + 1}</span>}
                   {item.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate">{item.desc}</p>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed text-slate">{item.desc}</p>
               </div>
               </div>
             </StaggerItem>

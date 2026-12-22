@@ -6,7 +6,7 @@ import Photo from '../ui/Photo.jsx'
 
 export default function MissionVision({ content }) {
   return (
-    <section className="overflow-clip relative isolate bg-ice py-20 lg:py-28" aria-labelledby="expert-mission-title">
+    <section className="overflow-clip relative isolate bg-ice py-16 sm:py-20 lg:py-28" aria-labelledby="expert-mission-title">
       <ScienceArt kind="helix" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
@@ -45,7 +45,7 @@ export default function MissionVision({ content }) {
                 </div>
                 <div className="mt-5 space-y-3">
                   {content.missionPoints.map((paragraph, i) => (
-                    <p key={i} className="flex gap-3 text-sm leading-relaxed text-slate sm:text-[15px]">
+                    <p key={i} className="flex gap-3 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-strong" aria-hidden="true" />
                       {paragraph}
                     </p>
@@ -64,7 +64,7 @@ export default function MissionVision({ content }) {
                 </div>
                 <div className="mt-5 space-y-3">
                   {content.visionPoints.map((paragraph, i) => (
-                    <p key={i} className="flex gap-3 text-sm leading-relaxed text-white/85 sm:text-[15px]">
+                    <p key={i} className="flex gap-3 text-sm leading-relaxed text-white/85 sm:text-[0.9375rem]">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/70" aria-hidden="true" />
                       {paragraph}
                     </p>

@@ -5,7 +5,7 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Story({ content }) {
   return (
-    <section className="isolate overflow-clip relative bg-white py-20 lg:py-28" aria-labelledby="expert-story-title">
+    <section className="isolate overflow-clip relative bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="expert-story-title">
       <ScienceArt kind="ibuprofen" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -19,7 +19,7 @@ export default function Story({ content }) {
                 {content.paragraphs.map((paragraph, i) => (
                   <p
                     key={i}
-                    className={`leading-relaxed text-slate ${i === 0 ? 'text-base font-medium text-ink/80 sm:text-[17px]' : 'text-sm sm:text-[15px]'}`}
+                    className={`leading-relaxed text-slate ${i === 0 ? 'text-base font-medium text-ink/80 sm:text-[1.0625rem]' : 'text-sm sm:text-[0.9375rem]'}`}
                   >
                     {paragraph}
                   </p>

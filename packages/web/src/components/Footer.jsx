@@ -21,10 +21,10 @@ export default function Footer() {
       {/* Light ambient field */}
 
       <div className="mx-auto max-w-7xl px-4 pb-28 pt-16 sm:px-6 lg:px-8 lg:py-24">
-        <Stagger className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <Stagger className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
-          <StaggerItem className="lg:col-span-4">
-            <Link to={ROUTES.home} className="inline-flex items-center gap-3" aria-label={`${global.brand} home`}>
+          <StaggerItem className="col-span-2 md:col-span-1 lg:col-span-4">
+            <Link to={ROUTES.home} className="inline-flex max-w-full items-center gap-3" aria-label={`${global.brand} home`}>
               <Logo markClassName="h-16" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate">
@@ -38,7 +38,7 @@ export default function Footer() {
                   aria-label={`Follow ${global.brand} on ${label}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary transition-all duration-200 hover:bg-primary hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary transition-all duration-200 hover:bg-primary hover:text-white"
                 >
                   {node}
                 </a>
@@ -52,7 +52,7 @@ export default function Footer() {
             <ul className="mt-3">
               {footer.companyLinks.map((link, i) => (
                 <li key={i}>
-                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:min-h-9">
+                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:pointer-fine:min-h-9">
                     {link.label}
                   </Link>
                 </li>
@@ -65,7 +65,7 @@ export default function Footer() {
             <ul className="mt-3">
               {footer.exploreLinks.map((link, i) => (
                 <li key={i}>
-                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:min-h-9">
+                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:pointer-fine:min-h-9">
                     {link.label}
                   </Link>
                 </li>
@@ -74,21 +74,21 @@ export default function Footer() {
           </StaggerItem>
 
           {/* Contact */}
-          <StaggerItem className="lg:col-span-4">
+          <StaggerItem className="col-span-2 md:col-span-1 lg:col-span-4">
             <h2 className="text-xs font-bold text-primary">{footer.contactTitle}</h2>
-            <ul className="mt-5 space-y-4 text-sm text-slate">
+            <ul className="mt-5 space-y-6 text-sm text-slate">
               <li className="flex items-start gap-3">
                 <MapPin size={17} className="mt-0.5 shrink-0 text-primary-strong" aria-hidden="true" />
                 <span>{global.address}</span>
               </li>
               <li>
-                <a href={contactHref(global.phone)} className="flex items-center gap-3 font-medium transition-colors hover:text-primary">
+                <a href={contactHref(global.phone)} className="tap flex items-center gap-3 font-medium transition-colors hover:text-primary">
                   <Phone size={17} className="shrink-0 text-primary-strong" aria-hidden="true" />
                   {global.phone}
                 </a>
               </li>
               <li>
-                <a href={contactHref(global.email, 'mailto')} className="flex items-center gap-3 break-all font-medium transition-colors hover:text-primary">
+                <a href={contactHref(global.email, 'mailto')} className="tap flex items-center gap-3 font-medium wrap-anywhere transition-colors hover:text-primary">
                   <Mail size={17} className="shrink-0 text-primary-strong" aria-hidden="true" />
                   {global.email}
                 </a>
@@ -97,7 +97,7 @@ export default function Footer() {
 
             <Link
               cta={footer.button}
-              className="group mt-6 inline-flex items-center gap-2 border border-primary/20 bg-white px-5 py-2.5 text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white"
+              className="group mt-6 inline-flex items-center gap-2 border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
               {footer.button.label}
               <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -105,14 +105,14 @@ export default function Footer() {
 
             <div className="mt-8 border-l-4 border-primary pl-4 text-sm">
               <h2 className="font-bold text-ink">{footer.safetyTitle}</h2>
-              <Link cta={footer.safetyLink} className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 lg:min-h-9">
+              <Link cta={footer.safetyLink} className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 lg:pointer-fine:min-h-9">
                 {footer.safetyLink.label}
               </Link>
             </div>
           </StaggerItem>
         </Stagger>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-primary/10 pt-6 text-xs text-slate sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-primary/10 pt-6 text-xs text-slate lg:flex-row lg:items-center lg:justify-between">
           <p>© {new Date().getFullYear()} {global.legalName}. {footer.rights}</p>
           <p className="flex flex-wrap items-center gap-4">
             <span className="font-semibold text-primary">{footer.credentials}</span>

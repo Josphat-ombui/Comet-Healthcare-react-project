@@ -179,7 +179,7 @@ function ButtonField({ path, label }) {
   const value = getAt(content, path)
   return (
     <fieldset className="min-w-0 border border-mist bg-white p-4">
-      <legend className="px-1 text-[13px] font-semibold text-slate">{label}</legend>
+      <legend className="px-1 text-[0.8125rem] font-semibold text-slate">{label}</legend>
       <div className="grid grid-cols-1 gap-4">
         <TextField path={`${path}.label`} label="Words" />
         <LinkTarget path={`${path}.to`} />
@@ -437,7 +437,7 @@ export function Field({ path }) {
   if (isObject(value)) {
     return (
       <fieldset className="min-w-0 border border-mist bg-white p-4">
-        <legend className="px-1 text-[13px] font-semibold text-slate">{label}</legend>
+        <legend className="px-1 text-[0.8125rem] font-semibold text-slate">{label}</legend>
         <div className="grid grid-cols-1 gap-5"><FieldGroup path={path} /></div>
       </fieldset>
     )

@@ -110,7 +110,7 @@ function ClientDashboard() {
   }
 
   return (
-    <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
+    <section className="min-h-[70vh] bg-cream py-8 sm:py-14 lg:py-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <PortalHeader
           title="Client portal"
@@ -120,24 +120,24 @@ function ClientDashboard() {
         />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <CalendarDays size={18} className="text-primary" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{upcoming.length}</div>
             <div className="text-xs text-slate uppercase tracking-wide">Upcoming</div>
           </div>
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <CalendarCheck2 size={18} className="text-primary" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{appointments.length}</div>
             <div className="text-xs text-slate uppercase tracking-wide">Total bookings</div>
           </div>
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <Inbox size={18} className="text-secondary-dark" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{inquiries.filter((i) => i.status === 'NEW').length}</div>
             <div className="text-xs text-slate uppercase tracking-wide">Open inquiries</div>
           </div>
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <Users size={18} className="text-primary" aria-hidden="true" />
-            <div className="text-2xl font-bold font-heading text-ink mt-2 truncate">{user.company || '—'}</div>
+            <div className="text-lg font-bold font-heading text-ink mt-2 leading-8 wrap-anywhere">{user.company || '—'}</div>
             <div className="text-xs text-slate uppercase tracking-wide">Company</div>
           </div>
         </div>
@@ -149,10 +149,10 @@ function ClientDashboard() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="card p-6">
-              <div className="flex items-center justify-between mb-3">
+            <div className="card p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3">
                 <h2 className="font-heading text-lg font-semibold text-ink">Upcoming consultations</h2>
-                <Link to="/book" className="text-sm font-semibold text-primary hover:underline">Book new</Link>
+                <Link to="/book" className="tap shrink-0 text-sm font-semibold text-primary hover:underline">Book new</Link>
               </div>
               {upcoming.length === 0 ? (
                 <p className="text-sm text-slate py-4">No upcoming consultations. <Link to="/book" className="text-primary font-semibold hover:underline">Book one now</Link>.</p>
@@ -165,11 +165,11 @@ function ClientDashboard() {
                           <CalendarCheck2 size={18} className="text-primary" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-ink truncate">{a.provider?.name} · {a.code}</p>
-                          <p className="text-xs text-slate truncate">{prettyDate(a.date)} · {a.startTime}–{a.endTime} · {a.type}</p>
+                          <p className="text-sm font-semibold text-ink">{a.provider?.name} · {a.code}</p>
+                          <p className="text-xs text-slate">{prettyDate(a.date)} · {a.startTime}–{a.endTime} · {a.type}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={APPOINTMENT_TONE[a.status]}>{a.status}</Badge>
                         <Button variant="outline" size="sm" onClick={() => setRescheduleFor(a)}>Reschedule</Button>
                         <Button variant="ghost" size="sm" onClick={() => setCancelFor(a)}>Cancel</Button>
@@ -181,7 +181,7 @@ function ClientDashboard() {
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="card p-6">
+              <div className="card p-4 sm:p-6">
                 <h2 className="font-heading text-lg font-semibold text-ink mb-3">Past & cancelled</h2>
                 {past.length === 0 ? <p className="text-sm text-slate py-3">Nothing here yet.</p> : past.map((a) => (
                   <div key={a.id} className="flex items-center justify-between py-3 border-b border-mist/70 last:border-0">
@@ -193,7 +193,7 @@ function ClientDashboard() {
                   </div>
                 ))}
               </div>
-              <div className="card p-6">
+              <div className="card p-4 sm:p-6">
                 <h2 className="font-heading text-lg font-semibold text-ink mb-3">Your inquiries</h2>
                 {inquiries.length === 0 ? (
                   <p className="text-sm text-slate py-3">No inquiries yet — <Link to="/contact" className="text-primary font-semibold hover:underline">send one here</Link>.</p>
@@ -309,9 +309,9 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
                     : 'border-mist bg-white hover:border-primary cursor-pointer'
               }`}
             >
-              <span className="text-[10px] uppercase">{label.weekday}</span>
+              <span className="text-xs uppercase">{label.weekday}</span>
               <span className="text-lg font-bold font-heading">{label.day}</span>
-              <span className="text-[10px]">{label.month}</span>
+              <span className="text-xs">{label.month}</span>
             </button>
           )
         })}
@@ -320,7 +320,7 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
       {loading ? (
         <Spinner label="Loading availability…" />
       ) : selected.date ? (
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
           {(slots?.[selected.date] || [])
             .filter((s) => s.available)
             .map((slot) => (
@@ -337,7 +337,7 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
         </div>
       ) : null}
 
-      <div className="flex justify-end gap-3 mt-6 border-t border-mist pt-5">
+      <div className="flex flex-wrap justify-end gap-3 mt-6 border-t border-mist pt-5">
         <Button variant="ghost" onClick={onClose} disabled={loading}>Cancel</Button>
         <Button onClick={() => selected.time && onConfirm(selected.date, selected.time)} disabled={!selected.time || loading} loading={loading}>
           <CheckCircle2 size={15} aria-hidden="true" /> Confirm new time
@@ -351,14 +351,14 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
 
 function SectionTabs({ label, tabs, tab, setTab }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto bg-white border border-mist rounded-xl p-1.5 mb-5 w-fit max-w-full" role="tablist" aria-label={label}>
+    <div className="flex flex-wrap gap-1.5 bg-white md:flex-nowrap md:overflow-x-auto border border-mist rounded-xl p-1.5 mb-5 w-fit max-w-full" role="tablist" aria-label={label}>
       {tabs.map((t) => (
         <button
           key={t.id}
           role="tab"
           aria-selected={tab === t.id}
           onClick={() => setTab(t.id)}
-          className={`inline-flex shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+          className={`inline-flex max-w-full shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
             tab === t.id ? 'bg-primary text-white' : 'text-slate hover:text-primary'
           }`}
         >
@@ -473,7 +473,7 @@ function AdminDashboard() {
   )
 
   return (
-    <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
+    <section className="min-h-[70vh] bg-cream py-8 sm:py-14 lg:py-20">
       <div className={`${tab === 'email' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
         <PortalHeader title="Admin dashboard" subtitle="Manage consultations, leads and operations" user={user} onLogout={logout} />
 
@@ -492,15 +492,15 @@ function AdminDashboard() {
         {tab === 'overview' && (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <div className="card p-5"><CalendarDays size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.appointments}</div><div className="text-xs text-slate uppercase tracking-wide">Total bookings</div></div>
-              <div className="card p-5"><Inbox size={18} className="text-secondary-dark" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.inquiriesByStatus.NEW || 0}</div><div className="text-xs text-slate uppercase tracking-wide">Open leads</div></div>
-              <div className="card p-5"><Users size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.users}</div><div className="text-xs text-slate uppercase tracking-wide">Client accounts</div></div>
-              <div className="card p-5"><Shield size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.providers}</div><div className="text-xs text-slate uppercase tracking-wide">People who can be booked</div></div>
+              <div className="card p-4 sm:p-5"><CalendarDays size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.appointments}</div><div className="text-xs text-slate uppercase tracking-wide">Total bookings</div></div>
+              <div className="card p-4 sm:p-5"><Inbox size={18} className="text-secondary-dark" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.inquiriesByStatus.NEW || 0}</div><div className="text-xs text-slate uppercase tracking-wide">Open leads</div></div>
+              <div className="card p-4 sm:p-5"><Users size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.users}</div><div className="text-xs text-slate uppercase tracking-wide">Client accounts</div></div>
+              <div className="card p-4 sm:p-5"><Shield size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.providers}</div><div className="text-xs text-slate uppercase tracking-wide">People who can be booked</div></div>
             </div>
 
-            <div className="card p-6 mb-6">
+            <div className="card p-4 sm:p-6 mb-6">
               <h2 className="font-heading text-lg font-semibold text-ink mb-4">Bookings by status</h2>
-              <div className="grid sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {APP_STATUSES.map((s) => (
                   <div key={s} className="rounded-xl bg-cream p-4">
                     <div className="text-2xl font-bold font-heading text-ink">{stats.appointmentsByStatus[s] || 0}</div>
@@ -510,10 +510,10 @@ function AdminDashboard() {
               </div>
             </div>
 
-            <div className="card p-6">
-              <div className="flex items-center justify-between mb-3">
+            <div className="card p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3">
                 <h2 className="font-heading text-lg font-semibold text-ink">Next consultations</h2>
-                <Link to="/book" className="text-sm font-semibold text-primary hover:underline">Book on behalf</Link>
+                <Link to="/book" className="tap shrink-0 text-sm font-semibold text-primary hover:underline">Book on behalf</Link>
               </div>
               {stats.upcoming.length === 0 ? (
                 <p className="text-sm text-slate py-2">No upcoming consultations.</p>
@@ -580,7 +580,7 @@ function AdminDashboard() {
                       <td>
                         <select
                           aria-label={`Change status for booking ${a.code}`}
-                          className="select py-1.5 px-3 text-xs"
+                          className="select min-h-11 py-2 pl-3 text-sm lg:min-w-40"
                           value={a.status}
                           onChange={(e) => changeApptStatus(a.id, e.target.value)}
                         >

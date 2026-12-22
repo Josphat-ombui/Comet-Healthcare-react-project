@@ -6,7 +6,7 @@ import { SmartImage } from '../ui/SmartImage.jsx'
 
 export default function BeliefSection({ content }) {
   return (
-    <section id="belief" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-belief-title">
+    <section id="belief" className="relative isolate overflow-clip scroll-mt-36 bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="purpose-belief-title">
       <ScienceArt kind="carbon" at="bottom-right" quiet />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -20,7 +20,7 @@ export default function BeliefSection({ content }) {
                 {content.paragraphs.map((paragraph, i) => (
                   <p
                     key={i}
-                    className={`leading-relaxed ${i === 0 ? 'text-base font-medium text-ink/80 sm:text-[17px]' : 'text-sm text-slate sm:text-[15px]'}`}
+                    className={`leading-relaxed ${i === 0 ? 'text-base font-medium text-ink/80 sm:text-[1.0625rem]' : 'text-sm text-slate sm:text-[0.9375rem]'}`}
                   >
                     {paragraph}
                   </p>

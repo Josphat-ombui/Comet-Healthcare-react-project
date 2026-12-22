@@ -6,7 +6,7 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Insights({ content }) {
   return (
-    <section id="insights" className="isolate overflow-clip relative bg-ice py-24 lg:py-32" aria-labelledby="insights-title">
+    <section id="insights" className="isolate overflow-clip relative bg-ice py-16 sm:py-24 lg:py-32" aria-labelledby="insights-title">
       <ScienceArt kind="trace" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -16,8 +16,8 @@ export default function Insights({ content }) {
               {content.title} <span className="text-gradient">{content.highlight}</span>
             </h2>
           </Reveal>
-          <Reveal delay={0.1}>
-            <Link cta={content.link} className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+          <Reveal delay={0.1} className="shrink-0">
+            <Link cta={content.link} className="tap group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
               {content.link.label}
               <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
@@ -64,14 +64,14 @@ export default function Insights({ content }) {
           ))}
         </Stagger>
 
-        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="eyebrow-line">{content.noteEyebrow}</span>
             <p className="mt-3 max-w-xl font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
               {content.note}
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link cta={content.primary} className="btn btn-primary btn-md group">
               {content.primary.label}
               <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

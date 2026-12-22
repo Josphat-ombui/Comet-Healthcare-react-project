@@ -17,7 +17,7 @@ function initials(name) {
 }
 
 const linkClass = (active) =>
-  `menu-link relative flex h-full items-center px-3 text-[15px] font-semibold transition-colors 2xl:px-4 ${
+  `menu-link relative flex h-full items-center px-3 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors ${
     active ? 'text-primary' : 'text-ink hover:text-primary'
   }`
 
@@ -41,7 +41,7 @@ function AboutMenu({ link, pages, active, pathname }) {
         buttonRef.current?.focus()
       }}
     >
-      <Link to={link.to} aria-current={pathname === link.to ? 'page' : undefined} className={`${linkClass(active)} pr-1 2xl:pr-1`}>
+      <Link to={link.to} aria-current={pathname === link.to ? 'page' : undefined} className={`${linkClass(active)} pr-1`}>
         {link.label}
       </Link>
       <button
@@ -65,7 +65,7 @@ function AboutMenu({ link, pages, active, pathname }) {
               aria-current={pathname === child.to ? 'page' : undefined}
               className={`block border-l-4 px-5 py-3 text-white transition-colors hover:bg-white/10 ${pathname === child.to ? 'border-azure' : 'border-transparent'}`}
             >
-              <span className="block text-[15px] font-semibold">{child.label}</span>
+              <span className="block text-[0.9375rem] font-semibold">{child.label}</span>
               <span className="mt-0.5 block text-sm text-white/75">{child.desc}</span>
             </Link>
           </li>
@@ -114,16 +114,16 @@ export default function Navbar() {
       <div className="hidden bg-primary-deeper text-sm text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <a href={contactHref(global.phone)} className="flex items-center gap-2 hover:underline">
+            <a href={contactHref(global.phone)} className="tap flex items-center gap-2 hover:underline">
               <Phone size={14} aria-hidden="true" /> {global.phone}
             </a>
-            <a href={contactHref(global.email, 'mailto')} className="flex items-center gap-2 hover:underline">
+            <a href={contactHref(global.email, 'mailto')} className="tap flex items-center gap-2 hover:underline">
               <Mail size={14} aria-hidden="true" /> {global.email}
             </a>
           </div>
           <div className="flex items-center gap-6">
             <span className="hidden text-white/85 lg:block">{global.hours}</span>
-            <Link cta={menu.report} className="flex items-center gap-2 font-semibold hover:underline">
+            <Link cta={menu.report} className="tap flex items-center gap-2 font-semibold hover:underline">
               <ShieldAlert size={14} aria-hidden="true" /> {menu.report.label}
             </Link>
           </div>
@@ -131,9 +131,9 @@ export default function Navbar() {
       </div>
 
       <nav className="sticky top-0 z-50 border-b border-mist bg-white" aria-label="Main navigation">
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[5.25rem] lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center" aria-label={`${global.brand} home`}>
-            <Logo markClassName="h-12 lg:h-[3.75rem]" />
+        <div className="mx-auto flex h-(--nav-h) max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex min-h-11 shrink-0 items-center" aria-label={`${global.brand} home`}>
+            <Logo markClassName="h-[min(3rem,13.5vw)] lg:h-[3.75rem] low:h-10" wordsClassName="max-[19rem]:hidden" />
           </Link>
 
           <div className="hidden h-full items-center xl:flex">
@@ -158,11 +158,11 @@ export default function Navbar() {
                 <span className="max-w-24 truncate">{user.firstName}</span>
               </Link>
             ) : (
-              <Link to="/login" className="hidden min-h-11 items-center gap-2 px-2 text-sm font-semibold text-ink hover:text-primary lg:inline-flex">
+              <Link to="/login" className="hidden min-h-11 items-center gap-2 whitespace-nowrap px-2 text-sm font-semibold text-ink hover:text-primary lg:inline-flex">
                 <UserCircle2 size={18} aria-hidden="true" /> {menu.signInLabel}
               </Link>
             )}
-            <span className="hidden sm:block">
+            <span className="hidden whitespace-nowrap sm:block">
               <Button cta={menu.button}>
                 <CalendarDays size={16} aria-hidden="true" /> {menu.button.label}
               </Button>
@@ -171,7 +171,7 @@ export default function Navbar() {
               ref={toggleRef}
               type="button"
               onClick={() => setIsOpen((v) => !v)}
-              className="flex h-11 w-11 items-center justify-center text-ink hover:bg-primary-50 xl:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-primary-50 xl:hidden"
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
               aria-label={isOpen ? 'Close menu' : 'Open menu'}
@@ -182,13 +182,13 @@ export default function Navbar() {
         </div>
 
         {isOpen && (
-          <div id="mobile-menu" className="animate-fade-in-up absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-mist bg-white shadow-pop lg:max-h-[calc(100dvh-5.25rem)] xl:hidden">
+          <div id="mobile-menu" className="animate-fade-in-up absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto overscroll-contain border-t border-mist bg-white shadow-pop xl:hidden">
             <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
-              <ul className="divide-y divide-mist">
+              <ul className="gap-x-10 sm:columns-2">
                 {links.map((link, i) => {
                   const active = isActivePath(pathname, link.to)
                   return (
-                    <li key={i}>
+                    <li key={i} className="break-inside-avoid border-b border-mist">
                       <Link
                         to={link.to}
                         onClick={() => setIsOpen(false)}
@@ -205,7 +205,7 @@ export default function Navbar() {
                                 to={child.to}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={pathname === child.to ? 'page' : undefined}
-                                className={`flex min-h-11 items-center text-[15px] ${pathname === child.to ? 'font-semibold text-primary' : 'text-slate'}`}
+                                className={`flex min-h-11 items-center text-[0.9375rem] ${pathname === child.to ? 'font-semibold text-primary' : 'text-slate'}`}
                               >
                                 {child.label}
                               </Link>

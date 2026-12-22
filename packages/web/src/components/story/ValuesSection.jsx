@@ -4,7 +4,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function ValuesSection({ content }) {
   return (
-    <section id="values" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper dots py-20 lg:py-28" aria-labelledby="values-title">
+    <section id="values" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper dots py-16 sm:py-20 lg:py-28" aria-labelledby="values-title">
       <ScienceArt kind="trimethoprim" dark />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">

@@ -10,7 +10,7 @@ export default function Experts({ content }) {
   const { leaders } = peopleGroups(useContent().site)
 
   return (
-    <section className="isolate overflow-clip relative bg-white py-24 lg:py-28" aria-labelledby="experts-title">
+    <section className="isolate overflow-clip relative bg-white py-16 sm:py-24 lg:py-28" aria-labelledby="experts-title">
       <ScienceArt kind="carbon" at="bottom-right" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -21,8 +21,8 @@ export default function Experts({ content }) {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate">{content.lead}</p>
           </Reveal>
-          <Reveal delay={0.1} className="flex flex-col items-start gap-4 sm:items-end">
-            <Link cta={content.link} className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+          <Reveal delay={0.1} className="flex shrink-0 flex-col items-start gap-4 sm:items-end">
+            <Link cta={content.link} className="tap group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
               {content.link.label}
               <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>

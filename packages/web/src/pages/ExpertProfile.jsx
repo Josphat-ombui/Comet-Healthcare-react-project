@@ -116,7 +116,7 @@ export default function ExpertProfile() {
                   {person.phone && (
                     <div className="flex items-start gap-3">
                       <Phone size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                      <a href={contactHref(person.phone)} className="font-semibold text-ink hover:text-primary">{person.phone}</a>
+                      <a href={contactHref(person.phone)} className="tap font-semibold text-ink hover:text-primary">{person.phone}</a>
                     </div>
                   )}
                   <div className="flex items-start gap-3">

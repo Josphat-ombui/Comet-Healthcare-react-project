@@ -70,7 +70,7 @@ function CatalogRequest({ content }) {
   }
 
   return (
-    <form className="relative rounded-2xl border border-primary/10 bg-white p-8 shadow-card space-y-4" onSubmit={submit} noValidate>
+    <form className="relative rounded-2xl border border-primary/10 bg-white p-5 shadow-card space-y-4 sm:p-8" onSubmit={submit} noValidate>
       {error && <Alert type="error">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
@@ -119,7 +119,7 @@ export default function Products() {
       <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="gallery">
-      <section className="relative isolate overflow-clip bg-ice py-20 lg:py-24">
+      <section className="relative isolate overflow-clip bg-ice py-16 sm:py-20 lg:py-24">
         <ScienceArt kind="tablets" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -145,7 +145,7 @@ export default function Products() {
       </Section>
 
       <Section id="services">
-      <section className="relative isolate overflow-clip py-20 lg:py-24">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24">
         <ScienceArt kind="glass" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -177,7 +177,7 @@ export default function Products() {
       </Section>
 
       <Section id="catalogue" fixed>
-      <section id="catalogue" className="relative isolate overflow-clip py-20 lg:py-24 scroll-mt-24">
+      <section id="catalogue" className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24 scroll-mt-24">
         <ScienceArt kind="trimethoprim" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>

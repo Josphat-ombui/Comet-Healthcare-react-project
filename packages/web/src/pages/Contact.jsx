@@ -170,11 +170,11 @@ export default function Contact() {
                     <div className="icon-tile w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
                       <info.icon size={20} className="text-primary" aria-hidden="true" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="font-heading font-bold text-ink mb-1">{info.title}</h3>
                       {info.lines.filter(Boolean).map((line, idx) =>
                         info.href && idx === 0 ? (
-                          <a key={line} href={info.href} className="block text-slate text-sm hover:text-primary transition-colors">
+                          <a key={line} href={info.href} className="tap block text-slate text-sm hover:text-primary transition-colors">
                             {line}
                           </a>
                         ) : (
@@ -196,7 +196,7 @@ export default function Contact() {
                     href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
+                    className="inline-flex min-h-11 items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
                   >
                     <MessageCircle size={16} aria-hidden="true" /> {details.whatsappLabel}
                   </a>
