@@ -15,7 +15,7 @@ import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Select, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
-import RecipientNote from '../components/RecipientNote.jsx'
+import PrivacyNote from '../components/PrivacyNote.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import { addDays, localIsoDay } from '../lib/dates.js'
@@ -584,7 +584,7 @@ export default function Book() {
                 <Textarea id="bk-notes" rows={4} value={form.notes} onChange={setField('notes')} placeholder="Brief context helps us prepare — product, stage, geography, timelines…" />
               </Field>
 
-              <RecipientNote recipient={activeProvider} />
+              <PrivacyNote />
 
               {serverError && <Alert type="error">{serverError}</Alert>}
 

@@ -9,11 +9,11 @@ import CTASection from '../components/CTASection.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
-import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
 import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
-import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
+import { newSubmissionKey } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
@@ -29,8 +29,6 @@ function CatalogRequest({ content }) {
   const [submitting, setSubmitting] = useState(false)
   const submissionKey = useRef(newSubmissionKey())
   const doneRef = useRef(null)
-  const { topics, loading } = useRecipients()
-  const recipient = topics.find((topic) => topic.code === 'catalogue')?.recipient
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   useEffect(() => {
@@ -88,7 +86,7 @@ function CatalogRequest({ content }) {
       <Field label="Message" htmlFor="cat-msg" error={fieldErrors.message} required>
         <Textarea id="cat-msg" rows={4} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="e.g. We'd like the distributor price list and catalogue for our pharmacy chain." />
       </Field>
-      <RecipientNote recipient={recipient} loading={loading} />
+      <PrivacyNote />
       <SpamTrap value={form.website} onChange={setField('website')} />
       <Button type="submit" variant="primary" block size="md" loading={submitting} disabled={submitting}>
         {content.buttonLabel} <ArrowRight size={16} aria-hidden="true" />

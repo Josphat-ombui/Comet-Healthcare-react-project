@@ -8,6 +8,14 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Privacy note on forms
+
+**Changed**
+
+- The contact, booking, catalogue and chat forms show a privacy assurance instead of naming who receives
+  the message, and the contact confirmation no longer names anyone. Who receives each message is unchanged.
+- Website editor > Contact: the privacy note can be edited.
+
 ### Chat assistant
 
 **Added**

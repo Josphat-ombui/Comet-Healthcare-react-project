@@ -24,6 +24,7 @@ export const contact = {
     whatsappLabel: 'WhatsApp Us',
     formTitle: 'Send a private message',
     formLead: 'Your message goes to one person at Comet, never to a shared list. You’ll get a reply within one business day.',
+    privacyNote: 'Your privacy matters to us. What you send here is kept confidential and seen only by those who need it to help you.',
     sendLabel: 'Send Message',
     talkText: 'Prefer to talk?',
     talkWhatsapp: 'WhatsApp us',

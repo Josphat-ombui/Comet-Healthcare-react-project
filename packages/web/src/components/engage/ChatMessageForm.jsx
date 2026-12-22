@@ -3,7 +3,7 @@ import { Send } from 'lucide-react'
 import { chatMessage, isSafetyMatter } from '../../../../shared/src/assistant.js'
 import { api, fieldErrorsFrom } from '../../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../../lib/useRecipients.js'
-import RecipientNote, { recipientLabel } from '../RecipientNote.jsx'
+import PrivacyNote, { recipientLabel } from '../PrivacyNote.jsx'
 import SpamTrap from '../SpamTrap.jsx'
 import Alert from '../ui/Alert.jsx'
 import Button from '../ui/Button.jsx'
@@ -26,7 +26,7 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
   const [warned, setWarned] = useState(false)
   const submissionKey = useRef(newSubmissionKey())
   const title = useRef(null)
-  const { topics, loading } = useRecipients()
+  const { topics } = useRecipients()
   const chosen = topics.find((item) => item.code === form.topic)
   const setField = (key) => (event) => setForm((before) => ({ ...before, [key]: event.target.value }))
 
@@ -74,7 +74,7 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
             {topics.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
           </Select>
         </Field>
-        <RecipientNote recipient={chosen?.recipient} loading={loading} />
+        <PrivacyNote />
         <Field label="Message" htmlFor="chat-message" error={fieldErrors.message} required>
           <Textarea id="chat-message" rows={4} required maxLength={3000} invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} />
         </Field>

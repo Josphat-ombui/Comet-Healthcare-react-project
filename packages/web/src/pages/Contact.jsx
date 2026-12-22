@@ -11,7 +11,7 @@ import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Link } from '../components/ui/SmartLink.jsx'
 import Alert from '../components/ui/Alert.jsx'
-import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
 import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
@@ -38,11 +38,10 @@ function InquiryForm({ content, whatsapp }) {
   const [submitting, setSubmitting] = useState(false)
   const submissionKey = useRef(newSubmissionKey())
   const doneRef = useRef(null)
-  const { topics, people, loading } = useRecipients()
+  const { topics, people } = useRecipients()
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const named = people.find((person) => person.code === form.recipient)
-  const recipient = named || (form.recipient && loading ? null : topics.find((topic) => topic.code === form.topic)?.recipient)
 
   useEffect(() => {
     if (success) doneRef.current?.focus()
@@ -75,9 +74,7 @@ function InquiryForm({ content, whatsapp }) {
         </div>
         <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">Message received</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
-          {success.recipient
-            ? <>Only <strong className="text-ink">{recipientLabel(success.recipient)}</strong> has your message and will reply to you directly within one business day.</>
-            : 'We will reply within one business day.'}
+          Your message is kept confidential. We will reply to you directly within one business day.
           {success.emailed && <> We sent a confirmation to <strong className="text-ink break-all">{success.email}</strong>.</>}
         </p>
         <p className="mt-5 text-sm text-slate">Your reference</p>
@@ -124,7 +121,7 @@ function InquiryForm({ content, whatsapp }) {
             </Select>
           </Field>
         </div>
-        <RecipientNote recipient={recipient} loading={loading} />
+        <PrivacyNote />
         <Field label="Subject" htmlFor="c-subject">
           <Input id="c-subject" value={form.subject} onChange={setField('subject')} placeholder="What's this about?" />
         </Field>
