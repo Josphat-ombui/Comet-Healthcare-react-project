@@ -31,6 +31,9 @@ const SPECIAL = [
 
 export const webmailConfigured = () => Boolean(config.mailbox.host && config.smtp.host)
 
+/** Why the mail server refused something, for the log: its answer, never any mail. */
+const reason = (error) => [error.code || error.name, error.responseStatus, error.serverResponseCode, error.responseText?.slice(0, 200)].filter(Boolean).join(' ')
+
 // ------------------------------------------------------------------- account
 
 async function readAccount(userId) {
@@ -103,7 +106,7 @@ async function openMailbox(address, password) {
   } catch (error) {
     client.close()
     if (error.authenticationFailed) throw new HttpError(409, 'The mail server did not accept this password.', { refused: true })
-    console.error('Mailbox connection failed:', error.code || error.name)
+    console.error('Mailbox connection failed:', reason(error))
     throw new HttpError(503, 'The mail server is not answering. Please try again in a moment.')
   }
 }
@@ -150,7 +153,7 @@ async function withMailbox(userId, work) {
     return await work(client, { address, name, password })
   } catch (error) {
     if (error instanceof HttpError) throw error
-    console.error('Mailbox request failed:', error.code || error.name)
+    console.error('Mailbox request failed:', reason(error))
     throw new HttpError(503, 'The mail server did not finish this. Please try again.')
   } finally {
     await client.logout().catch(() => client.close())
@@ -429,7 +432,7 @@ async function threadHeaders(client, { original, draft }) {
   return { inReplyTo: messageId, references: [...ids('references').slice(-20), messageId] }
 }
 
-async function buildMail(client, userId, sender, body, messageId) {
+export async function buildMail(client, userId, sender, body, messageId) {
   const [files, thread] = [await gatherFiles(client, userId, body.attachments), await threadHeaders(client, body)]
   return {
     from: { name: sender.name, address: sender.address },
@@ -437,7 +440,8 @@ async function buildMail(client, userId, sender, body, messageId) {
     cc: body.cc.map(toAddress),
     bcc: body.bcc.map(toAddress),
     subject: body.subject,
-    text: body.text,
+    // Mail servers may refuse to store lines that do not end in CRLF.
+    text: body.text.replace(/\r\n|\r|\n/g, '\r\n'),
     messageId,
     date: new Date(),
     attachments: files,
@@ -448,7 +452,7 @@ async function buildMail(client, userId, sender, body, messageId) {
   }
 }
 
-function render(mail, keepBcc) {
+export function render(mail, keepBcc) {
   const node = new MailComposer(mail).compile()
   node.keepBcc = keepBcc
   return node.build()
@@ -513,7 +517,7 @@ export function sendMessage(userId, body) {
         await client.append(sentPath, await render(mail, true), ['\\Seen'])
       }
     } catch (error) {
-      console.error('Sent copy not saved:', error.code || error.name)
+      console.error('Sent copy not saved:', reason(error))
       saved = false
     }
     try {
@@ -523,7 +527,7 @@ export function sendMessage(userId, body) {
       }
       await finishCompose(client, userId, body)
     } catch (error) {
-      console.error('After sending:', error.code || error.name)
+      console.error('After sending:', reason(error))
     }
     return { sent: true, saved, refused }
   })
