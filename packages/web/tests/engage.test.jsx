@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import ContactButton from '../src/components/engage/ContactButton.jsx'
 import Engage from '../src/components/engage/Engage.jsx'
 import ProductRange from '../src/components/ProductRange.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
@@ -59,7 +60,7 @@ describe('welcome card', () => {
     show(path)
     wait(60_000)
     expect(card()).toBeNull()
-    expect(contactButton()).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })
 
@@ -67,7 +68,7 @@ describe('contact button', () => {
   afterEach(cleanup)
 
   it('opens every way to reach the company and closes with Escape', () => {
-    show('/')
+    render(<MemoryRouter><ContactButton content={popups.contact} /></MemoryRouter>)
     fireEvent.click(contactButton())
     expect(screen.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', 'https://wa.me/254725519844')
     expect(screen.getByRole('link', { name: /call us/i })).toHaveAttribute('href', 'tel:+254725519844')

@@ -8,6 +8,20 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Chat assistant
+
+**Added**
+
+- A chat on the public pages that answers from the website and sends messages to the right department,
+  with the conversation's questions included. Side effects are led to the report page instead.
+- Website editor > Popups > Chat assistant: its words, on/off switch, and your own questions and answers.
+- `POST /api/assistant` and the optional `CHAT_AI_KEY` for a language model.
+
+**Changed**
+
+- While the chat is on, WhatsApp, phone, email and booking are buttons inside it instead of a separate
+  contact button.
+
 ### Twenty pop-up cards
 
 **Added**

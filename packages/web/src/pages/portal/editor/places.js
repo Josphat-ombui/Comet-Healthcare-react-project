@@ -3,6 +3,7 @@
 
 import { DEFAULT_SITE_CONTENT } from '../../../content/index.js'
 import { getAt, isObject } from '../../../content/model.js'
+import { ENQUIRY_TOPICS } from '../../../../../shared/src/enquiries.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { PROMPT_CHOICES } from '../../../lib/prompts.js'
 
@@ -111,12 +112,13 @@ export const SHARED = [
   {
     id: 'popups',
     label: 'Popups',
-    desc: 'Pop-up cards, welcome card, contact button and medicine details',
+    desc: 'Chat assistant, pop-up cards, welcome card, contact button and medicine details',
     url: ROUTES.home,
     sections: [
       { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time, in the order of the list. Open a card to change it and see it in the preview. They never show on the contact, booking, side effect and sign-in pages.' },
       { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds. It never shows on the contact, booking and sign-in pages.' },
-      { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The round button in the corner. The phone number, email and WhatsApp number are under Contact details.' },
+      { id: 'chat', label: 'Chat assistant', path: 'popups.chat', page: null, extra: true, help: 'The chat in the corner answers from the words on your website. Add your own questions and answers here to teach it more. Messages go to the holder of the department, set under Inboxes in the admin portal.' },
+      { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The ways to reach you. They are small buttons in the chat, or a button of their own when the chat is off. The phone number, email and WhatsApp number are under Contact details.' },
       { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
     ],
   },
@@ -322,6 +324,20 @@ const BY_PATH = {
   'book.faq.items': 'Questions',
   'footer.about': 'About the company',
   'popups.welcome.visible': 'Show the welcome card',
+  'popups.chat.visible': 'Show the chat assistant',
+  'popups.chat.title': 'Name of the assistant',
+  'popups.chat.greeting': 'First words',
+  'popups.chat.suggestions': 'Questions to choose from',
+  'popups.chat.placeholder': 'Words in the empty question box',
+  'popups.chat.privacy': 'Privacy line under the chat',
+  'popups.chat.messageLabel': 'Words on the message button',
+  'popups.chat.messageTitle': 'Heading of the message form',
+  'popups.chat.messagePrivacy': 'Privacy line in the message form',
+  'popups.chat.unsureReply': 'Reply when it does not know',
+  'popups.chat.safetyReply': 'Reply about side effects and faulty medicines',
+  'popups.chat.adviceReply': 'Reply when asked for health advice',
+  'popups.chat.certificatesReply': 'Reply about certificates and licences',
+  'popups.chat.answers': 'Your own questions and answers',
   'popups.contact.visible': 'Show the contact button',
   'popups.medicine.visible': 'Show details when a medicine is chosen',
   'popups.contact.whatsappLabel': 'WhatsApp link',
@@ -330,11 +346,14 @@ const BY_PATH = {
   'popups.welcome.closeLabel': 'Words on the close button',
 }
 
+const CHAT_LABELS = { words: 'Other words people use for this', topic: 'Department for follow-up messages', label: 'Words' }
+const CHAT_TOPICS = { '': 'None', ...Object.fromEntries(ENQUIRY_TOPICS.map(({ code, label }) => [code, label])) }
+
 const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Colours', side: 'Where it comes in' }
 
 /** The options of a field with a fixed choice, as { value: name }, or null. */
 export const fieldChoices = (path) =>
-  (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
+  (/^popups\.chat\.answers\.\d+\.topic$/.test(path) && CHAT_TOPICS) || (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
 
 const humanise = (key) => {
   const words = key.replace(/([A-Z])/g, ' $1').toLowerCase()
@@ -346,6 +365,8 @@ export function fieldLabel(path) {
   if (BY_PATH[path]) return BY_PATH[path]
   const inCard = path.match(/^popups\.prompts\.items\.\d+\.(\w+)$/)?.[1]
   if (CARD_LABELS[inCard]) return CARD_LABELS[inCard]
+  const inAnswer = path.match(/^popups\.chat\.(?:answers|suggestions)\.\d+\.(\w+)$/)?.[1]
+  if (CHAT_LABELS[inAnswer]) return CHAT_LABELS[inAnswer]
   if (/^experts\.profiles\.items\.\d+\.title$/.test(path)) return 'Job title'
   if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`
   if (path.endsWith('.seo.title')) return 'Page name in Google'

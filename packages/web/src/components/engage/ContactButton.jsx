@@ -1,29 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { CalendarDays, Mail, MessageCircle, Phone, X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import { useContent } from '../../context/ContentContext.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
-import { contactHref, whatsappHref } from '../../lib/site.js'
 import { Link } from '../ui/SmartLink.jsx'
+import { contactWays, useAtTop } from './corner.js'
 
 /** Floating button with every way to reach the company. `aside` hides it on phones. */
 export default function ContactButton({ content, aside }) {
   const { global } = useContent().site
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const [atTop, setAtTop] = useState(true)
-  const top = useRef(null)
+  const [top, atTop] = useAtTop()
   const root = useRef(null)
   const button = useRef(null)
 
   useEffect(() => setOpen(false), [pathname])
-
-  // On a phone it would cover the first buttons of the page, so it waits for the first scroll.
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setAtTop(entry.isIntersecting))
-    observer.observe(top.current)
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     if (!open) return undefined
@@ -41,12 +33,7 @@ export default function ContactButton({ content, aside }) {
     }
   }, [open])
 
-  const ways = [
-    { icon: MessageCircle, label: content.whatsappLabel, to: whatsappHref(global.whatsapp) },
-    { icon: Phone, label: content.callLabel, detail: global.phone, to: contactHref(global.phone) },
-    { icon: Mail, label: content.emailLabel, detail: global.email, to: contactHref(global.email, 'mailto') },
-    { icon: CalendarDays, label: content.link.label, to: content.link.to },
-  ].filter((way) => way.label && way.to)
+  const ways = contactWays(content, global)
 
   return (
     <>
