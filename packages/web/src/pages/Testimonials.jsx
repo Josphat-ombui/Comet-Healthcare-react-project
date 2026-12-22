@@ -54,7 +54,7 @@ export default function Testimonials() {
                   </SectionReveal>
                 ))}
           </div>
-          {list.items.length === 0 && <p className="text-center text-slate">{list.emptyNote}</p>}
+          {list.items.length === 0 && <SectionReveal><p className="text-center text-slate">{list.emptyNote}</p></SectionReveal>}
         </div>
       </section>
       </Section>

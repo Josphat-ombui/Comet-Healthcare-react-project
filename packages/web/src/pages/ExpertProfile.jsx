@@ -6,6 +6,7 @@ import { useContent } from '../context/ContentContext.jsx'
 import { withProfile } from '../lib/experts.js'
 import { contactHref } from '../lib/site.js'
 import { IS_PREVIEW } from '../lib/preview.js'
+import { Reveal } from '../components/home/motion.jsx'
 import Photo from '../components/ui/Photo.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import PageHero from '../components/PageHero.jsx'
@@ -85,7 +86,7 @@ export default function ExpertProfile() {
       <section className="py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-3 gap-10">
-            <div className="space-y-6">
+            <Reveal from="left" className="space-y-6">
               {/* Portrait card */}
               <div className="card p-6 sticky top-24">
                 <div className="rounded-2xl overflow-hidden mb-5">
@@ -135,10 +136,10 @@ export default function ExpertProfile() {
                   <Lock size={15} aria-hidden="true" /> {profilePage.messageLabel}
                 </Button>
               </div>
-            </div>
+            </Reveal>
 
             <div className="lg:col-span-2 space-y-8">
-              <div className="card p-8">
+              <Reveal delay={0.1} className="card p-8">
                 <div className="flex flex-wrap items-center gap-3 mb-5">
                   <h2 className="font-heading text-2xl font-bold text-ink">About {person.name.split(' ')[0]}</h2>
                   {person.specialty && <Badge tone="primary">{person.specialty}</Badge>}
@@ -149,9 +150,9 @@ export default function ExpertProfile() {
                   )}
                 </div>
                 <p className="text-slate leading-relaxed">{person.bio}</p>
-              </div>
+              </Reveal>
 
-              <div className="card p-8">
+              <Reveal delay={0.2} className="card p-8">
                 <h2 className="font-heading text-2xl font-bold text-ink mb-4">{profilePage.expectTitle}</h2>
                 <ul className="space-y-3">
                   {profilePage.expectPoints.map((point, i) => (
@@ -166,7 +167,7 @@ export default function ExpertProfile() {
                     {profilePage.availabilityLabel} <span aria-hidden="true">→</span>
                   </Link>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </div>

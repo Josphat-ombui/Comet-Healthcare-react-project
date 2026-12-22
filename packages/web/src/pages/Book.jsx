@@ -711,7 +711,7 @@ export default function Book() {
 
       <Section id="cta">
       <section className="bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+        <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
             <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">{content.cta.title}</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/80">
@@ -722,7 +722,7 @@ export default function Book() {
             <Button cta={content.cta.primary} variant="outlineLight" size="lg">{content.cta.primary.label}</Button>
             <Button cta={content.cta.secondary} variant="outlineLight" size="lg">{content.cta.secondary.label}</Button>
           </div>
-        </div>
+        </Reveal>
       </section>
       </Section>
     </PageSections>

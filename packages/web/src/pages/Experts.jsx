@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
+import { Reveal } from '../components/home/motion.jsx'
 import ExpertCard from '../components/ExpertCard.jsx'
 import { Select, Input } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -58,7 +59,7 @@ export default function Experts() {
       <Section id="directory" fixed>
       <section id="expert-directory" className="scroll-mt-24 bg-cream py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-2xl">
+          <Reveal className="mb-10 max-w-2xl">
             <span className="eyebrow">{content.directory.eyebrow}</span>
             <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               {content.directory.title}
@@ -66,7 +67,7 @@ export default function Experts() {
             <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[15px]">
               {content.directory.lead}
             </p>
-          </div>
+          </Reveal>
 
           {/* Filter bar */}
           <div className="card p-4 sm:p-5 mb-10 relative z-10">
@@ -127,9 +128,9 @@ export default function Experts() {
           </div>
 
           {/* Directory grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Reveal className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {items.map((expert) => <ExpertCard key={expert.id} expert={expert} />)}
-          </div>
+          </Reveal>
 
           {items.length === 0 && (
             <p className="text-center text-slate py-12">No experts match those filters yet.</p>
