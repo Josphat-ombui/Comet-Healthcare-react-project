@@ -6,7 +6,7 @@ import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 export default function WhyChooseUs({ content }) {
   const { compare } = content
   return (
-    <section id="why-us" className="isolate overflow-clip relative bg-white py-24 lg:py-32" aria-labelledby="why-title">
+    <section id="why-us" className="isolate overflow-clip relative bg-white py-16 sm:py-24 lg:py-32" aria-labelledby="why-title">
       <ScienceArt kind="helix" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
@@ -37,7 +37,7 @@ export default function WhyChooseUs({ content }) {
             </Stagger>
 
             <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-              <Link cta={content.primary} className="group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
+              <Link cta={content.primary} className="tap group inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
                 {content.primary.label}
                 <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
@@ -63,14 +63,14 @@ export default function WhyChooseUs({ content }) {
 
                 {/* Table */}
                 <div className="px-4 py-3 sm:px-6 sm:py-4">
-                  <div className="grid grid-cols-[1fr_1.15fr_1fr] gap-2 border-b border-mist px-3 py-2.5 text-xs font-bold text-slate sm:text-[11px]">
-                    <span>{compare.areaLabel}</span>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-mist py-2.5 sm:grid-cols-[1fr_1.15fr_1fr] sm:px-3 text-xs font-bold text-slate">
+                    <span className="hidden sm:block">{compare.areaLabel}</span>
                     <span className="text-primary">{compare.cometLabel}</span>
                     <span>{compare.otherLabel}</span>
                   </div>
                   {compare.rows.map((row, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_1.15fr_1fr] items-start gap-2 border-b border-mist/70 px-3 py-4 text-xs last:border-0 sm:text-sm">
-                      <span className="font-bold leading-snug text-ink">{row.feature}</span>
+                    <div key={i} className="grid grid-cols-2 items-start gap-x-3 gap-y-2 border-b border-mist/70 py-4 text-sm last:border-0 sm:grid-cols-[1fr_1.15fr_1fr] sm:px-3">
+                      <span className="col-span-2 font-bold leading-snug text-ink sm:col-span-1">{row.feature}</span>
                       <span className="flex items-start gap-1.5 font-semibold leading-snug text-primary">
                         <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0" aria-hidden="true" />
                         {row.comet}

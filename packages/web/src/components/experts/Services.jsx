@@ -7,7 +7,7 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Services({ content }) {
   return (
-    <section className="isolate overflow-clip relative bg-cream py-20 lg:py-28" aria-labelledby="expert-services-title">
+    <section className="isolate overflow-clip relative bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="expert-services-title">
       <ScienceArt kind="trimethoprim" at="bottom-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -33,10 +33,10 @@ export default function Services({ content }) {
             <h2 id="expert-services-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
               {content.title}
             </h2>
-            <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>
+            <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{content.lead}</p>
             <Link
               cta={content.link}
-              className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong"
+              className="tap group mt-6 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong"
             >
               {content.link.label}
               <ArrowDown size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5" />

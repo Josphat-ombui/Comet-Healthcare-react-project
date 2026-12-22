@@ -30,7 +30,7 @@ export default function PrinciplesSection({ content }) {
   }
 
   return (
-    <section id="principles" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="purpose-principles-title">
+    <section id="principles" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="purpose-principles-title">
       <ScienceArt kind="glass" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
@@ -69,7 +69,7 @@ export default function PrinciplesSection({ content }) {
                     <span className="font-heading text-sm font-semibold leading-snug text-ink sm:text-base">{item.tabLabel}</span>
                     <span className="font-heading text-xs font-semibold text-primary">{String(i + 1).padStart(2, '0')}</span>
                   </span>
-                  <span className="mt-1.5 block text-xs leading-relaxed text-slate sm:text-[13px]">{item.summary}</span>
+                  <span className="mt-1.5 block text-xs leading-relaxed text-slate sm:text-[0.8125rem]">{item.summary}</span>
                 </span>
               </button>
             )
@@ -119,7 +119,7 @@ export default function PrinciplesSection({ content }) {
                 <h3 className="mt-3 font-heading text-2xl font-semibold leading-tight text-ink sm:text-3xl text-balance">
                   {item.title}
                 </h3>
-                <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[15px]">{item.body}</p>
+                <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{item.body}</p>
                 {item.proof && (
                   <div className="mt-6 flex items-start gap-3 rounded-2xl border border-primary/10 bg-primary-50/70 p-4">
                     <BadgeCheck size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />

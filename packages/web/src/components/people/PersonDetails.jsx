@@ -16,11 +16,11 @@ export default function PersonDetails({ person, quote, onClose }) {
 
   return (
     <Popup onClose={onClose} labelledBy="person-title" className="max-w-4xl">
-      <div className="grid sm:grid-cols-[2fr_3fr]">
-        <div className="h-64 bg-primary-50 sm:h-auto sm:min-h-96">
+      <div className="grid sm:grid-cols-[2fr_3fr] low:grid-cols-[2fr_3fr]">
+        <div className="h-64 bg-primary-50 sm:h-auto sm:min-h-96 low:h-auto low:min-h-full">
           <Photo src={person.image} alt={`Portrait of ${person.name}`} eager sizes="(min-width: 640px) 360px, 100vw" style={{ objectPosition: person.focus }} className="h-full w-full object-cover" />
         </div>
-        <div className="p-6 sm:p-8 sm:pt-14">
+        <div className="p-6 sm:p-8 sm:pt-14 low:pt-12">
           <h2 id="person-title" ref={heading} tabIndex={-1} className="font-heading text-2xl font-semibold leading-tight text-ink outline-none">{person.name}</h2>
           <p className="mt-1.5 font-semibold text-primary">{person.title}</p>
           {person.specialty && <p className="mt-3 text-sm text-slate">{person.specialty}</p>}

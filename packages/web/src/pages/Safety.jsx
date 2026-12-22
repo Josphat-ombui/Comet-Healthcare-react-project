@@ -70,10 +70,10 @@ export default function Safety() {
               <p className="mt-1 text-slate">{contact.lead}</p>
               <ul className="mt-5 space-y-4">
                 <ContactRow icon={Phone} title={contact.callTitle}>
-                  <a href={contactHref(phone)} className="font-semibold text-primary hover:underline">{phone}</a>
+                  <a href={contactHref(phone)} className="tap font-semibold text-primary hover:underline">{phone}</a>
                 </ContactRow>
                 <ContactRow icon={Mail} title={contact.emailTitle}>
-                  <a href={contactHref(email, 'mailto')} className="break-all font-semibold text-primary hover:underline">{email}</a>
+                  <a href={contactHref(email, 'mailto')} className="tap wrap-anywhere font-semibold text-primary hover:underline">{email}</a>
                 </ContactRow>
                 <ContactRow icon={Clock} title={contact.hoursTitle}>{global.hours}</ContactRow>
               </ul>

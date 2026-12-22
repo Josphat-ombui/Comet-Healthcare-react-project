@@ -10,7 +10,7 @@ export default function Breadcrumb({ current, about = false }) {
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate">
       {parents.map(([label, to]) => (
         <span key={to} className="contents">
-          <Link to={to} className="transition-colors hover:text-primary">{label}</Link>
+          <Link to={to} className="tap transition-colors hover:text-primary">{label}</Link>
           <ChevronRight size={13} aria-hidden="true" className="text-primary/50" />
         </span>
       ))}

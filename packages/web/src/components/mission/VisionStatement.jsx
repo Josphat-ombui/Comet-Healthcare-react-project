@@ -5,7 +5,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function VisionStatement({ content }) {
   return (
-    <section id="vision" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="mission-vision-title">
+    <section id="vision" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="mission-vision-title">
       <ScienceArt kind="lattice" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <div className="order-2 lg:order-1">
@@ -20,7 +20,7 @@ export default function VisionStatement({ content }) {
           <Reveal delay={0.08}>
             <div className="mt-6 space-y-4">
               {content.paragraphs.map((paragraph, i) => (
-                <p key={i} className="text-[15px] leading-relaxed text-slate">{paragraph}</p>
+                <p key={i} className="text-[0.9375rem] leading-relaxed text-slate">{paragraph}</p>
               ))}
             </div>
           </Reveal>

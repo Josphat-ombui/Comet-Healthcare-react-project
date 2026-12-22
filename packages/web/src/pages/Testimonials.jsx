@@ -36,7 +36,7 @@ export default function Testimonials() {
       </Section>
 
       <Section id="list">
-      <section className="relative isolate overflow-clip py-20 lg:py-24 bg-cream">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24 bg-cream">
         <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

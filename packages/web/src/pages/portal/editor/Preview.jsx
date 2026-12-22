@@ -58,7 +58,7 @@ export default function Preview({ content, show, onPick, onPage }) {
         <p className="text-sm text-slate">Click any words or photo to change them.</p>
         <div className="flex border border-mist" role="group" aria-label="Preview size">
           {[['desktop', 'Computer', Monitor], ['phone', 'Phone', Smartphone]].map(([id, label, Glyph]) => (
-            <button key={id} type="button" aria-pressed={device === id} onClick={() => setDevice(id)} className={`inline-flex min-h-10 items-center gap-2 px-3 text-sm font-semibold ${device === id ? 'bg-primary text-white' : 'text-slate hover:text-primary'}`}>
+            <button key={id} type="button" aria-pressed={device === id} onClick={() => setDevice(id)} className={`inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold ${device === id ? 'bg-primary text-white' : 'text-slate hover:text-primary'}`}>
               <Glyph size={16} aria-hidden="true" /> {label}
             </button>
           ))}

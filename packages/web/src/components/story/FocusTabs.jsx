@@ -30,7 +30,7 @@ export default function FocusTabs({ content }) {
   }
 
   return (
-    <section id="focus" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="focus-title">
+    <section id="focus" className="relative isolate overflow-clip scroll-mt-36 bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="focus-title">
       <ScienceArt kind="glass" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
@@ -115,7 +115,7 @@ export default function FocusTabs({ content }) {
               <div className="flex flex-col justify-center p-7 sm:p-10">
                 <span className="eyebrow">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
                 <h3 className="mt-3 font-heading text-2xl font-semibold leading-tight text-ink sm:text-3xl text-balance">{item.title}</h3>
-                <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[15px]">{item.body}</p>
+                <p className="mt-5 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{item.body}</p>
 
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {item.bullets.map((bullet, bulletIndex) => (

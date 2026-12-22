@@ -9,7 +9,7 @@ export default function Solutions({ content }) {
   const [featured, ...rest] = content.items
 
   return (
-    <section id="solutions" className="isolate overflow-clip relative bg-white py-24 lg:py-32" aria-labelledby="solutions-title">
+    <section id="solutions" className="isolate overflow-clip relative bg-white py-16 sm:py-24 lg:py-32" aria-labelledby="solutions-title">
       <ScienceArt kind="glass" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -59,7 +59,7 @@ export default function Solutions({ content }) {
           </StaggerItem>
 
           {/* Supporting solutions */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+          <div className="grid gap-5 lg:col-span-5">
             {rest.map((item, i) => (
               <StaggerItem key={i} className="h-full">
                 <Link
@@ -85,7 +85,7 @@ export default function Solutions({ content }) {
         <Reveal delay={0.2} className="mt-12 flex flex-col items-center justify-center gap-5 sm:flex-row">
           <Link
             cta={content.primary}
-            className="group inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
+            className="tap group inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
           >
             {content.primary.label}
             <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -93,7 +93,7 @@ export default function Solutions({ content }) {
           <span className="hidden h-5 w-px bg-mist sm:block" aria-hidden="true" />
           <Link
             cta={content.secondary}
-            className="group inline-flex items-center gap-2 border border-primary/20 bg-white px-5 py-2.5 text-sm font-bold text-primary transition-all duration-300 hover:border-primary hover:bg-primary-50"
+            className="group inline-flex items-center gap-2 border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-300 hover:border-primary hover:bg-primary-50"
           >
             {content.secondary.label}
             <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

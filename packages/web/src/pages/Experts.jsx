@@ -66,7 +66,7 @@ export default function Experts() {
             <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               {content.directory.title}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[15px]">
+            <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">
               {content.directory.lead}
             </p>
           </Reveal>

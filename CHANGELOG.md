@@ -8,6 +8,16 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Every screen size
+
+**Changed**
+
+- Pages, pop-ups, chat, menus and the portal now fit screens from 280 px phones to ultrawide monitors, phones
+  held sideways, and browsers set to larger text.
+- Text and layout grow gently on screens wider than 1920 px instead of staying in a narrow column.
+- Tables turn into stacked cards below 1024 px; links and buttons on touch screens are at least 44 px tall.
+- The main menu no longer breaks onto two lines on wide screens.
+
 ### Privacy note on forms
 
 **Changed**

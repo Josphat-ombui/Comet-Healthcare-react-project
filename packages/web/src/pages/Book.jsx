@@ -314,7 +314,7 @@ export default function Book() {
 
       <Section id="assurances">
       <section className="border-b border-mist bg-white py-8" aria-label="Booking assurances">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 min-[18rem]:grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           {content.assurances.items.map((item, i) => (
             <Reveal key={i} delay={i * 0.06} className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
@@ -389,7 +389,7 @@ export default function Book() {
             </p>
           </Reveal>
 
-          <nav className="mb-8 flex items-center gap-2 text-sm" aria-label="Booking progress">
+          <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm" aria-label="Booking progress">
             {[
               { n: STEPS.expert, label: 'Person' },
               { n: STEPS.time, label: 'Time' },
@@ -403,7 +403,8 @@ export default function Book() {
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${step >= item.n ? 'bg-white/20' : 'bg-cream text-slate'}`}>
                     {item.n}
                   </span>
-                  {item.label}
+                  {/* On a narrow phone only the current step is written out. */}
+                  <span className={step === item.n ? '' : 'max-[26rem]:sr-only'}>{item.label}</span>
                 </span>
               </span>
             ))}
@@ -417,7 +418,7 @@ export default function Book() {
 
           {/* STEP 1 — choose expert */}
           {step === STEPS.expert && (
-            <div className="card p-6 sm:p-8">
+            <div className="card p-4 min-[24rem]:p-6 sm:p-8">
               <h3 className="font-heading text-xl font-bold text-ink mb-1.5">{wizard.chooseTitle}</h3>
               <p className="mb-6 text-sm text-slate">{wizard.chooseLead}</p>
 
@@ -447,7 +448,7 @@ export default function Book() {
                         type="button"
                         onClick={() => selectProvider(expert)}
                         aria-pressed={active}
-                        className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-all duration-200 ${
+                        className={`flex items-center gap-3 rounded-xl border p-3 text-left sm:p-4 transition-all duration-200 ${
                           active
                             ? 'border-primary bg-primary-50 ring-2 ring-primary/20'
                             : 'cursor-pointer border-mist bg-white hover:border-primary hover:shadow-card'
@@ -455,8 +456,8 @@ export default function Book() {
                       >
                         <img src={thumbnail(expert.image)} alt={`Portrait of ${expert.name}`} className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-ink">{expert.name}</span>
-                          <span className="block truncate text-xs text-slate">{expert.title}</span>
+                          <span className="block text-sm font-semibold leading-snug text-ink">{expert.name}</span>
+                          <span className="block text-xs leading-snug text-slate">{expert.title}</span>
                           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate">
                             {expert.rating && (
                               <span className="inline-flex items-center gap-1">
@@ -481,7 +482,7 @@ export default function Book() {
           {/* STEP 2 — pick date & time */}
           {step === STEPS.time && activeProvider && (
             <div className="space-y-6">
-              <div className="card p-6 sm:p-8">
+              <div className="card p-4 min-[24rem]:p-6 sm:p-8">
                 <div className="mb-6 flex items-start gap-4">
                   <img src={thumbnail(activeProvider.image)} alt={`Portrait of ${activeProvider.name}`} className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
                   <div className="min-w-0 flex-1">
@@ -489,7 +490,7 @@ export default function Book() {
                     <p className="text-sm text-slate">{activeProvider.title}</p>
                     <p className="mt-1 text-xs font-semibold text-primary">{activeProvider.specialty}</p>
                   </div>
-                  <button type="button" onClick={goBack} className="shrink-0 text-sm font-semibold text-primary hover:text-primary-light">
+                  <button type="button" onClick={goBack} className="tap shrink-0 text-sm font-semibold text-primary hover:text-primary-light">
                     Change
                   </button>
                 </div>
@@ -502,7 +503,7 @@ export default function Book() {
               </div>
 
               {selectedDate && (
-                <div className="card p-6 sm:p-8">
+                <div className="card p-4 min-[24rem]:p-6 sm:p-8">
                   <div className="mb-4 flex items-center justify-between gap-4">
                     <h3 className="font-heading text-lg font-semibold text-ink">
                       Times on {fmtDay(selectedDate).weekday}, {fmtDay(selectedDate).month} {selectedDate.slice(8)}
@@ -512,7 +513,7 @@ export default function Book() {
                   {availableSlots.length === 0 ? (
                     <p className="text-sm text-slate">No more availability that day — try another date in the strip.</p>
                   ) : (
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+                    <div className="grid grid-cols-3 gap-2 max-[18rem]:grid-cols-2 sm:grid-cols-4 lg:grid-cols-5">
                       {availableSlots.map((slot) => {
                         const active = selectedSlot?.start === slot.start
                         return (
@@ -543,7 +544,7 @@ export default function Book() {
 
           {/* STEP 3 — details */}
           {step === STEPS.details && activeProvider && selectedSlot && (
-            <form onSubmit={submitBooking} className="card space-y-5 p-6 sm:p-8" noValidate>
+            <form onSubmit={submitBooking} className="card space-y-5 p-4 min-[24rem]:p-6 sm:p-8" noValidate>
               <Alert type="info">
                 <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" /><strong>{selectedDate}</strong></span>
@@ -700,12 +701,12 @@ export default function Book() {
             </h2>
             <div className="mt-8 space-y-3">
               {faq.items.map((item, i) => (
-                <details key={i} className="answer group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
-                  <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+                <details key={i} className="answer group rounded-xl border border-mist bg-white px-4 open:border-primary/30">
+                  <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
                     {item.question}
                     <Plus size={18} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-open:rotate-45" />
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate">{item.answer}</p>
+                  <p className="pb-4 text-sm leading-relaxed text-slate">{item.answer}</p>
                 </details>
               ))}
             </div>

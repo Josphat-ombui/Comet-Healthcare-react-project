@@ -12,7 +12,7 @@ function AuthShell({ title, subtitle, children, footer }) {
   return (
     <section className="py-16 lg:py-24 bg-cream min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-md mx-auto px-4">
-        <div className="card p-8">
+        <div className="card p-5 min-[22rem]:p-8">
           <div className="mb-6">
             <Logo markClassName="h-16" />
           </div>
@@ -125,7 +125,7 @@ export default function AuthPages({ mode }) {
           </Button>
         </form>
         <div className="footer">
-          <Link to="/login" className="text-primary font-semibold hover:underline">Back to sign in</Link>
+          <Link to="/login" className="tap text-primary font-semibold hover:underline">Back to sign in</Link>
         </div>
       </AuthShell>
     )
@@ -169,7 +169,7 @@ export default function AuthPages({ mode }) {
         {error && <Alert type="error">{error}</Alert>}
         {!isLogin && (
           <>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 min-[22rem]:grid-cols-2">
               <Field label="First name" htmlFor="a-first" error={fieldErrors.firstName} required>
                 <Input id="a-first" required invalid={!!fieldErrors.firstName} value={form.firstName} onChange={setField('firstName')} placeholder="Jane" autoComplete="given-name" />
               </Field>
@@ -200,21 +200,21 @@ export default function AuthPages({ mode }) {
         )}
         {isLogin && (
           <div className="flex justify-end">
-            <Link to="/forgot-password" className="text-xs font-semibold text-primary hover:underline">Forgot password?</Link>
+            <Link to="/forgot-password" className="tap text-xs font-semibold text-primary hover:underline">Forgot password?</Link>
           </div>
         )}
         <Button type="submit" block loading={submitting}>
           {isLogin ? 'Sign in' : 'Create account'} <ArrowRight size={16} aria-hidden="true" />
         </Button>
       </form>
-      <div className="flex items-center justify-center gap-1.5 mt-6 text-sm text-slate">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 mt-6 text-sm text-slate">
         {isLogin ? (
           <>
-            New partner? <Link to="/register" className="font-semibold text-primary hover:underline">Create an account</Link>
+            New partner? <Link to="/register" className="tap font-semibold text-primary hover:underline">Create an account</Link>
           </>
         ) : (
           <>
-            Already registered? <Link to="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
+            Already registered? <Link to="/login" className="tap font-semibold text-primary hover:underline">Sign in</Link>
           </>
         )}
       </div>

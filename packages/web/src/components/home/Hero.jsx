@@ -39,7 +39,7 @@ export default function Hero({ content }) {
     <section className="bg-white" aria-labelledby="home-hero-title">
       {/* Slideshow: only the current slide and its neighbour are mounted, so a
           phone never downloads the whole set up front. */}
-      <div className="relative h-[46svh] min-h-72 overflow-hidden bg-primary-deeper sm:h-[56svh] lg:h-[72svh] lg:max-h-[46rem]">
+      <div className="relative h-[46svh] min-h-72 overflow-hidden low:min-h-52 bg-primary-deeper sm:h-[56svh] lg:h-[72svh] lg:max-h-[46rem]">
         {slides.map((slide, i) => {
           const active = i === current
           if (!active && i !== (current + 1) % count && i !== (current - 1 + count) % count) return null
@@ -108,7 +108,7 @@ export default function Hero({ content }) {
             />
             <div className="flex flex-col gap-1 p-5 sm:flex-row sm:gap-8 sm:px-10 lg:flex-col lg:gap-1 lg:p-7">
               {content.links.map((link, i) => (
-                <Link key={i} cta={link} className="group inline-flex min-h-11 items-center justify-between gap-3 text-[15px] font-semibold text-primary-deeper hover:text-primary">
+                <Link key={i} cta={link} className="group inline-flex min-h-11 items-center justify-between gap-3 text-[0.9375rem] font-semibold text-primary-deeper hover:text-primary">
                   {link.label}
                   <ArrowRight size={17} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
                 </Link>

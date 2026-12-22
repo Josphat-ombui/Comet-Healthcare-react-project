@@ -24,7 +24,8 @@
 .prompt[data-side="bottom-left"] { bottom: var(--edge); --rise: 40%; }
 /* Above the contact button. */
 .prompt[data-side="bottom-right"] { bottom: 5.75rem; --rise: 40%; }
-.prompt[data-side="right"], .prompt[data-side="left"] { top: 4rem; bottom: 0; height: fit-content; margin-block: auto; }
+.prompt[data-side="right"], .prompt[data-side="left"] { top: var(--nav-h); bottom: 0; height: fit-content; margin-block: auto; }
+.prompt[data-side="right"] { bottom: 5.5rem; }
 .prompt[data-leaving] { animation: prompt-out 0.3s ease-in forwards; }
 
 @keyframes prompt-in { from { opacity: 0; translate: var(--from) var(--rise, 0); rotate: var(--lean); } }
@@ -51,14 +52,14 @@
   min-height: 2.75rem; padding: 0.5rem 1.15rem;
   border-radius: var(--go-round, 0.5rem);
   background: var(--go); color: var(--go-text);
-  font-size: 0.875rem; font-weight: 700; line-height: 1.25;
+  font-size: 0.875rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere;
 }
 .prompt-go svg { flex-shrink: 0; transition: translate 0.25s; }
 .prompt-go:hover svg { translate: 4px 0; }
 .prompt-go:hover { box-shadow: inset 0 0 0 2px var(--go-text); }
 .prompt-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .prompt-more:hover { text-decoration-thickness: 2px; }
-.prompt-stop { display: block; min-height: 1.75rem; margin-top: 0.25rem; font-size: 0.75rem; cursor: pointer; }
+.prompt-stop { display: block; min-height: 2.75rem; margin-bottom: -0.6rem; font-size: 0.75rem; cursor: pointer; }
 .prompt-stop:hover { text-decoration: underline; }
 .prompt-x {
   position: absolute; top: 0.4rem; right: 0.4rem; z-index: 3;
@@ -174,7 +175,7 @@
 [data-design="thermometer"] .prompt-art { order: 2; width: 5rem; max-height: 19rem; }
 [data-design="thermometer"] .prompt-words { padding-right: 0.5rem; }
 [data-design="thermometer"] .prompt-actions { gap: 0.1rem; }
-[data-design="thermometer"] .prompt-x { top: -0.7rem; right: auto; left: -0.9rem; --x-back: var(--deep); }
+[data-design="thermometer"] .prompt-x { top: -0.7rem; right: auto; left: -0.7rem; --x-back: var(--deep); }
 
 /* ---------- 14. Carbon rings ---------- */
 [data-design="hive"] { --w: 26rem; --go-round: 0; }
@@ -252,16 +253,19 @@
   [data-design="parcel"] .prompt-card { grid-template-columns: 1fr 6.4rem; mask: none; }
 }
 
-/* A low window has no room for the drawings. */
-@media (height < 34rem) {
-  /* On the left, beside the contact button and under the menu. */
-  .prompt[data-side] { top: auto; right: auto; bottom: 0.75rem; left: 0.75rem; width: min(var(--w), calc(100vw - 12rem)); margin: 0; }
+/* A low window, or very large text, leaves no room for the drawings. */
+@media (height < 40rem) {
+  /* On the left, beside the chat button and under the menu. */
+  .prompt[data-side] { top: auto; right: auto; bottom: 0.75rem; left: 0.75rem; width: min(var(--w), calc(100vw - 1.5rem)); margin: 0; }
   .prompt[data-side] .prompt-card { display: block; margin: 0; padding: 0; border-radius: 1rem; overflow: hidden; }
   .prompt[data-side] .prompt-card::before, .prompt[data-side] .prompt-card::after { display: none; }
   .prompt .prompt-art { display: none; }
-  .prompt[data-design] .prompt-words { max-height: calc(100vh - 6.5rem); border-radius: 0; overflow-y: auto; margin-top: 0; padding: 1.2rem 1.5rem 1rem; }
+  .prompt[data-design] .prompt-words { max-height: calc(100dvh - var(--nav-h) - 1.5rem); border-radius: 0; overflow-y: auto; margin-top: 0; padding: 1.2rem 1.5rem 1rem; }
   .prompt[data-design] .prompt-eyebrow { min-height: 0; margin-left: 0; padding-right: 2rem; }
   .prompt[data-design] .prompt-x { top: 0.2rem; right: 0.2rem; left: auto; }
+}
+@media (height < 40rem) and (width >= 40rem) {
+  .prompt[data-side] { width: min(var(--w), calc(100vw - 13rem)); }
 }
 
 /* ==========================================================================

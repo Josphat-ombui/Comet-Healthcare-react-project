@@ -18,7 +18,7 @@ function Metric({ metric }) {
 
 export default function WellbeingSection({ content }) {
   return (
-    <section id="wellbeing" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-20 lg:py-28" aria-labelledby="purpose-wellbeing-title">
+    <section id="wellbeing" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-16 sm:py-20 lg:py-28" aria-labelledby="purpose-wellbeing-title">
       <ScienceArt kind="helix" dark />
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <Photo src={content.image} alt="" className="h-full w-full object-cover" />
@@ -39,7 +39,7 @@ export default function WellbeingSection({ content }) {
               </h2>
               <div className="mt-6 max-w-xl space-y-4">
                 {content.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-sm leading-relaxed text-white/85 sm:text-[15px]">
+                  <p key={i} className="text-sm leading-relaxed text-white/85 sm:text-[0.9375rem]">
                     {paragraph}
                   </p>
                 ))}

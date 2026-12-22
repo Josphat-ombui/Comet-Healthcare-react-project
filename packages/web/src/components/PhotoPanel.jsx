@@ -29,7 +29,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
           {content.points?.length > 0 && (
             <ul className="mt-5 space-y-3">
               {content.points.map((point, i) => (
-                <li key={i} className="flex items-start gap-3 text-[15px] leading-relaxed text-white/90">
+                <li key={i} className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-white/90">
                   <Check size={18} className="mt-0.5 shrink-0 text-azure" aria-hidden="true" /> {point}
                 </li>
               ))}

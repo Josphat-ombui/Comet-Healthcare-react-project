@@ -25,7 +25,7 @@ export default function About() {
       <Section id="hero"><PageHero art="ibuprofen" content={hero} /></Section>
 
       <Section id="story">
-      <section className="relative isolate overflow-clip py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-28">
         <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -40,7 +40,7 @@ export default function About() {
                 ))}
                 <Link
                   cta={story.link}
-                  className="group inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
+                  className="tap group inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
                 >
                   {story.link.label}
                   <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
@@ -68,7 +68,7 @@ export default function About() {
       </Section>
 
       <Section id="journey">
-      <section className="relative isolate overflow-clip py-20 lg:py-28 bg-cream">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-28 bg-cream">
         <ScienceArt kind="sulfamethoxazole" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -92,7 +92,7 @@ export default function About() {
       </Section>
 
       <Section id="values">
-      <section className="relative isolate overflow-clip py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-28">
         <ScienceArt kind="carbon" at="top-left" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
@@ -101,7 +101,7 @@ export default function About() {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-ink mt-3 font-heading">{values.title}</h2>
               <Link
                 cta={values.link}
-                className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
+                className="tap group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
               >
                 {values.link.label}
                 <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
@@ -140,7 +140,7 @@ export default function About() {
                   <Icon name={item.icon} size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <h3 className="font-semibold text-ink">{item.title}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-slate">{item.desc}</p>
+                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-slate">{item.desc}</p>
                   </div>
                 </li>
               ))}
@@ -152,8 +152,8 @@ export default function About() {
               <p className="text-lg font-semibold text-ink">{global.legalName}</p>
               <p>{global.address}</p>
               <p>{global.poBox}</p>
-              <p><a href={contactHref(global.phone)} className="font-semibold text-primary hover:underline">{global.phone}</a></p>
-              <p><a href={contactHref(global.email, 'mailto')} className="break-all font-semibold text-primary hover:underline">{global.email}</a></p>
+              <p><a href={contactHref(global.phone)} className="tap font-semibold text-primary hover:underline">{global.phone}</a></p>
+              <p><a href={contactHref(global.email, 'mailto')} className="tap wrap-anywhere font-semibold text-primary hover:underline">{global.email}</a></p>
               <p className="text-sm">{global.hours}</p>
             </address>
             <Button cta={credentials.button} className="mt-6">{credentials.button.label} <ArrowRight size={16} aria-hidden="true" /></Button>

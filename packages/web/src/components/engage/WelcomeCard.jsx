@@ -28,30 +28,30 @@ export default function WelcomeCard({ content, onClose }) {
       aria-labelledby="welcome-title"
       data-edit={IS_PREVIEW ? 'popups.welcome' : undefined}
       data-leaving={leaving || undefined}
-      className="fixed inset-x-3 bottom-3 z-40 animate-rise border-t-4 border-primary bg-white shadow-pop sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-96"
+      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] animate-rise overflow-y-auto overscroll-contain border-t-4 border-primary bg-white shadow-pop sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-96"
     >
       {content.image && (
-        <div className="hidden h-32 overflow-hidden bg-primary-100 sm:block">
+        <div className="hidden h-32 overflow-hidden bg-primary-100 sm:block low:hidden">
           <Photo src={content.image} sizes="384px" className="h-full w-full object-cover motion-safe:animate-settle" />
         </div>
       )}
       <button type="button" onClick={leave} aria-label="Close" className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center bg-white text-slate transition-colors hover:bg-primary-50 hover:text-primary">
         <X size={20} aria-hidden="true" />
       </button>
-      <div className="p-4 sm:p-5">
+      <div className="p-4 sm:p-5 low:py-3">
         {content.eyebrow && <p className="eyebrow">{content.eyebrow}</p>}
-        <h2 id="welcome-title" className="mt-1 pr-10 text-lg font-semibold leading-snug text-ink sm:pr-0 sm:text-xl">{content.title}</h2>
-        {content.lead && <p className="mt-1.5 hidden text-sm leading-relaxed text-slate sm:block">{content.lead}</p>}
-        <ul className="mt-3 divide-y divide-mist border-y border-mist">
+        <h2 id="welcome-title" className="mt-1 pr-10 text-lg font-semibold leading-snug text-ink sm:text-xl">{content.title}</h2>
+        {content.lead && <p className="mt-1.5 hidden text-sm leading-relaxed text-slate sm:block low:hidden">{content.lead}</p>}
+        <ul className="mt-3 divide-y low:mt-1.5 divide-mist border-y border-mist">
           {content.links.map((link, i) => link.label && (
             <li key={i}>
               <Link to={link.to} onClick={onClose} className="group flex min-h-12 items-center gap-3 py-2 transition-colors hover:bg-primary-50">
-                <span className="icon-tile flex h-9 w-9 shrink-0 items-center justify-center bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white">
+                <span className="icon-tile flex max-[16rem]:hidden h-9 w-9 shrink-0 items-center justify-center bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white">
                   <Icon name={link.icon} size={18} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{link.label}</span>
-                  {link.desc && <span className="hidden text-xs text-slate sm:block">{link.desc}</span>}
+                  {link.desc && <span className="hidden text-xs text-slate sm:block low:hidden">{link.desc}</span>}
                 </span>
                 <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5" />
               </Link>
