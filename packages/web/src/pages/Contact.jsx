@@ -19,6 +19,7 @@ import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, whatsappHref } from '../lib/site.js'
+import { ENQUIRY_TOPICS } from '../../../shared/src/enquiries.js'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 
@@ -26,7 +27,11 @@ const INITIAL = { topic: 'general', recipient: '', name: '', company: '', email:
 
 function InquiryForm({ content, whatsapp }) {
   const [params] = useSearchParams()
-  const [form, setForm] = useState(() => ({ ...INITIAL, recipient: params.get('to') || '' }))
+  const [form, setForm] = useState(() => ({
+    ...INITIAL,
+    recipient: params.get('to') || '',
+    topic: ENQUIRY_TOPICS.find((topic) => topic.code === params.get('topic'))?.code || INITIAL.topic,
+  }))
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(null)

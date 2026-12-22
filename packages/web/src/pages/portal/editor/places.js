@@ -4,6 +4,7 @@
 import { DEFAULT_SITE_CONTENT } from '../../../content/index.js'
 import { getAt, isObject } from '../../../content/model.js'
 import { ROUTES } from '../../../lib/navigation.js'
+import { PROMPT_CHOICES } from '../../../lib/prompts.js'
 
 // `path` is where a section's content is stored. `fixed` sections are needed
 // for the page to work, so they cannot be hidden. `extra` ones are not a block
@@ -110,9 +111,10 @@ export const SHARED = [
   {
     id: 'popups',
     label: 'Popups',
-    desc: 'The welcome card, contact button and medicine details',
+    desc: 'Pop-up cards, welcome card, contact button and medicine details',
     url: ROUTES.home,
     sections: [
+      { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time, in the order of the list. Open a card to change it and see it in the preview. They never show on the contact, booking, side effect and sign-in pages.' },
       { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds. It never shows on the contact, booking and sign-in pages.' },
       { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The round button in the corner. The phone number, email and WhatsApp number are under Contact details.' },
       { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
@@ -298,6 +300,12 @@ const FIELD_LABELS = {
 }
 
 const BY_PATH = {
+  'popups.prompts.visible': 'Show pop-up cards',
+  'popups.prompts.firstAfter': 'First card comes after',
+  'popups.prompts.every': 'Time between one card and the next',
+  'popups.prompts.stay': 'A card leaves by itself after',
+  'popups.prompts.perVisit': 'Most cards in one visit',
+  'popups.prompts.closeLabel': 'Words on the link that stops the cards',
   'home.hero.links': 'Links under the buttons',
   'products.range.items': 'Medicines',
   'products.gallery.items': 'Photos',
@@ -322,6 +330,12 @@ const BY_PATH = {
   'popups.welcome.closeLabel': 'Words on the close button',
 }
 
+const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Colours', side: 'Where it comes in' }
+
+/** The options of a field with a fixed choice, as { value: name }, or null. */
+export const fieldChoices = (path) =>
+  (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
+
 const humanise = (key) => {
   const words = key.replace(/([A-Z])/g, ' $1').toLowerCase()
   return words[0].toUpperCase() + words.slice(1)
@@ -330,6 +344,8 @@ const humanise = (key) => {
 export function fieldLabel(path) {
   const key = path.split('.').pop()
   if (BY_PATH[path]) return BY_PATH[path]
+  const inCard = path.match(/^popups\.prompts\.items\.\d+\.(\w+)$/)?.[1]
+  if (CARD_LABELS[inCard]) return CARD_LABELS[inCard]
   if (/^experts\.profiles\.items\.\d+\.title$/.test(path)) return 'Job title'
   if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`
   if (path.endsWith('.seo.title')) return 'Page name in Google'
