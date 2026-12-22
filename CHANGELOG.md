@@ -34,6 +34,7 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 - Specialists' ratings and consultation counts, and an unnamed partner's quote, are removed: they had no source.
 - `prisma/seed-production.js` replaces the old company profile wording stored in the database, unless it was
   changed by hand.
+- Invoices and agreements use Comet's real name and address.
 - The website editor warns before publishing any certificate or approval, not only ISO and HAZMAT.
 
 ### Side effect and product problem reports
