@@ -9,7 +9,7 @@ export const popups = {
     lead: 'Choose a shortcut, or close this and keep looking around.',
     image: '/images/gallery/DSC_3117.jpg',
     links: [
-      { icon: 'calendar', label: 'Book a consultation', desc: 'Talk to one of our specialists', to: '/book' },
+      { icon: 'calendar', label: 'Book a consultation', desc: 'Talk to someone on our team', to: '/book' },
       { icon: 'pill', label: 'Request the catalogue', desc: 'See the medicines we make', to: '/products#catalogue' },
       { icon: 'mail', label: 'Send us a message', desc: 'It goes straight to the right person', to: '/contact' },
     ],

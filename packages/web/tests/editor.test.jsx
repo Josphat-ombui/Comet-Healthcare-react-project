@@ -33,7 +33,7 @@ describe('editor map', () => {
   it('names every field in plain words', () => {
     for (const [leaf] of contentLeaves(D)) expect(fieldLabel(leaf), leaf).toMatch(/^[A-Z][^_{}]*$/)
     expect(describePath('home.finalCta.title')).toEqual({ place: 'Home', section: 'Closing banner', field: 'Title' })
-    expect(describePath('experts.profiles.items.0.bio').place).toBe('Specialists')
+    expect(describePath('experts.profiles.items.0.bio').place).toBe('People')
   })
 })
 
@@ -48,13 +48,13 @@ describe('editor helpers', () => {
     expect(listChanges(D, edit('home.trust.partners', [...D.home.trust.partners].reverse()))[0].items[0].text).toBe('New order')
   })
 
-  it('carries a person’s new name and a new company phone to every page', () => {
-    const { name } = D.experts.profiles.items[0]
-    const renamed = carryOver(edit('experts.profiles.items.0.name', 'Dr. New Name'), 'experts.profiles.items.0.name', name)
-    expect(renamed.count).toBeGreaterThan(1)
-    expect(renamed.content.team.members.items.map((person) => person.name)).toContain('Dr. New Name')
-    expect(JSON.stringify(renamed.content)).not.toContain(`"name":${JSON.stringify(name)}`)
+  it('keeps each person in one place', () => {
+    for (const { name } of D.experts.profiles.items) {
+      expect(contentLeaves(D).filter(([path, value]) => /\.name$/.test(path) && value === name)).toHaveLength(1)
+    }
+  })
 
+  it('carries a new company phone to every page', () => {
     const phone = carryOver(edit('global.phone', '+254 711 111 111'), 'global.phone', D.global.phone)
     expect(phone.content.global.whatsapp).toBe('+254 711 111 111')
     expect(carryOver(edit('global.phone', ''), 'global.phone', D.global.phone).count).toBe(0)

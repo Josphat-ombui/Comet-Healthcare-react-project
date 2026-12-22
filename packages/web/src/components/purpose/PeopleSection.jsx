@@ -1,12 +1,13 @@
 import ScienceArt from '../ScienceArt.jsx'
 import { ArrowRight } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
-import { useExperts } from '../../lib/useExperts.js'
-import ExpertCard from '../ExpertCard.jsx'
-import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
+import { useContent } from '../../context/ContentContext.jsx'
+import { peopleGroups } from '../../lib/experts.js'
+import People from '../people/People.jsx'
+import { Reveal } from '../home/motion.jsx'
 
 export default function PeopleSection({ content }) {
-  const { experts } = useExperts()
+  const { leaders } = peopleGroups(useContent().site)
 
   return (
     <section id="people" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="purpose-people-title">
@@ -28,9 +29,7 @@ export default function PeopleSection({ content }) {
           </Reveal>
         </div>
 
-        <Stagger from="flip" className="mt-11 grid gap-5 md:grid-cols-3">
-          {experts.slice(0, 3).map((expert) => <StaggerItem key={expert.slug} className="grid"><ExpertCard expert={expert} /></StaggerItem>)}
-        </Stagger>
+        <People people={leaders} large className="mt-11" />
       </div>
     </section>
   )

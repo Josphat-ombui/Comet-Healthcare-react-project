@@ -5,7 +5,7 @@ import { thumbnail } from '../../../lib/media.js'
 import { findWords } from './changes.js'
 import { describePath, PAGES, SHARED } from './places.js'
 
-const ICONS = { global: Contact, specialists: UsersRound, menu: Menu, footer: PanelBottom, popups: MessageCircle }
+const ICONS = { global: Contact, people: UsersRound, menu: Menu, footer: PanelBottom, popups: MessageCircle }
 const MAX_RESULTS = 30
 
 function Changed() {

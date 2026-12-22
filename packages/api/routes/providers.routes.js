@@ -8,6 +8,7 @@ import { withProfile } from '../../web/src/lib/experts.js'
 
 export const providerRouter = Router()
 
+/** What anyone may see. Email addresses stay private: visitors write through the message form. */
 function toPublicProvider(provider, site) {
   const expert = withProfile(provider, site)
   return {
@@ -22,7 +23,6 @@ function toPublicProvider(provider, site) {
     yearsExperience: Number(expert.yearsExperience) || null,
     rating: Number(expert.rating) || null,
     reviewsCount: Number(expert.reviewsCount) || null,
-    email: expert.email,
     phone: expert.phone,
     active: expert.active,
   }
@@ -86,7 +86,7 @@ providerRouter.get('/:slug', async (req, res) => {
     include: { schedules: true },
   })
   if (!provider) {
-    return res.status(404).json({ error: 'Expert not found' })
+    return res.status(404).json({ error: 'Profile not found' })
   }
   const site = await getSiteContent()
   return res.json({ provider: toPublicProvider(provider, site), schedules: provider.schedules })
@@ -106,7 +106,7 @@ providerRouter.get('/:slug/slots', async (req, res) => {
     },
   })
   if (!provider) {
-    return res.status(404).json({ error: 'Expert not found' })
+    return res.status(404).json({ error: 'Profile not found' })
   }
 
   const weekday = new Date(`${date}T00:00:00`).getDay()

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Copy, ImageOff, Images, Plus, Trash2 }
 import { getAt, isObject, isSafeLink, listItemShape, MAX_ITEMS } from '../../../content/model.js'
 import { ICONS } from '../../../lib/icons.jsx'
 import { thumbnail } from '../../../lib/media.js'
+import { ROUTES } from '../../../lib/navigation.js'
 import { fieldLabel, itemPhoto, itemTitle, PAGES } from './places.js'
 import PhotoLibrary from './PhotoLibrary.jsx'
 
@@ -120,7 +121,7 @@ function LinkTarget({ path, label = 'Where it goes' }) {
   const value = getAt(content, path)
   const pages = [
     ...PAGES.map((page) => [page.url, page.label]),
-    ...content.experts.profiles.items.filter((person) => person.slug).map((person) => [`/experts/${person.slug}`, `${person.name}’s page`]),
+    ...content.experts.profiles.items.filter((person) => person.slug).map((person) => [`${ROUTES.experts}/${person.slug}`, `${person.name}’s page`]),
     ['/login', 'Sign in'],
   ]
   if (value && isSafeLink(value) && !/^(https?:|mailto:|tel:)/i.test(value) && !pages.some(([to]) => to === value)) {
@@ -259,7 +260,7 @@ function IconField({ path, label }) {
   )
 }
 
-function SpecialistField({ path, label }) {
+function PersonField({ path, label }) {
   const { content, update } = useEditor()
   const id = useId()
   const ref = useFocusTarget(path)
@@ -389,7 +390,7 @@ export function Field({ path }) {
   }
   if (PHOTO_KEYS.has(key)) return <PhotoField path={path} label={label} />
   if (key === 'icon') return <IconField path={path} label={label} />
-  if (key === 'specialist') return <SpecialistField path={path} label={label} />
+  if (key === 'specialist' || key === 'person') return <PersonField path={path} label={label} />
   if (key === 'to') return <LinkTarget path={path} />
   return <TextField path={path} label={label} />
 }

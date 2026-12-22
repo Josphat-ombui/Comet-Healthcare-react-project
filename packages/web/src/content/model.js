@@ -155,7 +155,7 @@ export function contentProblems(content) {
     if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'Visitors need this to reach you, so it cannot be empty.' })
   }
   content.experts.profiles.items.forEach((person, i) => {
-    if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every specialist needs a name.' })
+    if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every person needs a name.' })
   })
   return problems
 }

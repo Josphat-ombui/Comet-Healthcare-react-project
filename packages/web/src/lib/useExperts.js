@@ -4,7 +4,7 @@ import { api } from './api.js'
 import { findExpertProfile, publicExperts, withProfile } from './experts.js'
 
 /**
- * The specialists on the website, in the editor's order. They show at once and
+ * The people who can be booked, in the editor's order. They show at once and
  * are narrowed to those open for booking when the server answers.
  */
 export function useExperts() {

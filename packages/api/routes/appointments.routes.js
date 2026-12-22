@@ -81,7 +81,7 @@ appointmentRouter.post('/', rateLimit({ windowMs: 10 * 60_000, max: 10 }), async
     where: { slug: body.providerSlug, active: true },
   })
   if (!provider) {
-    return res.status(404).json({ error: 'Expert not found' })
+    return res.status(404).json({ error: 'Profile not found' })
   }
 
   const held = await db.appointment.count({

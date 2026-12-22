@@ -1,10 +1,16 @@
 import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
-import Photo from '../ui/Photo.jsx'
+import { ArrowRight } from 'lucide-react'
+import { Reveal } from '../home/motion.jsx'
+import People from '../people/People.jsx'
+import { useContent } from '../../context/ContentContext.jsx'
+import { publicExperts } from '../../lib/experts.js'
 
 export default function PeopleSpotlight({ content }) {
+  const everyone = publicExperts(useContent().site)
+  const people = content.members.map((member) => everyone.find((person) => person.slug === member.person)).filter(Boolean)
+  const quotes = Object.fromEntries(content.members.map((member) => [member.person, member.quote]))
+
   return (
     <section id="people" className="isolate overflow-clip relative scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="culture-people-title">
       <ScienceArt kind="carbon" />
@@ -17,33 +23,7 @@ export default function PeopleSpotlight({ content }) {
           <p className="mt-4 text-base leading-relaxed text-slate">{content.lead}</p>
         </Reveal>
 
-        <Stagger from="hex" className="photo-row photo-row-4 mt-12" delay={0.1} stagger={0.08}>
-          {content.members.map((member, i) => (
-            <StaggerItem key={i} className="group h-full">
-              <Link
-                to={member.to}
-                className="lift lift-line block h-full overflow-hidden border border-primary/10 bg-white transition-all duration-300 hover:shadow-card"
-              >
-                <div className="relative h-64 overflow-hidden bg-primary-50">
-                  <Photo
-                    src={member.image}
-                    alt={member.name}
-                    sizes="320px"
-                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-card">
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="p-5">
-                  <p className="text-xs font-bold text-primary">{member.role}</p>
-                  <h3 className="mt-2 font-heading text-lg font-semibold text-ink">{member.name}</h3>
-                  {member.quote && <p className="mt-3 border-t border-mist/80 pt-3 text-sm italic leading-relaxed text-slate">“{member.quote}”</p>}
-                </div>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <People people={people} quotes={quotes} className="mt-12" />
 
         <Reveal delay={0.12}>
           <div className="mt-10 flex justify-center">

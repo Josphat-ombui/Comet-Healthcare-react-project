@@ -19,7 +19,7 @@ export { DEFAULT_SITE_CONTENT, resolveContent }
 const LIVE = 'website'
 const DRAFT = 'website_draft'
 const VERSIONS_KEPT = 50
-// Booking hours of a specialist added in the editor.
+// Booking hours of a person added in the editor.
 const WORKING_DAYS = [1, 2, 3, 4, 5]
 const WORKING_HOURS = { startTime: '09:00', endTime: '16:00', slotMinutes: 30 }
 
@@ -83,13 +83,13 @@ export function changedParts(before, after) {
     key !== 'layout' && !(sameContent(a[key], b[key]) && (!PAGE_KEYS.includes(key) || sameContent(a.layout[key], b.layout[key]))))
 }
 
-/** Give specialists added in the editor a web address of their own. */
-function nameNewSpecialists(content) {
+/** Give people added in the editor a web address of their own. */
+function nameNewPeople(content) {
   const { items } = content.experts.profiles
   const taken = new Set(items.map((person) => person.slug).filter(Boolean))
   const named = items.map((person) => {
     if (person.slug) return person
-    const base = slugify(person.name) || 'specialist'
+    const base = slugify(person.name) || 'person'
     let slug = base
     for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`
     taken.add(slug)
@@ -99,7 +99,7 @@ function nameNewSpecialists(content) {
 }
 
 /**
- * Keep the booking system in step with the published specialists. Message
+ * Keep the booking system in step with the published people. Message
  * inboxes and their addresses are never touched: those are managed, and
  * confirmed by email, under Inboxes.
  */
@@ -123,7 +123,6 @@ async function syncProviders(tx, before, after) {
       data: {
         ...data,
         slug: person.slug,
-        email: person.email || null,
         phone: person.phone || null,
         rating: 0,
         schedules: { create: WORKING_DAYS.map((dayOfWeek) => ({ dayOfWeek, ...WORKING_HOURS })) },
@@ -153,7 +152,7 @@ export async function publishDraft(req, revision) {
     if (!draft || draft.revision !== revision) throw conflict()
     const live = await readLive(tx)
 
-    const content = nameNewSpecialists(resolveContent(draft.changes))
+    const content = nameNewPeople(resolveContent(draft.changes))
     const problems = contentProblems(content)
     const changes = diffContent(content)
     if ((await missingPhotos(tx, changes)).length) {

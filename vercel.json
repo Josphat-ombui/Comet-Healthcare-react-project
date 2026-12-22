@@ -12,6 +12,10 @@
     }
   },
   "crons": [{ "path": "/api/jobs/email-retry", "schedule": "0 5 * * *" }],
+  "redirects": [
+    { "source": "/experts", "destination": "/people", "permanent": true },
+    { "source": "/experts/:slug", "destination": "/people/:slug", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }

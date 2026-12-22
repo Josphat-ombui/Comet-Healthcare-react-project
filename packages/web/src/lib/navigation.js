@@ -4,7 +4,8 @@ export const ROUTES = {
   home: '/',
   purpose: '/our-purpose',
   purposeAlias: '/purpose',
-  experts: '/experts',
+  experts: '/people',
+  expertsOld: '/experts', // Sends visitors on to `experts`.
   services: '/services',
   products: '/products',
   about: '/about',

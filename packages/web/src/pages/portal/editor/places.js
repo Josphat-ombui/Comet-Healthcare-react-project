@@ -29,7 +29,7 @@ export const PAGES = [
   page('home', 'Home', 'The first page visitors see', ROUTES.home, [
     TOP, ['trust', 'Reasons to trust you'], ['next', 'Where to go next'], ['valueProps', 'What you offer'],
     ['range', 'Medicines you make', { help: 'The medicines themselves are on the Products page.' }], ['impact', 'Your impact'], ['innovations', 'Innovations'],
-    ['plant', 'Inside the plant'], ['experts', 'Meet the experts', { help: 'The people shown here are your specialists. Change them under Specialists.' }],
+    ['plant', 'Inside the plant'], ['experts', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }],
     ['whyUs', 'Why choose you'], ['insights', 'Insights'], ['finalCta', 'Closing banner', { shared: CLOSING[2].shared }],
   ]),
   page('about', 'About us', 'Your story, milestones and values', ROUTES.about, [
@@ -43,12 +43,13 @@ export const PAGES = [
     TOP, ['range', 'Medicines'], SAFETY, ['gallery', 'Photo gallery'], ['services', 'Beyond the products'],
     ['catalogue', 'Catalogue request', { fixed: true }], CLOSING,
   ]),
-  page('experts', 'Experts', 'Your specialists and how they work', ROUTES.experts, [
+  page('experts', 'Our people', 'Your people and how they work', ROUTES.experts, [
     TOP, ['story', 'Story'], ['purpose', 'Purpose'], ['how', 'How you work'], ['missionVision', 'Mission and vision'],
-    ['services', 'Services'], ['leadership', 'Leadership'], ['directory', 'Find a specialist', { fixed: true, help: 'The people in this list are your specialists. Change them under Specialists.' }], ['cta', 'Closing banner'],
+    ['services', 'Services'], ['leadership', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }], ['directory', 'Our team', { fixed: true, help: 'Shows everyone who is not marked “Our Leadership”. Change them under People.' }], ['cta', 'Closing banner'],
   ]),
   page('team', 'Team', 'The people behind the company', ROUTES.team, [
-    TOP, ['members', 'Team members'], ['leadership', 'Leadership'], ['floor', 'Photos of the team at work'], CLOSING,
+    TOP, ['leaders', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }],
+    ['members', 'Our team', { help: 'Shows everyone who is not marked “Our Leadership”. Change them under People.' }], ['leadership', 'How leaders work together'], ['floor', 'Photos of the team at work'], CLOSING,
   ]),
   page('purpose', 'Our purpose', 'What you believe in', ROUTES.purpose, [
     TOP, ['belief', 'What you believe'], ['principles', 'Principles'], ['wellbeing', 'Wellbeing'], ['service', 'How you serve'],
@@ -66,10 +67,10 @@ export const PAGES = [
   ]),
   page('testimonials', 'Client stories', 'What clients say about you', ROUTES.testimonials, [
     TOP, ['list', 'Client stories', { help: 'Add only words a client really gave you, with their permission.' }],
-    ['expect', 'What to expect', { path: 'book.expect', shared: 'This is also shown on every specialist’s own page.' }], CLOSING,
+    ['expect', 'What to expect', { path: 'book.expect', shared: 'This is also shown on every person’s own page.' }], CLOSING,
   ]),
   page('book', 'Book a consultation', 'Topics, booking steps and questions', ROUTES.book, [
-    TOP, ['assurances', 'Quick facts'], ['topics', 'Consultation topics'], ['wizard', 'Booking form', { fixed: true, help: 'Booking times come from each specialist’s calendar.' }],
+    TOP, ['assurances', 'Quick facts'], ['topics', 'Consultation topics'], ['wizard', 'Booking form', { fixed: true, help: 'Booking times come from each person’s calendar.' }],
     ['process', 'How it works'], ['trust', 'Why book with you'], ['faq', 'Questions and answers'], ['cta', 'Closing banner'],
   ]),
   page('contact', 'Contact', 'Message form, places and map', ROUTES.contact, [
@@ -95,13 +96,13 @@ export const SHARED = [
     help: 'Change these once and every page follows. A new email here changes what visitors see. Where website messages are delivered is set under Inboxes in the admin portal.',
   }),
   {
-    id: 'specialists',
-    label: 'Specialists',
-    desc: 'The people visitors can read about and book',
+    id: 'people',
+    label: 'People',
+    desc: 'Names, job titles, photos and profiles',
     url: ROUTES.experts,
     sections: [
-      { id: 'profiles', label: 'People', path: 'experts.profiles', page: null, extra: true, help: 'A new person can be booked Monday to Friday, 9:00 to 16:00, once you publish. Their bookings show in the admin portal. Where messages are delivered is set under Inboxes.' },
-      { id: 'profilePage', label: 'Words on every specialist’s page', path: 'experts.profilePage', page: null, extra: true },
+      { id: 'profiles', label: 'Leadership and team', path: 'experts.profiles', page: null, extra: true, help: 'A new person can be booked Monday to Friday, 9:00 to 16:00, once you publish. Their bookings show in the admin portal. Where messages are delivered is set under Inboxes.' },
+      { id: 'profilePage', label: 'Words on every profile', path: 'experts.profilePage', page: null, extra: true },
     ],
   },
   single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
@@ -140,7 +141,7 @@ export function locate(path) {
 
 /** Where to show a section in the preview. */
 export function previewUrl(place, item, content, fieldPath = '') {
-  if (place.id !== 'specialists') return place.url
+  if (place.id !== 'people') return place.url
   const people = content.experts.profiles.items
   const index = Number(fieldPath.match(/^experts\.profiles\.items\.(\d+)/)?.[1] ?? (item?.id === 'profilePage' ? 0 : -1))
   return people[index]?.slug && people[index].visible ? `${ROUTES.experts}/${people[index].slug}` : place.url
@@ -202,6 +203,7 @@ const FIELD_LABELS = {
   quote: 'Quote',
   rating: 'Stars out of 5',
   icon: 'Icon',
+  leader: 'Show under “Our Leadership”',
   visible: 'Show this person on the website',
   wholePhoto: 'Show the whole photo without cropping',
   name: 'Name',
@@ -245,6 +247,7 @@ const FIELD_LABELS = {
   year: 'Year',
   faq: 'Questions',
   specialist: 'Who takes these bookings',
+  person: 'Person',
   left: 'Left side',
   right: 'Right side',
   members: 'People',
@@ -280,14 +283,14 @@ const FIELD_LABELS = {
   boardLink: 'Link to the Board',
   mapLabel: 'Map button',
   bookLabel: 'Booking button',
-  backLabel: 'Link back to all specialists',
+  backLabel: 'Link back to all people',
   messageLabel: 'Message button',
   availabilityLabel: 'Link to the calendar',
   expectTitle: 'Heading of “What to expect”',
   expectEyebrow: 'Small heading of “What to expect”',
   expectPoints: 'Points of “What to expect”',
-  chooseTitle: 'Heading above the specialists',
-  chooseLead: 'Text above the specialists',
+  chooseTitle: 'Heading above the people',
+  chooseLead: 'Text above the people',
   readTime: 'Reading time',
   imageCaption: 'Words on the photo',
   caption: 'Words on the photo',
@@ -301,8 +304,7 @@ const BY_PATH = {
   'services.list.items': 'Services',
   'about.journey.items': 'Milestones',
   'testimonials.list.items': 'Stories',
-  'experts.profiles.items': 'Specialists',
-  'team.members.items': 'Team members',
+  'experts.profiles.items': 'People',
   'book.topics.items': 'Topics',
   'book.process.items': 'Steps',
   'services.how.items': 'Steps',
@@ -328,6 +330,7 @@ const humanise = (key) => {
 export function fieldLabel(path) {
   const key = path.split('.').pop()
   if (BY_PATH[path]) return BY_PATH[path]
+  if (/^experts\.profiles\.items\.\d+\.title$/.test(path)) return 'Job title'
   if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`
   if (path.endsWith('.seo.title')) return 'Page name in Google'
   if (path.endsWith('.seo.description')) return 'Text in Google'
@@ -369,6 +372,6 @@ export function describePath(path) {
   }
 }
 
-export const partLabel = (key) => ({ experts: 'Experts and specialists' }[key] || findPlace(key)?.label || key)
+export const partLabel = (key) => ({ experts: 'Our people' }[key] || findPlace(key)?.label || key)
 
 export const isOriginal = (content, path) => getAt(content, path) === getAt(DEFAULT_SITE_CONTENT, path)
