@@ -1,3 +1,4 @@
+import ScienceArt from './ScienceArt.jsx'
 import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react'
 import { useContent } from '../context/ContentContext.jsx'
@@ -11,7 +12,8 @@ export default function CTASection() {
   const cta = site.home.finalCta
 
   return (
-    <section className="relative isolate overflow-hidden bg-primary-deeper dots text-white" aria-labelledby="cta-title">
+    <section className="overflow-clip relative isolate bg-primary-deeper dots text-white" aria-labelledby="cta-title">
+      <ScienceArt kind="lattice" at="top-left" dark quiet />
       <div className="lg:grid lg:min-h-[30rem] lg:grid-cols-2">
         <Reveal from="photo" className="relative h-56 overflow-hidden sm:h-80 lg:order-2 lg:h-auto">
           <Photo

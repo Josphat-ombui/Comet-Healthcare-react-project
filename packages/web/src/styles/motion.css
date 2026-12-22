@@ -24,6 +24,12 @@
 @keyframes ring { from { opacity: 0.55; scale: 1; } to { opacity: 0; scale: 1.22 1.45; } }
 @keyframes leave { to { opacity: 0; translate: 0 16px; } }
 @keyframes sheen { from { translate: -160% 0; } to { translate: 420% 0; } }
+/* A six-sided opening that grows past the corners of a card. */
+@keyframes open-ring {
+  from { clip-path: polygon(50% 30%, 67% 40%, 67% 60%, 50% 70%, 33% 60%, 33% 40%); }
+  to { clip-path: polygon(50% -90%, 171% -20%, 171% 120%, 50% 190%, -71% 120%, -71% -20%); }
+}
+@keyframes wipe { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10%); } }
 @keyframes fill { from { scale: 0 1; } }
 
 /* Counting numbers: the real number stays in the text, hidden while a counter runs over it. */
@@ -107,6 +113,22 @@
   }
   html:not(.edit-preview) [data-reveal]:not([data-shown]) { opacity: 0; translate: 0 26px; }
   html:not(.edit-preview) [data-reveal="zoom"]:not([data-shown]) { translate: none; scale: 0.94; }
+
+  /* How the cards of a section arrive, so that neighbouring sections differ. */
+  :is([data-stagger="flip"], [data-stagger="tilt"]) [data-reveal] {
+    transition-property: opacity, translate, scale, transform;
+    transition-duration: 0.7s, 0.8s, 0.8s, 0.9s;
+    transition-timing-function: var(--ease-out-strong);
+  }
+  html:not(.edit-preview) [data-stagger="flip"] [data-reveal]:not([data-shown]) { translate: 0 16px; transform: perspective(900px) rotateX(-38deg); transform-origin: top; }
+  html:not(.edit-preview) [data-stagger="tilt"] [data-reveal]:not([data-shown]) { translate: 0 44px; transform: rotate(3deg); transform-origin: left bottom; }
+  html:not(.edit-preview) [data-stagger="zoom"] [data-reveal]:not([data-shown]) { translate: none; scale: 0.8; }
+  html:not(.edit-preview) :is([data-stagger="hex"], [data-stagger="wipe"]) [data-reveal]:not([data-shown]) { translate: none; }
+  html:not(.edit-preview) [data-stagger="hex"] [data-shown] > * { animation: open-ring 1s var(--ease-out-strong) backwards; }
+  html:not(.edit-preview) [data-stagger="wipe"] [data-shown] > * { animation: wipe 0.9s var(--ease-out-strong) backwards; }
+  html:not(.edit-preview) :is([data-stagger="hex"], [data-stagger="wipe"]) [data-shown] > * {
+    animation-delay: calc(var(--reveal-delay, 0s) + min(var(--reveal-i, 0), 6) * var(--reveal-step, 0s));
+  }
 
   html:not(.edit-preview) [data-reveal="photo"]:not([data-shown]) { translate: none; }
   [data-reveal="photo"] img { transition: opacity 0.5s, scale 1.2s var(--ease-out-strong); }

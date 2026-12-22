@@ -1,3 +1,4 @@
+import ScienceArt from './ScienceArt.jsx'
 import SectionHeading from './SectionHeading.jsx'
 import Photo from './ui/Photo.jsx'
 import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
@@ -7,15 +8,16 @@ import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
  * never turns into a long stack of pictures; from 640px they form a grid.
  * `numbered` presents the cards as an ordered sequence of steps.
  */
-export default function PhotoGrid({ content, id, numbered = false, muted = false }) {
+export default function PhotoGrid({ content, id, numbered = false, muted = false, art }) {
   const titleId = `${id}-title`
   return (
-    <section id={id} className={`scroll-mt-36 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+    <section id={id} className={`relative isolate overflow-clip scroll-mt-36 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+      {art && <ScienceArt kind={art} />}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} />
         </Reveal>
-        <Stagger
+        <Stagger from="hex"
           as={numbered ? 'ol' : 'ul'}
           aria-labelledby={titleId}
           className={`photo-row mt-10 lg:mt-12 ${content.items.length === 3 ? 'photo-row-3' : ''}`}

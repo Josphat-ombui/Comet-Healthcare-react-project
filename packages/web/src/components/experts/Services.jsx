@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { ArrowDown, Check, Sparkles } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
 import { Icon } from '../../lib/icons.jsx'
@@ -6,8 +7,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Services({ content }) {
   return (
-    <section className="relative overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="expert-services-title">
-
+    <section className="isolate overflow-clip relative bg-cream py-20 lg:py-28" aria-labelledby="expert-services-title">
+      <ScienceArt kind="trimethoprim" at="bottom-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <Reveal from="photo" className="lg:col-span-5">
@@ -43,7 +44,7 @@ export default function Services({ content }) {
           </Reveal>
         </div>
 
-        <Stagger className="photo-row mt-12" stagger={0.08}>
+        <Stagger from="tilt" className="photo-row mt-12" stagger={0.08}>
           {content.items.map((service, i) => (
             <StaggerItem key={i}>
               <article className="lift lift-line group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-white p-6 transition-all duration-300 hover:border-primary/25 hover:shadow-card-hover">

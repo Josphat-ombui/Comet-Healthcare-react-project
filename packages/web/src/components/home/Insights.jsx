@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight, Clock3 } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
@@ -5,7 +6,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Insights({ content }) {
   return (
-    <section id="insights" className="relative overflow-hidden bg-ice py-24 lg:py-32" aria-labelledby="insights-title">
+    <section id="insights" className="isolate overflow-clip relative bg-ice py-24 lg:py-32" aria-labelledby="insights-title">
+      <ScienceArt kind="trace" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
@@ -22,7 +24,7 @@ export default function Insights({ content }) {
           </Reveal>
         </div>
 
-        <Stagger className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.1}>
+        <Stagger from="wipe" className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.1}>
           {content.items.map((article, i) => (
             <StaggerItem key={i} from="photo">
               <Link

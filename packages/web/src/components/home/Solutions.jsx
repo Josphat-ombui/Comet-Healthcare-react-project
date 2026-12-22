@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import Photo from '../ui/Photo.jsx'
 import { ArrowRight, ArrowUpRight, FlaskConical } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
@@ -8,8 +9,8 @@ export default function Solutions({ content }) {
   const [featured, ...rest] = content.items
 
   return (
-    <section id="solutions" className="relative overflow-hidden bg-white py-24 lg:py-32" aria-labelledby="solutions-title">
-
+    <section id="solutions" className="isolate overflow-clip relative bg-white py-24 lg:py-32" aria-labelledby="solutions-title">
+      <ScienceArt kind="glass" at="bottom-right" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <Reveal className="max-w-2xl">

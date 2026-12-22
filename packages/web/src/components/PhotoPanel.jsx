@@ -1,13 +1,15 @@
+import ScienceArt from './ScienceArt.jsx'
 import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, Check } from 'lucide-react'
 import Photo from './ui/Photo.jsx'
 import { Reveal } from './home/motion.jsx'
 
 /** A large photo with a solid text panel overlapping its edge. */
-export default function PhotoPanel({ content, id, reverse = false, muted = false, children }) {
+export default function PhotoPanel({ content, id, reverse = false, muted = false, art, children }) {
   const titleId = `${id}-title`
   return (
-    <section id={id} className={`scroll-mt-36 overflow-hidden py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+    <section id={id} className={`relative isolate overflow-clip scroll-mt-36 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+      {art && <ScienceArt kind={art} at="bottom-right" />}
       <div className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
         <Reveal from="photo" className={`overflow-hidden lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
           <Photo

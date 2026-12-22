@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -5,7 +6,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function ExpertCTA({ content }) {
   return (
-    <section className="relative isolate overflow-hidden bg-primary-deeper py-20 lg:py-24" aria-labelledby="expert-cta-title">
+    <section className="overflow-clip relative isolate bg-primary-deeper py-20 lg:py-24" aria-labelledby="expert-cta-title">
+      <ScienceArt kind="cetirizine" dark />
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <Photo src={content.image} className="h-full w-full object-cover opacity-20 brightness-125" />
       </div>

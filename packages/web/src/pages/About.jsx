@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { Link } from '../components/ui/SmartLink.jsx'
 import { ArrowRight } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
@@ -21,10 +22,11 @@ export default function About() {
 
   return (
     <PageSections page="about">
-      <Section id="hero"><PageHero content={hero} /></Section>
+      <Section id="hero"><PageHero art="ibuprofen" content={hero} /></Section>
 
       <Section id="story">
-      <section className="py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-20 lg:py-28">
+        <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -66,7 +68,8 @@ export default function About() {
       </Section>
 
       <Section id="journey">
-      <section className="py-20 lg:py-28 bg-cream">
+      <section className="relative isolate overflow-clip py-20 lg:py-28 bg-cream">
+        <ScienceArt kind="sulfamethoxazole" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
@@ -74,7 +77,7 @@ export default function About() {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-ink mt-3 font-heading">{journey.title}</h2>
             </div>
           </SectionReveal>
-          <Stagger as="ol" className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger from="flip" as="ol" className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {journey.items.map((m, i) => (
               <StaggerItem as="li" key={`${m.year}-${i}`} className="line-draw pt-6">
                 <span className="text-3xl font-medium text-primary">{m.year}</span>
@@ -89,7 +92,8 @@ export default function About() {
       </Section>
 
       <Section id="values">
-      <section className="py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-20 lg:py-28">
+        <ScienceArt kind="carbon" at="top-left" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
@@ -122,10 +126,11 @@ export default function About() {
 
       </Section>
 
-      <Section id="plant"><PhotoGrid id="plant" content={about.plant} muted /></Section>
+      <Section id="plant"><PhotoGrid id="plant" art="paracetamol" content={about.plant} muted /></Section>
 
       <Section id="credentials">
-      <section className="py-16 lg:py-24" aria-labelledby="credentials-title">
+      <section className="relative isolate overflow-clip py-16 lg:py-24" aria-labelledby="credentials-title">
+        <ScienceArt kind="trace" at="bottom-right" />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <Reveal from="left">
             <h2 id="credentials-title" className="text-2xl font-semibold text-ink sm:text-3xl">{credentials.title}</h2>

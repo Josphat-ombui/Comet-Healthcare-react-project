@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
@@ -152,10 +153,11 @@ export default function Contact() {
 
   return (
     <PageSections page="contact">
-      <Section id="hero"><PageHero content={hero} /></Section>
+      <Section id="hero"><PageHero art="paracetamol" content={hero} /></Section>
 
       <Section id="details" fixed>
-      <section className="py-16 lg:py-20">
+      <section className="relative isolate overflow-clip py-16 lg:py-20">
+        <ScienceArt kind="carbon" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2 space-y-4">
@@ -233,10 +235,11 @@ export default function Contact() {
       </Section>
 
       <Section id="guide">
-      <section className="bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
+      <section className="relative isolate overflow-clip bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
+        <ScienceArt kind="tablets" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal><SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} /></Reveal>
-          <Stagger as="ul" className="mt-10 grid gap-6 md:grid-cols-3">
+          <Stagger from="flip" as="ul" className="mt-10 grid gap-6 md:grid-cols-3">
             {guide.items.map((item, i) => (
               <StaggerItem as="li" key={i} className="line-draw bg-white p-6 sm:p-7">
                 <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
@@ -251,7 +254,7 @@ export default function Contact() {
       </Section>
 
       <Section id="visit">
-      <PhotoPanel id="visit" content={visit}>
+      <PhotoPanel id="visit" art="glass" content={visit}>
         <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}

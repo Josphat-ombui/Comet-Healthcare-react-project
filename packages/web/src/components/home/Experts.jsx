@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight, CalendarDays } from 'lucide-react'
 import { SmartImage } from '../ui/SmartImage.jsx'
@@ -8,7 +9,8 @@ export default function Experts({ content }) {
   const { experts } = useExperts()
 
   return (
-    <section className="relative overflow-hidden bg-white py-24 lg:py-28" aria-labelledby="experts-title">
+    <section className="isolate overflow-clip relative bg-white py-24 lg:py-28" aria-labelledby="experts-title">
+      <ScienceArt kind="carbon" at="bottom-right" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal className="max-w-2xl">
@@ -31,7 +33,7 @@ export default function Experts({ content }) {
           </Reveal>
         </div>
 
-        <Stagger className="mt-14 grid gap-6 md:grid-cols-3" stagger={0.1}>
+        <Stagger from="tilt" className="mt-14 grid gap-6 md:grid-cols-3" stagger={0.1}>
           {experts.slice(0, 3).map((expert) => (
             <StaggerItem key={expert.slug}>
               <Link

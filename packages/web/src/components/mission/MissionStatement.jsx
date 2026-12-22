@@ -1,11 +1,12 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { BadgeCheck, FlaskConical } from 'lucide-react'
 import { SmartImage } from '../ui/SmartImage.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function MissionStatement({ content }) {
   return (
-    <section id="mission" className="scroll-mt-36 overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="mission-statement-title">
-
+    <section id="mission" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="mission-statement-title">
+      <ScienceArt kind="paracetamol" at="top-left" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <Reveal from="left">
           <div className="relative">
@@ -45,7 +46,7 @@ export default function MissionStatement({ content }) {
             </div>
           </Reveal>
 
-          <Stagger className="mt-9 grid grid-cols-2 gap-3" delay={0.24} stagger={0.07}>
+          <Stagger from="zoom" className="mt-9 grid grid-cols-2 gap-3" delay={0.24} stagger={0.07}>
             {content.stats.map((stat, i) => (
               <StaggerItem key={i} className="rounded-2xl border border-primary/10 bg-primary-50/60 p-4">
                 <p className="font-heading text-xl font-semibold text-primary-deeper sm:text-2xl">{stat.value}</p>

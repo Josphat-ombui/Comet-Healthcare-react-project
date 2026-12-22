@@ -1,3 +1,4 @@
+import ScienceArt from './ScienceArt.jsx'
 import { Link } from './ui/SmartLink.jsx'
 import { useCallback, useState } from 'react'
 import { ArrowRight, Plus } from 'lucide-react'
@@ -5,20 +6,22 @@ import SectionHeading from './SectionHeading.jsx'
 import Photo from './ui/Photo.jsx'
 import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
 import MedicineDetails from './engage/MedicineDetails.jsx'
+import { moleculeIn } from '../lib/molecules.js'
 import { useContent } from '../context/ContentContext.jsx'
 
 /**
  * Real Comet packs. `compact` is the homepage teaser with a `link` to the full
  * list, where each card opens its details in a popup; the full card shows them.
  */
-export default function ProductRange({ content, items, link, id = 'range', compact = false, muted = false }) {
+export default function ProductRange({ content, items, link, id = 'range', compact = false, muted = false, art }) {
   const titleId = `${id}-title`
   const { medicine } = useContent().site.popups
   const [open, setOpen] = useState(null)
   const close = useCallback(() => setOpen(null), [])
   const quickLook = compact && medicine.visible
   return (
-    <section id={id} className={`scroll-mt-28 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+    <section id={id} className={`relative isolate overflow-clip scroll-mt-28 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
+      {art && <ScienceArt kind={art} />}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} />
@@ -28,7 +31,7 @@ export default function ProductRange({ content, items, link, id = 'range', compa
             </Link>
           )}
         </Reveal>
-        <Stagger as="ul" stagger={0.07} aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
+        <Stagger from="tilt" as="ul" stagger={0.07} aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
           {items.map((item, i) => (
             <StaggerItem as="li" key={i} className="flex">
               <div className="lift lift-line group relative flex w-full flex-col border border-mist bg-white hover:shadow-card-hover">
@@ -48,6 +51,7 @@ export default function ProductRange({ content, items, link, id = 'range', compa
                     ))}
                   </dl>
                 )}
+                {!compact && moleculeIn(item.generic) && <ScienceArt kind={moleculeIn(item.generic)} at="card" named />}
                 {quickLook && (
                   // The button covers the whole card, so a tap anywhere opens it.
                   <button type="button" aria-haspopup="dialog" onClick={() => setOpen(item)} className="mt-3 inline-flex min-h-6 cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary after:absolute after:inset-0">

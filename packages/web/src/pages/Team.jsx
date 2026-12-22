@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { Mail } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoGrid from '../components/PhotoGrid.jsx'
@@ -17,10 +18,11 @@ export default function Team() {
 
   return (
     <PageSections page="team">
-      <Section id="hero"><PageHero content={hero} /></Section>
+      <Section id="hero"><PageHero art="carbon" content={hero} /></Section>
 
       <Section id="members">
-      <section className="py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-20 lg:py-28">
+        <ScienceArt kind="helix" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
@@ -58,8 +60,8 @@ export default function Team() {
 
       </Section>
 
-      <Section id="leadership"><PhotoPanel id="leadership" content={team.leadership} muted /></Section>
-      <Section id="floor"><PhotoGrid id="across-the-site" content={team.floor} /></Section>
+      <Section id="leadership"><PhotoPanel id="leadership" art="lattice" content={team.leadership} muted /></Section>
+      <Section id="floor"><PhotoGrid id="across-the-site" art="tablets" content={team.floor} /></Section>
       <Section id="finalCta"><CTASection /></Section>
     </PageSections>
   )

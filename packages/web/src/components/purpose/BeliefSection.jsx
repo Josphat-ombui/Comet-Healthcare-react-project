@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { ShieldCheck } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -5,8 +6,8 @@ import { SmartImage } from '../ui/SmartImage.jsx'
 
 export default function BeliefSection({ content }) {
   return (
-    <section id="belief" className="scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-belief-title">
-
+    <section id="belief" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="purpose-belief-title">
+      <ScienceArt kind="carbon" at="bottom-right" quiet />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
@@ -27,7 +28,7 @@ export default function BeliefSection({ content }) {
               </div>
             </Reveal>
 
-            <Stagger className="mt-8 flex flex-wrap gap-2.5" stagger={0.07}>
+            <Stagger from="zoom" className="mt-8 flex flex-wrap gap-2.5" stagger={0.07}>
               {content.commitments.map((commitment, i) => (
                 <StaggerItem key={i}>
                   <span className="chip border border-primary/15 bg-primary-50 text-primary">

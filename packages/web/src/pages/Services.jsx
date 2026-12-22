@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoGrid from '../components/PhotoGrid.jsx'
@@ -21,7 +22,7 @@ export default function Services() {
   return (
     <PageSections page="services">
       <Section id="hero">
-        <PageHero content={hero}>
+        <PageHero art="glass" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>
@@ -29,7 +30,8 @@ export default function Services() {
       </Section>
 
       <Section id="list">
-      <section className="py-20 lg:py-24">
+      <section className="relative isolate overflow-clip py-20 lg:py-24">
+        <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {list.items.map((s, i) => (
@@ -71,7 +73,8 @@ export default function Services() {
       </Section>
 
       <Section id="brief">
-      <section className="pb-20">
+      <section className="relative isolate overflow-clip pb-20">
+        <ScienceArt kind="carbon" at="bottom-left" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
             <div className="relative">
@@ -95,10 +98,11 @@ export default function Services() {
 
       </Section>
 
-      <Section id="route"><PhotoGrid id="route" content={services.route} numbered muted /></Section>
+      <Section id="route"><PhotoGrid id="route" art="cetirizine" content={services.route} numbered muted /></Section>
 
       <Section id="how">
-      <section className="py-16 lg:py-24" aria-labelledby="how-title">
+      <section className="relative isolate overflow-clip py-16 lg:py-24" aria-labelledby="how-title">
+        <ScienceArt kind="paracetamol" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal><SectionHeading id="how-title" title={how.title} /></Reveal>
           <Stagger as="ol" className="mt-10 grid gap-8 md:grid-cols-3">

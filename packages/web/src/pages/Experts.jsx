@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useMemo, useState } from 'react'
 import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
@@ -42,7 +43,7 @@ export default function Experts() {
   return (
     <PageSections page="experts">
       <Section id="hero">
-        <PageHero content={hero}>
+        <PageHero art="chlorpheniramine" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>
@@ -57,7 +58,8 @@ export default function Experts() {
       <Section id="leadership"><Leadership content={content.leadership} /></Section>
 
       <Section id="directory" fixed>
-      <section id="expert-directory" className="scroll-mt-24 bg-cream py-16 lg:py-20">
+      <section id="expert-directory" className="relative isolate overflow-clip scroll-mt-24 bg-cream py-16 lg:py-20">
+        <ScienceArt kind="ibuprofen" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-10 max-w-2xl">
             <span className="eyebrow">{content.directory.eyebrow}</span>

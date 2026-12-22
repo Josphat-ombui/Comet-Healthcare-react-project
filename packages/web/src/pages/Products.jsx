@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
@@ -107,17 +108,18 @@ export default function Products() {
   return (
     <PageSections page="products">
       <Section id="hero">
-        <PageHero content={hero}>
+        <PageHero art="paracetamol" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </PageHero>
       </Section>
 
-      <Section id="range"><ProductRange content={products.range} items={products.range.items} /></Section>
+      <Section id="range"><ProductRange art="chlorpheniramine" content={products.range} items={products.range.items} /></Section>
 
       <Section id="gallery">
-      <section className="bg-ice py-20 lg:py-24">
+      <section className="relative isolate overflow-clip bg-ice py-20 lg:py-24">
+        <ScienceArt kind="tablets" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-12">
@@ -142,7 +144,8 @@ export default function Products() {
       </Section>
 
       <Section id="services">
-      <section className="py-20 lg:py-24">
+      <section className="relative isolate overflow-clip py-20 lg:py-24">
+        <ScienceArt kind="glass" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-14">
@@ -173,7 +176,8 @@ export default function Products() {
       </Section>
 
       <Section id="catalogue" fixed>
-      <section id="catalogue" className="py-20 lg:py-24 scroll-mt-24">
+      <section id="catalogue" className="relative isolate overflow-clip py-20 lg:py-24 scroll-mt-24">
+        <ScienceArt kind="trimethoprim" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">

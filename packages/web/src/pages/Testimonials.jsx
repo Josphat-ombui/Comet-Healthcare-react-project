@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { Star, Quote } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
@@ -29,13 +30,14 @@ export default function Testimonials() {
   return (
     <PageSections page="testimonials">
       <Section id="hero">
-        <PageHero content={hero}>
+        <PageHero art="ibuprofen" content={hero}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
         </PageHero>
       </Section>
 
       <Section id="list">
-      <section className="py-20 lg:py-24 bg-cream">
+      <section className="relative isolate overflow-clip py-20 lg:py-24 bg-cream">
+        <ScienceArt kind="lattice" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {list.items.map((t, i) => (
@@ -58,7 +60,7 @@ export default function Testimonials() {
         </div>
       </section>
       </Section>
-      <Section id="expect"><PhotoPanel id="expect" content={book.expect} /></Section>
+      <Section id="expect"><PhotoPanel id="expect" art="carbon" content={book.expect} /></Section>
       <Section id="finalCta"><CTASection /></Section>
     </PageSections>
   )

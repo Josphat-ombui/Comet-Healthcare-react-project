@@ -14,7 +14,7 @@ export default function TrustBar({ content }) {
           </p>
         </Reveal>
 
-        <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
+        <Stagger from="flip" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i}>
               <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/80 bg-cream/70 p-5 text-center transition-all duration-300 hover:border-primary/30 hover:bg-white hover:shadow-card sm:p-6">

@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import PageHero from '../components/PageHero.jsx'
 import PhotoGrid from '../components/PhotoGrid.jsx'
 import SectionReveal from '../components/SectionReveal'
@@ -16,10 +17,11 @@ export default function Science() {
 
   return (
     <PageSections page="science">
-      <Section id="hero"><PageHero content={hero} /></Section>
+      <Section id="hero"><PageHero art="cetirizine" content={hero} /></Section>
 
       <Section id="approach">
-      <section className="py-20 lg:py-28">
+      <section className="relative isolate overflow-clip py-20 lg:py-28">
+        <ScienceArt kind="sulfamethoxazole" at="bottom-right" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
@@ -46,7 +48,8 @@ export default function Science() {
       </Section>
 
       <Section id="feature">
-      <section className="py-20 lg:py-28 bg-cream">
+      <section className="relative isolate overflow-clip py-20 lg:py-28 bg-cream">
+        <ScienceArt kind="helix" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="grid lg:grid-cols-3 gap-8">
@@ -86,7 +89,7 @@ export default function Science() {
 
       </Section>
 
-      <Section id="journey"><PhotoGrid id="laboratory" content={science.journey} /></Section>
+      <Section id="journey"><PhotoGrid id="laboratory" art="trace" content={science.journey} /></Section>
 
       <Section id="finalCta"><CTASection /></Section>
     </PageSections>

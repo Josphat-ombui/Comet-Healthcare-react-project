@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -304,7 +305,7 @@ export default function Book() {
   return (
     <PageSections page="book">
       <Section id="hero">
-        <PageHero content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero art="tablets" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
@@ -330,7 +331,8 @@ export default function Book() {
       </Section>
 
       <Section id="topics">
-      <section id="topics" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
+      <section id="topics" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
+        <ScienceArt kind="tablets" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">{content.topics.eyebrow}</span>
@@ -342,7 +344,7 @@ export default function Book() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger from="tilt" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {content.topics.items.map((topic, i) => (
                 <StaggerItem key={`${topic.title}-${i}`}>
                   <button
@@ -605,7 +607,8 @@ export default function Book() {
       </Section>
 
       <Section id="process">
-      <section id="how-it-works" className="scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
+      <section id="how-it-works" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
+        <ScienceArt kind="glass" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <span className="eyebrow">{content.process.eyebrow}</span>
@@ -617,7 +620,7 @@ export default function Book() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-10 grid gap-5 md:grid-cols-3">
+          <Stagger from="tilt" className="mt-10 grid gap-5 md:grid-cols-3">
             {content.process.items.map((item, i) => (
               <StaggerItem key={i}>
                 <div className="card h-full p-6">
@@ -634,7 +637,8 @@ export default function Book() {
       </Section>
 
       <Section id="trust">
-      <section className="bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
+      <section className="relative isolate overflow-clip bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
+        <ScienceArt kind="paracetamol" at="bottom-left" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-white/70 shadow-card">
@@ -667,7 +671,8 @@ export default function Book() {
       </Section>
 
       <Section id="faq">
-      <section className="bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
+      <section className="relative isolate overflow-clip bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
+        <ScienceArt kind="helix" />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <Reveal>
             <span className="eyebrow">{faq.expectEyebrow}</span>
@@ -710,7 +715,8 @@ export default function Book() {
       </Section>
 
       <Section id="cta">
-      <section className="bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
+      <section className="relative isolate overflow-clip bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
+        <ScienceArt kind="lattice" dark />
         <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
             <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">{content.cta.title}</h2>

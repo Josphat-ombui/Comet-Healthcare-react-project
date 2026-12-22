@@ -23,10 +23,14 @@ export function Reveal({ children, delay = 0, from = 'up', className = '', as: T
   )
 }
 
-/** Items inside that come into view together follow one another, `stagger` seconds apart. */
-export function Stagger({ children, className = '', delay = 0, stagger = 0.09, as: Tag = 'div', ...rest }) {
+/**
+ * Items inside that come into view together follow one another, `stagger`
+ * seconds apart. `from` is how they arrive: up, flip, tilt, wipe or hex (opens
+ * like a carbon ring).
+ */
+export function Stagger({ children, className = '', delay = 0, stagger = 0.09, from = 'up', as: Tag = 'div', ...rest }) {
   return (
-    <Tag data-stagger className={className} style={{ '--reveal-delay': `${delay}s`, '--reveal-step': `${stagger}s` }} {...rest}>
+    <Tag data-stagger={from} className={className} style={{ '--reveal-delay': `${delay}s`, '--reveal-step': `${stagger}s` }} {...rest}>
       {children}
     </Tag>
   )

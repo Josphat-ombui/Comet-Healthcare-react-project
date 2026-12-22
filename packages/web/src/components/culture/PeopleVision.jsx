@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { ArrowRight, Quote, Sparkles } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import { SmartImage } from '../ui/SmartImage.jsx'
@@ -5,8 +6,8 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function PeopleVision({ content }) {
   return (
-    <section id="people-vision" className="relative isolate scroll-mt-36 overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="culture-people-vision-title">
-
+    <section id="people-vision" className="overflow-clip relative isolate scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="culture-people-vision-title">
+      <ScienceArt kind="ibuprofen" at="bottom-left" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:px-8">
         <div>
           <Reveal>
@@ -63,7 +64,7 @@ export default function PeopleVision({ content }) {
             </div>
           </Reveal>
 
-          <Stagger className="mt-10 grid grid-cols-2 gap-3" delay={0.2} stagger={0.07}>
+          <Stagger from="zoom" className="mt-10 grid grid-cols-2 gap-3" delay={0.2} stagger={0.07}>
             {content.stats.map((stat, i) => (
               <StaggerItem key={i} className="rounded-2xl border border-primary/10 bg-cream/80 p-4 text-center">
                 <p className="font-heading text-xl font-semibold text-primary-deeper sm:text-2xl">{stat.value}</p>

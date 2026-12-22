@@ -2,12 +2,15 @@ import { ArrowRight } from 'lucide-react'
 import { useContent } from '../../context/ContentContext.jsx'
 import Popup from '../ui/Popup.jsx'
 import Photo from '../ui/Photo.jsx'
+import ScienceArt from '../ScienceArt.jsx'
+import { moleculeIn } from '../../lib/molecules.js'
 import { Link } from '../ui/SmartLink.jsx'
 
 /** A quick look at one medicine, opened from its card. */
 export default function MedicineDetails({ item, onClose }) {
   const { popups, products } = useContent().site
   const { labels } = products.range
+  const molecule = moleculeIn(item.generic)
   const { note, primary, secondary } = popups.medicine
   return (
     <Popup onClose={onClose} labelledBy="medicine-title" className="max-w-3xl">
@@ -26,6 +29,7 @@ export default function MedicineDetails({ item, onClose }) {
               </div>
             ))}
           </dl>
+          {molecule && <ScienceArt kind={molecule} at="card" named />}
           <div>
             {note && <p className="mt-4 text-xs leading-relaxed text-slate">{note}</p>}
             <div className="mt-5 flex flex-col gap-3">

@@ -17,6 +17,11 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
   left out for visitors who prefer reduced motion.
 - A welcome card shown once per visitor, a floating contact button, and a popup with the details of each
   medicine on the Home page. Their words and on/off switches are under Popups in the website editor.
+- Laboratory drawings at the edges of sections and beside page titles: the molecules in Comet's medicines,
+  carbon bonding, DNA, glassware, tablets and test curves (`components/ScienceArt.jsx`). They draw
+  themselves once and then follow the visitor's scrolling.
+- Each medicine shows the structure and formula of its active ingredient.
+- Sections arrive in different ways: opening like a carbon ring, unfolding, tilting, wiping or zooming.
 
 **Changed**
 

@@ -1,10 +1,11 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Icon } from '../../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function ValuesSection({ content }) {
   return (
-    <section id="values" className="relative isolate scroll-mt-36 overflow-hidden bg-primary-deeper dots py-20 lg:py-28" aria-labelledby="values-title">
-
+    <section id="values" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper dots py-20 lg:py-28" aria-labelledby="values-title">
+      <ScienceArt kind="trimethoprim" dark />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           {content.eyebrow && (
@@ -18,7 +19,7 @@ export default function ValuesSection({ content }) {
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80">{content.lead}</p>
         </Reveal>
 
-        <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" delay={0.1} stagger={0.08}>
+        <Stagger from="flip" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" delay={0.1} stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i} className="group h-full">
               <div className="glass h-full rounded-2xl border border-white/15 p-5 transition-all duration-300 motion-safe:group-hover:-translate-y-1 group-hover:bg-white/15">

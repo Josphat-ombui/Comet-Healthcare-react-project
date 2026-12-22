@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Lock, MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
@@ -69,6 +70,7 @@ export default function ExpertProfile() {
   return (
     <div data-edit={IS_PREVIEW ? `profile.${person.slug}` : undefined}>
       <PageHero
+        art="lattice"
         content={{
           eyebrow: profilePage.eyebrow,
           title: person.name,
@@ -83,7 +85,8 @@ export default function ExpertProfile() {
         </Button>
       </PageHero>
 
-      <section className="py-16 lg:py-20">
+      <section className="relative isolate overflow-clip py-16 lg:py-20">
+        <ScienceArt kind="helix" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-3 gap-10">
             <Reveal from="left" className="space-y-6">
@@ -174,6 +177,7 @@ export default function ExpertProfile() {
       </section>
 
       <PhotoPanel
+        art="tablets"
         id="expect"
         muted
         content={{ ...site.book.expect, link: { label: profilePage.bookLabel, to: `/book/${person.slug}` } }}

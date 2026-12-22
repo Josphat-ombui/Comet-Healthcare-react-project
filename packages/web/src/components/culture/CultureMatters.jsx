@@ -1,11 +1,12 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Icon } from '../../lib/icons.jsx'
 import { SmartImage } from '../ui/SmartImage.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function CultureMatters({ content }) {
   return (
-    <section id="culture" className="relative isolate scroll-mt-36 overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="culture-matters-title">
-
+    <section id="culture" className="overflow-clip relative isolate scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="culture-matters-title">
+      <ScienceArt kind="helix" at="top-left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal from="left" className="order-2 lg:order-1">
@@ -47,7 +48,7 @@ export default function CultureMatters({ content }) {
               </div>
             </Reveal>
 
-            <Stagger className="mt-8 space-y-3" delay={0.16} stagger={0.08}>
+            <Stagger from="wipe" className="mt-8 space-y-3" delay={0.16} stagger={0.08}>
               {content.commitments.map((item, i) => (
                 <StaggerItem key={i} className="flex items-start gap-3 rounded-2xl border border-primary/10 bg-white p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
