@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Forward, Inbox, Lock, Mail, Phone, RefreshCw } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { prettyDate } from '../../lib/dates.js'
+import { PRIORITY, SAFETY_INBOX } from '../../../../shared/src/safety.js'
 import { recipientLabel } from '../../components/RecipientNote.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import Alert from '../../components/ui/Alert.jsx'
@@ -22,18 +23,61 @@ const NEXT_BOOKING_STATUS = {
 
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 
+const isUrgent = (item) => item.safety?.priority > PRIORITY.ROUTINE
+const nairobi = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' })
+
+/** New fatal cases first, then new serious ones, then everything by date. */
+const byUrgency = (items) => {
+  const rank = (item) => (item.status === 'NEW' ? item.safety?.priority || 0 : 0)
+  return [...items].sort((a, b) => rank(b) - rank(a))
+}
+
+function UrgencyBadge({ item }) {
+  if (!isUrgent(item)) return null
+  return item.safety.reportBy
+    ? <Badge tone="danger">Fatal: Board by {nairobi(item.safety.reportBy)}</Badge>
+    : <Badge tone="warning">Serious</Badge>
+}
+
+function SafetyDetail({ safety }) {
+  return (
+    <>
+      {safety.reportBy && (
+        <Alert type="error" title="A death was reported" className="mt-5">
+          The Pharmacy and Poisons Board must have this case by {nairobi(safety.reportBy)}, East Africa Time.
+        </Alert>
+      )}
+      {safety.sections.map((section) => (
+        <section key={section.title} className="mt-5 border-t border-mist pt-5">
+          <h4 className="font-heading font-semibold text-ink">{section.title}</h4>
+          <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            {section.rows.map(([label, value]) => (
+              <div key={label} className={value.length > 60 ? 'sm:col-span-2' : ''}>
+                <dt className="text-xs text-slate">{label}</dt>
+                <dd className={`whitespace-pre-wrap break-words ${value === 'Not given' ? 'font-semibold text-warning' : 'text-ink'}`}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </>
+  )
+}
+
 export function MessageDetail({ item, children }) {
   return (
     <>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div><dt className="text-xs text-slate">From</dt><dd className="font-semibold text-ink">{item.name}{item.company ? `, ${item.company}` : ''}</dd></div>
         <div><dt className="text-xs text-slate">Received</dt><dd className="text-ink">{when(item.createdAt)}</dd></div>
-        <div className="min-w-0"><dt className="text-xs text-slate">Email</dt><dd><a href={`mailto:${item.email}`} className="break-all font-semibold text-primary hover:underline">{item.email}</a></dd></div>
+        {item.email && <div className="min-w-0"><dt className="text-xs text-slate">Email</dt><dd><a href={`mailto:${item.email}`} className="break-all font-semibold text-primary hover:underline">{item.email}</a></dd></div>}
         {item.phone && <div><dt className="text-xs text-slate">Phone</dt><dd><a href={`tel:${item.phone}`} className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"><Phone size={13} aria-hidden="true" />{item.phone}</a></dd></div>}
         <div><dt className="text-xs text-slate">Topic</dt><dd className="text-ink">{item.topic}</dd></div>
         <div><dt className="text-xs text-slate">Reference</dt><dd className="text-ink">{item.reference}</dd></div>
       </dl>
-      <p className="mt-5 whitespace-pre-wrap break-words border-t border-mist pt-5 leading-relaxed text-ink">{item.message}</p>
+      {item.safety
+        ? <SafetyDetail safety={item.safety} />
+        : <p className="mt-5 whitespace-pre-wrap break-words border-t border-mist pt-5 leading-relaxed text-ink">{item.message}</p>}
       {children}
       {item.transfers.length > 0 && (
         <div className="mt-6 border-t border-mist pt-4">
@@ -123,8 +167,8 @@ function Messages({ data, filter, setFilter, reload }) {
         <h3 ref={headingRef} tabIndex={-1} className="mb-5 mt-3 break-words font-heading text-xl font-bold text-ink outline-none">{item.subject || item.topic}</h3>
         <MessageDetail item={item}>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button href={`mailto:${item.email}?subject=${encodeURIComponent(`Re: ${item.subject || item.topic} (${item.reference})`)}`} size="sm"><Mail size={15} aria-hidden="true" /> Reply by email</Button>
-            <Button variant="outline" size="sm" onClick={() => setPassOn(item)}><Forward size={15} aria-hidden="true" /> Pass on</Button>
+            {item.email && <Button href={`mailto:${item.email}?subject=${encodeURIComponent(item.safety ? `Your report ${item.reference}` : `Re: ${item.subject || item.topic} (${item.reference})`)}`} size="sm"><Mail size={15} aria-hidden="true" /> Reply by email</Button>}
+            {!item.safety && <Button variant="outline" size="sm" onClick={() => setPassOn(item)}><Forward size={15} aria-hidden="true" /> Pass on</Button>}
             {item.status !== 'REVIEWED' && <Button variant="outline" size="sm" onClick={() => setStatus('REVIEWED')}>Mark answered</Button>}
             {item.status !== 'ARCHIVED' && <Button variant="ghost" size="sm" onClick={() => setStatus('ARCHIVED')}>Archive</Button>}
           </div>
@@ -146,14 +190,15 @@ function Messages({ data, filter, setFilter, reload }) {
         <p className="px-5 py-12 text-center text-sm text-slate">{filter ? 'No messages here.' : 'No messages yet. New ones appear here and in your email.'}</p>
       ) : (
         <ul className="divide-y divide-mist/70">
-          {data.items.map((row) => (
+          {byUrgency(data.items).map((row) => (
             <li key={row.id}>
               <button type="button" onClick={() => setOpenId(row.id)} className="block w-full px-4 py-4 text-left transition-colors hover:bg-primary-50/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5">
                 <span className="flex items-start justify-between gap-3">
                   <span className={`min-w-0 truncate text-sm text-ink ${row.status === 'NEW' ? 'font-bold' : 'font-semibold'}`}>{row.name}{row.company ? `, ${row.company}` : ''}</span>
                   <Badge tone={INQUIRY_TONE[row.status]} className="shrink-0">{STATUS_LABEL[row.status]}</Badge>
                 </span>
-                <span className="mt-1 block truncate text-sm text-ink">{row.subject || row.topic}</span>
+                <span className="mt-1 block truncate text-sm text-ink">{row.safety ? `${row.topic}: ${row.subject}` : row.subject || row.topic}</span>
+                {isUrgent(row) && <span className="mt-2 block"><UrgencyBadge item={row} /></span>}
                 <span className="mt-0.5 block text-xs text-slate">{when(row.createdAt)} · {row.reference}</span>
               </button>
             </li>
@@ -247,6 +292,9 @@ export default function PrivateInbox() {
         <Lock size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <span>Only you can open these. If an administrator is ever given access, each opening is logged.</span>
       </p>
+      {state.messages.colleagues.some((person) => person.code === SAFETY_INBOX) && !state.messages.inboxes.some((inbox) => inbox.code === SAFETY_INBOX) && (
+        <p className="mb-5 border-l-4 border-primary bg-primary-50 px-4 py-3 text-sm text-ink">If a message mentions a side effect or a problem with a medicine, pass it on to Pharmacovigilance straight away.</p>
+      )}
       <div className="mb-5 flex gap-2" role="group" aria-label="Show">
         {[['messages', 'Messages'], ['bookings', `Consultations (${state.bookings.length})`]].map(([id, label]) => (
           <Button key={id} variant={view === id ? 'primary' : 'outline'} size="sm" aria-pressed={view === id} onClick={() => setView(id)}>{label}</Button>

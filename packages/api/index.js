@@ -5,6 +5,7 @@
 //   /api/providers/*     expert directory + availability
 //   /api/appointments/*  booking, cancel, reschedule
 //   /api/inquiries/*   website messages, each private to one inbox
+//   /api/safety-reports  side effects and product problems, for pharmacovigilance only
 //   /api/jobs/*        scheduled work called by the host
 //   /api/admin/*       admin-only management surface
 //   /api/documents/*   generated business documents + branded PDFs
@@ -43,6 +44,7 @@ import { providerRouter } from './routes/providers.routes.js'
 import { appointmentRouter } from './routes/appointments.routes.js'
 import { jobsRouter } from './routes/jobs.routes.js'
 import { inquiryRouter } from './routes/inquiries.routes.js'
+import { safetyRouter } from './routes/safety.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { contentRouter, photoRouter } from './routes/content.routes.js'
 import { documentsRouter } from './routes/documents.routes.js'
@@ -132,6 +134,7 @@ app.use('/api/messaging', messagingRouter)
 app.use('/api/providers', providerRouter)
 app.use('/api/appointments', appointmentRouter)
 app.use('/api/inquiries', inquiryRouter)
+app.use('/api/safety-reports', safetyRouter)
 app.use('/api/content', contentRouter)
 app.use('/api/jobs', jobsRouter)
 app.use('/api/documents', documentsRouter)

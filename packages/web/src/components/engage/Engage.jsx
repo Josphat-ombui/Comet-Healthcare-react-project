@@ -10,7 +10,7 @@ const FIRST_LOOK = 12_000
 const TRY_AGAIN = 4_000
 
 // Pages with a form of their own, where the visitor is already busy.
-const QUIET = /^\/(?:book|contact|portal|login|register|forgot-password|reset-password)(?:\/|$)/
+const QUIET = /^\/(?:book|contact|portal|safety|login|register|forgot-password|reset-password)(?:\/|$)/
 
 function alreadySeen() {
   try {

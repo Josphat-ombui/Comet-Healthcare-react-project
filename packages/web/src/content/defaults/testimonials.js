@@ -4,12 +4,12 @@
 export const testimonials = {
   seo: {
     title: 'Client Stories',
-    description: 'Real feedback from hospital systems, wholesalers and innovators we work with across the region.',
+    description: 'This is where we share feedback from the people we work with, with their permission.',
   },
   hero: {
     eyebrow: 'Client Stories',
-    title: 'Trusted by facilities, distributors and partners',
-    lead: 'Real feedback from hospital systems, wholesalers and innovators we work with across the region.',
+    title: 'What our customers and partners say',
+    lead: 'This is where we share feedback from the people we work with, with their permission.',
     image: '/images/gallery/DSC_3365.jpg',
     imageAlt: 'Meeting in the Comet Healthcare boardroom',
     focus: 'center 40%',

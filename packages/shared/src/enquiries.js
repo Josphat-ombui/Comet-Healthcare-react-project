@@ -1,6 +1,8 @@
 // Website enquiry topics. Each topic has one owner, chosen by an administrator;
 // anything that matches no topic goes to the default (info) inbox only.
 
+import { SAFETY_TOPIC } from './safety.js'
+
 export const DEFAULT_TOPIC = 'general'
 
 export const ENQUIRY_TOPICS = Object.freeze([
@@ -23,5 +25,6 @@ export function resolveTopic(code, kind) {
 }
 
 export function topicLabel(code) {
+  if (code === SAFETY_TOPIC.code) return SAFETY_TOPIC.label
   return byCode.get(code)?.label || byCode.get(DEFAULT_TOPIC).label
 }

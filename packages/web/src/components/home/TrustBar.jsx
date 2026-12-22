@@ -5,7 +5,7 @@ import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 
 export default function TrustBar({ content }) {
   return (
-    <section id="accreditations" className="relative overflow-hidden border-b border-mist bg-white" aria-labelledby="trust-title">
+    <section id="at-a-glance" className="relative overflow-hidden border-b border-mist bg-white" aria-labelledby="trust-title">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <Reveal className="mb-9 text-center">
           <p id="trust-title" className="eyebrow justify-center">{content.eyebrow}</p>

@@ -8,6 +8,32 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Claims removed from the website
+
+**Changed**
+
+- Certificate, licence, award, ranking and "100%" claims are gone from every page, the search and sharing
+  text, and generated documents. In their place: what Comet makes, where, since when and by whom.
+- Specialists' ratings and consultation counts, and an unnamed partner's quote, are removed: they had no source.
+- `prisma/seed-production.js` replaces the old company profile wording stored in the database, unless it was
+  changed by hand.
+- The website editor warns before publishing any certificate or approval, not only ISO and HAZMAT.
+
+### Side effect and product problem reports
+
+**Added**
+
+- `/safety`: a page and form for reporting side effects and product problems, with phone, email, urgent
+  advice, what happens next and a privacy notice. Linked from the header, footer, Contact and Products.
+- `/api/safety-reports`: reports are saved, then emailed to the Pharmacovigilance inbox only. Fatal cases
+  carry a 48-hour deadline and serious ones are marked, in the email subject and in the private inbox.
+- The form stays closed until an administrator confirms the Pharmacovigilance address under Inboxes.
+
+**Changed**
+
+- `Inquiry.email` can be empty for a safety report that gives a phone number.
+- Staff emails and inboxes remind people to pass side effects to Pharmacovigilance.
+
 ### Animations and popups
 
 **Added**

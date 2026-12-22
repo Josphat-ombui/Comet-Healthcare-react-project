@@ -1,6 +1,7 @@
 // Administrators choose who receives which topic and each person's address.
 
 import { useEffect, useState } from 'react'
+import { SAFETY_TOPIC } from '../../../../shared/src/safety.js'
 import { api } from '../../lib/api.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import Alert, { Spinner } from '../../components/ui/Alert.jsx'
@@ -175,9 +176,16 @@ export default function MessageRouting() {
         </Alert>
       )}
 
+      {data.topics.some((topic) => topic.code === SAFETY_TOPIC.code && !topic.recipient) && (
+        <Alert type="error" title="The side effect form is closed">
+          Nobody has confirmed the address that receives side effects and product problems. Under Private inboxes, edit
+          Pharmacovigilance, enter its email address and then the code sent to it. The form opens at once.
+        </Alert>
+      )}
+
       <section className="card p-5 sm:p-6" aria-labelledby="topics-title">
         <h2 id="topics-title" className="font-heading text-lg font-semibold text-ink">Who receives each topic</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate">One person per topic. General enquiries also catch anything that matches no topic.</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate">One person per topic. General enquiries also catch anything that matches no topic, but never side effects or product problems.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {data.topics.map((topic) => (
             <Field key={topic.code} label={topic.label} htmlFor={`topic-${topic.code}`}>

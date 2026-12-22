@@ -4,7 +4,7 @@
 export const culture = {
   seo: {
     title: 'Our Culture',
-    description: 'Meet the culture behind Comet Healthcare: accountable, collaborative and quality-obsessed people building affordable medicines for Kenya and East Africa.',
+    description: 'Meet the culture behind Comet Healthcare: accountable, collaborative people who care about quality, building affordable medicines for Kenya and East Africa.',
   },
   hero: {
     eyebrow: 'About Comet · Our Culture',
@@ -133,9 +133,9 @@ export const culture = {
         icon: 'grad',
         tabLabel: 'Growth & development',
         title: 'Growth & Development',
-        body: 'We invest in the scientist, engineer, operator and specialist in every colleague. Structured GMP training, mentoring and honest feedback help people build careers — not just fill roles.',
+        body: 'We invest in the scientist, engineer, operator and specialist in every colleague. Structured training, mentoring and honest feedback help people build careers — not just fill roles.',
         bullets: [
-          'Continuous GMP and technical training',
+          'Continuous quality and technical training',
           'Mentoring from senior specialists across teams',
           'Stretch projects that build real capability',
           'Feedback that is direct, useful and acted on',
@@ -146,7 +146,7 @@ export const culture = {
         icon: 'globe',
         tabLabel: 'Sustainability',
         title: 'Sustainability & Responsibility',
-        body: 'We hold ourselves to high ethical standards and practical responsibility — for our workforce, our community and the environment around our Machakos facility. Access to medicine should not come at the expense of the people who make it.',
+        body: 'We take ethical and practical responsibility — for our workforce, our community and the environment around our Machakos facility. Access to medicine should not come at the expense of the people who make it.',
         bullets: [
           'Ethical sourcing and transparent labour practices',
           'Care for colleague health, safety and wellbeing',
@@ -244,7 +244,7 @@ export const culture = {
     navLabel: 'Work with us',
     eyebrow: 'Want to find out more?',
     title: 'Build something meaningful with us',
-    body: 'Talk to our team about bespoke end-to-end CDMO support for your complete drug lifecycle — from formulation and registration to manufacturing and distribution, at any scale.',
+    body: 'Talk to our team about bespoke end-to-end CDMO support for your complete drug lifecycle — from formulation and registration to manufacturing and distribution.',
     image: '/images/gallery/DSC_3086.jpg',
     primary: { label: 'Get in touch', to: '/contact' },
     secondary: { label: 'Book a consultation', to: '/book' },
@@ -256,6 +256,6 @@ export const culture = {
       { label: 'Our Team', to: '/team' },
       { label: 'Our Services', to: '/services' },
     ],
-    assurances: ['GMP-aligned facility', 'PPB registered', 'Senior specialists', 'East Africa'],
+    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior specialists', 'East Africa'],
   },
 }

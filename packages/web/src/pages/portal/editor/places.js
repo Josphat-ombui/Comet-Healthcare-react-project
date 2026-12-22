@@ -22,6 +22,7 @@ const page = (id, label, desc, url, sections) => ({
 })
 
 const TOP = ['hero', 'Top of the page', { fixed: true }]
+const SAFETY = ['safety', 'Report a side effect', { path: 'safety.banner', shared: 'This is the same on the Contact and Products pages, so you only change it once.' }]
 const CLOSING = ['finalCta', 'Closing banner', { path: 'home.finalCta', shared: 'This banner is the same on every page that shows it, so you only change it once.' }]
 
 export const PAGES = [
@@ -39,7 +40,7 @@ export const PAGES = [
     TOP, ['list', 'Services'], ['brief', 'Send a brief'], ['route', 'How a product is made'], ['how', 'How it works'], CLOSING,
   ]),
   page('products', 'Products', 'Medicines, photos and catalogue requests', ROUTES.products, [
-    TOP, ['range', 'Medicines'], ['gallery', 'Photo gallery'], ['services', 'Beyond the products'],
+    TOP, ['range', 'Medicines'], SAFETY, ['gallery', 'Photo gallery'], ['services', 'Beyond the products'],
     ['catalogue', 'Catalogue request', { fixed: true }], CLOSING,
   ]),
   page('experts', 'Experts', 'Your specialists and how they work', ROUTES.experts, [
@@ -73,7 +74,14 @@ export const PAGES = [
   ]),
   page('contact', 'Contact', 'Message form, places and map', ROUTES.contact, [
     TOP, ['details', 'Contact cards and message form', { fixed: true, help: 'The phone number, email and address are under Contact details.' }],
-    ['locations', 'Locations'], ['guide', 'Before you write'], ['visit', 'Visit us'],
+    SAFETY, ['locations', 'Locations'], ['guide', 'Before you write'], ['visit', 'Visit us'],
+  ]),
+  page('safety', 'Report a side effect', 'Side effects and product problems', ROUTES.safety, [
+    TOP,
+    ['contact', 'Phone, email and urgent advice', { fixed: true, help: 'Leave the phone number empty to show your main number. Where reports are delivered is set under Inboxes in the admin portal, not here.' }],
+    ['what', 'What to report'], ['form', 'Report form', { fixed: true }], ['next', 'What happens next'],
+    ['privacy', 'Privacy notice', { fixed: true, help: 'People must be able to read this before they send health information, so it cannot be hidden.' }],
+    ['banner', 'Link from other pages', { extra: true, help: 'This is shown on the Contact and Products pages.' }],
   ]),
 ]
 
@@ -263,6 +271,13 @@ const FIELD_LABELS = {
   formTitle: 'Heading of the message form',
   formLead: 'Text above the message form',
   sendLabel: 'Send button',
+  report: 'Link for reporting a side effect',
+  safetyTitle: 'Heading above the side effect link',
+  safetyLink: 'Link for reporting a side effect',
+  urgentTitle: 'Heading of the urgent advice',
+  urgentBody: 'Urgent advice',
+  boardText: 'Text above the link to the Board',
+  boardLink: 'Link to the Board',
   mapLabel: 'Map button',
   bookLabel: 'Booking button',
   backLabel: 'Link back to all specialists',
@@ -291,6 +306,8 @@ const BY_PATH = {
   'book.topics.items': 'Topics',
   'book.process.items': 'Steps',
   'services.how.items': 'Steps',
+  'safety.next.items': 'Steps',
+  'safety.privacy.items': 'Questions and answers',
   'contact.locations.items': 'Locations',
   'book.faq.items': 'Questions',
   'footer.about': 'About the company',
