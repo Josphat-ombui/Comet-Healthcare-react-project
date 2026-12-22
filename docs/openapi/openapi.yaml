@@ -9629,6 +9629,43 @@ paths:
           description: 'Already with that person, or just moved.'
         '422':
           description: 'That person cannot receive messages.'
+  /api/safety-reports:
+    get:
+      tags: [Website]
+      summary: 'Is the side effect form open?'
+      security: []
+      responses:
+        '200':
+          description: '`{ open }`. False until the address that receives reports is confirmed.'
+    post:
+      tags: [Website]
+      summary: 'Report a side effect or product problem'
+      description: 'Saved first, then emailed to the pharmacovigilance inbox only. Fields that do not fit `about` are dropped.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SafetyReportRequest' }
+      responses:
+        '201':
+          description: 'Saved. Repeating a `submissionKey` returns the first result.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reference, priority, notified, emailed]
+                properties:
+                  reference: { type: string, example: SAF-7K3M9QXZ }
+                  priority: { type: integer, enum: [0, 1, 2], description: '2 fatal, 1 serious, 0 other' }
+                  notified: { type: boolean, description: The email to pharmacovigilance has gone out }
+                  emailed: { type: boolean, description: The confirmation to the sender has gone out }
+        '400':
+          description: 'Invalid details; `issues` lists every field to correct.'
+        '409':
+          description: 'The form is closed. Nothing was saved.'
+        '429':
+          description: 'Too many reports from this connection.'
   /api/mail:
     get:
       tags: [Staff email]
@@ -14603,6 +14640,41 @@ components:
         patientPhone: { type: string, maxLength: 40 }
         company: { type: string, maxLength: 120 }
         notes: { type: string, maxLength: 2000, description: Seen by the client and the expert only. }
+    SafetyReportRequest:
+      type: object
+      required: [about, productName, role, name, consent]
+      description: 'Also needs `phone` or `email`; a side effect needs `eventDescription` and `seriousness`; a product problem needs `problemType` and `problemDescription`.'
+      properties:
+        about: { type: string, enum: [ADVERSE_EVENT, PRODUCT_COMPLAINT, BOTH] }
+        productName: { type: string }
+        batchNumber: { type: string }
+        expiryDate: { type: string }
+        dose: { type: string }
+        reason: { type: string }
+        started: { type: string }
+        stopped: { type: string }
+        action: { type: string, enum: [STOPPED, DOSE_CHANGED, CONTINUED, UNKNOWN] }
+        eventDescription: { type: string }
+        eventStarted: { type: string }
+        seriousness: { type: array, items: { type: string, enum: [DEATH, LIFE_THREATENING, HOSPITAL, DISABILITY, BIRTH_DEFECT, MEDICALLY_IMPORTANT, NONE] } }
+        outcome: { type: string, enum: [RECOVERED, RECOVERING, NOT_RECOVERED, LASTING_EFFECTS, DIED, UNKNOWN] }
+        otherMedicines: { type: string }
+        medicalHistory: { type: string }
+        patientInitials: { type: string }
+        patientAge: { type: string }
+        patientSex: { type: string, enum: [FEMALE, MALE, UNKNOWN] }
+        problemType: { type: string, enum: [APPEARANCE, DAMAGED, PACKAGING, CONTENTS, NOT_WORKING, SUSPECTED_FAKE, OTHER] }
+        problemDescription: { type: string }
+        boughtFrom: { type: string }
+        sampleKept: { type: string, enum: ['YES', 'NO'] }
+        role: { type: string, enum: [PATIENT, RELATIVE, DOCTOR, PHARMACIST, NURSE, OTHER_HEALTH_WORKER, OTHER] }
+        name: { type: string }
+        organisation: { type: string }
+        phone: { type: string }
+        email: { type: string, format: email }
+        contactOk: { type: boolean }
+        consent: { type: boolean, const: true }
+        submissionKey: { type: string, format: uuid }
     MailPerson:
       type: object
       required: [address]

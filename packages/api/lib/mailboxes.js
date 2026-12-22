@@ -5,6 +5,7 @@
 
 import crypto from 'node:crypto'
 import { DEFAULT_TOPIC, ENQUIRY_TOPICS } from '../../shared/src/enquiries.js'
+import { SAFETY_TOPIC } from '../../shared/src/safety.js'
 import { OVERSIGHT_ROLE } from '../../shared/src/permissions.js'
 import { recordRequestAudit } from './audit.js'
 import { createResetToken, hashPassword, sha256 } from './auth.js'
@@ -13,6 +14,9 @@ import { LIVE_INBOX, listRecipients } from './enquiries.js'
 import { mailConfigured, trySendMail } from './mailer.js'
 import { db, inScopedTransaction } from './tenant.js'
 import { HttpError, isUniqueViolation, randomCode, slugify } from './util.js'
+
+// Topics an administrator can give to an inbox.
+const ROUTED_TOPICS = [...ENQUIRY_TOPICS, SAFETY_TOPIC]
 
 const CODE_TTL = 30 * 60_000
 const MAX_CODE_ATTEMPTS = 5
@@ -45,7 +49,7 @@ export async function listMailboxes() {
     db.inbox.findMany({ where: { receivesEnquiries: true, deletedAt: null }, orderBy: { name: 'asc' }, select: FIELDS }),
     db.routingRule.findMany({ where: { matchType: 'FORM_TYPE', isEnabled: true }, select: { matchValue: true, targetInboxId: true } }),
     db.inquiry.groupBy({ by: ['inboxId'], where: { status: 'NEW', deletedAt: null }, _count: { _all: true } }),
-    listRecipients(ENQUIRY_TOPICS),
+    listRecipients(ROUTED_TOPICS),
   ])
   return {
     emailReady: mailConfigured(),
@@ -200,7 +204,7 @@ export async function inviteHolder(req, id) {
 
 /** Choose the owner of a topic. 'general' sets the default inbox. */
 export async function setTopicOwner(req, topic, mailboxId) {
-  if (!ENQUIRY_TOPICS.some((item) => item.code === topic)) throw new HttpError(404, 'Topic not found')
+  if (!ROUTED_TOPICS.some((item) => item.code === topic)) throw new HttpError(404, 'Topic not found')
   const inbox = await db.inbox.findFirst({ where: { ...LIVE_INBOX, id: mailboxId }, select: { id: true, code: true } })
   if (!inbox) throw new HttpError(422, 'Choose an active inbox with a confirmed address')
   await inScopedTransaction(async (tx) => {

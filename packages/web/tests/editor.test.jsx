@@ -63,7 +63,7 @@ describe('editor helpers', () => {
 
   it('finds words and the field behind a click', () => {
     expect(findWords(D, 'machakos').length).toBeGreaterThan(1)
-    expect(matchClick(D, 'home.trust', { texts: ['PPB Certified'] })).toBe('home.trust.items.0.title')
+    expect(matchClick(D, 'home.trust', { texts: ['Made in Machakos'] })).toBe('home.trust.items.0.title')
     expect(matchClick(D, 'home.hero', { texts: [`${D.home.hero.title} ${D.home.hero.highlight}`] })).toBe('home.hero.title')
     expect(matchClick(D, 'home.hero', { src: D.home.hero.image, alt: D.home.hero.imageAlt })).toBe('home.hero.image')
     expect(matchClick(D, 'home.range', { texts: ['Pamol'] })).toBe('products.range.items.0.name')

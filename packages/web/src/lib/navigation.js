@@ -13,6 +13,7 @@ export const ROUTES = {
   science: '/science',
   team: '/team',
   contact: '/contact',
+  safety: '/safety',
   book: '/book',
   testimonials: '/testimonials',
   portal: '/portal',

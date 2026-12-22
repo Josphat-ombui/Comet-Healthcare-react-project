@@ -1828,7 +1828,8 @@ model Inquiry {
   kind      InquiryKind
   name      String
   company   String?
-  email     String
+  // Only a safety report may leave this out, when it gives a phone number instead.
+  email     String?
   phone     String?
   subject   String?
   message   String
@@ -1847,6 +1848,9 @@ model Inquiry {
   assignedAt    DateTime  @default(now())
   transfers     InquiryTransfer[]
   emails        EmailDelivery[]
+  // Safety reports: 2 fatal, 1 serious, 0 anything else (see packages/shared/src/safety.js).
+  priority      Int       @default(0)
+  report        Json?
 
   @@index([companyId, status])
   @@index([companyId, createdAt])

@@ -151,8 +151,8 @@ export function contentProblems(content) {
     if (key === 'email' && !EMAIL.test(node)) problems.push({ path, message: 'This email address does not look right.' })
   }
   visit(content, '')
-  for (const path of ['global.brand', 'global.email', 'global.phone']) {
-    if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'This is shown on every page, so it cannot be empty.' })
+  for (const path of ['global.brand', 'global.email', 'global.phone', 'safety.contact.email']) {
+    if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'Visitors need this to reach you, so it cannot be empty.' })
   }
   content.experts.profiles.items.forEach((person, i) => {
     if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every specialist needs a name.' })
@@ -160,9 +160,11 @@ export function contentProblems(content) {
   return problems
 }
 
-/** Claims the company has said it does not hold. The editor warns about them. */
+const CLAIMS = /\bISO[\s-]?\d{4,5}|HAZMAT|\b(?:c?GMP|PPB|WHO|FDA)[\s-]+(?:certified|compliant|approved|accredited|licen[sc]ed|registered|aligned)|\b(?:certified|licen[sc]ed|approved|accredited|registered) by\b/i
+
+/** Certificates and approvals the company has said it does not hold. The editor warns about them. */
 export function unsupportedClaims(content) {
   return contentLeaves(content)
-    .filter(([, value]) => typeof value === 'string' && /\bISO[\s-]?\d{4,5}|HAZMAT/i.test(value))
+    .filter(([, value]) => typeof value === 'string' && CLAIMS.test(value))
     .map(([path, value]) => ({ path, value }))
 }

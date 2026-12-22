@@ -16,7 +16,7 @@ export const science = {
   },
   approach: {
     title: 'Our Scientific Approach',
-    lead: 'From formulation to distribution, our science blends technical expertise with resilient supply chains to ensure availability, reliability, and safety for millions of patients across the continent.',
+    lead: 'From formulation to distribution, our science blends technical expertise with resilient supply chains to help keep medicines available, reliable and safe for the patients who depend on them.',
     items: [
       {
         icon: 'beaker',
@@ -36,17 +36,17 @@ export const science = {
       {
         icon: 'flask',
         title: 'Active Testing',
-        desc: 'Rigorous testing protocols ensuring every batch meets British Pharmacopoeia standards.',
+        desc: 'Laboratory tests on samples from our batches, with results recorded and reviewed.',
       },
       {
         icon: 'tablet',
         title: 'Generic & Brand',
-        desc: 'Balancing essential generics at scale with advanced specialty treatments for diverse healthcare needs.',
+        desc: 'Everyday generic medicines alongside our own Comet brands.',
       },
       {
         icon: 'atom',
-        title: 'Green Chemistry',
-        desc: 'Embracing emerging trends in sustainable drug manufacturing for a healthier planet.',
+        title: 'Less Waste',
+        desc: 'Looking for ways to use materials, water and energy more carefully as we grow.',
       },
     ],
   },
@@ -54,29 +54,29 @@ export const science = {
     image: '/images/gallery/DSC_3000.jpg',
     imageAlt: 'Laboratory research',
     title: 'Built to Perform Under Pressure',
-    lead: 'Whether providing essential generics at scale or introducing advanced specialty treatments, our science is engineered for real-world performance.',
+    lead: 'Our laboratory work is aimed at medicines that hold up in everyday use, in the conditions our patients live in.',
     goalTitle: 'Our Goal',
     goal: 'Reduce excipient load, enhance shelf life, and improve bioavailability in every formulation we create.',
     items: [
       {
         icon: 'testtube',
-        title: 'Analytical Method Validation',
-        desc: 'Validated methods ensuring accurate and reliable test results for every batch.',
+        title: 'Analytical Methods',
+        desc: 'Checking that our test methods give accurate and repeatable results.',
       },
       {
         icon: 'pill',
         title: 'Bioavailability Optimization',
-        desc: 'Enhancing drug absorption to maximize therapeutic effect at every dose.',
+        desc: 'Studying how a medicine dissolves, so that it can be absorbed as intended.',
       },
       {
         icon: 'microscope',
         title: 'In-Process Controls',
-        desc: 'Continuous monitoring throughout production to guarantee consistent quality.',
+        desc: 'Checks during production, so that problems are found early.',
       },
       {
         icon: 'shield',
         title: 'Finished Product Evaluation',
-        desc: 'Comprehensive final evaluation before product release to patients.',
+        desc: 'A final review of the results before a release decision.',
       },
     ],
   },

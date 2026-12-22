@@ -39,7 +39,7 @@ function getTransporter() {
 export const mailConfigured = () => Boolean(config.smtp.host)
 
 /** Send an email to one address. In dev mode the content is logged instead of delivered. */
-export async function sendMail({ to, subject, text, replyTo, messageId }) {
+export async function sendMail({ to, subject, text, replyTo, messageId, urgent }) {
   const active = getTransporter()
   if (!active && config.isProd) {
     // Never write message bodies (names, phone numbers, reset links) to hosted logs.
@@ -63,6 +63,7 @@ export async function sendMail({ to, subject, text, replyTo, messageId }) {
     to: { name: '', address: to },
     ...(replyTo ? { replyTo } : {}),
     ...(messageId ? { messageId } : {}),
+    ...(urgent ? { priority: 'high' } : {}),
     subject,
     text,
   })

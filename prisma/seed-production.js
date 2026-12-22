@@ -45,6 +45,22 @@ async function seedAdmin() {
   console.log('✓ Administrator created')
 }
 
+/** Earlier versions stored certificates Comet does not hold. Wording changed by hand is kept. */
+const OLD_CLAIMS = {
+  tagline: /GMP[\s-]certified/i,
+  ppbNo: /^PPB RE-2021-0045$/,
+  footerNote: /GMP[\s-]certified/i,
+}
+
+async function removeOldClaims() {
+  const row = await prisma.setting.findUnique({ where: { key: 'company_profile' } })
+  const stale = Object.keys(OLD_CLAIMS).filter((key) => OLD_CLAIMS[key].test(row?.value?.[key] ?? ''))
+  if (!stale.length) return
+  const value = { ...row.value, ...Object.fromEntries(stale.map((key) => [key, DEFAULT_COMPANY[key]])) }
+  await prisma.setting.update({ where: { key: 'company_profile' }, data: { value } })
+  console.log(`✓ Company profile: replaced ${stale.join(', ')}`)
+}
+
 async function main() {
   await seedReferenceData(prisma, companyId)
   await seedExperts(prisma)
@@ -54,6 +70,7 @@ async function main() {
     update: {},
     create: { key: 'company_profile', value: DEFAULT_COMPANY },
   })
+  await removeOldClaims()
   await seedAdmin()
 }
 

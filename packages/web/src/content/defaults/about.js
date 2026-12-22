@@ -4,21 +4,21 @@
 export const about = {
   seo: {
     title: 'About Comet Healthcare',
-    description: 'Building a distinguished reputation and gaining extensive experience over 20 years of pharmaceutical excellence in Kenya and East Africa.',
+    description: 'A Kenyan company making affordable medicines in Machakos since 2006.',
   },
   hero: {
     eyebrow: 'About Us',
     title: 'About Comet Healthcare',
-    lead: 'Building a distinguished reputation and gaining extensive experience over 20 years of pharmaceutical excellence in Kenya and East Africa.',
+    lead: 'A Kenyan company making affordable medicines in Machakos since 2006.',
     image: '/images/gallery/DSC_0481.jpg',
     imageAlt: 'Main entrance of the Comet Healthcare plant in Machakos',
     focus: 'center 60%',
   },
   story: {
     eyebrow: 'Our Story',
-    title: 'Leading Pharmaceutical Manufacturer in Kenya & East Africa',
+    title: 'A Kenyan manufacturer with 20 years of experience',
     paragraphs: [
-      'Comet Healthcare Ltd has built a distinguished reputation and gained extensive experience over the last 20 years. Our purpose is to bridge the gaps that limit access to essential medicines and healthcare support in Kenya.',
+      'Comet Healthcare Ltd has been making medicines in Kenya since 2006. Our purpose is to bridge the gaps that limit access to essential medicines and healthcare support in Kenya.',
       'We are a manufacturer of generic and brand pharmaceuticals with a mission to provide high quality, safe, efficacious, and cost-effective medicines to alleviate global health challenges.',
       'Our dedicated team continuously works to develop innovative pharmaceutical solutions that address the evolving healthcare needs of our communities. We invest in research to improve existing formulations and create new treatment options that are both effective and accessible.',
     ],
@@ -27,7 +27,7 @@ export const about = {
       { icon: 'building', value: '20+', label: 'Years in Operation' },
       { icon: 'pill', value: '14+', label: 'Products' },
       { icon: 'users', value: '100+', label: 'Team Members' },
-      { icon: 'microscope', value: 'BP', label: 'Compliant Standards' },
+      { icon: 'microscope', value: '1', label: 'Site for plant, laboratory and stores' },
     ],
     image: '/images/pharma.jpg',
     imageAlt: 'Quality control team at work in the Comet Healthcare laboratory',
@@ -42,11 +42,6 @@ export const about = {
         desc: 'Comet Healthcare Ltd was established with a vision to provide affordable, quality pharmaceuticals to Kenya.',
       },
       {
-        year: '2010',
-        title: 'PPB Licensed',
-        desc: "Received full manufacturing and distribution licenses from Kenya's Pharmacy and Poisons Board.",
-      },
-      {
         year: '2015',
         title: 'Regional Expansion',
         desc: 'Expanded distribution networks across East Africa, serving Uganda, Tanzania, Rwanda, and South Sudan.',
@@ -54,17 +49,17 @@ export const about = {
       {
         year: '2020',
         title: 'Digital Transformation',
-        desc: 'Embraced digital health solutions including e-pharmacy integration and WhatsApp-based prescription support.',
+        desc: 'Began using digital tools to share product information and answer customers’ questions.',
       },
       {
         year: '2024',
         title: 'CDMO Launch',
-        desc: 'Launched full-service Contract Development and Manufacturing Organization capabilities.',
+        desc: 'Began offering contract development and manufacturing to other companies.',
       },
       {
         year: '2026',
         title: '20 Years Strong',
-        desc: 'Celebrating two decades of pharmaceutical excellence and community impact.',
+        desc: 'Celebrating two decades of making medicines in Kenya.',
       },
     ],
   },
@@ -76,12 +71,12 @@ export const about = {
       {
         icon: 'shield',
         title: 'Integrity',
-        desc: 'We uphold the highest ethical standards in all our operations. Transparency, honesty, and accountability guide every decision we make.',
+        desc: 'Transparency, honesty and accountability guide the decisions we make.',
       },
       {
         icon: 'award',
         title: 'Excellence',
-        desc: 'We strive for excellence in everything we do, from product development to customer service, setting the bar high for pharmaceutical manufacturing.',
+        desc: 'We strive for excellence in everything we do, from product development to customer service.',
       },
       {
         icon: 'bulb',
@@ -91,7 +86,7 @@ export const about = {
       {
         icon: 'heart',
         title: 'Quality Assurance',
-        desc: 'Patient safety is our top priority. We maintain rigorous quality control standards at every stage of pharmaceutical production.',
+        desc: 'Patient safety is our top priority. We check our work at every stage of production and keep improving how we do it.',
       },
     ],
   },
@@ -139,22 +134,22 @@ export const about = {
     ],
   },
   credentials: {
-    title: 'Certifications',
+    title: 'What makes us Comet',
     items: [
       {
-        icon: 'shieldcheck',
-        title: 'PPB Certified',
-        desc: 'Fully licensed by the Pharmacy & Poisons Board.',
+        icon: 'building',
+        title: 'Made in Machakos',
+        desc: 'Our tablets and oral liquids are made at our own plant off Mombasa Road.',
       },
       {
-        icon: 'award',
-        title: 'GMP Compliant',
-        desc: 'Audited manufacturing to recognised quality standards.',
+        icon: 'microscope',
+        title: 'Tested in our own laboratory',
+        desc: 'Our analysts work on the same site as production.',
       },
       {
         icon: 'globe',
-        title: 'East Africa operations',
-        desc: 'Serving Kenya, Uganda, Tanzania, Rwanda and South Sudan.',
+        title: 'Close to the people we serve',
+        desc: 'A Kenyan team working with pharmacies, clinics, hospitals and distributors.',
       },
     ],
     contactTitle: 'Contact and location',

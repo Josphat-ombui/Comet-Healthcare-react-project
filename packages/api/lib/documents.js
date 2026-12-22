@@ -34,7 +34,7 @@ const CW = PAGE_W - M * 2
 export const DEFAULT_COMPANY = {
   name: 'Comet Healthcare Pharmaceutical Ltd',
   legalName: 'Comet Healthcare Pharmaceutical Limited',
-  tagline: 'GMP Certified Pharmaceutical Manufacturer',
+  tagline: 'Pharmaceutical Manufacturer, Machakos, Kenya',
   addressLine1: 'Plot 89, Export Processing Zone, Athi River',
   addressLine2: 'Machakos County, Kenya',
   poBox: 'P.O. Box 1000-00100, Nairobi',
@@ -43,11 +43,11 @@ export const DEFAULT_COMPANY = {
   website: 'www.comethealthcares.com',
   regNo: 'Reg. No. CPR/2020/045678',
   vatReg: 'VAT Reg. P051234567L',
-  ppbNo: 'PPB RE-2021-0045',
+  ppbNo: '',
   currency: 'KES',
   taxRate: 0.16,
   footerNote:
-    'This document is issued on the terms stated herein. Comet Healthcare Pharmaceutical Ltd is a GMP-certified manufacturer registered in Kenya. Subject to our standard terms & conditions of trade.',
+    'This document is issued on the terms stated herein. Subject to our standard terms & conditions of trade.',
 }
 
 export async function getCompanyProfile() {
@@ -180,7 +180,7 @@ function drawHeader(pdf, company) {
     company.poBox,
     `${company.phone}  ·  ${company.email}`,
     company.regNo,
-    `PPB No: ${company.ppbNo}`,
+    company.ppbNo && `PPB No: ${company.ppbNo}`,
   ].filter(Boolean)
   pdf.font('Helvetica-Bold', 9).fillColor(PRIMARY)
   pdf.text(company.name, rightX, tileY - 3, { width: 226, align: 'right' })

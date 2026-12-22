@@ -1,7 +1,7 @@
 # Comet Healthcare
 
 Premium enterprise platform for **Comet Healthcare Pharmaceutical Ltd** — a Kenyan
-GMP pharmaceutical manufacturer and CDMO. This site is B2B: it presents products and
+Pharmaceutical manufacturer and CDMO. This site is B2B: it presents products and
 services, and turns interest into **consultations with senior in-house experts** and
 **tracked inquiries**. Partners/clients are the "patients" and the experts/consultants
 are the "providers" — the naming was kept supplier-neutral in the data model.
@@ -191,6 +191,19 @@ to colleagues and to any outside address, with files, drafts, search, folders an
 - **Limits**: 20 MB of files per email, plus the provider's own daily sending limit.
 
 Design and trade-offs: `docs/decisions/ADR-0024-staff-email.md`.
+
+### Side effect and product problem reports
+
+`/safety` sends reports to the owner of the `safety` topic, and to nobody else. There is no fallback inbox.
+
+- **Opening the form**: it is closed after the first deployment. In `/portal/admin`, Inboxes, edit
+  Pharmacovigilance, enter its address and then the code sent to it. Then use Invite, so that its holder
+  can read reports in `/portal`. Until then the page shows the main phone number and email only.
+- **Urgency**: a death gives a 48-hour deadline from the moment of receipt; other serious outcomes are marked.
+- **Not passed on**: these reports cannot be moved to another inbox.
+- **Wording, phone and email shown**: website editor, "Report a side effect".
+
+Design and limits: `docs/decisions/ADR-0023-safety-reports.md`.
 
 ### Website editor
 

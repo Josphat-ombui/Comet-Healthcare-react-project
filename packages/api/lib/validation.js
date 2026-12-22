@@ -4,6 +4,9 @@
 import { z } from 'zod'
 import { isValidIsoDate, isValidIsoTime, isPastDate, addDays, localIsoDay } from './slots.js'
 import { inspectText, findingTypes } from '../../shared/src/dlp.js'
+import {
+  MEDICINE_ACTIONS, OUTCOMES, PROBLEM_TYPES, REPORTER_ROLES, REPORT_KINDS, SERIOUSNESS, SEXES, isAdverseEvent, isProductComplaint,
+} from '../../shared/src/safety.js'
 
 export const emailSchema = z.string().trim().min(3, 'Please enter an email address').max(190).email('Please enter a valid email address')
 
@@ -221,6 +224,66 @@ export const inquirySchema = z.object({
   // Hidden from people; only automated senders fill it in.
   website: z.string().max(0, 'This message could not be sent').optional(),
 })
+
+const oneOf = (choices, message) => z.enum(Object.keys(choices), { error: message })
+const optionalText = (max) => z.string().trim().max(max, `Please use at most ${max} characters`).default('')
+const optionalChoice = (choices) => z.enum(Object.keys(choices)).or(z.literal('')).default('')
+
+const EVENT_FIELDS = [
+  'dose', 'reason', 'started', 'stopped', 'action', 'eventDescription', 'eventStarted', 'seriousness', 'outcome',
+  'otherMedicines', 'medicalHistory', 'patientInitials', 'patientAge', 'patientSex',
+]
+const PROBLEM_FIELDS = ['problemType', 'problemDescription', 'boughtFrom', 'sampleKept']
+
+const filled = (text) => String(text || '').trim().length >= 3
+// Checked even when other answers are wrong, so that people see every problem at once.
+const whole = (field, message) => ({ path: [field], message, when: () => true })
+
+/** Only what makes a report usable is required, so that an incomplete one still reaches us. */
+export const safetyReportSchema = z.object({
+  about: oneOf(REPORT_KINDS, 'Choose what you are reporting'),
+  productName: z.string().trim().min(2, 'Enter the name of the product').max(200),
+  batchNumber: optionalText(80),
+  expiryDate: optionalText(40),
+  dose: optionalText(300),
+  reason: optionalText(300),
+  started: optionalText(80),
+  stopped: optionalText(80),
+  action: optionalChoice(MEDICINE_ACTIONS),
+  eventDescription: optionalText(4000),
+  eventStarted: optionalText(80),
+  seriousness: z.array(z.enum(Object.keys(SERIOUSNESS))).max(10).default([]),
+  outcome: optionalChoice(OUTCOMES),
+  otherMedicines: optionalText(1000),
+  medicalHistory: optionalText(1000),
+  patientInitials: optionalText(10),
+  patientAge: optionalText(40),
+  patientSex: optionalChoice(SEXES),
+  problemType: optionalChoice(PROBLEM_TYPES),
+  problemDescription: optionalText(4000),
+  boughtFrom: optionalText(200),
+  sampleKept: z.enum(['YES', 'NO', '']).default(''),
+  role: oneOf(REPORTER_ROLES, 'Choose who you are'),
+  name: z.string().trim().min(2, 'Enter your name').max(120),
+  organisation: optionalText(160),
+  phone: optionalText(40),
+  email: z.string().trim().default('').refine((v) => !v || emailSchema.safeParse(v).success, 'Please enter a valid email address'),
+  contactOk: z.boolean().default(false),
+  consent: z.literal(true, { error: 'Please tick this box so that we can use your report' }),
+  submissionKey: z.string().uuid().optional(),
+  // Hidden from people; only automated senders fill it in.
+  website: z.string().max(0, 'This report could not be sent').optional(),
+})
+  .refine((r) => !isAdverseEvent(r.about) || filled(r.eventDescription), whole('eventDescription', 'Tell us what happened'))
+  .refine((r) => !isAdverseEvent(r.about) || r.seriousness?.length, whole('seriousness', 'Choose at least one, or “None of these”'))
+  .refine((r) => !isProductComplaint(r.about) || r.problemType, whole('problemType', 'Choose the kind of problem'))
+  .refine((r) => !isProductComplaint(r.about) || filled(r.problemDescription), whole('problemDescription', 'Tell us what is wrong with the product'))
+  .refine((r) => r.email || (String(r.phone || '').match(/\d/g) || []).length >= 7, whole('phone', 'Enter a phone number or an email address'))
+  .transform(({ consent: _consent, website: _website, ...report }) => {
+    // Keep nothing about a part of the form that does not apply, or was left empty.
+    const unused = [...(isAdverseEvent(report.about) ? [] : EVENT_FIELDS), ...(isProductComplaint(report.about) ? [] : PROBLEM_FIELDS)]
+    return Object.fromEntries(Object.entries(report).filter(([key, value]) => !unused.includes(key) && value !== ''))
+  })
 
 export const inquiryTransferSchema = z.object({
   recipient: z.string().trim().min(1, 'Choose a colleague').max(80),

@@ -20,19 +20,19 @@ export const mission = {
     navLabel: 'Our mission',
     eyebrow: 'Our Mission',
     title: 'Better medicines, built around real patient needs',
-    lead: 'To address real medical needs through world-class pharmaceutical manufacturing — combining rigorous science, resilient supply and genuine care for the people behind every prescription.',
+    lead: 'To address real medical needs through pharmaceutical manufacturing in Kenya — combining careful science, dependable supply and genuine care for the people behind every prescription.',
     paragraphs: [
-      'We manufacture quality, affordable generics and specialty medicines to recognised cGMP standards, supporting healthcare providers from the first dossier to the last mile of delivery.',
+      'We manufacture quality, affordable medicines in Machakos and support the pharmacies, clinics and hospitals that provide them.',
       'Our teams invest in research and formulation improvement so existing therapies become safer, more accessible and better suited to the communities we serve. Innovation only matters when it reaches the people who need it.',
-      'Every batch is tested, documented and released with the same discipline. For us, reliability is not a claim made in a brochure — it is a daily practice on the factory floor, in the lab and in every partnership we hold.',
+      'Testing and record keeping are part of how we make medicines. For us, reliability is not a claim made in a brochure — it is a daily practice on the factory floor, in the lab and in every partnership we hold.',
     ],
     image: '/images/gallery/DSC_3159.jpg',
     imageAlt: 'Analysts carrying out in-process checks at Comet Healthcare',
     stats: [
       { value: '20+', label: 'Years of practice' },
-      { value: 'PPB', label: 'Registered operations' },
-      { value: '14+', label: 'Products supported' },
-      { value: '100%', label: 'Batch quality tested' },
+      { value: '2006', label: 'Founded' },
+      { value: '14+', label: 'Products' },
+      { value: '1', label: 'Site in Machakos' },
     ],
     caption: 'Science with a supply chain that actually reaches patients.',
     note: 'Every decision is measured against one question: does this make reliable medicine more accessible?',
@@ -41,7 +41,7 @@ export const mission = {
     navLabel: 'Our vision',
     eyebrow: 'Our Vision',
     title: 'To be the CDMO partner East Africa can rely on',
-    lead: 'A trusted, transparent and highly capable pharmaceutical partner — known for integrated solutions, uncompromising quality and the confidence to deliver at any scale.',
+    lead: 'We want to be a transparent and capable pharmaceutical partner, known for joined-up support, careful work and keeping our word.',
     paragraphs: [
       'We envision Comet Healthcare as the first choice for manufacturers and health systems seeking end-to-end support across formulation, registration, manufacturing and distribution.',
       'Our ambition is to make advanced pharmaceutical capability local: close to patients, responsive to partners and resilient enough to serve the wider region.',
@@ -49,7 +49,7 @@ export const mission = {
     ],
     image: '/images/gallery/DSC_3205.jpg',
     imageAlt: 'Comet Healthcare pharmaceutical facility in Machakos, Kenya',
-    quote: 'Trusted locally. Built to global standards.',
+    quote: 'Made locally. Meant for everyone.',
     pillars: [
       {
         title: 'Integrated capability',
@@ -70,7 +70,7 @@ export const mission = {
   values: {
     navLabel: 'Our values',
     eyebrow: 'Our Values',
-    title: 'The standards we hold ourselves to',
+    title: 'What we expect of ourselves',
     lead: 'Our values are not wall art. They are the behaviours that keep medicines safe, partners confident and patients protected.',
     items: [
       {
@@ -104,7 +104,7 @@ export const mission = {
     navLabel: 'How we deliver',
     eyebrow: 'How we deliver',
     title: 'What our mission looks like in practice',
-    lead: 'Four disciplines turn a stated ambition into outcomes partners can measure.',
+    lead: 'Four disciplines turn a stated ambition into daily work.',
     image: '/images/gallery/DSC_3011.jpg',
     imageAlt: 'Analytical instruments in the Comet Healthcare quality control laboratory',
     badge: 'In practice',
@@ -126,9 +126,9 @@ export const mission = {
         icon: 'shieldcheck',
         tabLabel: 'Operational excellence',
         title: 'Operational Excellence',
-        body: 'Our cGMP-aligned facilities and modern equipment support repeatable, auditable production. We measure delivery in full and on time, and we improve our quality systems continuously rather than only ahead of an audit.',
+        body: 'Production, laboratory and stores share one site, which keeps decisions quick and problems visible. We follow orders through to delivery and keep improving the way we work.',
         bullets: [
-          'cGMP-aligned facilities and documented processes',
+          'Separate rooms for each step and written procedures',
           'Delivery-in-full, on-time discipline across every project',
           'Continuous quality-system review and improvement',
           'Integrated lifecycle support with fewer hand-offs',
@@ -152,9 +152,9 @@ export const mission = {
         icon: 'award',
         tabLabel: 'People & culture',
         title: 'People & Culture',
-        body: 'We invest in the scientists, engineers and operators who protect patient safety. Diverse skills, open challenge and continuous training keep GMP discipline practical and lived — not just written down.',
+        body: 'We invest in the scientists, engineers and operators who protect patient safety. Diverse skills, open challenge and continuous training keep good quality habits practical and lived — not just written down.',
         bullets: [
-          'Continuous GMP and technical training for every team',
+          'Continuous quality and technical training for our teams',
           'Open challenge and diverse perspectives in decisions',
           'Care for the health and wellbeing of our people',
           'Community impact that reaches beyond the factory gate',
@@ -175,7 +175,7 @@ export const mission = {
     navLabel: 'Work with us',
     eyebrow: 'Want to find out more?',
     title: 'Let’s build the next chapter of healthcare together',
-    body: 'Talk to our team about bespoke end-to-end CDMO support for your complete drug lifecycle — from formulation and registration to manufacturing and distribution, at any scale.',
+    body: 'Talk to our team about bespoke end-to-end CDMO support for your complete drug lifecycle — from formulation and registration to manufacturing and distribution.',
     image: '/images/gallery/DSC_3117.jpg',
     primary: { label: 'Get in touch', to: '/contact' },
     secondary: { label: 'Book a consultation', to: '/book' },
@@ -188,6 +188,6 @@ export const mission = {
       { label: 'Our Team', to: '/team' },
       { label: 'Our Services', to: '/services' },
     ],
-    assurances: ['GMP-aligned facility', 'PPB registered', 'Senior specialists', 'East Africa'],
+    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior specialists', 'East Africa'],
   },
 }

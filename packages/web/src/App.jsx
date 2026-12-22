@@ -25,6 +25,7 @@ const Culture = lazy(() => import('./pages/Culture.jsx'))
 const Science = lazy(() => import('./pages/Science.jsx'))
 const Team = lazy(() => import('./pages/Team.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
+const Safety = lazy(() => import('./pages/Safety.jsx'))
 const AuthPages = lazy(() => import('./pages/auth/AuthPages.jsx'))
 const Portal = lazy(() => import('./pages/portal/Portal.jsx'))
 const Engage = lazy(() => import('./components/engage/Engage.jsx'))
@@ -103,6 +104,7 @@ export default function App() {
                   <Route path="/science" element={<Science />} />
                   <Route path="/team" element={<Team />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path={ROUTES.safety} element={<Safety />} />
                   <Route path="/login" element={<AuthPages mode="login" />} />
                   <Route path="/register" element={<AuthPages mode="register" />} />
                   <Route path="/forgot-password" element={<AuthPages mode="forgot" />} />
