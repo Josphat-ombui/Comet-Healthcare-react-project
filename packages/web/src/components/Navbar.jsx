@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Menu, X, Phone, Mail, ChevronDown, CalendarDays, UserCircle2 } from 'lucide-react'
+import { Menu, X, Phone, Mail, ChevronDown, CalendarDays, ShieldAlert, UserCircle2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref } from '../lib/site.js'
@@ -121,7 +121,12 @@ export default function Navbar() {
               <Mail size={14} aria-hidden="true" /> {global.email}
             </a>
           </div>
-          <span className="hidden text-white/85 lg:block">{global.hours}</span>
+          <div className="flex items-center gap-6">
+            <span className="hidden text-white/85 lg:block">{global.hours}</span>
+            <Link cta={menu.report} className="flex items-center gap-2 font-semibold hover:underline">
+              <ShieldAlert size={14} aria-hidden="true" /> {menu.report.label}
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -220,7 +225,10 @@ export default function Navbar() {
                   <UserCircle2 size={16} aria-hidden="true" /> {user ? menu.portalLabel : menu.signInLabel}
                 </Button>
               </div>
-              <a href={contactHref(global.phone)} className="mt-4 flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary md:hidden">
+              <Link cta={menu.report} onClick={() => setIsOpen(false)} className="mt-4 flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary md:hidden">
+                <ShieldAlert size={16} aria-hidden="true" /> {menu.report.label}
+              </Link>
+              <a href={contactHref(global.phone)} className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-primary md:hidden">
                 <Phone size={16} aria-hidden="true" /> {global.phone}
               </a>
             </div>

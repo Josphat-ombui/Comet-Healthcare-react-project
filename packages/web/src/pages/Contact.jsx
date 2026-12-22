@@ -10,6 +10,7 @@ import Button from '../components/ui/Button.jsx'
 import { Link } from '../components/ui/SmartLink.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
@@ -208,6 +209,8 @@ export default function Contact() {
       </section>
 
       </Section>
+
+      <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="locations">
       <section className="pb-20">

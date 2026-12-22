@@ -178,6 +178,19 @@ general one goes to the owner of its topic, or to the info inbox. Nobody else is
 
 Design and trade-offs: `docs/decisions/ADR-0021-private-message-routing.md`.
 
+### Side effect and product problem reports
+
+`/safety` sends reports to the owner of the `safety` topic, and to nobody else. There is no fallback inbox.
+
+- **Opening the form**: it is closed after the first deployment. In `/portal/admin`, Inboxes, edit
+  Pharmacovigilance, enter its address and then the code sent to it. Then use Invite, so that its holder
+  can read reports in `/portal`. Until then the page shows the main phone number and email only.
+- **Urgency**: a death gives a 48-hour deadline from the moment of receipt; other serious outcomes are marked.
+- **Not passed on**: these reports cannot be moved to another inbox.
+- **Wording, phone and email shown**: website editor, "Report a side effect".
+
+Design and limits: `docs/decisions/ADR-0023-safety-reports.md`.
+
 ### Website editor
 
 Administrators edit every page at `/portal/admin/website`: click any words or photo in the preview,

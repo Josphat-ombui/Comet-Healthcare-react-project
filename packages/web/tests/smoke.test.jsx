@@ -20,6 +20,7 @@ const routes = [
   { path: '/book', heading: /find a time that works/i },
   { path: '/testimonials', heading: /trusted by facilities, distributors and partners/i },
   { path: '/contact', heading: /contact comet healthcare/i },
+  { path: '/safety', heading: /^report a side effect or product problem$/i },
   { path: '/login', heading: /welcome back/i },
 ]
 

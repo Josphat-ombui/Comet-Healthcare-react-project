@@ -5,6 +5,7 @@
 // sent, so a staff email can only go to the inbox that holds the message now.
 
 import { topicLabel } from '../../shared/src/enquiries.js'
+import { PRIORITY, FATAL_REPORT_HOURS, SAFETY_TOPIC, fatalDeadline, reportSections } from '../../shared/src/safety.js'
 import { config } from './config.js'
 import { mailConfigured, sendMail } from './mailer.js'
 import { db } from './tenant.js'
@@ -46,6 +47,7 @@ function inquiryToStaff(inquiry) {
       inquiry.message,
       '',
       `If it belongs to a colleague, pass it on in the portal: ${config.appUrl}/portal`,
+      'If it mentions a side effect or a problem with a medicine, pass it to Pharmacovigilance straight away.',
     ),
   }
 }
@@ -61,6 +63,61 @@ function inquiryToVisitor(inquiry) {
       '',
       `Your message has reached ${inbox.name}${inbox.description ? `, ${inbox.description}` : ''} at Comet Healthcare.`,
       'Replies to this email go straight to them.',
+      '',
+      `Reference: ${inquiry.reference}`,
+    ),
+  }
+}
+
+const nairobiTime = (date) => `${new Date(date).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Nairobi' })} (${HOURS_NOTE})`
+
+const SAFETY_SUBJECT = {
+  [PRIORITY.FATAL]: `FATAL CASE, report within ${FATAL_REPORT_HOURS} hours`,
+  [PRIORITY.SERIOUS]: 'SERIOUS safety report',
+  [PRIORITY.ROUTINE]: 'Safety report',
+}
+
+function safetyToStaff(inquiry) {
+  const fatal = inquiry.priority === PRIORITY.FATAL
+  return {
+    to: inquiry.inbox.email,
+    ...(inquiry.email ? { replyTo: { name: inquiry.name, address: inquiry.email } } : {}),
+    urgent: inquiry.priority > PRIORITY.ROUTINE,
+    // Subjects show on locked phones, so they carry no health details.
+    subject: `${SAFETY_SUBJECT[inquiry.priority]}: ${inquiry.reference}`,
+    text: lines(
+      ...(fatal ? [`A DEATH WAS REPORTED. The Pharmacy and Poisons Board must have this case by ${nairobiTime(fatalDeadline(inquiry.createdAt))}.`, ''] : []),
+      ...(inquiry.priority === PRIORITY.SERIOUS ? ['The sender says this case is SERIOUS. Check it today.', ''] : []),
+      `This report was sent to ${inquiry.inbox.name} only. Please do not forward it outside pharmacovigilance.`,
+      '',
+      `Reference: ${inquiry.reference}`,
+      `Received: ${nairobiTime(inquiry.createdAt)}`,
+      '',
+      'REPORTER',
+      `Name: ${inquiry.name}`,
+      inquiry.company ? `Workplace: ${inquiry.company}` : null,
+      inquiry.phone ? `Phone: ${inquiry.phone}` : null,
+      inquiry.email ? `Email: ${inquiry.email}` : null,
+      ...reportSections(inquiry.report).flatMap(({ title, rows }) => ['', title.toUpperCase(), ...rows.map(([label, value]) => `${label}: ${value}`)]),
+      '',
+      `Open it in your private inbox: ${config.appUrl}/portal`,
+    ),
+  }
+}
+
+function safetyToReporter(inquiry) {
+  return {
+    to: inquiry.email,
+    replyTo: { name: inquiry.inbox.name, address: inquiry.inbox.email },
+    subject: `We received your report (${inquiry.reference})`,
+    // No health details: other people may see this person's email.
+    text: lines(
+      greeting(inquiry.name),
+      '',
+      'Thank you. Your report has been saved and sent to our pharmacovigilance (medicine safety) team only.',
+      'To add something, reply to this email and keep the reference below.',
+      '',
+      'If someone is unwell, please see a doctor or go to the nearest hospital. Do not wait for our reply.',
       '',
       `Reference: ${inquiry.reference}`,
     ),
@@ -128,6 +185,11 @@ export function inquiryDeliveries(inboxId) {
   return [{ kind: 'INQUIRY_STAFF', inboxId }, { kind: 'INQUIRY_VISITOR' }]
 }
 
+/** Emails for a safety report. People without an email address can report too. */
+export function safetyDeliveries(inboxId, email) {
+  return [{ kind: 'INQUIRY_STAFF', inboxId }, ...(email ? [{ kind: 'INQUIRY_VISITOR' }] : [])]
+}
+
 /** Queue emails for a booking change. `notify` picks who still needs to hear. */
 export async function queueBookingEmails(appointment, event, notify = ['client', 'staff']) {
   try {
@@ -167,10 +229,11 @@ async function compose(delivery) {
       include: { inbox: { select: INBOX_FIELDS } },
     })
     if (!inquiry?.inbox?.email) return null
-    if (delivery.kind === 'INQUIRY_VISITOR') return inquiryToVisitor(inquiry)
+    const isSafety = inquiry.topic === SAFETY_TOPIC.code
+    if (delivery.kind === 'INQUIRY_VISITOR') return isSafety ? safetyToReporter(inquiry) : inquiryToVisitor(inquiry)
     // Passed on since it was queued: the new holder has their own email.
     if (delivery.inboxId !== inquiry.inboxId) return null
-    return inquiryToStaff(inquiry)
+    return isSafety ? safetyToStaff(inquiry) : inquiryToStaff(inquiry)
   }
   const appointment = await db.appointment.findFirst({
     where: { id: delivery.appointmentId, deletedAt: null },

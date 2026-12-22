@@ -35,6 +35,7 @@ export const menu = {
     { label: 'Our Team', to: '/team', desc: 'The people behind the plant' },
   ],
   button: { label: 'Book a Consultation', to: '/book' },
+  report: { label: 'Report a side effect', to: '/safety' },
   signInLabel: 'Sign in',
   portalLabel: 'My Portal',
   homeCrumb: 'Home',
@@ -64,6 +65,8 @@ export const footer = {
   ],
   contactTitle: 'Get in touch',
   button: { label: 'Start a conversation', to: '/contact' },
+  safetyTitle: 'Side effect or product problem?',
+  safetyLink: { label: 'Report it here', to: '/safety' },
   rights: 'All rights reserved.',
   credentials: 'PPB Certified · GMP Compliant',
 }

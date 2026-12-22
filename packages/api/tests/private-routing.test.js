@@ -361,3 +361,113 @@ test('internal messaging: administrators cannot open a thread that is not theirs
   assert.equal((await call('GET', `${path}/messages`, { token: qc })).status, 200)
   assert.equal((await call('GET', `${path}/messages`, { token: admin })).status, 404)
 })
+
+// ------------------------------------------------------------ safety reports
+
+const PV = 'pv@comethealthcares.com'
+const EVENT = {
+  about: 'ADVERSE_EVENT', productName: 'Pamol', eventDescription: 'Private rash words', seriousness: ['NONE'],
+  role: 'PATIENT', name: 'Amina Reporter', phone: '+254 700 000 000', consent: true,
+}
+const report = (extra) => call('POST', '/safety-reports', { body: { ...EVENT, ...extra } })
+const allMail = () => mails.map((mail) => mail.data.replace(/=\n/g, '')).join('\n')
+let pv
+
+test('the safety form stays closed until someone reads the code sent to its mailbox', options, async () => {
+  assert.equal((await call('GET', '/safety-reports')).data.open, false)
+  const before = await owner.inquiry.count()
+  assert.equal((await report()).status, 409)
+  assert.equal(await owner.inquiry.count(), before)
+  assert.equal(mails.length, 0, 'never sent to another inbox instead')
+  const admins = (await call('GET', '/admin/mailboxes', { token: admin })).data
+  assert.equal(admins.topics.find((topic) => topic.code === 'safety').recipient, null)
+
+  const { id } = await mailbox('pharmacovigilance')
+  await call('PATCH', `/admin/mailboxes/${id}`, { token: admin, body: { email: PV } })
+  assert.equal((await call('GET', '/safety-reports')).data.open, false)
+  const code = sentTo(PV)[0].data.match(/code: ([A-Z0-9]{8})/)[1]
+  assert.equal((await call('POST', `/admin/mailboxes/${id}/confirm`, { token: admin, body: { code } })).status, 200)
+  assert.equal((await call('GET', '/safety-reports')).data.open, true)
+  pv = await openInbox('pharmacovigilance', PV)
+})
+
+test('a fatal case reaches pharmacovigilance only, with its 48-hour deadline', options, async () => {
+  const email = `family-${randomUUID()}@example.test`
+  const { status, data } = await report({ email, seriousness: ['HOSPITAL'], outcome: 'DIED', batchNumber: 'B-771', otherMedicines: 'Metformin' })
+  assert.equal(status, 201)
+  assert.match(data.reference, /^SAF-[A-Z0-9]{8}$/)
+  assert.deepEqual([data.priority, data.notified, data.emailed], [2, true, true])
+
+  assert.deepEqual(mails.map((mail) => mail.rcpt[0]).sort(), [email, PV].sort())
+  assert.ok(mails.every((mail) => mail.rcpt.length === 1))
+  const staff = sentTo(PV)[0].data
+  assert.match(staff, /^Subject: FATAL CASE, report within 48 hours: SAF-/m)
+  assert.match(staff, /^X-Priority: 1/m)
+  for (const text of ['A DEATH WAS REPORTED', 'B-771', 'Metformin', 'East Africa Time']) assert.ok(allMail().includes(text), text)
+  assert.doesNotMatch(sentTo(email)[0].data, /rash|Pamol|Metformin|died|death/i, 'no health details to the reporter')
+
+  const item = (await assigned(pv)).find((row) => row.reference === data.reference)
+  assert.equal(new Date(item.safety.reportBy) - new Date(item.createdAt), 48 * 3_600_000)
+  assert.ok(item.safety.sections.flatMap((section) => section.rows).some(([label, value]) => label === 'Expiry date' && value === 'Not given'))
+  for (const token of [qa, qc, admin]) assert.equal((await call('GET', `/inquiries/${item.id}`, { token })).status, 404)
+  const log = await call('GET', '/admin/inquiries', { token: admin })
+  assert.ok(log.data.items.some((row) => row.reference === data.reference))
+  assert.doesNotMatch(JSON.stringify(log.data), /Pamol|rash|Amina Reporter|Metformin/)
+  const moved = await call('POST', `/inquiries/${item.id}/transfer`, { token: pv, body: { recipient: 'bramwel-wambua' } })
+  assert.equal(moved.status, 409)
+})
+
+test('a phone number is enough, and a serious case is marked', options, async () => {
+  const { status, data } = await report({ seriousness: ['HOSPITAL'] })
+  assert.equal(status, 201)
+  assert.deepEqual([data.priority, data.notified, data.emailed], [1, true, false])
+  assert.deepEqual(mails.map((mail) => mail.rcpt), [[PV]])
+  assert.match(mails[0].data, /^Subject: SERIOUS safety report: SAF-/m)
+  assert.doesNotMatch(mails[0].data, /^Reply-To:/im)
+})
+
+test('a product problem keeps nothing about a person’s health', options, async () => {
+  const { data } = await report({ about: 'PRODUCT_COMPLAINT', problemType: 'DAMAGED', problemDescription: 'Leaking bottle', patientAge: '40', seriousness: ['DEATH'] })
+  assert.equal(data.priority, 0)
+  const saved = await owner.inquiry.findFirst({ where: { reference: data.reference } })
+  assert.ok(saved.report.consentAt)
+  for (const key of ['patientAge', 'seriousness', 'eventDescription', 'consent']) assert.ok(!(key in saved.report), key)
+})
+
+test('a safety report that cannot be emailed is kept, and the sender is not told otherwise', options, async () => {
+  refuse = '451 try later'
+  const submissionKey = randomUUID()
+  const { status, data } = await report({ submissionKey, seriousness: ['DEATH'] })
+  assert.equal(status, 201)
+  assert.equal(data.notified, false)
+  assert.equal((await report({ submissionKey })).data.reference, data.reference)
+  assert.ok((await assigned(pv)).some((row) => row.reference === data.reference))
+})
+
+test('safety reports need consent, a way to reply and the facts that apply', options, async () => {
+  for (const [extra, path] of [
+    [{ consent: false }, 'consent'],
+    [{ phone: '' }, 'phone'],
+    [{ phone: 'none' }, 'phone'],
+    [{ seriousness: [] }, 'seriousness'],
+    [{ eventDescription: '' }, 'eventDescription'],
+    [{ about: 'BOTH' }, 'problemType'],
+    [{ website: 'http://spam.test' }, 'website'],
+  ]) {
+    const { status, data } = await report(extra)
+    assert.equal(status, 400, path)
+    assert.ok(data.issues.some((issue) => issue.path === path), path)
+  }
+  assert.equal((await report({ consent: false })).data.issues.length, 1)
+  const badEmail = (await report({ email: `a@example.test, ${QC}` })).data.issues
+  assert.deepEqual(badEmail.map((issue) => [issue.path, issue.message]), [['email', 'Please enter a valid email address']])
+  const empty = await report({ about: 'BOTH', productName: '', eventDescription: '', seriousness: [], phone: '', consent: false })
+  assert.equal(empty.data.issues.length, 7, 'every problem is listed at once')
+  assert.equal(mails.length, 0)
+})
+
+test('a colleague can pass a side effect sent as an ordinary message to pharmacovigilance', options, async () => {
+  const { data } = await send({ recipient: 'dr-george-wafula' })
+  assert.equal((await call('POST', `/inquiries/${data.id}/transfer`, { token: qa, body: { recipient: 'pharmacovigilance' } })).status, 200)
+  assert.ok((await assigned(pv)).some((row) => row.id === data.id))
+})

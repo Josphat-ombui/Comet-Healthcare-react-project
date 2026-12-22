@@ -4,6 +4,7 @@
 import { SEED_EXPERTS as EXPERTS } from '../packages/web/src/lib/experts.js'
 import { PERMISSIONS, ROLE_PERMISSIONS } from '../packages/shared/src/permissions.js'
 import { resolveTopic } from '../packages/shared/src/enquiries.js'
+import { SAFETY_INBOX, SAFETY_TOPIC } from '../packages/shared/src/safety.js'
 
 const DEPARTMENTS = [
   { code: 'sales', name: 'Sales', address: 'sales@internal' },
@@ -152,6 +153,30 @@ const TOPIC_OWNERS = {
 }
 const DEFAULT_OWNER = 'dr-peter-asingo'
 
+/**
+ * The inbox for side effects and product problems. It starts without an address:
+ * the website form stays closed until an administrator enters the code sent to
+ * the mailbox, which proves that somebody reads it.
+ */
+async function seedSafetyInbox(prisma, companyId) {
+  const matchValue = SAFETY_TOPIC.code
+  if (await prisma.routingRule.findFirst({ where: { companyId, matchType: 'FORM_TYPE', matchValue } })) return
+  await prisma.inbox.create({
+    data: {
+      companyId,
+      kind: 'PERSONAL',
+      code: SAFETY_INBOX,
+      name: 'Pharmacovigilance',
+      description: 'Medicine safety',
+      internalAddress: `${SAFETY_INBOX}@internal`,
+      classification: 'CONFIDENTIAL',
+      receivesEnquiries: true,
+      routingRules: { create: { companyId, name: 'Website topic: safety', matchType: 'FORM_TYPE', matchValue } },
+    },
+  })
+  console.log('✓ Pharmacovigilance inbox')
+}
+
 /** One private inbox per expert. Runs once: later changes belong to administrators. */
 export async function seedEnquiryInboxes(prisma, companyId) {
   if ((await prisma.inbox.count({ where: { companyId, receivesEnquiries: true } })) === 0) {
@@ -189,8 +214,10 @@ export async function seedEnquiryInboxes(prisma, companyId) {
     console.log(`✓ Private inboxes: ${inboxIds.size}`)
   }
 
+  await seedSafetyInbox(prisma, companyId)
+
   // Inquiries saved before private routing existed go to their topic's owner.
-  const unrouted = await prisma.inquiry.findMany({ where: { companyId, inboxId: null }, select: { id: true, kind: true } })
+  const unrouted = await prisma.inquiry.findMany({ where: { companyId, inboxId: null, topic: { not: SAFETY_TOPIC.code } }, select: { id: true, kind: true } })
   if (!unrouted.length) return
   const [rules, fallback] = await Promise.all([
     prisma.routingRule.findMany({ where: { companyId, matchType: 'FORM_TYPE' } }),

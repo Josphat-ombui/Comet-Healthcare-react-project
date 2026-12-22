@@ -5,9 +5,10 @@
 // each use of that permission is written to the audit log.
 
 import { DEFAULT_TOPIC, resolveTopic, topicLabel } from '../../shared/src/enquiries.js'
+import { PRIORITY, SAFETY_TOPIC, fatalDeadline, priorityOf, reportSections } from '../../shared/src/safety.js'
 import { hasPermission } from '../../shared/src/permissions.js'
 import { recordRequestAudit } from './audit.js'
-import { inquiryDeliveries, deliver } from './email-queue.js'
+import { inquiryDeliveries, safetyDeliveries, deliver } from './email-queue.js'
 import { db, inScopedTransaction } from './tenant.js'
 import { HttpError, isUniqueViolation, randomCode } from './util.js'
 
@@ -31,9 +32,10 @@ export async function listRecipients(topics) {
     db.routingRule.findMany({ where: { matchType: 'FORM_TYPE', isEnabled: true }, select: { matchValue: true, targetInboxId: true } }),
   ])
   const fallback = inboxes.find((inbox) => inbox.isDefault)
+  // Safety reports never fall back to another inbox.
   const ownerOf = (code) => {
     const rule = code === DEFAULT_TOPIC ? null : rules.find((item) => item.matchValue === code)
-    return inboxes.find((inbox) => inbox.id === rule?.targetInboxId) || fallback
+    return inboxes.find((inbox) => inbox.id === rule?.targetInboxId) || (code === SAFETY_TOPIC.code ? null : fallback)
   }
   return {
     topics: topics.map(({ code, label }) => ({ code, label, recipient: person(ownerOf(code)) })),
@@ -114,6 +116,64 @@ export async function submitInquiry(body, userId) {
   return { ...receipt(inquiry), emailed: inquiry.emails.some((row) => row.kind === 'INQUIRY_VISITOR' && sent.has(row.id)) }
 }
 
+// ------------------------------------------------------------ safety reports
+
+const safetyInbox = () => db.routingRule.findFirst({
+  where: { matchType: 'FORM_TYPE', matchValue: SAFETY_TOPIC.code, isEnabled: true, targetInbox: LIVE_INBOX },
+  select: { targetInboxId: true },
+})
+
+/** Whether somebody has confirmed the address that receives safety reports. */
+export const safetyReportsOpen = async () => Boolean(await safetyInbox())
+
+/**
+ * Save a side effect or product problem for the pharmacovigilance inbox. It has
+ * no fallback: if that inbox is missing the sender is told, not someone else.
+ */
+export async function submitSafetyReport({ submissionKey, name, email, phone, organisation, ...details }, userId) {
+  const select = { id: true, reference: true, priority: true, emails: { select: { id: true, kind: true, status: true } } }
+  const findEarlier = () => db.inquiry.findUnique({ where: { submissionKey }, select })
+  const answer = (saved, sent = new Set()) => {
+    const went = (kind) => saved.emails.some((row) => row.kind === kind && (row.status === 'SENT' || sent.has(row.id)))
+    return { reference: saved.reference, priority: saved.priority, notified: went('INQUIRY_STAFF'), emailed: went('INQUIRY_VISITOR') }
+  }
+  const earlier = submissionKey ? await findEarlier() : null
+  if (earlier) return answer(earlier)
+
+  const rule = await safetyInbox()
+  if (!rule) throw new HttpError(409, 'Your report was not sent, because this form is closed at the moment. Please call or email us instead.')
+
+  const report = { ...details, consentAt: new Date().toISOString() }
+  let saved
+  try {
+    saved = await db.inquiry.create({
+      data: {
+        reference: `SAF-${randomCode(8)}`,
+        submissionKey: submissionKey || null,
+        userId,
+        kind: SAFETY_TOPIC.kind,
+        topic: SAFETY_TOPIC.code,
+        name,
+        company: organisation || null,
+        email: email?.toLowerCase() || null,
+        phone: phone || null,
+        subject: report.productName,
+        message: report.eventDescription || report.problemDescription,
+        priority: priorityOf(report),
+        report,
+        inboxId: rule.targetInboxId,
+        emails: { create: safetyDeliveries(rule.targetInboxId, email) },
+      },
+      select,
+    })
+  } catch (error) {
+    const first = isUniqueViolation(error) && submissionKey ? await findEarlier() : null
+    if (first) return answer(first)
+    throw error
+  }
+  return answer(saved, await deliver(saved.emails.map((row) => row.id)))
+}
+
 // -------------------------------------------------------------------- access
 
 /** Inboxes this account holds. */
@@ -160,6 +220,13 @@ function toDetail(inquiry) {
     phone: inquiry.phone,
     subject: inquiry.subject,
     message: inquiry.message,
+    ...(inquiry.report ? {
+      safety: {
+        priority: inquiry.priority,
+        reportBy: inquiry.priority === PRIORITY.FATAL ? fatalDeadline(inquiry.createdAt) : null,
+        sections: reportSections(inquiry.report),
+      },
+    } : {}),
     transfers: inquiry.transfers.map((move) => ({
       id: move.id,
       from: move.fromInbox?.name || null,
@@ -226,6 +293,7 @@ export async function setInquiryStatus(req, id, status) {
 /** Pass a message to a colleague. The previous holder can no longer open it. */
 export async function transferInquiry(req, id, recipient) {
   const inquiry = await openInquiry(req, id, 'TRANSFERRED')
+  if (inquiry.topic === SAFETY_TOPIC.code) throw new HttpError(409, 'Safety reports stay with pharmacovigilance and cannot be passed on')
   const target = await db.inbox.findFirst({ where: { ...LIVE_INBOX, code: recipient }, select: PERSON })
   if (!target) throw new HttpError(422, 'Choose a colleague who can receive messages')
   if (target.id === inquiry.inboxId) throw new HttpError(409, `${target.name} already has this message`)

@@ -151,8 +151,8 @@ export function contentProblems(content) {
     if (key === 'email' && !EMAIL.test(node)) problems.push({ path, message: 'This email address does not look right.' })
   }
   visit(content, '')
-  for (const path of ['global.brand', 'global.email', 'global.phone']) {
-    if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'This is shown on every page, so it cannot be empty.' })
+  for (const path of ['global.brand', 'global.email', 'global.phone', 'safety.contact.email']) {
+    if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'Visitors need this to reach you, so it cannot be empty.' })
   }
   content.experts.profiles.items.forEach((person, i) => {
     if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every specialist needs a name.' })

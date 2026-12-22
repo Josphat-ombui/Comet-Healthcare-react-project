@@ -101,6 +101,13 @@ export default function Footer() {
               {footer.button.label}
               <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
+
+            <div className="mt-8 border-l-4 border-primary pl-4 text-sm">
+              <h2 className="font-bold text-ink">{footer.safetyTitle}</h2>
+              <Link cta={footer.safetyLink} className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 lg:min-h-9">
+                {footer.safetyLink.label}
+              </Link>
+            </div>
           </div>
         </div>
 

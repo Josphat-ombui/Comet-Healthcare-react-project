@@ -8,6 +8,21 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Side effect and product problem reports
+
+**Added**
+
+- `/safety`: a page and form for reporting side effects and product problems, with phone, email, urgent
+  advice, what happens next and a privacy notice. Linked from the header, footer, Contact and Products.
+- `/api/safety-reports`: reports are saved, then emailed to the Pharmacovigilance inbox only. Fatal cases
+  carry a 48-hour deadline and serious ones are marked, in the email subject and in the private inbox.
+- The form stays closed until an administrator confirms the Pharmacovigilance address under Inboxes.
+
+**Changed**
+
+- `Inquiry.email` can be empty for a safety report that gives a phone number.
+- Staff emails and inboxes remind people to pass side effects to Pharmacovigilance.
+
 ### Comet logo
 
 **Changed**

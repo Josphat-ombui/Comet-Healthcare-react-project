@@ -9,6 +9,7 @@ import Button from '../components/ui/Button.jsx'
 import { Field, Input, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import RecipientNote, { recipientLabel } from '../components/RecipientNote.jsx'
+import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
@@ -115,6 +116,8 @@ export default function Products() {
       </Section>
 
       <Section id="range"><ProductRange content={products.range} items={products.range.items} /></Section>
+
+      <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="gallery">
       <section className="bg-ice py-20 lg:py-24">
