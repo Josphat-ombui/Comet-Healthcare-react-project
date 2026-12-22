@@ -5,6 +5,7 @@
 //   /api/providers/*     expert directory + availability
 //   /api/appointments/*  booking, cancel, reschedule
 //   /api/inquiries/*   website messages, each private to one inbox
+//   /api/mail/*        each staff member's own email
 //   /api/jobs/*        scheduled work called by the host
 //   /api/admin/*       admin-only management surface
 //   /api/documents/*   generated business documents + branded PDFs
@@ -33,7 +34,7 @@ import cors from 'cors'
 import compression from 'compression'
 import { ZodError } from 'zod'
 import { config } from './lib/config.js'
-import { rateLimit } from './lib/util.js'
+import { HttpError, rateLimit } from './lib/util.js'
 import { authRouter } from './routes/auth.routes.js'
 import { identityRouter } from './routes/identity.routes.js'
 import { orgRouter } from './routes/org.routes.js'
@@ -42,6 +43,7 @@ import { messagingRouter } from './routes/messaging.routes.js'
 import { providerRouter } from './routes/providers.routes.js'
 import { appointmentRouter } from './routes/appointments.routes.js'
 import { jobsRouter } from './routes/jobs.routes.js'
+import { mailRouter } from './routes/mail.routes.js'
 import { inquiryRouter } from './routes/inquiries.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { contentRouter, photoRouter } from './routes/content.routes.js'
@@ -93,7 +95,7 @@ app.use((req, res, next) => {
   if (req.path.startsWith('/api')) {
     const start = Date.now()
     res.on('finish', () => {
-      console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start}ms)`)
+      console.log(`${req.method} ${req.originalUrl.split('?')[0]} -> ${res.statusCode} (${Date.now() - start}ms)`)
     })
   }
   next()
@@ -117,7 +119,9 @@ app.get('/api/health/ready', async (_req, res) => {
 app.use('/api/content/photos', photoRouter)
 
 // Slow down the write endpoints a little for public internet deployments.
-app.use('/api', rateLimit({ windowMs: 60_000, max: 120 }))
+// Staff email has its own limit per person, because an office shares one address.
+const perVisitor = rateLimit({ windowMs: 60_000, max: 120 })
+app.use('/api', (req, res, next) => (req.path.startsWith('/mail/') ? next() : perVisitor(req, res, next)))
 
 // Phase 3: resolve the bearer principal, then scope every query to its tenant
 // and branch. Public routes simply get the default tenant context.
@@ -132,6 +136,7 @@ app.use('/api/messaging', messagingRouter)
 app.use('/api/providers', providerRouter)
 app.use('/api/appointments', appointmentRouter)
 app.use('/api/inquiries', inquiryRouter)
+app.use('/api/mail', mailRouter)
 app.use('/api/content', contentRouter)
 app.use('/api/jobs', jobsRouter)
 app.use('/api/documents', documentsRouter)
@@ -188,7 +193,9 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
 
 // Central error handler.
 // eslint-disable-next-line no-unused-vars
-app.use((err, _req, res, _next) => {
+app.use((err, _req, res, next) => {
+  // A download that breaks halfway can only be cut off.
+  if (res.headersSent) return next(err)
   if (err instanceof ZodError) {
     const first = err.issues[0]
     return res.status(400).json({
@@ -202,7 +209,7 @@ app.use((err, _req, res, _next) => {
   if (err instanceof PasswordPolicyError) {
     return res.status(err.status).json({ error: err.message })
   }
-  if (err?.status && err.status >= 400 && err.status < 500) {
+  if (err instanceof HttpError || (err?.status >= 400 && err.status < 500)) {
     const body = { error: err.message }
     if (err.types) body.types = err.types
     if (err.issues) body.issues = err.issues

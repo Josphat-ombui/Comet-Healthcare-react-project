@@ -178,6 +178,20 @@ general one goes to the owner of its topic, or to the info inbox. Nobody else is
 
 Design and trade-offs: `docs/decisions/ADR-0021-private-message-routing.md`.
 
+### Staff email
+
+Every staff member and administrator can read and write their own email at `/portal`, under Email:
+to colleagues and to any outside address, with files, drafts, search, folders and a signature.
+
+- **Connecting**: each person enters their own mailbox password once. The address is always the one
+  on their account. The password is checked with the mail server and stored encrypted.
+- **Privacy**: the mail stays at the mail provider and is never copied to the database. No route opens
+  anyone else's mailbox, administrators included. Disabling an account deletes the saved password.
+- **Servers**: `SMTP_HOST` sends, and `IMAP_HOST` reads (by default `imap.` in place of `smtp.`).
+- **Limits**: 20 MB of files per email, plus the provider's own daily sending limit.
+
+Design and trade-offs: `docs/decisions/ADR-0024-staff-email.md`.
+
 ### Website editor
 
 Administrators edit every page at `/portal/admin/website`: click any words or photo in the preview,
@@ -195,6 +209,9 @@ npm run db:deploy && node prisma/seed-production.js
 TEST_DATABASE_URL=$DATABASE_URL TEST_DATABASE_URL_APP=$DATABASE_URL_APP \
   node --test packages/api/tests/private-routing.test.js packages/api/tests/website-editor.test.js
 ```
+
+`staff-email.test.js` also needs an IMAP and an SMTP server on 127.0.0.1 without TLS; the variables
+are described at the top of the file.
 
 ### API namespaces
 
@@ -318,6 +335,7 @@ Production-only environment variables:
 | `APP_URL` | Public site address |
 | `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` | First administrator; the password is set once at `/reset-password?token=…` within 7 days |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | The mailbox that sends email. `MAIL_FROM` must be on a domain whose SPF and DKIM records allow that server |
+| `IMAP_HOST` | Only if the server for reading mail is not `SMTP_HOST` with `imap.` in place of `smtp.` |
 | `CRON_SECRET` | Random string; lets Vercel's daily job retry waiting email |
 
 Not hosted: realtime messaging, background jobs and file storage. Website photos are kept in the

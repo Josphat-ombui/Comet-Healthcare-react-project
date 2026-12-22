@@ -8,6 +8,23 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Staff email
+
+**Added**
+
+- Email in the staff and admin portal: each person connects their own mailbox once, then reads,
+  writes, replies, forwards, searches and files email with colleagues and outside addresses.
+- `/api/mail` endpoints, and the `MailAccount` and `MailUpload` tables.
+
+**Changed**
+
+- "Reply by email" on a website message opens the portal's own composer.
+- Server logs no longer include the query part of an address.
+
+**Fixed**
+
+- When an invitation or code email cannot be sent, the page says so instead of showing a general error.
+
 ### Comet logo
 
 **Changed**

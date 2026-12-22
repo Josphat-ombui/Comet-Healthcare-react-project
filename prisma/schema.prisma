@@ -522,6 +522,8 @@ model Company {
   deletedAt DateTime?
 
   settings           Setting[]
+  mailAccounts       MailAccount[]
+  mailUploads        MailUpload[]
   siteVersions       SiteVersion[]
   sitePhotos         SitePhoto[]
   users              User[]
@@ -850,6 +852,8 @@ model User {
   appointments         Appointment[]       @relation("PatientAppointments")
   documents            BusinessDocument[]
   sessions             Session[]
+  mailAccount          MailAccount?
+  mailUploads          MailUpload[]
   mfaCredentials       MfaCredential[]
   recoveryCodes        RecoveryCode[]
   apiKeys              ApiKey[]
@@ -4393,4 +4397,43 @@ model WebhookDelivery {
   @@index([companyId, status, nextAttemptAt])
   @@index([companyId, eventType])
   @@index([companyId, branchId])
+}
+
+// A staff member's own mailbox, opened in the portal. The mail itself stays with
+// the mail provider; only what is needed to sign in is kept here.
+model MailAccount {
+  userId            String   @id
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId         String   @default("cmp_comet")
+  tenant            Company  @relation(fields: [companyId], references: [id])
+  // Must match the account's address; if that changes, the password is not used.
+  address           String
+  passwordEncrypted String
+  displayName       String
+  signature         String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([companyId])
+}
+
+// Part of a file waiting to be sent, encrypted. Removed once the email is sent
+// or saved as a draft, and otherwise after a day.
+model MailUpload {
+  id          String   @id @default(cuid())
+  companyId   String   @default("cmp_comet")
+  tenant      Company  @relation(fields: [companyId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileId      String
+  position    Int
+  name        String
+  contentType String
+  bytes       Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@unique([fileId, position])
+  @@index([companyId, userId])
+  @@index([createdAt])
 }

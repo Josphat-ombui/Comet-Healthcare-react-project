@@ -4,6 +4,7 @@ import crypto from 'node:crypto'
 import { Router } from 'express'
 import { config } from '../lib/config.js'
 import { deliverDue } from '../lib/email-queue.js'
+import { clearOldUploads } from '../lib/webmail.js'
 
 export const jobsRouter = Router()
 
@@ -16,5 +17,6 @@ function fromScheduler(req) {
 // GET /api/jobs/email-retry
 jobsRouter.get('/email-retry', async (req, res) => {
   if (!fromScheduler(req)) return res.status(401).json({ error: 'Authentication required' })
+  await clearOldUploads()
   return res.json(await deliverDue(25))
 })

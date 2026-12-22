@@ -121,6 +121,13 @@ export const config = {
     from: process.env.MAIL_FROM || 'Comet Healthcare <no-reply@comethealthcare.local>',
   },
 
+  // Staff mailboxes. Providers name both servers alike (smtp.example.com and
+  // imap.example.com), so IMAP_HOST is only needed when they differ.
+  mailbox: {
+    host: process.env.IMAP_HOST || (process.env.SMTP_HOST || '').replace(/^smtp\./, 'imap.'),
+    port: int(process.env.IMAP_PORT, 993),
+  },
+
   // Shared secret for the scheduled email retry (Vercel sends it as a bearer token).
   cronSecret: process.env.CRON_SECRET || '',
 

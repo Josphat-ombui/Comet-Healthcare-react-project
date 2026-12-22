@@ -256,6 +256,57 @@ export const oversightSchema = z.object({
   granted: z.boolean(),
 })
 
+const folderSchema = z.string().min(1, 'Choose a folder').max(300)
+const uidSchema = z.coerce.number().int().positive()
+const partSchema = z.string().regex(/^\d+(\.\d+)*$/).max(40)
+const mailPeopleSchema = z.array(z.object({ name: z.string().trim().max(200).optional(), address: emailSchema })).max(100).default([])
+
+export const mailConnectSchema = z.object({ password: z.string().min(1, 'Enter your mailbox password').max(300) })
+
+export const mailSettingsSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your name').max(120),
+  signature: z.string().max(2000).default(''),
+})
+
+export const mailListSchema = z.object({
+  folder: folderSchema.optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  q: z.string().trim().max(120).optional(),
+  show: z.enum(['unread', 'starred']).optional(),
+})
+
+export const mailMessageSchema = z.object({ folder: folderSchema, uid: uidSchema })
+export const mailPartSchema = mailMessageSchema.extend({ part: partSchema })
+
+export const mailActionSchema = z.object({
+  folder: folderSchema,
+  uids: z.array(uidSchema).min(1, 'Choose an email').max(100),
+  action: z.enum(['read', 'unread', 'star', 'unstar', 'inbox', 'archive', 'junk', 'trash', 'delete']),
+})
+
+export const mailUploadSchema = z.object({
+  fileId: z.string().uuid().optional(),
+  position: z.coerce.number().int().min(0).max(20).default(0),
+  name: z.string().trim().min(1).max(200),
+  type: z.string().regex(/^[\w.+-]+\/[\w.+-]+$/).max(120).catch('application/octet-stream'),
+})
+
+export const mailDraftSchema = z.object({
+  to: mailPeopleSchema,
+  cc: mailPeopleSchema,
+  bcc: mailPeopleSchema,
+  subject: z.string().trim().max(300).default(''),
+  text: z.string().max(200_000, 'This email is too long').default(''),
+  // A file that was just uploaded, or one inside an email in this mailbox.
+  attachments: z.array(z.union([z.object({ fileId: z.string().uuid() }), mailPartSchema])).max(30).default([]),
+  original: mailMessageSchema.extend({ mode: z.enum(['reply', 'forward']) }).optional(),
+  draft: mailMessageSchema.optional(),
+})
+
+export const mailComposeSchema = mailDraftSchema.extend({ sendKey: z.string().uuid() })
+  .refine((mail) => mail.to.length + mail.cc.length + mail.bcc.length > 0, { path: ['to'], message: 'Add at least one recipient' })
+  .refine((mail) => mail.to.length + mail.cc.length + mail.bcc.length <= 100, { path: ['to'], message: 'One email can go to 100 people at most' })
+
 export const rescheduleSchema = z.object({
   date: visitDateSchema,
   startTime: z.string().refine(isValidIsoTime, 'Choose a start time'),
