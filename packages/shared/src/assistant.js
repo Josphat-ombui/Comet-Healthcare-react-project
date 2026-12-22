@@ -134,7 +134,7 @@ export function search(site, question, limit = 5) {
 // Each pattern found counts; the first topic wins a tie, so the narrow ones come first.
 const TOPIC_WORDS = [
   ['delivery', [/\b(?:where|track|status|late|delay\w*|waiting|missing|received?)\b.*\b(?:order|deliver\w*|parcel|shipment|consignment|goods)\b/, /\border (?:number|no|status)\b/, /\b(?:deliver\w*|dispatch\w*|shipment|shipping|courier|waybill|consignment)\b/]],
-  ['cdmo', [/\b(?:contract|toll|third.party) (?:manufactur\w*|packag\w*|packing)\b/, /\bcdmo\b|\bcmo\b/, /\b(?:my|our) (?:own )?(?:brand|formula\w*|product|molecule|recipe)\b/, /\b(?:private|white).label\b/, /\b(?:formulation|scale.?up|technology transfer|tech transfer|pilot batch|trial batch)\b/, /\b(?:manufacture|make|produce) (?:it |this |them )?for (?:us|me)\b/]],
+  ['cdmo', [/\b(?:contract|toll|third.party) (?:manufactur\w*|packag\w*|packing)\b/, /\bcdmo\b|\bcmo\b/, /\b(?:my|our) (?:own )?(?:brand|formula\w*|product|molecule|recipe)\b/, /\b(?:private|white).label\b/, /\b(?:formulation|scale.?up|technology transfer|tech transfer|pilot batch|trial batch)\b/, /\b(?:manufacture|make|produce) (?:it |this |them )?for (?:us|me)\b/, /\b(?:manufactur\w*|make|making|produc(?:e|ing)|pack|packing)\b.*\b(?:for|under)\b.*\b(?:compan(?:y|ies)|business(?:es)?|brands?|clients?|customers?|third part(?:y|ies)|manufacturers?|others|someone else)\b/]],
   ['laboratory', [/\b(?:laborator\w+|lab)\b/, /\b(?:dissolution|stability|assay|analytical|analys[ie]s|quality control|qc|test method\w*|sample testing)\b/]],
   ['quality', [/\b(?:quality assurance|qa|sops?|gmp|audit\w*|deviation|capa|certificat\w*|batch records?|supplier (?:check|approval)\w*|quality)\b/]],
   ['facilities', [/\b(?:engineer\w*|maintenance|machine\w*|equipment|utilities|generator|hvac|boiler|spare parts?|construction|electrical|facilit(?:y|ies) (?:manage\w*|visit))\b/]],
@@ -259,7 +259,11 @@ export function answer(site, question, earlier = []) {
   // "How much is Pamol?" is about the price, not about Pamol.
   const priced = !person && (PRICE.test(plain(question)) || words(question).includes('price'))
     && knowledge(site).passages.find((passage) => passage.own && passage.head.has('price'))
-  let [best] = person ? [person] : priced ? [{ ...priced, score: 1 }] : search(site, question, 1)
+  // "Do you make tablets for other companies?" is about contract manufacturing, not our own range.
+  const made = !person && !priced && DO_YOU_MAKE.test(plain(question)) && topicOf(question) === 'cdmo'
+    && knowledge(site).passages.find((passage) => passage.own && passage.topic === 'cdmo')
+  const sure = priced || made
+  let [best] = person ? [person] : sure ? [{ ...sure, score: 1 }] : search(site, question, 1)
   if (before && words(question).length <= 4 && FOLLOW_UP.test(plain(question)) && !(best?.score >= 0.9)) {
     const [together] = search(site, `${before} ${question}`, 1)
     if (together?.score >= SURE) best = together
