@@ -1,0 +1,75 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { answer, isSafetyMatter, MAX_QUESTION } from '../../../../shared/src/assistant.js'
+import { api } from '../../lib/api.js'
+
+const KEY = 'comet.chat' // The conversation, for this browser tab only.
+const KEPT = 40
+// The server says when no language model is set up; then this page answers by itself.
+let alone = false
+
+function readTurns() {
+  try {
+    const turns = JSON.parse(sessionStorage.getItem(KEY))
+    return Array.isArray(turns) ? turns : []
+  } catch {
+    return []
+  }
+}
+
+async function findReply(site, questions) {
+  const own = answer(site, questions.at(-1), questions.slice(0, -1))
+  // Fixed answers are the same everywhere, so those words never leave the browser.
+  if (own.fixed || alone) return own
+  try {
+    const sent = questions.filter((text, i) => i === questions.length - 1 || !isSafetyMatter(text)).slice(-4)
+    const { reply } = await api.post('/assistant', { questions: sent })
+    if (reply) return reply
+    alone = true
+  } catch (error) {
+    // Too many questions at once passes; anything else will not get better in this visit.
+    if (error.status !== 429) alone = true
+  }
+  return own
+}
+
+/** The conversation: `turns` of { from, text, links, topic, offer }, oldest first. */
+export function useChat(site) {
+  const [turns, setTurns] = useState(readTurns)
+  const [thinking, setThinking] = useState(false)
+  const latest = useRef(turns)
+  const live = useRef(true)
+
+  useEffect(() => {
+    live.current = true
+    return () => { live.current = false }
+  }, [])
+
+  const add = useCallback((turn) => {
+    latest.current = [...latest.current, turn].slice(-KEPT)
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(latest.current))
+    } catch {
+      // Full storage: the conversation is gone after a reload.
+    }
+    if (live.current) setTurns(latest.current)
+  }, [])
+
+  const ask = async (text) => {
+    const question = text.trim().slice(0, MAX_QUESTION)
+    if (!question || thinking) return
+    add({ from: 'visitor', text: question })
+    setThinking(true)
+    const questions = latest.current.filter((turn) => turn.from === 'visitor').map((turn) => turn.text)
+    const { text: reply, links, topic, offer, kind } = await findReply(site, questions)
+    add({ from: 'assistant', text: reply, links, topic, offer, kind })
+    if (live.current) setThinking(false)
+  }
+
+  const clear = () => {
+    latest.current = []
+    sessionStorage.removeItem(KEY)
+    setTurns([])
+  }
+
+  return { turns, thinking, ask, add, clear }
+}

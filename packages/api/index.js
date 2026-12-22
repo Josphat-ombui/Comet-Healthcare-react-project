@@ -5,6 +5,7 @@
 //   /api/providers/*     expert directory + availability
 //   /api/appointments/*  booking, cancel, reschedule
 //   /api/inquiries/*   website messages, each private to one inbox
+//   /api/assistant     the website assistant's answers
 //   /api/mail/*        each staff member's own email
 //   /api/safety-reports  side effects and product problems, for pharmacovigilance only
 //   /api/jobs/*        scheduled work called by the host
@@ -46,6 +47,7 @@ import { appointmentRouter } from './routes/appointments.routes.js'
 import { jobsRouter } from './routes/jobs.routes.js'
 import { mailRouter } from './routes/mail.routes.js'
 import { inquiryRouter } from './routes/inquiries.routes.js'
+import { assistantRouter } from './routes/assistant.routes.js'
 import { safetyRouter } from './routes/safety.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { contentRouter, photoRouter } from './routes/content.routes.js'
@@ -138,6 +140,7 @@ app.use('/api/messaging', messagingRouter)
 app.use('/api/providers', providerRouter)
 app.use('/api/appointments', appointmentRouter)
 app.use('/api/inquiries', inquiryRouter)
+app.use('/api/assistant', assistantRouter)
 app.use('/api/mail', mailRouter)
 app.use('/api/safety-reports', safetyRouter)
 app.use('/api/content', contentRouter)

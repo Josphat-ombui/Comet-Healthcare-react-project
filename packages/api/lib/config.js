@@ -121,6 +121,14 @@ export const config = {
     from: process.env.MAIL_FROM || 'Comet Healthcare <no-reply@comethealthcare.local>',
   },
 
+  // Optional language model for the website assistant: any service with the
+  // OpenAI chat format. Without a key the assistant answers by itself.
+  chat: {
+    key: process.env.CHAT_AI_KEY || '',
+    url: process.env.CHAT_AI_URL || 'https://api.groq.com/openai/v1/chat/completions',
+    model: process.env.CHAT_AI_MODEL || 'openai/gpt-oss-120b',
+  },
+
   // Staff mailboxes. Providers name both servers alike (smtp.example.com and
   // imap.example.com), so IMAP_HOST is only needed when they differ.
   mailbox: {

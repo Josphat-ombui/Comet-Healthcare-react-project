@@ -9629,6 +9629,32 @@ paths:
           description: 'Already with that person, or just moved.'
         '422':
           description: 'That person cannot receive messages.'
+  /api/assistant:
+    post:
+      tags: [Website]
+      summary: 'Answer a question in the website chat'
+      description: 'Nothing is stored. Limited to 12 requests a minute per visitor.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questions]
+              properties:
+                questions:
+                  type: array
+                  description: 'What the visitor asked, oldest first.'
+                  minItems: 1
+                  maxItems: 12
+                  items: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: '`{ reply }`, with `kind`, `text`, `links`, `topic` and `offer`. Null when no language model is set up: the page then answers by itself.'
+        '400': { description: 'Invalid questions' }
+        '404': { description: 'The assistant is switched off' }
+        '429': { description: 'Too many requests' }
   /api/safety-reports:
     get:
       tags: [Website]

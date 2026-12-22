@@ -205,6 +205,21 @@ Design and trade-offs: `docs/decisions/ADR-0024-staff-email.md`.
 
 Design and limits: `docs/decisions/ADR-0023-safety-reports.md`.
 
+### Chat assistant
+
+The chat in the corner of the public pages answers from the website's own content and passes messages to
+the owner of a topic, through the private message routing above.
+
+- **Answers** come from the page content and from the questions and answers under website editor > Popups >
+  Chat assistant, which also holds its words and its on/off switch. It says so when it does not know.
+- **Fixed answers**: harm, health advice and certificates. A side effect leads to `/safety`, and those words
+  are never sent to a department or to a language model.
+- **Privacy**: a conversation stays in the visitor's browser tab. Only a message the visitor sends is saved.
+- **Language model (optional)**: set `CHAT_AI_KEY` to a key of a service with the OpenAI chat format, by
+  default Groq. Its replies are checked, and the built-in answer is used when it fails or runs out of quota.
+
+Design and trade-offs: `docs/decisions/ADR-0025-chat-assistant.md`.
+
 ### Website editor
 
 Administrators edit every page at `/portal/admin/website`: click any words or photo in the preview,
@@ -349,6 +364,7 @@ Production-only environment variables:
 | `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` | First administrator; the password is set once at `/reset-password?token=…` within 7 days |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | The mailbox that sends email. `MAIL_FROM` must be on a domain whose SPF and DKIM records allow that server |
 | `IMAP_HOST` | Only if the server for reading mail is not `SMTP_HOST` with `imap.` in place of `smtp.` |
+| `CHAT_AI_KEY`, `CHAT_AI_URL`, `CHAT_AI_MODEL` | Optional language model for the chat assistant. Only the key is needed for Groq |
 | `CRON_SECRET` | Random string; lets Vercel's daily job retry waiting email |
 
 The free Vercel plan stores 10 GB of releases for the whole account. `excludeFiles` in `vercel.json`

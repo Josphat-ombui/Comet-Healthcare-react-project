@@ -3,6 +3,7 @@
 
 import { z } from 'zod'
 import { isValidIsoDate, isValidIsoTime, isPastDate, addDays, localIsoDay } from './slots.js'
+import { MAX_QUESTION } from '../../shared/src/assistant.js'
 import { inspectText, findingTypes } from '../../shared/src/dlp.js'
 import {
   MEDICINE_ACTIONS, OUTCOMES, PROBLEM_TYPES, REPORTER_ROLES, REPORT_KINDS, SERIOUSNESS, SEXES, isAdverseEvent, isProductComplaint,
@@ -207,6 +208,11 @@ export const bookSchema = z.object({
   patientPhone: z.string().trim().max(40).optional().or(z.literal('')),
   company: z.string().trim().max(120).optional().or(z.literal('')),
   notes: z.string().trim().max(2000).optional().or(z.literal('')),
+})
+
+/** What the visitor asked in this chat, oldest first. */
+export const chatSchema = z.object({
+  questions: z.array(z.string().trim().min(1).max(MAX_QUESTION)).min(1).max(12),
 })
 
 export const inquirySchema = z.object({

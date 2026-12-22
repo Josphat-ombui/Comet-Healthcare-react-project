@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Send, Trash2, X } from 'lucide-react'
+import { MAX_QUESTION } from '../../../../shared/src/assistant.js'
+import { useContent } from '../../context/ContentContext.jsx'
+import { IS_PREVIEW } from '../../lib/preview.js'
+import { Link } from '../ui/SmartLink.jsx'
+import ChatMessageForm from './ChatMessageForm.jsx'
+import { contactWays } from './corner.js'
+import { useChat } from './useChat.js'
+
+const isPhone = () => window.matchMedia?.('(max-width: 639px)').matches
+
+/** A carbon ring, the shape at the heart of most medicines. */
+const Ring = () => (
+  <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-azure" aria-hidden="true">
+    <path d="M20 4 33.9 12v16L20 36 6.1 28V12Z" />
+    <path d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8" opacity="0.65" />
+  </svg>
+)
+
+function Bubble({ turn, onLink, onOffer, offerLabel }) {
+  const mine = turn.from === 'visitor'
+  return (
+    <li className={`flex flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
+      <span className="sr-only">{mine ? 'You:' : 'Assistant:'}</span>
+      <p className={`max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[15px] leading-relaxed wrap-anywhere ${mine ? 'bg-primary text-white' : `bg-white text-ink ${['urgent', 'safety'].includes(turn.kind) ? 'border-l-4 border-danger' : ''}`}`}>
+        {turn.text}
+      </p>
+      {(turn.links?.length > 0 || turn.offer) && (
+        <div className="flex max-w-full flex-wrap gap-2">
+          {turn.offer && <button type="button" onClick={onOffer} className="btn btn-primary px-3.5">{offerLabel}</button>}
+          {turn.links?.map((link) => (
+            <Link key={link.to} to={link.to} onClick={onLink} className="btn btn-secondary px-3.5">{link.label} <ArrowRight size={15} aria-hidden="true" /></Link>
+          ))}
+        </div>
+      )}
+    </li>
+  )
+}
+
+/**
+ * The chat window. On a computer the page beside it stays usable; on a phone
+ * it fills the screen and keeps the keyboard inside.
+ */
+export default function ChatPanel({ content, contact, onClose }) {
+  const { site } = useContent()
+  const { turns, thinking, ask, add, clear } = useChat(site)
+  const [question, setQuestion] = useState('')
+  const [writing, setWriting] = useState(null) // The topic of the message being written.
+  const dialog = useRef(null)
+  const field = useRef(null)
+  const title = useRef(null)
+  const end = useRef(null)
+
+  useEffect(() => {
+    const element = dialog.current
+    if (!element.open) {
+      if (isPhone() && !IS_PREVIEW) element.showModal()
+      else element.show()
+    }
+    // On a phone the keyboard would hide the greeting, so the visitor opens it.
+    if (!isPhone() && !IS_PREVIEW) field.current?.focus()
+  }, [])
+
+  const last = turns.at(-1)
+  useEffect(() => {
+    if (writing === null && turns.length) end.current?.scrollIntoView?.({ block: 'end' })
+  }, [turns, thinking, writing])
+
+  const close = () => dialog.current.close()
+  const leaveForPage = () => { if (isPhone()) close() }
+  const send = (event) => {
+    event.preventDefault()
+    if (thinking || !question.trim()) return
+    ask(question)
+    setQuestion('')
+  }
+  const startMessage = (topic) => setWriting(topic || last?.topic || 'general')
+  const finishMessage = (text) => {
+    if (text) add({ from: 'assistant', text })
+    setWriting(null)
+    setTimeout(() => (isPhone() ? title : field).current?.focus())
+  }
+
+  const ways = contact.visible ? contactWays(contact, site.global) : []
+  const headerButton = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-white transition-colors hover:bg-white/15'
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="chat-title"
+      data-edit={IS_PREVIEW ? 'popups.chat' : undefined}
+      onClose={onClose}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        close()
+      }}
+      className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem]"
+    >
+      <header className="flex items-center gap-3 bg-primary-deeper py-2 pl-4 pr-1 text-white">
+        {writing === null ? <Ring /> : (
+          <button type="button" onClick={() => finishMessage()} aria-label="Back to the chat" className={`${headerButton} -ml-3`}><ArrowLeft size={20} aria-hidden="true" /></button>
+        )}
+        <h2 ref={title} id="chat-title" tabIndex={-1} className="min-w-0 flex-1 truncate py-2 text-base outline-none sm:text-lg font-semibold">{content.title}</h2>
+        {writing === null && turns.length > 0 && (
+          <button type="button" onClick={() => { clear(); field.current?.focus() }} aria-label="Clear this chat" title="Clear this chat" className={headerButton}><Trash2 size={18} aria-hidden="true" /></button>
+        )}
+        <button type="button" onClick={close} aria-label="Close" className={headerButton}><X size={21} aria-hidden="true" /></button>
+      </header>
+
+      {writing !== null ? (
+        <ChatMessageForm content={content} topic={writing} questions={turns.filter((turn) => turn.from === 'visitor').map((turn) => turn.text)} onReport={leaveForPage} onDone={finishMessage} />
+      ) : (
+        <>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            <ol role="log" aria-label="Conversation" className="grid gap-4">
+              <Bubble turn={{ from: 'assistant', text: content.greeting }} />
+              {turns.map((turn, i) => (
+                <Bubble key={i} turn={turn} onLink={leaveForPage} onOffer={() => startMessage(turn.topic)} offerLabel={content.messageLabel} />
+              ))}
+              {thinking && (
+                <li className="flex w-fit gap-1.5 bg-white px-4 py-4">
+                  <span className="sr-only">Looking for an answer</span>
+                  {[0, 1, 2].map((dot) => <span key={dot} aria-hidden="true" className="h-2 w-2 animate-pulse bg-primary" style={{ borderRadius: 999, animationDelay: `${dot * 200}ms` }} />)}
+                </li>
+              )}
+            </ol>
+            {!turns.length && (
+              <ul className="mt-4 grid justify-items-start gap-2">
+                {content.suggestions.map(({ label }, i) => label && (
+                  <li key={i}><button type="button" onClick={() => ask(label)} className="btn btn-secondary px-3.5 text-left">{label}</button></li>
+                ))}
+              </ul>
+            )}
+            <div ref={end} className="scroll-mb-4" />
+          </div>
+
+          <footer className="border-t border-mist bg-white">
+            <form onSubmit={send} className="flex items-stretch gap-2 p-3">
+              <label htmlFor="chat-question" className="sr-only">{content.placeholder || 'Your question'}</label>
+              <input ref={field} id="chat-question" value={question} maxLength={MAX_QUESTION} onChange={(event) => setQuestion(event.target.value)} placeholder={content.placeholder} autoComplete="off" enterKeyHint="send" className="input min-w-0 flex-1 !text-base" />
+              <button type="submit" aria-label="Send" aria-disabled={thinking || !question.trim()} className="btn btn-primary w-12 shrink-0"><Send size={18} aria-hidden="true" /></button>
+            </form>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 px-3">
+              <button type="button" onClick={() => startMessage()} className="min-h-11 cursor-pointer text-sm font-semibold text-primary underline-offset-4 hover:underline">{content.messageLabel || 'Send a message'}</button>
+              <ul className="flex">
+                {ways.map(({ icon: Glyph, label, to }) => (
+                  <li key={label}><Link to={to} onClick={leaveForPage} aria-label={label} title={label} className="flex h-11 w-10 items-center justify-center text-primary transition-colors hover:bg-primary-50"><Glyph size={19} aria-hidden="true" /></Link></li>
+                ))}
+              </ul>
+            </div>
+            {content.privacy && <p className="px-3 pb-3 text-xs leading-relaxed text-slate">{content.privacy}</p>}
+          </footer>
+        </>
+      )}
+    </dialog>
+  )
+}

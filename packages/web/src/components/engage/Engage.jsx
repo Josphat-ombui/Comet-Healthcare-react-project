@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useContent } from '../../context/ContentContext.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { promptTiming } from '../../lib/prompts.js'
 import { isBusy, TRY_AGAIN } from './busy.js'
+import ChatButton from './ChatButton.jsx'
 import ContactButton from './ContactButton.jsx'
 import PromptCard from './PromptCard.jsx'
 import { usePrompts } from './usePrompts.js'
 import WelcomeCard from './WelcomeCard.jsx'
+
+const ChatPanel = lazy(() => import('./ChatPanel.jsx'))
 
 const SEEN_KEY = 'comet.welcome'
 const FIRST_LOOK = 12_000
@@ -31,6 +34,19 @@ function remember() {
   }
 }
 
+/** The website editor shows a popup while its words are being changed. */
+function useShownInEditor(section, setOpen) {
+  useEffect(() => {
+    if (!IS_PREVIEW) return undefined
+    const onMessage = (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return
+      if (event.data?.type === 'comet:show') setOpen(event.data.section === section)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [section, setOpen])
+}
+
 /** The welcome card, once per visitor, when they have had time to look around. */
 function useWelcome(allowed) {
   const [open, setOpen] = useState(false)
@@ -51,16 +67,7 @@ function useWelcome(allowed) {
     return () => clearTimeout(timer)
   }, [allowed])
 
-  // The website editor shows the card while its words are being changed.
-  useEffect(() => {
-    if (!IS_PREVIEW) return undefined
-    const onMessage = (event) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent) return
-      if (event.data?.type === 'comet:show') setOpen(event.data.section === 'popups.welcome')
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
+  useShownInEditor('popups.welcome', setOpen)
 
   const close = useCallback(() => setOpen(false), [])
   return [open && allowed, close]
@@ -69,17 +76,27 @@ function useWelcome(allowed) {
 /** Friendly prompts in the corners of the page. */
 export default function Engage() {
   const { pathname } = useLocation()
-  const { welcome, contact, prompts } = useContent().site.popups
+  const { welcome, chat, contact, prompts } = useContent().site.popups
   const quiet = QUIET.test(pathname)
   const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible)
-  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen)
+  const [chatOpen, setChatOpen] = useState(false)
+  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen && !chatOpen)
+  useShownInEditor('popups.chat', setChatOpen)
+  // The page with a form comes first; the conversation is kept for later.
+  useEffect(() => { if (quiet) setChatOpen(false) }, [quiet])
 
   const leaveWelcome = useCallback(() => {
     rest()
     closeWelcome()
   }, [rest, closeWelcome])
 
+  const closeChat = useCallback(() => {
+    rest()
+    setChatOpen(false)
+  }, [rest])
+
   if (quiet) return null
+  const aside = welcomeOpen || current !== null
   return (
     <div className="engage">
       {welcomeOpen && <WelcomeCard content={welcome} onClose={leaveWelcome} />}
@@ -94,7 +111,12 @@ export default function Engage() {
           onStop={stop}
         />
       )}
-      {contact.visible && <ContactButton content={contact} aside={welcomeOpen || current !== null} />}
+      {chat.visible
+        ? <ChatButton label={chat.buttonLabel || chat.title} open={chatOpen} onOpen={() => setChatOpen(true)} aside={aside} />
+        : contact.visible && <ContactButton content={contact} aside={aside} />}
+      {chat.visible && chatOpen && (
+        <Suspense fallback={null}><ChatPanel content={chat} contact={contact} onClose={closeChat} /></Suspense>
+      )}
     </div>
   )
 }
