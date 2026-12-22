@@ -20,6 +20,10 @@ test('answers come from the website, with a link to the page', () => {
     ['is there a fee for a consultation', /complimentary/, '/book'],
     ['who is the CEO', /Asingo/, '/people/dr-peter-asingo'],
     ['Can you manufacture for my brand?', /contract development/, '/book/christopher-musembi'],
+    ['Do you make medicines for other companies?', /contract development/, '/book/christopher-musembi'],
+    ['Can you make tablets for our company?', /contract development/, '/book/christopher-musembi'],
+    ['Do you manufacture for third parties?', /contract development/, '/book/christopher-musembi'],
+    ['Do you make medicines for pharmacies?', /We supply pharmacies/, '/products#catalogue'],
     ['training for our staff', /Regulatory & safety training/, '/services'],
   ]) {
     const { text, links } = ask(question)
