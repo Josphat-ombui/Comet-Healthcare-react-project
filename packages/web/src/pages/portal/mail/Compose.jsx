@@ -88,9 +88,10 @@ export default function Compose({ start, title, account, contacts, handle, onDon
     // The same key on every attempt, so a retry after a lost connection cannot send twice.
     sendKey.current ||= crypto.randomUUID()
     try {
-      const { refused } = await api.post('/mail/send', { ...payload(), sendKey: sendKey.current })
+      const { refused, saved } = await api.post('/mail/send', { ...payload(), sendKey: sendKey.current })
       if (refused.length) push(`Sent, but not to ${refused.join(', ')}. Please check that address.`, 'error')
       else push('Email sent', 'success')
+      if (saved === false) push('The email went out, but its copy could not be saved in your Sent folder.', 'error')
       onDone(true)
     } catch (err) {
       setError(err.message)

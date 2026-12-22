@@ -39,6 +39,7 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 **Fixed**
 
+- Emails and drafts use the line endings that strict mail servers require before storing a message.
 - When an invitation or code email cannot be sent, the page says so instead of showing a general error.
 
 ### Claims removed from the website
