@@ -19,7 +19,7 @@ could not store photos on the hosted site. Only free services may be used.
 - Each publish adds a `SiteVersion` row that the runtime role cannot update. Restoring a version loads
   it into the draft, so it is previewed before it goes live. The latest 50 versions are kept.
 - The server checks a draft before publishing: links, contact details, required names and photos.
-- Photos are rows in Postgres (`SitePhoto`), shrunk in the browser, with a 4 MB limit each and 400 MB
+- Photos are rows in Postgres (`SitePhoto`), shrunk in the browser, with a 1.5 MB limit each and 400 MB
   in total. Vercel's CDN caches them, so the database is rarely read. This avoids another account.
 - Specialists added or changed in the editor update the booking list. Inboxes and email addresses are
   never touched, so an edit cannot change who receives a message.

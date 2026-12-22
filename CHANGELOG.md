@@ -8,6 +8,15 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Smaller releases for the free Vercel plan
+
+**Changed**
+
+- The API function no longer carries two copies of every website photo or unused Prisma files.
+- Website photos are at most 1600 pixels wide and recompressed. No photo was removed.
+- Photos uploaded in the editor are reduced to 1600 pixels and under 1 MB; the server accepts 1.5 MB.
+- Browsers keep website images for a day instead of asking for them on every page.
+
 ### Our Leadership and Our Team
 
 **Changed**

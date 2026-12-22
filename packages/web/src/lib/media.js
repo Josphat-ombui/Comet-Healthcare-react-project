@@ -16,7 +16,7 @@ export function gallerySlide(slide) {
 
 /** Photos uploaded in the editor are kept in a full and a small size. */
 export function uploadedSrcSet(src) {
-  return /^\/api\/content\/photos\/[\w-]+$/.test(src) ? `${src}?size=small 800w, ${src} 2000w` : ''
+  return /^\/api\/content\/photos\/[\w-]+$/.test(src) ? `${src}?size=small 800w, ${src} 1600w` : ''
 }
 
 /** A small version for lists and pickers. */

@@ -60,8 +60,8 @@ function builtInPhotos() {
 // ------------------------------------------------------------------- uploads
 
 const PHOTO_URL = '/api/content/photos/'
-/** Hosted requests are limited to 4.5 MB. The editor shrinks photos far below this. */
-export const MAX_PHOTO_BYTES = 4_000_000
+/** The editor shrinks photos below 1 MB before sending them. */
+export const MAX_PHOTO_BYTES = 1_500_000
 // Leaves most of the free 1 GB database for messages, bookings and records.
 const MAX_LIBRARY_BYTES = 400_000_000
 

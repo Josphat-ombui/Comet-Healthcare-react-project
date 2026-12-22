@@ -25,6 +25,12 @@ describe('site images', () => {
     expect(used.filter((src) => !fs.existsSync(path.join(publicDir, src)))).toEqual([])
   })
 
+  it('keeps every photo small enough for the free hosting plan', () => {
+    const large = fs.readdirSync(path.join(publicDir, 'images'), { recursive: true })
+      .filter((name) => fs.statSync(path.join(publicDir, 'images', name)).size > 600_000)
+    expect(large).toEqual([])
+  })
+
   it('has phone and desktop versions of every gallery photo', () => {
     const missing = used
       .filter((src) => /^\/images\/gallery\/[^/]+\.jpe?g$/i.test(src))

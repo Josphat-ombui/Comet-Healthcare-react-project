@@ -137,7 +137,7 @@ test('photos are stored, served to everyone and protected while in use', options
   const upload = (body, type) => call('POST', '/admin/photos?name=Lab', { token: admin, body, type })
   assert.equal((await upload(Buffer.from('<svg onload="alert(1)"/>'), 'image/svg+xml')).status, 415)
   assert.equal((await upload(Buffer.from('<html>not a photo</html>'), 'image/png')).status, 415)
-  assert.equal((await upload(Buffer.alloc(4_100_000), 'image/png')).status, 413)
+  assert.equal((await upload(Buffer.alloc(1_600_000), 'image/png')).status, 413)
   assert.equal((await call('POST', '/admin/photos', { token: staff, body: PNG, type: 'image/png' })).status, 403)
 
   const { status, data: photo } = await upload(PNG, 'image/png')

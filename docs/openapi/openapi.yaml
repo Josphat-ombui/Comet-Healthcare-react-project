@@ -10233,7 +10233,7 @@ paths:
     post:
       tags: [Admin]
       summary: 'Upload a photo'
-      description: 'Send the raw image bytes, 4 MB at most. The editor shrinks photos before sending.'
+      description: 'Send the raw image bytes, 1.5 MB at most. The editor shrinks photos before sending.'
       parameters:
         - { name: name, in: query, schema: { type: string } }
       responses:
