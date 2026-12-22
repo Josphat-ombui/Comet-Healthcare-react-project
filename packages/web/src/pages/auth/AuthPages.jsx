@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ShieldCheck, ArrowRight, MailCheck, KeyRound } from 'lucide-react'
+import { ArrowRight, MailCheck, KeyRound } from 'lucide-react'
 import { api, fieldErrorsFrom } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Field, Input } from '../../components/ui/Field.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Alert from '../../components/ui/Alert.jsx'
+import Logo from '../../components/Logo.jsx'
 
 function AuthShell({ title, subtitle, children, footer }) {
   return (
     <section className="py-16 lg:py-24 bg-cream min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-md mx-auto px-4">
         <div className="card p-8">
-          <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-5">
-            <ShieldCheck size={24} className="text-primary" aria-hidden="true" />
+          <div className="mb-6">
+            <Logo markClassName="h-16" />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink mb-1.5">{title}</h1>
           <p className="text-sm text-slate mb-6">{subtitle}</p>

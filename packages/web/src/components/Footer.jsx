@@ -24,7 +24,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-4">
             <Link to={ROUTES.home} className="inline-flex items-center gap-3" aria-label={`${global.brand} home`}>
-              <Logo markClassName="h-12 w-12" />
+              <Logo markClassName="h-16" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate">
               {footer.about}

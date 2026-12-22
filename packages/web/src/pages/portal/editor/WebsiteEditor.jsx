@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, CloudOff, Eye, LoaderCircle, PenLine, Redo2, Undo2, X } from 'lucide-react'
 import Button from '../../../components/ui/Button.jsx'
 import Alert, { Spinner } from '../../../components/ui/Alert.jsx'
+import Logo from '../../../components/Logo.jsx'
 import { contentProblems, setAt } from '../../../content/model.js'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { useToast } from '../../../context/ToastContext.jsx'
@@ -144,6 +145,7 @@ export default function WebsiteEditor() {
       <div className={`flex flex-col bg-cream ${place ? 'h-dvh' : 'min-h-dvh'}`}>
         <header className="sticky top-0 z-40 flex shrink-0 items-center gap-1 border-b border-mist bg-white px-2 py-2 shadow-soft sm:gap-2 sm:px-4">
           <Link to="/portal/admin" className="inline-flex h-11 w-11 items-center justify-center text-slate hover:bg-cream hover:text-ink" aria-label="Leave the editor" title="Leave the editor"><X size={20} aria-hidden="true" /></Link>
+          <Logo lockup={false} markClassName="hidden h-9 sm:block" />
           <button type="button" onClick={() => open()} className="hidden min-h-11 px-2 font-heading font-semibold text-ink hover:text-primary sm:block">Website editor</button>
           <div className="flex-1" />
           <SaveState state={editor.saving} onRetry={save} />
