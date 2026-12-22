@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Check, Sparkles } from 'lucide-react'
 import StatValue from '../ui/StatValue.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -17,7 +18,8 @@ function Metric({ metric }) {
 
 export default function WellbeingSection({ content }) {
   return (
-    <section id="wellbeing" className="relative isolate scroll-mt-36 overflow-hidden bg-primary-deeper py-20 lg:py-28" aria-labelledby="purpose-wellbeing-title">
+    <section id="wellbeing" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-20 lg:py-28" aria-labelledby="purpose-wellbeing-title">
+      <ScienceArt kind="helix" dark />
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <Photo src={content.image} alt="" className="h-full w-full object-cover" />
       </div>
@@ -44,7 +46,7 @@ export default function WellbeingSection({ content }) {
               </div>
             </Reveal>
 
-            <Stagger className="mt-7 flex flex-wrap gap-2.5" stagger={0.07}>
+            <Stagger from="zoom" className="mt-7 flex flex-wrap gap-2.5" stagger={0.07}>
               {content.badges.map((badge, i) => (
                 <StaggerItem key={i}>
                   <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white">
@@ -65,7 +67,7 @@ export default function WellbeingSection({ content }) {
           </div>
 
           <div className="lg:col-span-6">
-            <Stagger className="grid gap-4 sm:grid-cols-2" stagger={0.09}>
+            <Stagger from="zoom" className="grid gap-4 sm:grid-cols-2" stagger={0.09}>
               {content.metrics.map((metric, i) => (
                 <StaggerItem key={i}>
                   <Metric metric={metric} />

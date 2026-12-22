@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { ArrowRight, BadgeCheck, Mail, Phone } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
@@ -6,8 +7,8 @@ import Photo from '../ui/Photo.jsx'
 
 export default function Leadership({ content }) {
   return (
-    <section className="relative overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="expert-leadership-title">
-
+    <section className="isolate overflow-clip relative bg-white py-20 lg:py-28" aria-labelledby="expert-leadership-title">
+      <ScienceArt kind="lattice" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <span className="eyebrow justify-center">{content.eyebrow}</span>
@@ -17,10 +18,10 @@ export default function Leadership({ content }) {
           <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate sm:text-[15px]">{content.lead}</p>
         </Reveal>
 
-        <Stagger className="photo-row photo-row-3 mt-12" stagger={0.1}>
+        <Stagger from="hex" className="photo-row photo-row-3 mt-12" stagger={0.1}>
           {content.members.map((member, i) => (
             <StaggerItem key={i}>
-              <article className="group flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/50 shadow-card transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
+              <article className="lift lift-line group flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/50 shadow-card transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
                 <div className={`relative h-72 overflow-hidden ${member.wholePhoto ? 'bg-gradient-to-br from-primary-50 via-white to-primary-100' : 'bg-primary-50'}`}>
                   <Photo
                     src={member.image}

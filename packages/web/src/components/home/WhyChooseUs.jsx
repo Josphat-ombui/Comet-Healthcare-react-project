@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Check, Minus, ArrowRight } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
@@ -5,11 +6,12 @@ import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 export default function WhyChooseUs({ content }) {
   const { compare } = content
   return (
-    <section id="why-us" className="relative overflow-hidden bg-white py-24 lg:py-32" aria-labelledby="why-title">
+    <section id="why-us" className="isolate overflow-clip relative bg-white py-24 lg:py-32" aria-labelledby="why-title">
+      <ScienceArt kind="helix" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Copy */}
-          <Reveal>
+          <Reveal from="left">
             <span className="eyebrow">{content.eyebrow}</span>
             <h2 id="why-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
               {content.title} <span className="text-gradient">{content.highlight}</span>
@@ -18,7 +20,7 @@ export default function WhyChooseUs({ content }) {
               {content.lead}
             </p>
 
-            <Stagger className="mt-9 space-y-4" stagger={0.08}>
+            <Stagger from="wipe" className="mt-9 space-y-4" stagger={0.08}>
               {content.items.map((benefit, i) => (
                 <StaggerItem key={i}>
                   <div className="flex gap-4">
@@ -47,7 +49,7 @@ export default function WhyChooseUs({ content }) {
           </Reveal>
 
           {/* Comparison card */}
-          <Reveal delay={0.15} y={34}>
+          <Reveal delay={0.15} from="right">
             <div className="relative">
               <div className="relative overflow-hidden border border-mist bg-white shadow-card-hover">
                 {/* Header */}

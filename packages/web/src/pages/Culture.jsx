@@ -21,7 +21,7 @@ export default function Culture() {
   return (
     <PageSections page="culture" nav>
       <Section id="hero">
-        <PageHero content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
+        <PageHero art="carbon" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
           <Button cta={hero.primary} size="lg">
             <Users size={17} aria-hidden="true" /> {hero.primary.label}
           </Button>
@@ -32,7 +32,7 @@ export default function Culture() {
       </Section>
       <Section id="peopleVision" anchor="people-vision"><PeopleVision content={culture.peopleVision} /></Section>
       <Section id="culture"><CultureMatters content={culture.culture} /></Section>
-      <Section id="day"><PhotoGrid id="day" content={culture.day} /></Section>
+      <Section id="day"><PhotoGrid id="day" art="tablets" content={culture.day} /></Section>
       <Section id="focus"><FocusTabs content={culture.focus} /></Section>
       <Section id="values"><ValuesSection content={culture.values} /></Section>
       <Section id="people"><PeopleSpotlight content={culture.people} /></Section>

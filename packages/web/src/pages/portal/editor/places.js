@@ -98,6 +98,17 @@ export const SHARED = [
   },
   single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
   single('footer', 'Footer', 'Links and words at the bottom of every page', ROUTES.home),
+  {
+    id: 'popups',
+    label: 'Popups',
+    desc: 'The welcome card, contact button and medicine details',
+    url: ROUTES.home,
+    sections: [
+      { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds. It never shows on the contact, booking and sign-in pages.' },
+      { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The round button in the corner. The phone number, email and WhatsApp number are under Contact details.' },
+      { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
+    ],
+  },
 ]
 
 export const PLACES = [...PAGES, ...SHARED]
@@ -283,6 +294,13 @@ const BY_PATH = {
   'contact.locations.items': 'Locations',
   'book.faq.items': 'Questions',
   'footer.about': 'About the company',
+  'popups.welcome.visible': 'Show the welcome card',
+  'popups.contact.visible': 'Show the contact button',
+  'popups.medicine.visible': 'Show details when a medicine is chosen',
+  'popups.contact.whatsappLabel': 'WhatsApp link',
+  'popups.contact.callLabel': 'Phone link',
+  'popups.contact.emailLabel': 'Email link',
+  'popups.welcome.closeLabel': 'Words on the close button',
 }
 
 const humanise = (key) => {

@@ -10,7 +10,7 @@ export default function ExpertCard({ expert: person, compact = false }) {
   return (
     <Link
       to={`/experts/${person.slug}`}
-      className={`card card-hover group flex flex-col overflow-hidden ${compact ? 'p-5' : 'p-6'}`}
+      className={`lift lift-line card card-hover group flex flex-col overflow-hidden ${compact ? 'p-5' : 'p-6'}`}
       aria-label={`View profile of ${person.name}`}
     >
       <div className="flex items-start gap-4">

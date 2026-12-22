@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck, Sparkles } from 'lucide-react'
 import Photo from '../ui/Photo.jsx'
@@ -5,7 +6,8 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function StoryCTA({ content }) {
   return (
-    <section id="next" className="relative isolate scroll-mt-36 overflow-hidden bg-primary-deeper py-20 lg:py-24" aria-labelledby="story-cta-title">
+    <section id="next" className="overflow-clip relative isolate scroll-mt-36 bg-primary-deeper py-20 lg:py-24" aria-labelledby="story-cta-title">
+      <ScienceArt kind="lattice" dark />
       <div className="absolute inset-0 -z-20" aria-hidden="true">
         <Photo src={content.image} className="h-full w-full object-cover opacity-20 brightness-125" />
       </div>

@@ -20,7 +20,7 @@ export default function Mission() {
   return (
     <PageSections page="mission" nav>
       <Section id="hero">
-        <PageHero content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
+        <PageHero art="sulfamethoxazole" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
           <Button cta={hero.primary} size="lg">
             <CalendarDays size={17} aria-hidden="true" /> {hero.primary.label}
           </Button>
@@ -33,7 +33,7 @@ export default function Mission() {
       <Section id="vision"><VisionStatement content={mission.vision} /></Section>
       <Section id="values"><ValuesSection content={mission.values} /></Section>
       <Section id="focus"><FocusTabs content={mission.focus} /></Section>
-      <Section id="promise"><PhotoPanel id="promise" content={mission.promise} reverse /></Section>
+      <Section id="promise"><PhotoPanel id="promise" art="glass" content={mission.promise} reverse /></Section>
       <Section id="cta" anchor="next"><StoryCTA content={mission.cta} /></Section>
     </PageSections>
   )

@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
@@ -29,8 +30,8 @@ export default function PrinciplesSection({ content }) {
   }
 
   return (
-    <section id="principles" className="scroll-mt-36 overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="purpose-principles-title">
-
+    <section id="principles" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="purpose-principles-title">
+      <ScienceArt kind="glass" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>

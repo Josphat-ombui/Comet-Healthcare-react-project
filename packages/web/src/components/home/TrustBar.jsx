@@ -14,12 +14,11 @@ export default function TrustBar({ content }) {
           </p>
         </Reveal>
 
-        <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
+        <Stagger from="flip" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i}>
-              <div className="group relative h-full overflow-hidden rounded-2xl border border-mist/80 bg-cream/70 p-5 text-center transition-all duration-300 hover:border-primary/30 hover:bg-white hover:shadow-card sm:p-6">
-                <div className="absolute inset-x-0 top-0 h-[3px] scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-primary-strong group-hover:text-white group-hover:shadow-glow">
+              <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/80 bg-cream/70 p-5 text-center transition-all duration-300 hover:border-primary/30 hover:bg-white hover:shadow-card sm:p-6">
+                <div className="icon-tile mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-primary-strong group-hover:text-white group-hover:shadow-glow">
                   <Icon name={item.icon} size={22} aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 font-heading text-base font-bold text-ink sm:text-lg">{item.title}</h3>

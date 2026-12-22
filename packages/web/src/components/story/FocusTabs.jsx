@@ -1,3 +1,4 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { useRef, useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
@@ -29,7 +30,8 @@ export default function FocusTabs({ content }) {
   }
 
   return (
-    <section id="focus" className="scroll-mt-36 overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="focus-title">
+    <section id="focus" className="relative isolate overflow-clip scroll-mt-36 bg-white py-20 lg:py-28" aria-labelledby="focus-title">
+      <ScienceArt kind="glass" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <span className="eyebrow">{content.eyebrow}</span>
