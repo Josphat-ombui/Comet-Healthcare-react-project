@@ -8,7 +8,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { readStructure } from '../lib/webmail.js'
+import { buildMail, readStructure, render } from '../lib/webmail.js'
 
 const { TEST_DATABASE_URL: ownerUrl, TEST_DATABASE_URL_APP: appUrl, TEST_IMAP_PORT, TEST_SMTP_PORT, TEST_MAIL_PASSWORD } = process.env
 const ready = ownerUrl && appUrl && TEST_IMAP_PORT && TEST_SMTP_PORT && TEST_MAIL_PASSWORD
@@ -94,6 +94,14 @@ test('text, web text and files are told apart', () => {
     ['2', 'notes.txt', null], ['3', 'Attached message.eml', null], ['4', 'Attachment', 'logo@x'],
   ])
   assert.deepEqual(readStructure(undefined).files, [])
+})
+
+test('every line of an email ends in CRLF, as strict mail servers require', async () => {
+  for (const text of ['One\n\nTwo\n', 'One\r\nTwo\rThree', 'Jambo – habari\nTwo']) {
+    const body = { to: [{ address: 'ben@example.test' }], cc: [], bcc: [{ address: 'x@example.test' }], subject: 'Lines', text, attachments: [] }
+    const raw = await render(await buildMail(null, 'user', { name: 'Ann', address: 'ann@example.test' }, body, '<a@example.test>'), true)
+    assert.doesNotMatch(raw.toString('latin1'), /(^|[^\r])\n|\r(?!\n)/)
+  }
 })
 
 test('email is for signed-in staff only', options, async () => {
