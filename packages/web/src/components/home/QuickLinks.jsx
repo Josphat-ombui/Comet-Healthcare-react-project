@@ -37,7 +37,7 @@ export default function QuickLinks({ content }) {
             <StaggerItem key={i} className="h-full">
               <Link
                 to={to}
-                className={`group relative flex h-full flex-col overflow-hidden border p-6 transition-all duration-300 hover:shadow-card-hover sm:p-7 ${THEMES[theme]}`}
+                className={`lift lift-line group relative flex h-full flex-col overflow-hidden border p-6 transition-all duration-300 hover:shadow-card-hover sm:p-7 ${THEMES[theme]}`}
               >
                 <span className="relative flex items-start justify-between gap-4">
                   <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${

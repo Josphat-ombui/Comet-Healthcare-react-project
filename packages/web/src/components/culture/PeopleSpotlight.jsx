@@ -21,7 +21,7 @@ export default function PeopleSpotlight({ content }) {
             <StaggerItem key={i} className="group h-full">
               <Link
                 to={member.to}
-                className="block h-full overflow-hidden border border-primary/10 bg-white transition-all duration-300 hover:shadow-card"
+                className="lift lift-line block h-full overflow-hidden border border-primary/10 bg-white transition-all duration-300 hover:shadow-card"
               >
                 <div className="relative h-64 overflow-hidden bg-primary-50">
                   <Photo

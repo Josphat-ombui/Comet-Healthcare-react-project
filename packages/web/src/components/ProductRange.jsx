@@ -1,15 +1,22 @@
 import { Link } from './ui/SmartLink.jsx'
-import { ArrowRight } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { ArrowRight, Plus } from 'lucide-react'
 import SectionHeading from './SectionHeading.jsx'
 import Photo from './ui/Photo.jsx'
-import { Reveal } from './home/motion.jsx'
+import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
+import MedicineDetails from './engage/MedicineDetails.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 
 /**
  * Real Comet packs. `compact` is the homepage teaser with a `link` to the full
- * list; the full card adds pack details.
+ * list, where each card opens its details in a popup; the full card shows them.
  */
 export default function ProductRange({ content, items, link, id = 'range', compact = false, muted = false }) {
   const titleId = `${id}-title`
+  const { medicine } = useContent().site.popups
+  const [open, setOpen] = useState(null)
+  const close = useCallback(() => setOpen(null), [])
+  const quickLook = compact && medicine.visible
   return (
     <section id={id} className={`scroll-mt-28 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -21,11 +28,12 @@ export default function ProductRange({ content, items, link, id = 'range', compa
             </Link>
           )}
         </Reveal>
-        <ul aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
+        <Stagger as="ul" stagger={0.07} aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
           {items.map((item, i) => (
-            <li key={i} className="flex flex-col border border-mist bg-white">
+            <StaggerItem as="li" key={i} className="flex">
+              <div className="lift lift-line group relative flex w-full flex-col border border-mist bg-white hover:shadow-card-hover">
               <div className={`flex items-center justify-center bg-white p-5 ${compact ? 'h-52' : 'h-64'}`}>
-                <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 70vw" className="max-h-full w-auto max-w-full object-contain" />
+                <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 70vw" className="max-h-full w-auto max-w-full object-contain transition-transform duration-500 ease-out-strong group-hover:scale-105" />
               </div>
               <div className="flex-1 border-t border-mist p-5">
                 <h3 className="text-lg font-semibold text-ink">{item.name}</h3>
@@ -40,21 +48,30 @@ export default function ProductRange({ content, items, link, id = 'range', compa
                     ))}
                   </dl>
                 )}
+                {quickLook && (
+                  // The button covers the whole card, so a tap anywhere opens it.
+                  <button type="button" aria-haspopup="dialog" onClick={() => setOpen(item)} className="mt-3 inline-flex min-h-6 cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary after:absolute after:inset-0">
+                    <Plus size={15} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90" /> {medicine.linkLabel}
+                    <span className="sr-only">: {item.name}</span>
+                  </button>
+                )}
               </div>
-            </li>
+              </div>
+            </StaggerItem>
           ))}
           {!compact && content.more.title && (
-            <li className="flex flex-col justify-center bg-primary-deeper p-7 text-white">
+            <StaggerItem as="li" className="flex flex-col justify-center bg-primary-deeper p-7 text-white">
               <h3 className="text-2xl font-semibold">{content.more.title}</h3>
               <p className="mt-3 leading-relaxed text-white/85">{content.more.desc}</p>
               <Link cta={content.more.link} className="btn btn-md mt-6 self-start bg-white text-primary-deeper hover:bg-primary-100">
                 {content.more.link.label} <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </li>
+            </StaggerItem>
           )}
-        </ul>
+        </Stagger>
         {!compact && <p className="mt-6 max-w-3xl text-sm leading-relaxed text-slate">{content.note}</p>}
       </div>
+      {open && <MedicineDetails item={open} onClose={close} />}
     </section>
   )
 }

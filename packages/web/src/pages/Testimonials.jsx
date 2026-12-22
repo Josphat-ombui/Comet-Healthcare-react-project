@@ -40,7 +40,7 @@ export default function Testimonials() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {list.items.map((t, i) => (
                   <SectionReveal key={i} delay={(i % 3) * 80}>
-                    <figure className="card card-hover p-7 h-full flex flex-col">
+                    <figure className="lift lift-line card card-hover p-7 h-full flex flex-col">
                       <Quote size={24} className="text-primary mb-3" aria-hidden="true" />
                       <blockquote className="text-sm text-ink/85 leading-relaxed flex-1">"{t.quote}"</blockquote>
                       <figcaption className="mt-5 pt-4 border-t border-mist/70 flex items-center justify-between">

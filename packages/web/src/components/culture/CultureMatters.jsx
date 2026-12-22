@@ -8,7 +8,7 @@ export default function CultureMatters({ content }) {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal className="order-2 lg:order-1">
+          <Reveal from="left" className="order-2 lg:order-1">
             <div className="relative grid grid-cols-5 gap-3">
               <div className="col-span-3 overflow-hidden bg-white/70 shadow-card">
                 <SmartImage

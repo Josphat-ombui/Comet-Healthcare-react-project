@@ -20,7 +20,7 @@ export default function Leadership({ content }) {
         <Stagger className="photo-row photo-row-3 mt-12" stagger={0.1}>
           {content.members.map((member, i) => (
             <StaggerItem key={i}>
-              <article className="group flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/50 shadow-card transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
+              <article className="lift lift-line group flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/50 shadow-card transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
                 <div className={`relative h-72 overflow-hidden ${member.wholePhoto ? 'bg-gradient-to-br from-primary-50 via-white to-primary-100' : 'bg-primary-50'}`}>
                   <Photo
                     src={member.image}

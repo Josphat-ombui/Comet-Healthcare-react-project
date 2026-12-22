@@ -4,6 +4,7 @@ import PhotoGrid from '../components/PhotoGrid.jsx'
 import Photo from '../components/ui/Photo.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
+import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import Button from '../components/ui/Button.jsx'
 import CTA from '../components/CTASection.jsx'
 import { Icon } from '../lib/icons.jsx'
@@ -37,14 +38,14 @@ export default function Services() {
                 delay={(i % 3) * 80}
                 className={i === list.items.length - 1 && i % 6 === 0 ? 'md:col-span-2 lg:col-span-3 [&>.card]:md:flex-row [&_img]:md:w-1/2' : ''}
               >
-                <div className="card card-hover flex h-full flex-col">
+                <div className="lift lift-line card card-hover group flex h-full flex-col overflow-hidden">
                   <Photo
                     src={s.image}
                     alt={s.alt}
                     sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-                    className="aspect-[2/1] w-full object-cover"
+                    className="aspect-[2/1] w-full object-cover transition-transform duration-700 ease-out-strong group-hover:scale-105"
                   />
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="relative flex flex-1 flex-col bg-white p-6 sm:p-7">
                   <Icon name={s.icon} size={28} className="mb-4 text-primary" aria-hidden="true" />
                   <h3 className="font-heading text-xl font-semibold text-ink mb-1.5">{s.title}</h3>
                   <p className="text-sm text-slate mb-4">{s.blurb}</p>
@@ -72,7 +73,7 @@ export default function Services() {
       <Section id="brief">
       <section className="pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
+          <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-10 shadow-card lg:p-14">
             <div className="relative">
               <SectionHeading
                 eyebrow={brief.eyebrow}
@@ -88,7 +89,7 @@ export default function Services() {
                 </Button>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -99,17 +100,17 @@ export default function Services() {
       <Section id="how">
       <section className="py-16 lg:py-24" aria-labelledby="how-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading id="how-title" title={how.title} />
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+          <Reveal><SectionHeading id="how-title" title={how.title} /></Reveal>
+          <Stagger as="ol" className="mt-10 grid gap-8 md:grid-cols-3">
             {how.items.map((step, i) => (
-              <li key={i} className="border-t-4 border-primary pt-5">
+              <StaggerItem as="li" key={i} className="line-draw pt-6">
                 <span className="text-3xl font-medium text-primary">{i + 1}</span>
                 <h3 className="mt-2 text-xl font-semibold text-ink">{step.title}</h3>
                 <p className="mt-2 leading-relaxed text-slate">{step.desc}</p>
-              </li>
+              </StaggerItem>
             ))}
-          </ol>
-          <div className="mt-12 grid gap-8 bg-ice p-6 sm:p-10 md:grid-cols-2">
+          </Stagger>
+          <Reveal className="mt-12 grid gap-8 bg-ice p-6 sm:p-10 md:grid-cols-2">
             <div>
               <h3 className="text-xl font-semibold text-ink">{how.relyTitle}</h3>
               <ul className="mt-4 space-y-3 text-slate">
@@ -126,7 +127,7 @@ export default function Services() {
                 {how.industriesBody}
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 

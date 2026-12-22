@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from '../ui/SmartLink.jsx'
 import { useExperts } from '../../lib/useExperts.js'
 import ExpertCard from '../ExpertCard.jsx'
-import { Reveal } from '../home/motion.jsx'
+import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function PeopleSection({ content }) {
   const { experts } = useExperts()
@@ -27,9 +27,9 @@ export default function PeopleSection({ content }) {
           </Reveal>
         </div>
 
-        <div className="mt-11 grid gap-5 md:grid-cols-3">
-          {experts.slice(0, 3).map((expert) => <ExpertCard key={expert.slug} expert={expert} />)}
-        </div>
+        <Stagger className="mt-11 grid gap-5 md:grid-cols-3">
+          {experts.slice(0, 3).map((expert) => <StaggerItem key={expert.slug} className="grid"><ExpertCard expert={expert} /></StaggerItem>)}
+        </Stagger>
       </div>
     </section>
   )

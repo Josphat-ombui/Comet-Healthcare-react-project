@@ -24,10 +24,10 @@ export default function Insights({ content }) {
 
         <Stagger className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.1}>
           {content.items.map((article, i) => (
-            <StaggerItem key={i}>
+            <StaggerItem key={i} from="photo">
               <Link
                 to={article.to}
-                className="group flex h-full flex-col overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover"
+                className="lift lift-line group flex h-full flex-col overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Photo

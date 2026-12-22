@@ -17,8 +17,8 @@ function initials(name) {
 }
 
 const linkClass = (active) =>
-  `flex h-full items-center border-b-4 border-t-4 border-t-transparent px-3 text-[15px] font-semibold transition-colors 2xl:px-4 ${
-    active ? 'border-b-primary text-primary' : 'border-b-transparent text-ink hover:border-b-primary-200 hover:text-primary'
+  `menu-link relative flex h-full items-center px-3 text-[15px] font-semibold transition-colors 2xl:px-4 ${
+    active ? 'text-primary' : 'text-ink hover:text-primary'
   }`
 
 function AboutMenu({ link, pages, active, pathname }) {
@@ -56,7 +56,7 @@ function AboutMenu({ link, pages, active, pathname }) {
         <ChevronDown size={16} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      <ul id="about-menu" hidden={!open} className="absolute left-0 top-full w-72 bg-primary-deeper py-3 shadow-pop">
+      <ul id="about-menu" hidden={!open} className="absolute left-0 top-full w-72 animate-pop bg-primary-deeper py-3 shadow-pop">
         {pages.map((child, i) => (
           <li key={i}>
             <Link
@@ -226,6 +226,7 @@ export default function Navbar() {
             </div>
           </div>
         )}
+        <div className="scroll-progress" aria-hidden="true" />
       </nav>
     </div>
   )

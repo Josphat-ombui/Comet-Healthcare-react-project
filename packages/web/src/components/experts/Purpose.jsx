@@ -39,7 +39,7 @@ export default function Purpose({ content }) {
             </article>
           </Reveal>
 
-          <Reveal delay={0.16} y={32}>
+          <Reveal delay={0.16} from="right">
             <article className="flex h-full flex-col overflow-hidden border border-mist bg-white shadow-card">
               <div className="relative h-48 overflow-hidden sm:h-56">
                 <Photo

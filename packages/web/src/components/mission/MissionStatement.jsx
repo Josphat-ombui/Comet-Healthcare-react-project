@@ -7,7 +7,7 @@ export default function MissionStatement({ content }) {
     <section id="mission" className="scroll-mt-36 overflow-hidden bg-white py-20 lg:py-28" aria-labelledby="mission-statement-title">
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
-        <Reveal>
+        <Reveal from="left">
           <div className="relative">
             <div className="overflow-hidden bg-white/70 shadow-card">
               <SmartImage

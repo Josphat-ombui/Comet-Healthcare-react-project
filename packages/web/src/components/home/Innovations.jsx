@@ -25,10 +25,10 @@ export default function Innovations({ content }) {
 
         <Stagger className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.11}>
           {content.items.map((item, i) => (
-            <StaggerItem key={i}>
+            <StaggerItem key={i} from="photo">
               <Link
                 to={item.to}
-                className="group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
+                className="lift lift-line group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[4/3.1] overflow-hidden">
                   <Photo

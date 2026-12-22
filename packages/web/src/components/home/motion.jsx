@@ -1,56 +1,38 @@
-// Shared motion primitives for the homepage.
-// Every animation collapses to a no-op when the visitor prefers reduced motion.
-import { motion, useReducedMotion } from 'framer-motion'
+// Shared motion primitives. JavaScript only notices when something comes into
+// view; styles/motion.css draws the movement and leaves it out for visitors
+// who prefer reduced motion.
+import { useEffect, useRef } from 'react'
+import { revealWhenSeen } from '../../lib/reveal.js'
 
-const EASE = [0.22, 1, 0.36, 1]
+function useReveal() {
+  const ref = useRef(null)
+  useEffect(() => revealWhenSeen(ref.current), [])
+  return ref
+}
 
-export function Reveal({ children, delay = 0, y = 26, className = '', as = 'div', amount = 0.18 }) {
-  const reduce = useReducedMotion()
-  const Tag = motion[as] || motion.div
+/**
+ * Moves its content into place the first time it is seen. `from` is up, left,
+ * right, zoom, or photo (also settles the photo inside). `delay` is in seconds.
+ */
+export function Reveal({ children, delay = 0, from = 'up', className = '', as: Tag = 'div' }) {
+  const ref = useReveal()
   return (
-    <Tag
-      className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount }}
-      transition={{ duration: reduce ? 0 : 0.62, delay: reduce ? 0 : delay, ease: EASE }}
-    >
+    <Tag ref={ref} data-reveal={from} className={className} style={delay ? { '--reveal-delay': `${delay}s` } : undefined}>
       {children}
     </Tag>
   )
 }
 
-export function Stagger({ children, className = '', delay = 0, stagger = 0.09, amount = 0.12 }) {
-  const reduce = useReducedMotion()
+/** Items inside that come into view together follow one another, `stagger` seconds apart. */
+export function Stagger({ children, className = '', delay = 0, stagger = 0.09, as: Tag = 'div', ...rest }) {
   return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount }}
-      variants={{
-        hidden: {},
-        show: { transition: { staggerChildren: reduce ? 0 : stagger, delayChildren: reduce ? 0 : delay } },
-      }}
-    >
+    <Tag data-stagger className={className} style={{ '--reveal-delay': `${delay}s`, '--reveal-step': `${stagger}s` }} {...rest}>
       {children}
-    </motion.div>
+    </Tag>
   )
 }
 
-export function StaggerItem({ children, className = '', y = 22 }) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y: reduce ? 0 : y },
-        show: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.55, ease: EASE } },
-      }}
-    >
-      {children}
-    </motion.div>
-  )
+export function StaggerItem({ children, className = '', from = 'up', as: Tag = 'div' }) {
+  const ref = useReveal()
+  return <Tag ref={ref} data-reveal={from} className={className}>{children}</Tag>
 }
-
-export { EASE }

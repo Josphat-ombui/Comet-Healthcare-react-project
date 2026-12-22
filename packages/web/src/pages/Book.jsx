@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowRight, CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
   ChevronRight, Clock, MapPin, Search, Star, UserCircle2,
+  Plus,
 } from 'lucide-react'
 import { Link } from '../components/ui/SmartLink.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
@@ -313,7 +314,7 @@ export default function Book() {
       <section className="border-b border-mist bg-white py-8" aria-label="Booking assurances">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           {content.assurances.items.map((item, i) => (
-            <Reveal key={i} delay={i * 60} className="flex items-center gap-3">
+            <Reveal key={i} delay={i * 0.06} className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                 <Icon name={item.icon} size={19} aria-hidden="true" />
               </span>
@@ -347,7 +348,7 @@ export default function Book() {
                   <button
                     type="button"
                     onClick={() => selectTopic(topic)}
-                    className="card card-hover group h-full w-full overflow-hidden text-left"
+                    className="lift lift-line card card-hover group h-full w-full overflow-hidden text-left"
                     aria-label={`Book a consultation about ${topic.title}`}
                   >
                     <div className="relative h-28 overflow-hidden">
@@ -649,7 +650,7 @@ export default function Book() {
             <div className="mt-8 space-y-5">
               {trust.points.map((point, i) => (
                 <div key={`${point.title}-${i}`} className="flex gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
+                  <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
                     <Icon name={point.icon} size={20} aria-hidden="true" />
                   </span>
                   <div>
@@ -693,8 +694,11 @@ export default function Book() {
             </h2>
             <div className="mt-8 space-y-3">
               {faq.items.map((item, i) => (
-                <details key={i} className="group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
-                  <summary className="cursor-pointer font-heading text-sm font-bold text-ink marker:text-primary">{item.question}</summary>
+                <details key={i} className="answer group rounded-xl border border-mist bg-white p-4 open:border-primary/30">
+                  <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <Plus size={18} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-open:rotate-45" />
+                  </summary>
                   <p className="mt-3 text-sm leading-relaxed text-slate">{item.answer}</p>
                 </details>
               ))}

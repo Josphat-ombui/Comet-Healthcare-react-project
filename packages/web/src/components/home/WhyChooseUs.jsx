@@ -9,7 +9,7 @@ export default function WhyChooseUs({ content }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Copy */}
-          <Reveal>
+          <Reveal from="left">
             <span className="eyebrow">{content.eyebrow}</span>
             <h2 id="why-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
               {content.title} <span className="text-gradient">{content.highlight}</span>
@@ -47,7 +47,7 @@ export default function WhyChooseUs({ content }) {
           </Reveal>
 
           {/* Comparison card */}
-          <Reveal delay={0.15} y={34}>
+          <Reveal delay={0.15} from="right">
             <div className="relative">
               <div className="relative overflow-hidden border border-mist bg-white shadow-card-hover">
                 {/* Header */}

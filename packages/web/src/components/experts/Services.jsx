@@ -10,7 +10,7 @@ export default function Services({ content }) {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
-          <Reveal className="lg:col-span-5">
+          <Reveal from="photo" className="lg:col-span-5">
             <div className="relative h-64 overflow-hidden bg-white shadow-card sm:h-72">
               <Photo
                 src={content.image}
@@ -46,8 +46,8 @@ export default function Services({ content }) {
         <Stagger className="photo-row mt-12" stagger={0.08}>
           {content.items.map((service, i) => (
             <StaggerItem key={i}>
-              <article className="group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-white p-6 transition-all duration-300 hover:border-primary/25 hover:shadow-card-hover">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white transition-transform duration-300 group-hover:scale-110">
+              <article className="lift lift-line group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-white p-6 transition-all duration-300 hover:border-primary/25 hover:shadow-card-hover">
+                <span className="icon-tile flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white">
                   <Icon name={service.icon} size={21} aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 max-w-[85%] font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">

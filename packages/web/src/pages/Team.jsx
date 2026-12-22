@@ -24,7 +24,7 @@ export default function Team() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionReveal>
             <div className="text-center mb-16">
-              <span className="text-primary font-semibold text-sm">{members.eyebrow}</span>
+              <span className="eyebrow">{members.eyebrow}</span>
               <h2 className="text-3xl md:text-4xl font-bold text-ink mt-3 font-heading">{members.title}</h2>
               <p className="text-slate mt-4 max-w-2xl mx-auto">
                 {members.lead}
@@ -34,9 +34,9 @@ export default function Team() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {members.items.map((member, i) => (
               <SectionReveal key={`${member.name}-${i}`} delay={i * 50}>
-                <div className="group bg-white rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist overflow-hidden">
+                <div className="lift lift-line group bg-white rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist overflow-hidden">
                   <div className="aspect-[4/3] overflow-hidden bg-primary-100">
-                    <Photo src={member.image} alt={member.name} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover object-top" />
+                    <Photo src={member.image} alt={member.name} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover object-top transition-transform duration-700 ease-out-strong group-hover:scale-105" />
                   </div>
                   <div className="p-6 text-center">
                     <h3 className="text-lg font-bold text-ink font-heading leading-tight">{member.name}</h3>

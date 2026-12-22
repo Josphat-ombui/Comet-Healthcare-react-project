@@ -155,9 +155,9 @@ export default function Products() {
           <div className="grid sm:grid-cols-2 gap-6">
             {services.items.map((s, i) => (
               <SectionReveal key={`${s.title}-${i}`} delay={i * 100}>
-                <div className="card card-hover p-8">
+                <div className="lift lift-line card card-hover p-8">
                   <div className="flex items-center gap-4 mb-5">
-                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shrink-0">
+                    <div className="icon-tile w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shrink-0">
                       <Icon name={s.icon} size={26} className="text-primary" aria-hidden="true" />
                     </div>
                     <h3 className="text-lg font-bold text-ink font-heading">{s.title}</h3>

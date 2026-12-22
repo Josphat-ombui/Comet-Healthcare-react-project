@@ -44,7 +44,7 @@ export default function PeopleVision({ content }) {
         </div>
 
         <div>
-          <Reveal delay={0.12}>
+          <Reveal delay={0.12} from="right">
             <div className="relative">
               <div className="overflow-hidden bg-white/70 shadow-card">
                 <SmartImage

@@ -3,7 +3,7 @@ import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function ValuesSection({ content }) {
   return (
-    <section id="values" className="relative isolate scroll-mt-36 overflow-hidden bg-primary-deeper py-20 lg:py-28" aria-labelledby="values-title">
+    <section id="values" className="relative isolate scroll-mt-36 overflow-hidden bg-primary-deeper dots py-20 lg:py-28" aria-labelledby="values-title">
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
@@ -21,9 +21,9 @@ export default function ValuesSection({ content }) {
         <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" delay={0.1} stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i} className="group h-full">
-              <div className="glass h-full rounded-2xl border border-white/15 p-5 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-white/15">
+              <div className="glass h-full rounded-2xl border border-white/15 p-5 transition-all duration-300 motion-safe:group-hover:-translate-y-1 group-hover:bg-white/15">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25">
+                  <span className="icon-tile flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25">
                     <Icon name={item.icon} size={20} aria-hidden="true" />
                   </span>
                   <span className="font-heading text-xs font-semibold text-white/80">{String(i + 1).padStart(2, '0')}</span>

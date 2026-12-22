@@ -28,7 +28,7 @@ export default function Story({ content }) {
           </div>
 
           <div className="lg:col-span-6">
-            <Reveal delay={0.12} y={34}>
+            <Reveal delay={0.12} from="right">
               <div className="group relative overflow-hidden bg-primary-50 shadow-card">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Photo

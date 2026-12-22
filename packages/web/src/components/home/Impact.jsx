@@ -41,7 +41,7 @@ export default function Impact({ content }) {
           ))}
         </Stagger>
 
-        <Reveal delay={0.15} className="mt-20">
+        <Reveal delay={0.15} from="zoom" className="mt-20">
           <div className="relative overflow-hidden border border-primary/10 bg-white p-7 shadow-card sm:p-10">
             <div className="relative grid gap-9 lg:grid-cols-5 lg:items-center lg:gap-12">
               {/* Story */}

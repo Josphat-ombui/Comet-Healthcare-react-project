@@ -44,7 +44,7 @@ export default function VisionStatement({ content }) {
           </Stagger>
         </div>
 
-        <Reveal delay={0.12} className="order-1 lg:order-2">
+        <Reveal delay={0.12} from="right" className="order-1 lg:order-2">
           <div className="relative">
             <div className="overflow-hidden bg-white/70 shadow-card">
               <SmartImage

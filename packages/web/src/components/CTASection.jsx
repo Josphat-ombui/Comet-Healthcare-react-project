@@ -2,6 +2,7 @@ import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react'
 import { useContent } from '../context/ContentContext.jsx'
 import Photo from './ui/Photo.jsx'
+import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
 
 // The shared band at the end of the homepage and inner pages. It is edited once,
 // on the Home page.
@@ -10,24 +11,24 @@ export default function CTASection() {
   const cta = site.home.finalCta
 
   return (
-    <section className="bg-primary-deeper text-white" aria-labelledby="cta-title">
+    <section className="relative isolate overflow-hidden bg-primary-deeper dots text-white" aria-labelledby="cta-title">
       <div className="lg:grid lg:min-h-[30rem] lg:grid-cols-2">
-        <div className="relative h-56 sm:h-80 lg:order-2 lg:h-auto">
+        <Reveal from="photo" className="relative h-56 overflow-hidden sm:h-80 lg:order-2 lg:h-auto">
           <Photo
             src={cta.image}
             alt=""
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="absolute inset-0 h-full w-full object-cover"
           />
-        </div>
-        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:mr-0 lg:max-w-[40rem] lg:self-center lg:px-8 lg:pr-16">
+        </Reveal>
+        <Reveal from="left" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:mr-0 lg:max-w-[40rem] lg:self-center lg:px-8 lg:pr-16">
           {cta.badge && <p className="text-sm font-semibold text-azure">{cta.badge}</p>}
           <h2 id="cta-title" className="mt-3 text-3xl font-semibold leading-tight text-balance sm:text-4xl">
             {cta.title} {cta.highlight}
           </h2>
           <p className="mt-5 max-w-xl leading-relaxed text-white/85 sm:text-lg">{cta.lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link cta={cta.primary} className="btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
+            <Link cta={cta.primary} className="sheen sheen-once btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
               <CalendarDays size={17} aria-hidden="true" /> {cta.primary.label}
             </Link>
             <Link cta={cta.secondary} className="btn btn-lg btn-outline-light">
@@ -38,15 +39,15 @@ export default function CTASection() {
             {cta.tertiary.label} <ArrowRight size={15} aria-hidden="true" />
           </Link>
           {cta.assurances.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/20 pt-6 text-sm text-white/85">
+            <Stagger as="ul" delay={0.3} className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/20 pt-6 text-sm text-white/85">
               {cta.assurances.map((item) => (
-                <li key={item} className="inline-flex items-center gap-2">
+                <StaggerItem as="li" key={item} className="inline-flex items-center gap-2">
                   <ShieldCheck size={16} className="text-azure" aria-hidden="true" /> {item}
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   )

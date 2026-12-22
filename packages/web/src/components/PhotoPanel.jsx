@@ -8,16 +8,16 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
   const titleId = `${id}-title`
   return (
     <section id={id} className={`scroll-mt-36 overflow-hidden py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
-      <Reveal className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
-        <div className={`lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
+      <div className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
+        <Reveal from="photo" className={`overflow-hidden lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
           <Photo
             src={content.image}
             alt={content.alt}
             sizes="(min-width: 1280px) 820px, 100vw"
             className="aspect-[3/2] w-full object-cover"
           />
-        </div>
-        <div className={`relative z-10 mx-4 -mt-10 bg-primary-deeper p-7 text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
+        </Reveal>
+        <Reveal delay={0.12} from={reverse ? 'left' : 'right'} className={`relative z-10 mx-4 -mt-10 bg-primary-deeper p-7 text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
           reverse ? 'lg:col-span-6 lg:col-start-1' : 'lg:col-span-6 lg:col-start-7'
         }`}
         >
@@ -35,12 +35,12 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
           )}
           {children}
           {content.link && (
-            <Link cta={content.link} className="btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
+            <Link cta={content.link} className="sheen btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
               {content.link.label} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </section>
   )
 }

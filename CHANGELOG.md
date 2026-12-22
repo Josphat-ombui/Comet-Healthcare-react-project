@@ -8,6 +8,24 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Animations and popups
+
+**Added**
+
+- Sections, cards, photos, milestones and steps move into place on scroll, with hover effects, a reading
+  progress line and a slideshow timer. The movement is CSS in `packages/web/src/styles/motion.css` and is
+  left out for visitors who prefer reduced motion.
+- A welcome card shown once per visitor, a floating contact button, and a popup with the details of each
+  medicine on the Home page. Their words and on/off switches are under Popups in the website editor.
+
+**Changed**
+
+- `framer-motion` is gone, which makes the shared script about a third smaller to download.
+
+**Fixed**
+
+- The footer no longer jumps while a page loads.
+
 ### Comet logo
 
 **Changed**

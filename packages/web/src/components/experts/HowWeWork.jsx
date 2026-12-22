@@ -45,10 +45,10 @@ export default function HowWeWork({ content }) {
           <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-8" stagger={0.07}>
             {content.items.map((item, i) => (
               <StaggerItem key={i}>
-                <div className="group relative h-full overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover sm:p-6">
+                <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover sm:p-6">
                   <div className="absolute inset-x-0 top-0 h-[3px] bg-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
                   <div className="flex items-start gap-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+                    <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                       <Icon name={item.icon} size={20} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">

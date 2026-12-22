@@ -36,7 +36,7 @@ export default function Experts({ content }) {
             <StaggerItem key={expert.slug}>
               <Link
                 to={`/experts/${expert.slug}`}
-                className="group relative flex items-center gap-5 overflow-hidden border border-mist/80 bg-cream/50 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
+                className="lift lift-line group relative flex items-center gap-5 overflow-hidden border border-mist/80 bg-cream/50 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
               >
                 <SmartImage
                   src={expert.image}
