@@ -6,6 +6,7 @@ import { ROUTES } from '../lib/navigation.js'
 import { IS_PREVIEW } from '../lib/preview.js'
 import { FacebookIcon, XIcon, LinkedInIcon } from './SocialIcons'
 import Logo from './Logo.jsx'
+import { Stagger, StaggerItem } from './home/motion.jsx'
 
 const socials = [
   { key: 'facebook', label: 'Facebook', node: <FacebookIcon size={16} /> },
@@ -19,10 +20,10 @@ export default function Footer() {
     <footer data-edit={IS_PREVIEW ? 'footer' : undefined} className="relative isolate overflow-hidden bg-ice text-ink">
       {/* Light ambient field */}
 
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto max-w-7xl px-4 pb-28 pt-16 sm:px-6 lg:px-8 lg:py-24">
+        <Stagger className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
-          <div className="lg:col-span-4">
+          <StaggerItem className="lg:col-span-4">
             <Link to={ROUTES.home} className="inline-flex items-center gap-3" aria-label={`${global.brand} home`}>
               <Logo markClassName="h-16" />
             </Link>
@@ -43,37 +44,37 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-          </div>
+          </StaggerItem>
 
           {/* Links */}
-          <div className="lg:col-span-2">
+          <StaggerItem className="lg:col-span-2">
             <h2 className="text-xs font-bold text-primary">{footer.companyTitle}</h2>
             <ul className="mt-3">
               {footer.companyLinks.map((link, i) => (
                 <li key={i}>
-                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline lg:min-h-9">
+                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:min-h-9">
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </StaggerItem>
 
-          <div className="lg:col-span-2">
+          <StaggerItem className="lg:col-span-2">
             <h2 className="text-xs font-bold text-primary">{footer.exploreTitle}</h2>
             <ul className="mt-3">
               {footer.exploreLinks.map((link, i) => (
                 <li key={i}>
-                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline lg:min-h-9">
+                  <Link cta={link} className="flex min-h-11 items-center text-sm font-medium text-slate transition-colors hover:text-primary hover:underline motion-safe:transition-[color,translate] motion-safe:hover:translate-x-1 lg:min-h-9">
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </StaggerItem>
 
           {/* Contact */}
-          <div className="lg:col-span-4">
+          <StaggerItem className="lg:col-span-4">
             <h2 className="text-xs font-bold text-primary">{footer.contactTitle}</h2>
             <ul className="mt-5 space-y-4 text-sm text-slate">
               <li className="flex items-start gap-3">
@@ -108,8 +109,8 @@ export default function Footer() {
                 {footer.safetyLink.label}
               </Link>
             </div>
-          </div>
-        </div>
+          </StaggerItem>
+        </Stagger>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-primary/10 pt-6 text-xs text-slate sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {global.legalName}. {footer.rights}</p>

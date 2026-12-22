@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from '../ui/SmartLink.jsx'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../../lib/useReducedMotion.js'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Photo from '../ui/Photo.jsx'
 import { gallerySlide } from '../../lib/media.js'
+import { Stagger, StaggerItem } from './motion.jsx'
+
+// The bar over the photo (--animate-turn) runs for the same time.
+const SLIDE_TIME = 6500
 
 const controlClass = 'flex h-11 w-11 items-center justify-center bg-white text-primary transition-colors hover:bg-primary hover:text-white'
 
@@ -27,9 +31,9 @@ export default function Hero({ content }) {
 
   useEffect(() => {
     if (!playing) return undefined
-    const id = setInterval(() => go(1), 6500)
+    const id = setInterval(() => go(1), SLIDE_TIME)
     return () => clearInterval(id)
-  }, [playing, go])
+  }, [playing, go, current])
 
   return (
     <section className="bg-white" aria-labelledby="home-hero-title">
@@ -51,7 +55,7 @@ export default function Hero({ content }) {
               fetchPriority={active ? 'high' : 'low'}
               decoding="async"
               style={{ objectPosition: slide.position }}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${active ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${active ? 'opacity-100 motion-safe:animate-drift' : 'opacity-0'} ${paused ? '[animation-play-state:paused]' : ''}`}
             />
           )
         })}
@@ -71,19 +75,22 @@ export default function Hero({ content }) {
             </button>
           </div>
         )}
+        {playing && (
+          <div key={current} className="absolute inset-x-0 top-0 h-1 origin-left animate-turn bg-azure" aria-hidden="true" />
+        )}
       </div>
 
       {/* Panel overlapping the lower edge of the photo */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="-mt-16 grid sm:-mt-24 lg:-mt-52 lg:grid-cols-12">
-          <div className="bg-primary-deeper p-6 text-white sm:p-10 lg:col-span-8 lg:p-14">
+          <div className="intro bg-primary-deeper p-6 text-white sm:p-10 lg:col-span-8 lg:p-14">
             <p className="text-sm font-semibold text-azure">{content.badge}</p>
             <h1 id="home-hero-title" className="mt-4 text-3xl font-medium leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               {content.title} {content.highlight}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{content.sub}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link cta={content.primary} className="btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
+              <Link cta={content.primary} className="sheen btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
                 {content.primary.label} <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Button cta={content.secondary} variant="outlineLight" size="lg">
@@ -110,13 +117,13 @@ export default function Hero({ content }) {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-mist py-7 sm:flex sm:flex-wrap sm:gap-x-10">
+        <Stagger as="ul" className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-mist py-7 sm:flex sm:flex-wrap sm:gap-x-10">
           {content.badges.map((label, i) => (
-            <li key={`${label}-${i}`} className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <StaggerItem as="li" key={`${label}-${i}`} className="flex items-center gap-2 text-sm font-semibold text-ink">
               <ShieldCheck size={18} className="shrink-0 text-primary" aria-hidden="true" /> <span>{label}</span>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </div>
     </section>
   )

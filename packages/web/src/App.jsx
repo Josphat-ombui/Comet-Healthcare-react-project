@@ -28,6 +28,7 @@ const Contact = lazy(() => import('./pages/Contact.jsx'))
 const Safety = lazy(() => import('./pages/Safety.jsx'))
 const AuthPages = lazy(() => import('./pages/auth/AuthPages.jsx'))
 const Portal = lazy(() => import('./pages/portal/Portal.jsx'))
+const Engage = lazy(() => import('./components/engage/Engage.jsx'))
 const PreviewBridge = lazy(() => import('./components/PreviewBridge.jsx'))
 
 // The website editor uses the whole screen, without the site's menu and footer.
@@ -60,7 +61,7 @@ function ScrollToTop() {
 
 function Fallback() {
   return (
-    <div className="min-h-[50vh] flex items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center">
       <Spinner label="Loading…" />
     </div>
   )
@@ -116,6 +117,7 @@ export default function App() {
               </Suspense>
             </main>
             {!editing && <Footer />}
+            {!editing && <Suspense fallback={null}><Engage /></Suspense>}
           </div>
         </ContentProvider>
       </ToastProvider>

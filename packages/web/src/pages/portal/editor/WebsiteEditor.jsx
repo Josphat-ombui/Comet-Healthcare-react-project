@@ -89,7 +89,7 @@ export default function WebsiteEditor() {
   // ---- what the preview shows
   const personPath = focus?.path?.startsWith('experts.profiles.items.') ? focus.path : ''
   const url = place && content ? previewUrl(place, section, content, personPath) : '/'
-  const target = section && !section.extra ? `${place.id}.${section.id}` : ['menu', 'footer'].includes(place?.id) ? place.id : null
+  const target = section && (!section.extra || place.id === 'popups') ? `${place.id}.${section.id}` : ['menu', 'footer'].includes(place?.id) ? place.id : null
   const show = useMemo(() => ({ url, section: target, still }), [url, target, still])
 
   const commit = useCallback((path, before, after) => {

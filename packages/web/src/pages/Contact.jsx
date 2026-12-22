@@ -1,3 +1,4 @@
+import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
@@ -5,6 +6,7 @@ import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
+import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Link } from '../components/ui/SmartLink.jsx'
@@ -152,17 +154,18 @@ export default function Contact() {
 
   return (
     <PageSections page="contact">
-      <Section id="hero"><PageHero content={hero} /></Section>
+      <Section id="hero"><PageHero art="paracetamol" content={hero} /></Section>
 
       <Section id="details" fixed>
-      <section className="py-16 lg:py-20">
+      <section className="relative isolate overflow-clip py-16 lg:py-20">
+        <ScienceArt kind="carbon" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2 space-y-4">
               {contactInfo.map((info, i) => (
                 <SectionReveal key={i} delay={i * 80}>
-                  <div className="card card-hover p-6 flex items-start gap-4">
-                    <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
+                  <div className="lift lift-line card card-hover p-6 flex items-start gap-4">
+                    <div className="icon-tile w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
                       <info.icon size={20} className="text-primary" aria-hidden="true" />
                     </div>
                     <div>
@@ -235,25 +238,26 @@ export default function Contact() {
       </Section>
 
       <Section id="guide">
-      <section className="bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
+      <section className="relative isolate overflow-clip bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
+        <ScienceArt kind="tablets" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} />
-          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          <Reveal><SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} /></Reveal>
+          <Stagger from="flip" as="ul" className="mt-10 grid gap-6 md:grid-cols-3">
             {guide.items.map((item, i) => (
-              <li key={i} className="border-t-4 border-primary bg-white p-6 sm:p-7">
+              <StaggerItem as="li" key={i} className="line-draw bg-white p-6 sm:p-7">
                 <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
                 <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
       </Section>
 
       <Section id="visit">
-      <PhotoPanel id="visit" content={visit}>
+      <PhotoPanel id="visit" art="glass" content={visit}>
         <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}

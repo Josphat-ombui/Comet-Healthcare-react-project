@@ -20,7 +20,7 @@ describe('Our Mission & Vision page', () => {
     await renderPage()
     expect(screen.getByRole('heading', { name: /better medicines, built around real patient needs/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /to be the cdmo partner east africa can rely on/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /the standards we hold ourselves to/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /what we expect of ourselves/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /what our mission looks like in practice/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /let’s build the next chapter of healthcare together/i })).toBeInTheDocument()
   })

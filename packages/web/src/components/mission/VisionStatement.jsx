@@ -1,11 +1,12 @@
+import ScienceArt from '../ScienceArt.jsx'
 import { ArrowUpRight, Compass } from 'lucide-react'
 import { SmartImage } from '../ui/SmartImage.jsx'
 import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
 
 export default function VisionStatement({ content }) {
   return (
-    <section id="vision" className="scroll-mt-36 overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="mission-vision-title">
-
+    <section id="vision" className="relative isolate overflow-clip scroll-mt-36 bg-cream py-20 lg:py-28" aria-labelledby="mission-vision-title">
+      <ScienceArt kind="lattice" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <div className="order-2 lg:order-1">
           <Reveal>
@@ -31,7 +32,7 @@ export default function VisionStatement({ content }) {
             </blockquote>
           </Reveal>}
 
-          <Stagger className="mt-7 space-y-3" delay={0.24} stagger={0.08}>
+          <Stagger from="wipe" className="mt-7 space-y-3" delay={0.24} stagger={0.08}>
             {content.pillars.map((pillar, i) => (
               <StaggerItem key={i} className="flex items-start gap-3 rounded-xl border border-primary/10 bg-white/70 p-4">
                 <ArrowUpRight size={17} className="mt-0.5 shrink-0 text-primary-strong" aria-hidden="true" />
@@ -44,7 +45,7 @@ export default function VisionStatement({ content }) {
           </Stagger>
         </div>
 
-        <Reveal delay={0.12} className="order-1 lg:order-2">
+        <Reveal delay={0.12} from="right" className="order-1 lg:order-2">
           <div className="relative">
             <div className="overflow-hidden bg-white/70 shadow-card">
               <SmartImage
