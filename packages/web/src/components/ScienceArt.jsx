@@ -105,7 +105,7 @@ function Glass() {
       <Line d="M237 70V218A15 15 0 0 0 267 218V70" i={6} />
       <Line d="M230 70H274" i={9} />
       <Line d="M237 150H267" i={14} />
-      {range(4).map((i) => <Line key={i} i={12 + i} d={`M${150 - i * 9} ${200 - i * 18}h-14`} />)}
+      {range(4).map((i) => <Line key={i} i={12 + i} d={`M${170 - i * 9} ${204 - i * 18}h-14`} />)}
       <g className="art-rise">
         {BUBBLES.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} className="art-pop" style={order(i * 3 + 12)} />)}
       </g>
