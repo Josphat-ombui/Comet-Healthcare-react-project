@@ -351,6 +351,10 @@ Production-only environment variables:
 | `IMAP_HOST` | Only if the server for reading mail is not `SMTP_HOST` with `imap.` in place of `smtp.` |
 | `CRON_SECRET` | Random string; lets Vercel's daily job retry waiting email |
 
+The free Vercel plan stores 10 GB of releases for the whole account. `excludeFiles` in `vercel.json`
+keeps the website photos out of the API function; without it each release more than doubles.
+Save new photos at 1600 pixels wide or less, under 600 KB.
+
 Not hosted: realtime messaging, background jobs and file storage. Website photos are kept in the
 database.
 

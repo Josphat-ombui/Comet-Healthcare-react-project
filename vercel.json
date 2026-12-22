@@ -8,10 +8,17 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "{node_modules/.prisma/client/**,packages/api/gallery-manifest.json}"
+      "includeFiles": "{node_modules/.prisma/client/{index.js,default.js,package.json,schema.prisma,*.node},packages/api/gallery-manifest.json}",
+      "excludeFiles": "packages/web/{public,dist}/**"
     }
   },
   "crons": [{ "path": "/api/jobs/email-retry", "schedule": "0 5 * * *" }],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    }
+  ],
   "redirects": [
     { "source": "/experts", "destination": "/people", "permanent": true },
     { "source": "/experts/:slug", "destination": "/people/:slug", "permanent": true }
