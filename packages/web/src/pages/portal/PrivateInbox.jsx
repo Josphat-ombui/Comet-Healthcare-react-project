@@ -5,7 +5,7 @@ import { ArrowLeft, Forward, Inbox, Lock, Mail, Phone, RefreshCw } from 'lucide-
 import { api } from '../../lib/api.js'
 import { prettyDate } from '../../lib/dates.js'
 import { PRIORITY, SAFETY_INBOX } from '../../../../shared/src/safety.js'
-import { recipientLabel } from '../../components/RecipientNote.jsx'
+import { recipientLabel } from '../../components/PrivacyNote.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import Alert from '../../components/ui/Alert.jsx'
 import Badge, { APPOINTMENT_TONE, INQUIRY_TONE } from '../../components/ui/Badge.jsx'

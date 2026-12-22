@@ -277,6 +277,7 @@ const FIELD_LABELS = {
   whatsappLabel: 'Button on the WhatsApp card',
   formTitle: 'Heading of the message form',
   formLead: 'Text above the message form',
+  privacyNote: 'Privacy note on the contact, booking, catalogue and chat forms',
   sendLabel: 'Send button',
   report: 'Link for reporting a side effect',
   safetyTitle: 'Heading above the side effect link',
