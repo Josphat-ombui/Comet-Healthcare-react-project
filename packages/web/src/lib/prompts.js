@@ -52,23 +52,44 @@ export const DESIGNS = {
 }
 
 export const SIDES = {
-  '': 'Take turns',
+  '': 'Any side, by chance',
   'bottom-right': 'Bottom right corner',
   'bottom-left': 'Bottom left corner',
   right: 'Right side',
   left: 'Left side',
 }
-const TURNS = Object.keys(SIDES).filter(Boolean)
-
-/** Everything a card needs to be drawn. Unknown names fall back, so a card always shows. */
-export function promptLook(item, turn = 0) {
-  const design = Object.hasOwn(DESIGNS, item.design) ? item.design : 'pulse'
-  const colours = Object.hasOwn(PALETTES, item.colours) ? item.colours : DESIGNS[design].colours
-  const side = TURNS.includes(item.side) ? item.side : TURNS[turn % TURNS.length]
-  return { design, side, palette: PALETTES[colours] }
+export const ENTRIES = {
+  '': 'Pop, slide or fade, by chance',
+  pop: 'Pop up',
+  slide: 'Slide in',
+  fade: 'Fade in',
 }
 
+const named = (choices) => Object.keys(choices).filter(Boolean)
+export const between = (from, to) => from + Math.random() * (to - from)
+export const oneOf = (list) => list[Math.floor(Math.random() * list.length)]
+
+/** The colours and design of a card. Unknown names fall back, so a card always shows. */
+export function promptLook(item) {
+  const design = Object.hasOwn(DESIGNS, item.design) ? item.design : 'pulse'
+  const colours = Object.hasOwn(PALETTES, item.colours) ? item.colours : DESIGNS[design].colours
+  return { design, palette: PALETTES[colours] }
+}
+
+/** Every side in a random order, with the chosen one, if any, first. */
+export function sidesToTry(chosen) {
+  const rest = named(SIDES)
+  const order = rest.includes(chosen) ? rest.splice(rest.indexOf(chosen), 1) : []
+  while (rest.length) order.push(...rest.splice(Math.floor(Math.random() * rest.length), 1))
+  return order
+}
+
+/** How a popup comes in: the chosen way, or any of them. */
+export const pickEntry = (chosen) => (named(ENTRIES).includes(chosen) ? chosen : oneOf(named(ENTRIES)))
+
 const names = (list) => Object.fromEntries(Object.entries(list).map(([id, { name }]) => [id, name]))
+
+const PAUSES = { 10: '10 seconds', 20: '20 seconds', 40: '40 seconds', 60: '1 minute', 90: '1 and a half minutes', 120: '2 minutes', 300: '5 minutes' }
 
 /** The choices the website editor offers for each field of `popups.prompts`. */
 export const PROMPT_CHOICES = {
@@ -76,7 +97,9 @@ export const PROMPT_CHOICES = {
   colours: { '': 'The design’s own colours', ...names(PALETTES) },
   side: SIDES,
   firstAfter: { 10: '10 seconds', 20: '20 seconds', 30: '30 seconds', 60: '1 minute', 120: '2 minutes' },
-  every: { 15: '15 seconds', 25: '25 seconds', 40: '40 seconds', 60: '1 minute', 120: '2 minutes', 300: '5 minutes' },
+  everyFrom: PAUSES,
+  everyTo: PAUSES,
+  entry: ENTRIES,
   stay: { 10: '10 seconds', 20: '20 seconds', 30: '30 seconds', 60: '1 minute', never: 'Until the visitor closes it' },
   perVisit: { 1: '1 card', 3: '3 cards', 6: '6 cards', 10: '10 cards', 20: '20 cards', all: 'No limit' },
 }
@@ -84,9 +107,13 @@ export const PROMPT_CHOICES = {
 const seconds = (value, fallback) => (Number(value) >= 5 ? Number(value) : fallback) * 1000
 
 /** The saved settings as milliseconds and counts. */
-export const promptTiming = ({ firstAfter, every, stay, perVisit }) => ({
-  firstAfter: seconds(firstAfter, 20),
-  every: seconds(every, 40),
-  stay: stay === 'never' ? Infinity : seconds(stay, 20),
-  perVisit: perVisit === 'all' ? Infinity : Number(perVisit) || 6,
-})
+export function promptTiming({ firstAfter, everyFrom, everyTo, stay, perVisit }) {
+  const pauses = [seconds(everyFrom, 20), seconds(everyTo, 60)]
+  return {
+    firstAfter: seconds(firstAfter, 20),
+    shortest: Math.min(...pauses),
+    longest: Math.max(...pauses),
+    stay: stay === 'never' ? Infinity : seconds(stay, 20),
+    perVisit: perVisit === 'all' ? Infinity : Number(perVisit) || 6,
+  }
+}

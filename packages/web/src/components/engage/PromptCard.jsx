@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import { IS_PREVIEW } from '../../lib/preview.js'
-import { promptLook } from '../../lib/prompts.js'
+import { pickEntry, promptLook, sidesToTry } from '../../lib/prompts.js'
 import { Link } from '../ui/SmartLink.jsx'
+import { coversForm } from './busy.js'
 import PromptArt from './PromptArt.jsx'
 import './prompts.css'
 
@@ -11,12 +12,31 @@ import './prompts.css'
  * each design its own shape and layout, and PromptArt.jsx its drawing. It never
  * covers the page or takes the keyboard, and it leaves by itself after `stay`
  * milliseconds unless the visitor is reading it with the mouse or keyboard on it.
+ * It looks for a side where it covers no form, and leaves when one comes under it.
  */
-export default function PromptCard({ item, index, stay, stopLabel, onClose, onStop }) {
+export default function PromptCard({ item, index, entry, stay, stopLabel, onClose, onStop, onPlaced, onBlocked }) {
   const [leaving, setLeaving] = useState(null) // What to do once the card has left.
   const [held, setHeld] = useState(false)
-  const { design, side, palette } = promptLook(item, index)
+  const [comes] = useState(() => ({ entry: pickEntry(entry), sides: sidesToTry(item.side) }))
+  const [tried, setTried] = useState(0)
+  const popup = useRef(null)
+  const { design, palette } = promptLook(item)
   const leave = () => setLeaving(() => onClose)
+
+  // Before it is painted: try the next side, or come back later.
+  useLayoutEffect(() => {
+    if (IS_PREVIEW || !coversForm(popup.current)) onPlaced()
+    else if (tried + 1 < comes.sides.length) setTried(tried + 1)
+    else onBlocked()
+    // Only once for each side: the callbacks change while the card is open.
+  }, [tried])
+
+  // Scrolling, or a new step of a booking, can bring a form under the card.
+  useEffect(() => {
+    if (IS_PREVIEW) return undefined
+    const timer = setInterval(() => popup.current && coversForm(popup.current) && setLeaving(() => onClose), 250)
+    return () => clearInterval(timer)
+  }, [onClose])
 
   useEffect(() => {
     const onKey = (event) => event.key === 'Escape' && setLeaving(() => onClose)
@@ -39,10 +59,13 @@ export default function PromptCard({ item, index, stay, stopLabel, onClose, onSt
   const colours = Object.fromEntries(['a', 'b', 'c', 'hi', 'tint', 'deep'].map((name) => [`--${name}`, palette[name]]))
   return (
     <section
+      ref={popup}
+      data-popup=""
+      data-entry={comes.entry}
       aria-labelledby="prompt-title"
       data-edit={IS_PREVIEW ? `popups.prompts.items.${index}` : undefined}
       data-design={design}
-      data-side={side}
+      data-side={comes.sides[tried]}
       data-leaving={leaving ? true : undefined}
       className="prompt"
       style={colours}

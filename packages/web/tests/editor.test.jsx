@@ -161,14 +161,15 @@ describe('website editor', () => {
 
   it('changes the design, colours and side of a pop-up card', async () => {
     await openEditor('?page=popups&section=prompts')
-    fireEvent.click(await screen.findByRole('button', { name: /Felt unwell after a medicine/ }, { timeout: 30000 }))
+    fireEvent.click(await screen.findByRole('button', { name: /If a medicine surprised you/ }, { timeout: 30000 }))
     fireEvent.change(screen.getByLabelText('Design'), { target: { value: 'flask' } })
     fireEvent.click(screen.getByRole('button', { name: 'Honey' }))
     fireEvent.change(screen.getByLabelText('Where it comes in'), { target: { value: 'left' } })
-    fireEvent.change(screen.getByLabelText('Time between one card and the next'), { target: { value: '60' } })
+    fireEvent.change(screen.getByLabelText('Longest pause between two cards'), { target: { value: '120' } })
+    fireEvent.change(screen.getByLabelText('How cards, greeting and welcome card come in'), { target: { value: 'fade' } })
     fireEvent.click(screen.getByRole('switch', { name: 'Show this card' }))
     await waitFor(() => expect(saved.draft.popups?.prompts.items?.[0].visible).toBe(false), { timeout: 4000 })
-    expect(saved.draft.popups.prompts.every).toBe('60')
+    expect(saved.draft.popups.prompts).toMatchObject({ everyTo: '120', entry: 'fade' })
     expect(saved.draft.popups.prompts.items[0]).toMatchObject({ design: 'flask', colours: 'honey', side: 'left' })
   })
 

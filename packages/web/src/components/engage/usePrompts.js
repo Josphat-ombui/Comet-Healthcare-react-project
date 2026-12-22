@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IS_PREVIEW } from '../../lib/preview.js'
-import { promptTiming } from '../../lib/prompts.js'
+import { between, oneOf, promptTiming } from '../../lib/prompts.js'
 import { isBusy, TRY_AGAIN } from './busy.js'
 
-const PLACE_KEY = 'comet.prompts' // { next, quietUntil }
+const PLACE_KEY = 'comet.prompts' // { seen, quietUntil }
 const VISIT_KEY = 'comet.prompts.visit' // Cards shown in this visit.
 const QUIET_DAYS = 90
 const IN_EDITOR = /^popups\.prompts(?:\.items\.(\d+))?$/
 
 function readPlace() {
   try {
-    return { next: 0, quietUntil: 0, ...JSON.parse(localStorage.getItem(PLACE_KEY)) }
+    const { seen, quietUntil } = JSON.parse(localStorage.getItem(PLACE_KEY)) || {}
+    return { seen: Array.isArray(seen) ? seen : [], quietUntil: quietUntil || 0 }
   } catch {
     return null // "Don't show these again" could not be remembered, so show none.
   }
@@ -34,26 +35,30 @@ function shownThisVisit() {
 
 const canShow = (card) => card.visible && card.title.trim()
 
-/** The next card in the list from `start` on, and round again to the first. */
-function nextCard(items, start) {
-  for (let step = 0; step < items.length; step += 1) {
-    const index = (start + step) % items.length
-    if (canShow(items[index])) return index
-  }
-  return -1
+/** Any card the visitor has not met yet. After the last one, all but that one start again. */
+function drawCard(items, seen) {
+  const all = items.flatMap((item, index) => (canShow(item) ? [index] : []))
+  const fresh = all.filter((index) => !seen.includes(index))
+  if (fresh.length) return { index: oneOf(fresh), seen }
+  const again = all.filter((index) => index !== seen.at(-1))
+  return { index: oneOf(again.length ? again : all) ?? -1, seen: [] }
 }
 
 /**
- * Shows the cards of `content` one at a time, with a pause after each one.
- * Visitors carry on where they stopped last time, so they meet every card.
+ * Shows the cards of `content` one at a time in a random order, with a pause of
+ * random length after each one. What a visitor has met is remembered, so no card
+ * comes back before all of them have been seen.
  * While `free` is false no card is open or comes.
  */
 export function usePrompts(content, free) {
-  const { visible, items, firstAfter, every, stay, perVisit } = content
+  const { visible, items, firstAfter, everyFrom, everyTo, perVisit } = content
   const [current, setCurrent] = useState(null)
-  const restFrom = useRef(null) // When the last popup was closed.
+  const due = useRef(null) // When the next card may come.
 
-  const rest = useCallback(() => { restFrom.current = performance.now() }, [])
+  const rest = useCallback(() => {
+    const { shortest, longest } = promptTiming({ everyFrom, everyTo })
+    due.current = performance.now() + between(shortest, longest)
+  }, [everyFrom, everyTo])
   const close = useCallback(() => {
     rest()
     setCurrent(null)
@@ -63,11 +68,24 @@ export function usePrompts(content, free) {
     close()
   }, [close])
 
+  // The card is on the page, so it counts as met.
+  const placed = useCallback(() => {
+    const place = readPlace()
+    if (IS_PREVIEW || !place || current === null) return
+    write('localStorage', PLACE_KEY, { ...place, seen: [...drawCard(items, place.seen).seen, current] })
+    write('sessionStorage', VISIT_KEY, shownThisVisit() + 1)
+  }, [current, items])
+  // There is no room for it beside a form just now.
+  const blocked = useCallback(() => {
+    due.current = performance.now() + TRY_AGAIN
+    setCurrent(null)
+  }, [])
+
   useEffect(() => { if (!free) setCurrent(null) }, [free])
 
   useEffect(() => {
     if (IS_PREVIEW || !visible || !free || current !== null) return undefined
-    const timing = promptTiming({ firstAfter, every, stay, perVisit })
+    const timing = promptTiming({ firstAfter, perVisit })
     let timer
     const attempt = () => {
       const place = readPlace()
@@ -76,16 +94,13 @@ export function usePrompts(content, free) {
         timer = setTimeout(attempt, TRY_AGAIN)
         return
       }
-      const index = nextCard(items, place.next % items.length || 0)
-      if (index < 0) return
-      write('localStorage', PLACE_KEY, { ...place, next: index + 1 })
-      write('sessionStorage', VISIT_KEY, shownThisVisit() + 1)
-      setCurrent(index)
+      const { index } = drawCard(items, place.seen)
+      if (index >= 0) setCurrent(index)
     }
-    const due = restFrom.current === null ? timing.firstAfter : restFrom.current + timing.every
-    timer = setTimeout(attempt, Math.max(TRY_AGAIN, due - performance.now()))
+    due.current ??= timing.firstAfter * between(1, 1.5)
+    timer = setTimeout(attempt, Math.max(TRY_AGAIN, due.current - performance.now()))
     return () => clearTimeout(timer)
-  }, [visible, free, current, items, firstAfter, every, stay, perVisit])
+  }, [visible, free, current, items, firstAfter, perVisit])
 
   // The website editor shows the card that is being changed, also a hidden one.
   useEffect(() => {
@@ -102,5 +117,5 @@ export function usePrompts(content, free) {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
-  return { current: free && items[current] ? current : null, close, stop, rest }
+  return { current: free && items[current] ? current : null, close, stop, rest, placed, blocked }
 }

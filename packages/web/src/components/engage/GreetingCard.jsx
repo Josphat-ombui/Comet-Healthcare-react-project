@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { dayGreeting } from '../../lib/greeting.js'
 import { IS_PREVIEW } from '../../lib/preview.js'
+import { pickEntry } from '../../lib/prompts.js'
 import Ring from './Ring.jsx'
 
 const STAY = 40_000
@@ -11,8 +12,9 @@ const STAY = 40_000
  * takes the keyboard, and it leaves by itself unless the visitor is on it.
  * `onAnswer` gets 'well', 'unwell' or nothing, and opens the chat.
  */
-export default function GreetingCard({ content, name, fact, openLabel, onAnswer, onClose }) {
+export default function GreetingCard({ content, name, fact, entry, openLabel, onAnswer, onClose }) {
   const [leaving, setLeaving] = useState(false)
+  const [comes] = useState(() => pickEntry(entry))
   const [held, setHeld] = useState(false)
 
   useEffect(() => {
@@ -29,13 +31,15 @@ export default function GreetingCard({ content, name, fact, openLabel, onAnswer,
 
   useEffect(() => {
     if (!leaving) return undefined
-    const timer = setTimeout(onClose, 200)
+    const timer = setTimeout(onClose, 300)
     return () => clearTimeout(timer)
   }, [leaving, onClose])
 
   return (
     <section
       data-popup=""
+      data-entry={comes}
+      data-side="bottom-right"
       aria-labelledby="greeting-title"
       data-edit={IS_PREVIEW ? 'popups.greeting' : undefined}
       data-leaving={leaving || undefined}
@@ -43,7 +47,7 @@ export default function GreetingCard({ content, name, fact, openLabel, onAnswer,
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setHeld(false)}
-      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] animate-rise overflow-y-auto overscroll-contain bg-white shadow-pop sm:left-auto sm:bottom-24 sm:right-5 sm:max-h-[calc(100dvh-var(--nav-h)-7.5rem)] sm:w-[23rem] low:bottom-3 low:left-3 low:right-auto low:max-h-[calc(100dvh-var(--nav-h)-1.5rem)] low:w-[min(30rem,60vw)]"
+      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] overflow-y-auto overscroll-contain bg-white shadow-pop sm:left-auto sm:bottom-24 sm:right-5 sm:max-h-[calc(100dvh-var(--nav-h)-7.5rem)] sm:w-[23rem] low:bottom-3 low:left-3 low:right-auto low:max-h-[calc(100dvh-var(--nav-h)-1.5rem)] low:w-[min(30rem,60vw)]"
     >
       <div className="sticky top-0 z-10 flex items-center gap-3 bg-primary-deeper py-1 low:py-0 pl-4 pr-1 text-white">
         <Ring size={28} className="text-azure motion-safe:animate-pop" />

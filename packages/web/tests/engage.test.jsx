@@ -32,7 +32,7 @@ describe('welcome card', () => {
     const first = show('/')
     wait(3000)
     expect(card()).toBeNull()
-    wait(12_000)
+    wait(14_000)
     fireEvent.click(within(card()).getByRole('button', { name: 'Close' }))
     wait(300)
     expect(card()).toBeNull()
@@ -45,7 +45,8 @@ describe('welcome card', () => {
 
   it('closes with Escape', () => {
     show('/about')
-    wait(13_000)
+    wait(17_000)
+    expect(card()).not.toBeNull()
     fireEvent.keyDown(window, { key: 'Escape' })
     wait(300)
     expect(card()).toBeNull()
@@ -66,7 +67,8 @@ describe('welcome card', () => {
     show(path)
     wait(60_000)
     expect(card()).toBeNull()
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(contactButton()).toBeNull()
+    expect(screen.queryByRole('button', { name: popups.chat.buttonLabel || popups.chat.title })).toBeNull()
   })
 })
 

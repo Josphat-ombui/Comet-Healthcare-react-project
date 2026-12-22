@@ -115,9 +115,9 @@ export const SHARED = [
     desc: 'Chat assistant, pop-up cards, welcome card, contact button and medicine details',
     url: ROUTES.home,
     sections: [
-      { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time, in the order of the list. Open a card to change it and see it in the preview. They never show on the contact, booking, side effect and sign-in pages.' },
+      { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time and in random order, on every public page. No card comes back before a visitor has met them all. They step aside for forms and never show on the sign-in pages or in the portal. Open a card to change it and see it in the preview.' },
       { id: 'greeting', label: 'Assistant’s greeting', path: 'popups.greeting', page: null, extra: true, help: 'The chat assistant says hello once in each visit, after about 5 seconds, with one of these sayings or facts by chance. It then asks how the visitor is and shows your services, medicines and ways to get in touch. Good morning, afternoon or evening is added by itself. Please add only facts you have checked.' },
-      { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds, but only when the assistant’s greeting or the chat is off. It never shows on the contact, booking and sign-in pages.' },
+      { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 8 to 16 seconds, but only when the assistant’s greeting or the chat is off. It never shows on the contact, booking and sign-in pages.' },
       { id: 'chat', label: 'Chat assistant', path: 'popups.chat', page: null, extra: true, help: 'The chat in the corner answers from the words on your website. Add your own questions and answers here to teach it more. Messages go to the holder of the department, set under Inboxes in the admin portal.' },
       { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The ways to reach you. They are small buttons in the chat, or a button of their own when the chat is off. The phone number, email and WhatsApp number are under Contact details.' },
       { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
@@ -305,8 +305,10 @@ const FIELD_LABELS = {
 
 const BY_PATH = {
   'popups.prompts.visible': 'Show pop-up cards',
-  'popups.prompts.firstAfter': 'First card comes after',
-  'popups.prompts.every': 'Time between one card and the next',
+  'popups.prompts.firstAfter': 'First card comes after about',
+  'popups.prompts.everyFrom': 'Shortest pause between two cards',
+  'popups.prompts.everyTo': 'Longest pause between two cards',
+  'popups.prompts.entry': 'How cards, greeting and welcome card come in',
   'popups.prompts.stay': 'A card leaves by itself after',
   'popups.prompts.perVisit': 'Most cards in one visit',
   'popups.prompts.closeLabel': 'Words on the link that stops the cards',
