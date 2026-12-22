@@ -13,6 +13,7 @@ import Badge, { APPOINTMENT_TONE, INQUIRY_TONE } from '../../components/ui/Badge
 import { Spinner } from '../../components/ui/Alert.jsx'
 import { SkeletonBlock } from '../../components/ui/SmartImage.jsx'
 import { prettyDate, addDays, localIsoDay } from '../../lib/dates.js'
+import Mailbox from './mail/Mailbox.jsx'
 import PrivateInbox from './PrivateInbox.jsx'
 import MessageRouting from './MessageRouting.jsx'
 import MessageLog from './MessageLog.jsx'
@@ -26,16 +27,16 @@ const fmtDay = (iso) => {
   return { weekday: WEEKDAYS[date.getDay()], day: d, month: date.toLocaleString('en', { month: 'short' }) }
 }
 
-function PortalHeader({ title, subtitle, user, onLogout }) {
+function PortalHeader({ title, subtitle, user, onLogout, className = 'mb-8' }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-      <div className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center font-heading text-xl font-bold">
+    <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${className}`}>
+      <div className="flex min-w-0 items-center gap-4">
+        <div className="w-14 h-14 shrink-0 rounded-2xl bg-primary text-white flex items-center justify-center font-heading text-xl font-bold">
           {user.firstName?.[0] || 'C'}
         </div>
-        <div>
+        <div className="min-w-0">
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-ink leading-tight">{title}</h1>
-          <p className="text-sm text-slate">{subtitle}</p>
+          <p className="text-sm text-slate wrap-anywhere">{subtitle}</p>
         </div>
       </div>
       <Button variant="ghost" size="sm" onClick={onLogout}>
@@ -348,13 +349,56 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
 
 /* ============================================================= STAFF VIEW */
 
+function SectionTabs({ label, tabs, tab, setTab }) {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto bg-white border border-mist rounded-xl p-1.5 mb-5 w-fit max-w-full" role="tablist" aria-label={label}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          aria-selected={tab === t.id}
+          onClick={() => setTab(t.id)}
+          className={`inline-flex shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+            tab === t.id ? 'bg-primary text-white' : 'text-slate hover:text-primary'
+          }`}
+        >
+          <t.icon size={15} aria-hidden="true" /> {t.label}{t.count > 0 && <span>({t.count}<span className="sr-only"> unread</span>)</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The person's mailbox. It stays in place behind other sections once opened,
+ *  so an email being written is not lost by looking something up. */
+function useMailbox(tab, setTab) {
+  const [request, setRequest] = useState(null)
+  const [unread, setUnread] = useState(0)
+  const [opened, setOpened] = useState(tab === 'email')
+  if (tab === 'email' && !opened) setOpened(true)
+  const taken = useCallback(() => setRequest(null), [])
+  return {
+    unread,
+    write: (email) => { setRequest(email); setTab('email') },
+    mailbox: opened && <div hidden={tab !== 'email'}><Mailbox visible={tab === 'email'} request={request} onRequestTaken={taken} onUnread={setUnread} /></div>,
+  }
+}
+
 function StaffDashboard() {
   const { user, logout } = useAuth()
+  const [tab, setTab] = useState('email')
+  const { mailbox, unread, write } = useMailbox(tab, setTab)
+  const tabs = [
+    { id: 'email', label: 'Email', icon: Mail, count: unread },
+    { id: 'website', label: 'Website messages', icon: Inbox },
+  ]
   return (
-    <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <PortalHeader title="Your private inbox" subtitle={`Signed in as ${user.email}`} user={user} onLogout={logout} />
-        <PrivateInbox />
+    <section className="min-h-[70vh] bg-cream py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <PortalHeader title="Your email and messages" subtitle={<>{user.email.split('@')[0]}@<wbr />{user.email.split('@')[1]}</>} user={user} onLogout={logout} className="mb-5" />
+        <SectionTabs label="Sections" tabs={tabs} tab={tab} setTab={setTab} />
+        {mailbox}
+        {tab === 'website' && <div className="max-w-5xl"><PrivateInbox onReply={write} /></div>}
       </div>
     </section>
   )
@@ -372,6 +416,7 @@ function AdminDashboard() {
   const [apptFilter, setApptFilter] = useState('')
   const [apptQuery, setApptQuery] = useState('')
   const [tab, setTab] = useState('overview')
+  const { mailbox, unread, write } = useMailbox(tab, setTab)
   const [loading, setLoading] = useState(true)
 
   const loadStats = useCallback(() => api.get('/admin/stats').then(setStats), [])
@@ -408,7 +453,8 @@ function AdminDashboard() {
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Flame },
     { id: 'appointments', label: 'Appointments', icon: CalendarDays },
-    { id: 'mine', label: 'My messages', icon: Mail },
+    { id: 'email', label: 'Email', icon: Mail, count: unread },
+    { id: 'mine', label: 'My messages', icon: Shield },
     { id: 'inquiries', label: 'Message log', icon: Inbox },
     { id: 'routing', label: 'Inboxes', icon: Users },
   ]
@@ -428,7 +474,7 @@ function AdminDashboard() {
 
   return (
     <section className="min-h-[70vh] bg-cream py-14 lg:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={`${tab === 'email' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
         <PortalHeader title="Admin dashboard" subtitle="Manage consultations, leads and operations" user={user} onLogout={logout} />
 
         <Link to="/portal/admin/website" className="group mb-8 flex items-center gap-5 bg-primary-deeper p-6 text-white transition-colors hover:bg-primary">
@@ -440,22 +486,9 @@ function AdminDashboard() {
           <ArrowRight size={20} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
         </Link>
 
-        <div className="flex gap-1.5 overflow-x-auto bg-white border border-mist rounded-xl p-1.5 mb-8 w-fit max-w-full" role="tablist" aria-label="Admin sections">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={`inline-flex shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
-                tab === t.id ? 'bg-primary text-white' : 'text-slate hover:text-primary'
-              }`}
-            >
-              <t.icon size={15} aria-hidden="true" /> {t.label}
-            </button>
-          ))}
-        </div>
+        <SectionTabs label="Admin sections" tabs={tabs} tab={tab} setTab={setTab} />
 
+        {mailbox}
         {tab === 'overview' && (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -562,7 +595,7 @@ function AdminDashboard() {
           </div>
         )}
 
-        {tab === 'mine' && <PrivateInbox />}
+        {tab === 'mine' && <PrivateInbox onReply={write} />}
         {tab === 'inquiries' && <MessageLog />}
         {tab === 'routing' && <MessageRouting />}
       </div>

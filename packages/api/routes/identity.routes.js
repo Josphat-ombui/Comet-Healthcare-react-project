@@ -157,6 +157,7 @@ identityRouter.post('/users/:id/disable', requirePermission('identity.user.disab
   if (!user) return res.status(404).json({ error: 'User not found' })
   await db.user.update({ where: { id: user.id }, data: { status: 'DISABLED' } })
   await db.session.updateMany({ where: { companyId, userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } })
+  await db.mailAccount.deleteMany({ where: { userId: user.id } })
   await emitEvent('UserDisabled', { userId: user.id, reason: 'administrative' })
   await recordRequestAudit(req, {
     companyId,

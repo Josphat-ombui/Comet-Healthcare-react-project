@@ -23,6 +23,14 @@ const NEXT_BOOKING_STATUS = {
 
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 
+/** The email that answers a message. A safety report's details stay out of it. */
+function answerTo(item) {
+  const to = [{ name: item.name || '', address: item.email }]
+  if (item.safety) return { to, subject: `Your report ${item.reference}` }
+  const quote = `On ${when(item.createdAt)}, ${item.name} wrote:\n${item.message.split('\n').map((line) => `> ${line}`).join('\n')}`
+  return { to, subject: `Re: ${item.subject || item.topic} (${item.reference})`, quote }
+}
+
 const isUrgent = (item) => item.safety?.priority > PRIORITY.ROUTINE
 const nairobi = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' })
 
@@ -138,7 +146,7 @@ function TransferModal({ item, colleagues, onClose, onDone }) {
   )
 }
 
-function Messages({ data, filter, setFilter, reload }) {
+function Messages({ data, filter, setFilter, reload, onReply }) {
   const { push } = useToast()
   const [openId, setOpenId] = useState(null)
   const [passOn, setPassOn] = useState(null)
@@ -167,7 +175,7 @@ function Messages({ data, filter, setFilter, reload }) {
         <h3 ref={headingRef} tabIndex={-1} className="mb-5 mt-3 break-words font-heading text-xl font-bold text-ink outline-none">{item.subject || item.topic}</h3>
         <MessageDetail item={item}>
           <div className="mt-6 flex flex-wrap gap-3">
-            {item.email && <Button href={`mailto:${item.email}?subject=${encodeURIComponent(item.safety ? `Your report ${item.reference}` : `Re: ${item.subject || item.topic} (${item.reference})`)}`} size="sm"><Mail size={15} aria-hidden="true" /> Reply by email</Button>}
+            {item.email && <Button size="sm" onClick={() => onReply(answerTo(item))}><Mail size={15} aria-hidden="true" /> Reply by email</Button>}
             {!item.safety && <Button variant="outline" size="sm" onClick={() => setPassOn(item)}><Forward size={15} aria-hidden="true" /> Pass on</Button>}
             {item.status !== 'REVIEWED' && <Button variant="outline" size="sm" onClick={() => setStatus('REVIEWED')}>Mark answered</Button>}
             {item.status !== 'ARCHIVED' && <Button variant="ghost" size="sm" onClick={() => setStatus('ARCHIVED')}>Archive</Button>}
@@ -254,7 +262,7 @@ function Consultations({ items, reload }) {
   )
 }
 
-export default function PrivateInbox() {
+export default function PrivateInbox({ onReply }) {
   const [filter, setFilter] = useState('')
   const [state, setState] = useState({ loading: true })
   const [view, setView] = useState('messages')
@@ -301,7 +309,7 @@ export default function PrivateInbox() {
         ))}
       </div>
       {view === 'messages'
-        ? <Messages data={state.messages} filter={filter} setFilter={setFilter} reload={load} />
+        ? <Messages data={state.messages} filter={filter} setFilter={setFilter} reload={load} onReply={onReply} />
         : <Consultations items={state.bookings} reload={load} />}
     </>
   )

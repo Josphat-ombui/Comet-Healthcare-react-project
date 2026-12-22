@@ -254,6 +254,8 @@ servers:
   - url: http://localhost:4000
     description: Local development
 tags:
+  - name: Staff email
+    description: Each staff member's own mailbox. Nobody else can open it.
   - name: Health
     description: Liveness and readiness checks.
   - name: Identity
@@ -9664,6 +9666,234 @@ paths:
           description: 'The form is closed. Nothing was saved.'
         '429':
           description: 'Too many reports from this connection.'
+  /api/mail:
+    get:
+      tags: [Staff email]
+      summary: 'The caller''s mailbox address, whether it is connected, and colleagues'
+      responses:
+        '200':
+          description: '`{ available, connected, address, name, signature, maxAttachmentBytes, colleagues }`'
+        '403':
+          description: 'Not a staff account.'
+  /api/mail/connection:
+    put:
+      tags: [Staff email]
+      summary: 'Connect the caller''s own mailbox'
+      description: 'The address is the one on the account. The password is checked with the mail server and stored encrypted.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [password], properties: { password: { type: string, format: password } } }
+      responses:
+        '200':
+          description: 'As `GET /api/mail`.'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+    delete:
+      tags: [Staff email]
+      summary: 'Forget the saved mailbox password'
+      responses:
+        '200':
+          description: 'As `GET /api/mail`.'
+        '403':
+          description: 'Not a staff account.'
+  /api/mail/settings:
+    patch:
+      tags: [Staff email]
+      summary: 'Change the sender name and signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string }, signature: { type: string } } }
+      responses:
+        '200':
+          description: 'As `GET /api/mail`.'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+  /api/mail/list:
+    post:
+      tags: [Staff email]
+      summary: 'List or search a folder'
+      description: 'POST keeps search words out of server logs. Without `folder` it lists the inbox.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { folder: { type: string }, page: { type: integer }, q: { type: string }, show: { type: string, enum: [unread, starred] } } }
+      responses:
+        '200':
+          description: '`{ folders, folder, page, pageSize, total, items }`'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '404':
+          description: 'The folder, email or file is no longer there.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+  /api/mail/messages:
+    patch:
+      tags: [Staff email]
+      summary: 'Mark, move or delete emails'
+      description: '`delete` is final and works in Drafts, Spam and Trash only.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [folder, uids, action], properties: { folder: { type: string }, uids: { type: array, items: { type: integer } }, action: { type: string, enum: [read, unread, star, unstar, inbox, archive, junk, trash, delete] } } }
+      responses:
+        '200':
+          description: '`{ ok }`'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '404':
+          description: 'The folder, email or file is no longer there.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+  /api/mail/message:
+    get:
+      tags: [Staff email]
+      summary: 'Open an email and mark it read'
+      parameters:
+        - { name: folder, in: query, required: true, schema: { type: string } }
+        - { name: uid, in: query, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: '`{ item }`'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '404':
+          description: 'The folder, email or file is no longer there.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+  /api/mail/attachment:
+    get:
+      tags: [Staff email]
+      summary: 'Download a file from an email'
+      parameters:
+        - { name: folder, in: query, required: true, schema: { type: string } }
+        - { name: uid, in: query, required: true, schema: { type: integer } }
+        - { name: part, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 'The file, always as a download.'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '404':
+          description: 'The folder, email or file is no longer there.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+  /api/mail/uploads:
+    post:
+      tags: [Staff email]
+      summary: 'Add one part of a file to send'
+      description: 'Raw bytes, up to 4 MB a part. The first part returns the `fileId` that later parts repeat.'
+      parameters:
+        - { name: name, in: query, required: true, schema: { type: string } }
+        - { name: type, in: query, required: false, schema: { type: string } }
+        - { name: position, in: query, required: false, schema: { type: integer } }
+        - { name: fileId, in: query, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '201':
+          description: '`{ fileId }`'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '413':
+          description: 'Files are larger than allowed.'
+  /api/mail/uploads/{fileId}:
+    delete:
+      tags: [Staff email]
+      summary: 'Remove a file that was not sent'
+      parameters:
+        - { name: fileId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ ok }`'
+        '403':
+          description: 'Not a staff account.'
+  /api/mail/draft:
+    put:
+      tags: [Staff email]
+      summary: 'Save a draft in the mailbox'
+      description: 'Replaces the draft named in `draft`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MailDraft' }
+      responses:
+        '200':
+          description: '`{ item }`'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '413':
+          description: 'Files are larger than allowed.'
+        '503':
+          description: 'The mail server did not answer.'
+  /api/mail/send:
+    post:
+      tags: [Staff email]
+      summary: 'Send an email'
+      description: 'Repeating a `sendKey` does not send the email again.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MailSend' }
+      responses:
+        '200':
+          description: '`{ sent, saved, refused }`; `refused` lists addresses the server did not accept.'
+        '400':
+          description: 'Invalid details; `error` and `issues` say which field.'
+        '403':
+          description: 'Not a staff account.'
+        '409':
+          description: 'The mailbox is not connected, its password has changed, or the change is not allowed.'
+        '413':
+          description: 'Files are larger than allowed.'
+        '422':
+          description: 'The mail server refused the email or every recipient.'
+        '503':
+          description: 'The mail server did not answer.'
   /api/jobs/email-retry:
     get:
       tags: [Website]
@@ -14445,6 +14675,36 @@ components:
         contactOk: { type: boolean }
         consent: { type: boolean, const: true }
         submissionKey: { type: string, format: uuid }
+    MailPerson:
+      type: object
+      required: [address]
+      properties: { name: { type: string }, address: { type: string, format: email } }
+    MailReference:
+      type: object
+      required: [folder, uid]
+      properties: { folder: { type: string }, uid: { type: integer } }
+    MailDraft:
+      type: object
+      properties:
+        to: { type: array, items: { $ref: '#/components/schemas/MailPerson' } }
+        cc: { type: array, items: { $ref: '#/components/schemas/MailPerson' } }
+        bcc: { type: array, items: { $ref: '#/components/schemas/MailPerson' } }
+        subject: { type: string }
+        text: { type: string }
+        attachments:
+          type: array
+          description: 'Uploaded files as `{ fileId }`, or files in an email as `{ folder, uid, part }`.'
+          items: { type: object }
+        original:
+          description: 'The email being answered (`mode: reply`) or forwarded (`mode: forward`).'
+          allOf:
+            - $ref: '#/components/schemas/MailReference'
+            - { type: object, required: [mode], properties: { mode: { type: string, enum: [reply, forward] } } }
+        draft: { $ref: '#/components/schemas/MailReference' }
+    MailSend:
+      allOf:
+        - $ref: '#/components/schemas/MailDraft'
+        - { type: object, required: [sendKey], properties: { sendKey: { type: string, format: uuid } } }
     InquiryRequest:
       type: object
       required: [name, email, message]

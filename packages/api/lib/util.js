@@ -38,10 +38,10 @@ export function isUniqueViolation(error) {
 
 /** Simple in-memory, per-IP sliding-window rate limiter. Fine for a dev/preview
  *  deployment; swap for redis/rate-limiter in production. */
-export function rateLimit({ windowMs = 60_000, max = 60 } = {}) {
+export function rateLimit({ windowMs = 60_000, max = 60, keyOf = (req) => req.ip } = {}) {
   const hits = new Map()
   return (req, res, next) => {
-    const key = req.ip || 'unknown'
+    const key = keyOf(req) || 'unknown'
     const now = Date.now()
     const bucket = (hits.get(key) || []).filter((t) => now - t < windowMs)
     if (bucket.length >= max) {
