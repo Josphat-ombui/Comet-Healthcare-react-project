@@ -40,6 +40,7 @@ export default function WebsiteEditor() {
   const { content, published, update, change, undo, redo, save } = editor
   const [params, setParams] = useSearchParams()
   const [focus, setFocus] = useState(null) // { path }
+  const [item, setItem] = useState(null) // Path of the list entry that is open.
   const [dialog, setDialog] = useState(null) // publish | history | photos
   const [pane, setPane] = useState('edit') // On phones only one side fits: edit | preview
 
@@ -81,7 +82,9 @@ export default function WebsiteEditor() {
     const clickedPlace = findPlace(pageId)
     const clickedSection = findSection(clickedPlace, sectionId || pageId)
     if (!clickedSection) return
-    const found = matchClick(latest.current, clickedSection.path, { texts, src, alt })
+    // A pop-up card names itself, because cards can share words.
+    const inside = clicked.startsWith(`${clickedSection.path}.`) ? clicked : clickedSection.path
+    const found = matchClick(latest.current, inside, { texts, src, alt })
     if (!found) open(clickedPlace.id, clickedSection.id, true)
     else openPath(found, found.startsWith(`${clickedSection.path}.`) ? { place: clickedPlace, section: clickedSection } : null, true)
   }, [open, openPath])
@@ -89,7 +92,8 @@ export default function WebsiteEditor() {
   // ---- what the preview shows
   const personPath = focus?.path?.startsWith('experts.profiles.items.') ? focus.path : ''
   const url = place && content ? previewUrl(place, section, content, personPath) : '/'
-  const target = section && (!section.extra || place.id === 'popups') ? `${place.id}.${section.id}` : ['menu', 'footer'].includes(place?.id) ? place.id : null
+  const card = section?.path === 'popups.prompts' && item?.startsWith('popups.prompts.items.') ? item : null
+  const target = card || (section && (!section.extra || place.id === 'popups') ? `${place.id}.${section.id}` : ['menu', 'footer'].includes(place?.id) ? place.id : null)
   const show = useMemo(() => ({ url, section: target, still }), [url, target, still])
 
   const commit = useCallback((path, before, after) => {
@@ -123,7 +127,7 @@ export default function WebsiteEditor() {
   const problems = useMemo(() => (content ? contentProblems(content) : []), [content])
   const groups = useMemo(() => (content && !place ? listChanges(published, content) : []), [content, place, published])
   const changedPlaces = useMemo(() => new Set(groups.map((group) => group.place)), [groups])
-  const context = useMemo(() => ({ content, update, commit, focus, problems }), [content, update, commit, focus, problems])
+  const context = useMemo(() => ({ content, update, commit, focus, problems, onItem: setItem }), [content, update, commit, focus, problems])
 
   if (!content) {
     return (

@@ -1,7 +1,7 @@
 // Plain-language list of what differs between two versions of the website.
 
 import { contentLeaves, getAt, isObject, replaceText, sameContent } from '../../../content/model.js'
-import { describePath, fieldLabel, findPlace } from './places.js'
+import { describePath, fieldChoices, fieldLabel, findPlace } from './places.js'
 
 const QUIET_KEYS = new Set(['icon', 'to', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 const keyOf = (path) => path.split('.').pop()
@@ -28,6 +28,7 @@ function walk(before, after, path, out) {
   const key = keyOf(path)
   if (typeof after === 'boolean') out.push({ path, text: after ? 'Turned on' : 'Turned off' })
   else if (/image|logo/i.test(key) && !/alt/i.test(key)) out.push({ path, photo: after, text: after ? 'New photo' : 'Photo removed' })
+  else if (fieldChoices(path)) out.push({ path, before: fieldChoices(path)[before] || '', after: fieldChoices(path)[after] || '' })
   else if (QUIET_KEYS.has(key)) out.push({ path, text: `${fieldLabel(path)} changed` })
   else out.push({ path, before, after })
 }
@@ -78,12 +79,14 @@ export function carryOver(content, path, before) {
 
 const NOT_WORDS = new Set(['to', 'icon', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 
+const isWords = (path) => !NOT_WORDS.has(keyOf(path)) && !fieldChoices(path)
+
 /** Every place whose words contain `term`. */
 export function findWords(content, term) {
   const needle = term.trim().toLowerCase()
   if (needle.length < 2) return []
   return contentLeaves(content)
-    .filter(([path, value]) => typeof value === 'string' && !path.startsWith('layout.') && !NOT_WORDS.has(keyOf(path)) && value.toLowerCase().includes(needle))
+    .filter(([path, value]) => typeof value === 'string' && !path.startsWith('layout.') && isWords(path) && value.toLowerCase().includes(needle))
     .map(([path, value]) => ({ path, value }))
 }
 
@@ -99,7 +102,7 @@ export function matchClick(content, sectionPath, { texts = [], src = '', alt = '
   const inside = leaves.filter(([path]) => path.startsWith(`${sectionPath}.`))
   const shared = leaves.filter(([path]) => /^(?:global|experts\.profiles|products\.range)\./.test(path))
   const isPhoto = ([path]) => /image|logo/i.test(keyOf(path)) && !/alt/i.test(keyOf(path))
-  const words = ([path]) => !NOT_WORDS.has(keyOf(path))
+  const words = ([path]) => isWords(path)
   for (const pool of [inside, shared, leaves]) {
     if (src) {
       // The same photo can be used twice in one section, with other words.

@@ -8,6 +8,23 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Twenty pop-up cards
+
+**Added**
+
+- Twenty small cards with their own message, buttons, design, colours and moving drawing come in from the
+  corners and sides of the page, one at a time. They cover side effects, complaints to the Pharmacy and
+  Poisons Board, product problems, recommendations, contract manufacturing, bookings and more.
+- Website editor > Popups > Pop-up cards: change, add, move, hide or remove cards, and set when they come.
+- The Contact page opens with a topic chosen from links such as `/contact?topic=cdmo`.
+
+**How they behave**
+
+- By default the first card comes after 20 seconds, the next one 40 seconds after the last has gone, and at
+  most six in a visit. The next visit carries on from there. "Don't show these again" stops them for 90 days.
+- They wait while a visitor is typing or has something else open, and never show on the contact, booking,
+  side effect, sign-in and portal pages. Visitors who asked for less movement see still pictures.
+
 ### Smaller releases for the free Vercel plan
 
 **Changed**

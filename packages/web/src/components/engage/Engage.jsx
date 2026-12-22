@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useContent } from '../../context/ContentContext.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
+import { promptTiming } from '../../lib/prompts.js'
+import { isBusy, TRY_AGAIN } from './busy.js'
 import ContactButton from './ContactButton.jsx'
+import PromptCard from './PromptCard.jsx'
+import { usePrompts } from './usePrompts.js'
 import WelcomeCard from './WelcomeCard.jsx'
 
 const SEEN_KEY = 'comet.welcome'
 const FIRST_LOOK = 12_000
-const TRY_AGAIN = 4_000
 
 // Pages with a form of their own, where the visitor is already busy.
 const QUIET = /^\/(?:book|contact|portal|safety|login|register|forgot-password|reset-password)(?:\/|$)/
@@ -27,10 +30,6 @@ function remember() {
     // Full storage: the card may show once more.
   }
 }
-
-const isBusy = () => document.hidden
-  || Boolean(document.querySelector('dialog[open], [role="dialog"], #mobile-menu, #contact-options'))
-  || Boolean(document.activeElement?.matches('input, textarea, select'))
 
 /** The welcome card, once per visitor, when they have had time to look around. */
 function useWelcome(allowed) {
@@ -70,15 +69,32 @@ function useWelcome(allowed) {
 /** Friendly prompts in the corners of the page. */
 export default function Engage() {
   const { pathname } = useLocation()
-  const { welcome, contact } = useContent().site.popups
+  const { welcome, contact, prompts } = useContent().site.popups
   const quiet = QUIET.test(pathname)
   const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible)
+  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen)
+
+  const leaveWelcome = useCallback(() => {
+    rest()
+    closeWelcome()
+  }, [rest, closeWelcome])
 
   if (quiet) return null
   return (
     <div className="engage">
-      {welcomeOpen && <WelcomeCard content={welcome} onClose={closeWelcome} />}
-      {contact.visible && <ContactButton content={contact} aside={welcomeOpen} />}
+      {welcomeOpen && <WelcomeCard content={welcome} onClose={leaveWelcome} />}
+      {current !== null && (
+        <PromptCard
+          key={`${current}-${prompts.items[current].design}-${prompts.items[current].side}`}
+          item={prompts.items[current]}
+          index={current}
+          stay={promptTiming(prompts).stay}
+          stopLabel={prompts.closeLabel}
+          onClose={close}
+          onStop={stop}
+        />
+      )}
+      {contact.visible && <ContactButton content={contact} aside={welcomeOpen || current !== null} />}
     </div>
   )
 }

@@ -4,10 +4,11 @@ import { getAt, isObject, isSafeLink, listItemShape, MAX_ITEMS } from '../../../
 import { ICONS } from '../../../lib/icons.jsx'
 import { thumbnail } from '../../../lib/media.js'
 import { ROUTES } from '../../../lib/navigation.js'
-import { fieldLabel, itemPhoto, itemTitle, PAGES } from './places.js'
+import { DESIGNS, PALETTES, promptLook } from '../../../lib/prompts.js'
+import { fieldChoices, fieldLabel, itemPhoto, itemTitle, PAGES } from './places.js'
 import PhotoLibrary from './PhotoLibrary.jsx'
 
-/** { content, update(path, value, options), commit(path, before, after), focus: { path } } */
+/** { content, update(path, value, options), commit(path, before, after), focus: { path }, onItem(path) } */
 export const EditorContext = createContext(null)
 const useEditor = () => useContext(EditorContext)
 
@@ -125,8 +126,8 @@ function LinkTarget({ path, label = 'Where it goes' }) {
     ['/login', 'Sign in'],
   ]
   if (value && isSafeLink(value) && !/^(https?:|mailto:|tel:)/i.test(value) && !pages.some(([to]) => to === value)) {
-    const base = PAGES.find((page) => page.url === value.split('#')[0])
-    pages.push([value, value.startsWith('#') ? 'A section on the same page' : `${base?.label || value}${value.includes('#') ? ', at a section' : ''}`])
+    const base = PAGES.find((page) => page.url === value.split(/[?#]/)[0])
+    pages.push([value, value.startsWith('#') ? 'A section on the same page' : `${base?.label || value}${value.includes('#') ? ', at a section' : value.includes('?') ? ', with a topic chosen' : ''}`])
   }
   const [custom, setCustom] = useState(false)
   const listed = !custom && pages.some(([to]) => to === value)
@@ -275,6 +276,51 @@ function PersonField({ path, label }) {
   )
 }
 
+// -------------------------------------------------------------------- choices
+
+const gradient = ({ a, b, c }) => `linear-gradient(135deg, ${a}, ${b} 58%, ${c})`
+
+function ChoiceField({ path, label, choices }) {
+  const { content, update } = useEditor()
+  const id = useId()
+  const ref = useFocusTarget(path)
+  const value = getAt(content, path)
+  const names = Object.entries(choices)
+  // Times and numbers go from small to large, not in the order of the code.
+  if (names.some(([key]) => /^\d+$/.test(key))) names.sort(([a], [b]) => (Number(a) || Infinity) - (Number(b) || Infinity))
+  return (
+    <div>
+      <label htmlFor={id} className="label">{label}</label>
+      <select ref={ref} id={id} className="select" value={value in choices ? value : ''} onChange={(event) => update(path, event.target.value)}>
+        {!(value in choices) && <option value="" disabled>Choose one</option>}
+        {names.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+      </select>
+    </div>
+  )
+}
+
+/** Sets of colours to pick by eye. The first one is the design's own. */
+function ColoursField({ path, label, choices }) {
+  const { content, update } = useEditor()
+  const ref = useFocusTarget(path)
+  const value = getAt(content, path)
+  const { design } = promptLook(getAt(content, path.slice(0, path.lastIndexOf('.'))))
+  return (
+    <div>
+      <span className="label">{label}</span>
+      <div ref={ref} tabIndex={-1} role="group" aria-label={label} className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1.5">
+        {Object.entries(choices).map(([key, name]) => {
+          const colours = PALETTES[key || DESIGNS[design].colours]
+          return (
+            <button key={key} type="button" title={name} aria-label={name} aria-pressed={key === value} onClick={() => update(path, key)} className={`h-11 border-2 border-white ${key === value ? 'outline-3 outline-primary' : 'hover:outline-2 hover:outline-primary-300'}`} style={{ background: `linear-gradient(${colours.hi}, ${colours.hi}) bottom / 100% 25% no-repeat, ${gradient(colours)}` }} />
+          )
+        })}
+      </div>
+      <p className="field-hint">{choices[value] || choices['']}</p>
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------------- lists
 
 const swap = (list, i, j) => {
@@ -311,13 +357,15 @@ function ItemCard({ path, name, open, onToggle, tools }) {
   const item = getAt(content, path)
   const photo = itemPhoto(item)
   const Glyph = !('image' in item) && ICONS[item.icon]
+  const look = fieldChoices(`${path}.design`) && promptLook(item)
   return (
     <li className={`border bg-white ${open ? 'border-primary shadow-card' : 'border-mist'}`}>
       <div className="flex items-center">
         <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left hover:bg-primary-50">
           {'image' in item && (photo ? <img src={thumbnail(photo)} alt="" className="h-12 w-16 shrink-0 bg-ice object-cover object-top" /> : <span className="flex h-12 w-16 shrink-0 items-center justify-center bg-ice text-slate"><ImageOff size={17} aria-hidden="true" /></span>)}
+          {look && <span aria-hidden="true" className="h-11 w-11 shrink-0" style={{ background: gradient(look.palette) }} />}
           {Glyph && <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-ice text-primary"><Glyph size={19} aria-hidden="true" /></span>}
-          <span className="line-clamp-2 min-w-0 flex-1 py-1 text-sm font-semibold text-ink">{itemTitle(item) || name}{item.visible === false && <span className="ml-2 font-normal text-slate">(hidden)</span>}</span>
+          <span className="line-clamp-2 min-w-0 flex-1 py-1 text-sm font-semibold text-ink">{itemTitle(item) || name}{item.visible === false && <span className="ml-2 font-normal text-slate">(hidden)</span>}{look && <span className="block text-xs font-normal text-slate">{DESIGNS[look.design].name}</span>}</span>
           <ChevronDown size={17} aria-hidden="true" className={`shrink-0 text-slate transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -332,13 +380,16 @@ function ItemCard({ path, name, open, onToggle, tools }) {
 }
 
 function ListField({ path, label }) {
-  const { content, update, focus } = useEditor()
+  const { content, update, focus, onItem } = useEditor()
   const list = getAt(content, path)
   const shape = listItemShape(path)
   const cards = isObject(shape)
   const focused = focus?.path?.startsWith(`${path}.`) ? Number(focus.path.slice(path.length + 1).split('.')[0]) : null
   const [openItem, setOpenItem] = useState(focused)
   useEffect(() => { if (focused !== null) setOpenItem(focused) }, [focus, focused])
+
+  // The preview shows the entry that is open.
+  useEffect(() => { onItem?.(openItem === null ? null : `${path}.${openItem}`) }, [onItem, path, openItem])
 
   const move = (from, to) => { update(path, swap(list, from, to)); setOpenItem((open) => (open === from ? to : open === to ? from : open)) }
   const remove = (index) => { update(path, list.filter((_, i) => i !== index)); setOpenItem(null) }
@@ -379,6 +430,9 @@ export function Field({ path }) {
   const label = fieldLabel(path)
   if (Array.isArray(value)) return <ListField path={path} label={label} />
   if (typeof value === 'boolean') return <Toggle path={path} label={label} />
+  const choices = fieldChoices(path)
+  if (choices && key === 'colours') return <ColoursField path={path} label={label} choices={choices} />
+  if (choices) return <ChoiceField path={path} label={label} choices={choices} />
   if (isButton(value)) return <ButtonField path={path} label={label} />
   if (isObject(value)) {
     return (

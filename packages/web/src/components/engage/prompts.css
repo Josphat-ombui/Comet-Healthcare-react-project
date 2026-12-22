@@ -1,0 +1,368 @@
+/* ==========================================================================
+   The pop-up cards (PromptCard.jsx). Every design shares the same parts:
+   .prompt-art, .prompt-words (eyebrow, title, text, buttons) and .prompt-x.
+   Here each design gets its own shape, layout and movement. Colours come from
+   lib/prompts.js through --a --b --c --hi --tint --deep.
+
+   Only transform, opacity and stroke-dashoffset move. index.css stops all
+   movement for visitors who asked for less, so without its animation every
+   drawing must already look finished.
+   ========================================================================== */
+
+.prompt {
+  --w: 23rem;
+  --edge: 1.25rem;
+  --fade: linear-gradient(135deg, var(--a), var(--b) 58%, var(--c));
+  position: fixed;
+  z-index: 40;
+  width: min(var(--w), calc(100vw - 2 * var(--edge)));
+  filter: drop-shadow(0 18px 28px rgb(4 28 68 / 0.32));
+  animation: prompt-in 0.75s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+}
+.prompt[data-side$="right"] { right: var(--edge); --from: 115%; --lean: 5deg; }
+.prompt[data-side$="left"] { left: var(--edge); --from: -115%; --lean: -5deg; }
+.prompt[data-side="bottom-left"] { bottom: var(--edge); --rise: 40%; }
+/* Above the contact button. */
+.prompt[data-side="bottom-right"] { bottom: 5.75rem; --rise: 40%; }
+.prompt[data-side="right"], .prompt[data-side="left"] { top: 4rem; bottom: 0; height: fit-content; margin-block: auto; }
+.prompt[data-leaving] { animation: prompt-out 0.3s ease-in forwards; }
+
+@keyframes prompt-in { from { opacity: 0; translate: var(--from) var(--rise, 0); rotate: var(--lean); } }
+@keyframes prompt-out { to { opacity: 0; translate: calc(var(--from) / 2) var(--rise, 0); rotate: var(--lean); } }
+
+/* ---------- The shared parts ---------- */
+.prompt-card {
+  --fg: var(--tint);
+  --go: var(--hi);
+  --go-text: var(--deep);
+  position: relative;
+  isolation: isolate;
+  color: var(--fg);
+  background: var(--fade);
+}
+.prompt-art { display: block; width: 100%; height: auto; pointer-events: none; }
+.prompt-words { position: relative; padding: 1.25rem 1.5rem 1rem; }
+.prompt-eyebrow { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+.prompt h2 { margin-top: 0.3rem; font-size: 1.4rem; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.prompt-body { margin-top: 0.55rem; font-size: 0.9rem; line-height: 1.5; text-wrap: pretty; }
+.prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; margin-top: 0.95rem; }
+.prompt-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.5rem 1.15rem;
+  border-radius: var(--go-round, 0.5rem);
+  background: var(--go); color: var(--go-text);
+  font-size: 0.875rem; font-weight: 700; line-height: 1.25;
+}
+.prompt-go svg { flex-shrink: 0; transition: translate 0.25s; }
+.prompt-go:hover svg { translate: 4px 0; }
+.prompt-go:hover { box-shadow: inset 0 0 0 2px var(--go-text); }
+.prompt-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.prompt-more:hover { text-decoration-thickness: 2px; }
+.prompt-stop { display: block; min-height: 1.75rem; margin-top: 0.25rem; font-size: 0.75rem; cursor: pointer; }
+.prompt-stop:hover { text-decoration: underline; }
+.prompt-x {
+  position: absolute; top: 0.4rem; right: 0.4rem; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  color: var(--x, var(--fg)); cursor: pointer;
+}
+.prompt-x svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--x-back, rgb(0 0 0 / 0.28)); }
+.prompt-x:hover svg { background: var(--deep); color: var(--tint); }
+.prompt :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+
+/* Dark words on paper. */
+.prompt:is([data-design="line"], [data-design="clipboard"], [data-design="calendar"], [data-design="magnifier"], [data-design="blister"], [data-design="helix"], [data-design="bottle"], [data-design="parcel"]) .prompt-card {
+  --fg: var(--deep);
+  --go: var(--b);
+  --go-text: var(--tint);
+}
+
+/* ---------- 1. Heartbeat monitor ---------- */
+[data-design="pulse"] .prompt-card { padding: 0.75rem; border-radius: 1.6rem; }
+[data-design="pulse"] .prompt-art { border-radius: 1rem; background: var(--deep); }
+[data-design="pulse"] .prompt-words { padding: 1rem 0.75rem 0.4rem; }
+[data-design="pulse"] { --go-round: 99px; }
+
+/* ---------- 2. Filling line ---------- */
+[data-design="line"] { --w: 27rem; }
+[data-design="line"] .prompt-card { display: flex; flex-direction: column; background: linear-gradient(180deg, #fff, var(--tint)); border-radius: 0.4rem; overflow: hidden; }
+[data-design="line"] .prompt-words { order: -1; padding: 1.4rem 1.6rem 1rem; }
+[data-design="line"] .prompt-words::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--fade); }
+[data-design="line"] h2 { font-size: 1.6rem; }
+[data-design="line"] { --go-round: 0; --x-back: transparent; }
+
+/* ---------- 3. Clipboard ---------- */
+[data-design="clipboard"] .prompt-card { margin-top: 1rem; padding: 1.6rem 0.8rem 0.8rem; border-radius: 1rem; }
+[data-design="clipboard"] .prompt-card::before { content: ""; position: absolute; z-index: 2; top: -1rem; left: 50%; width: 7.5rem; height: 2.2rem; translate: -50%; border-radius: 0.9rem 0.9rem 0.35rem 0.35rem; background: radial-gradient(circle at 50% 0.75rem, var(--a) 0.3rem, transparent 0.33rem), linear-gradient(#fff2, #0003), var(--hi); }
+[data-design="clipboard"] .prompt-art { padding: 1.7rem 1.5rem 0; background: var(--tint); }
+[data-design="clipboard"] .prompt-words { margin-top: -1px; padding-top: 0.9rem; background: linear-gradient(90deg, transparent 0.75rem, color-mix(in srgb, var(--c) 35%, transparent) 0.75rem calc(0.75rem + 1.5px), transparent 0), var(--tint); }
+[data-design="clipboard"] { --x-back: transparent; }
+[data-design="clipboard"] .prompt-x { top: 1.6rem; right: 0.8rem; }
+
+/* ---------- 4. Calendar ---------- */
+[data-design="calendar"] { --w: 21.5rem; --go-round: 99px; --x-back: transparent; }
+[data-design="calendar"] .prompt-card { display: flex; flex-direction: column; margin-top: 0.7rem; border-radius: 1.1rem; background: linear-gradient(#fff, var(--tint)); }
+[data-design="calendar"] .prompt-card::before { content: ""; order: -2; height: 3rem; border-radius: 1.1rem 1.1rem 0 0; background: var(--fade); }
+[data-design="calendar"] .prompt-card::after { content: ""; position: absolute; top: -0.7rem; left: 3.2rem; right: 3.2rem; height: 1.9rem; background: repeating-linear-gradient(90deg, var(--deep) 0 0.5rem, transparent 0.5rem 2.6rem); mask: linear-gradient(#000, #000); border-radius: 0.3rem; }
+[data-design="calendar"] .prompt-art { padding: 1rem 1.4rem 0; }
+[data-design="calendar"] .prompt-x { --x: var(--tint); top: 0.1rem; right: 0.2rem; }
+
+/* ---------- 5. Magnifying glass ---------- */
+[data-design="magnifier"] { --w: 24rem; --go-round: 99px; --x-back: transparent; }
+[data-design="magnifier"] .prompt-card { margin-top: 3.5rem; border-radius: 6rem 1.2rem 1.2rem 1.2rem; background: linear-gradient(160deg, color-mix(in srgb, var(--hi) 55%, #fff), #fff 42%, var(--tint)); border-bottom: 0.5rem solid var(--b); }
+[data-design="magnifier"] .prompt-art { position: absolute; top: -3.5rem; left: -0.4rem; width: 10.5rem; }
+[data-design="magnifier"] .prompt-words { padding-top: 1.3rem; }
+[data-design="magnifier"] .prompt-eyebrow { margin-left: 9.2rem; padding-right: 1.8rem; min-height: 5.1rem; display: flex; align-items: flex-end; }
+
+/* ---------- 6. Blister pack ---------- */
+[data-design="blister"] { --w: 25rem; --x-back: transparent; }
+[data-design="blister"] .prompt-card { display: grid; grid-template-columns: 1fr 7.4rem; align-items: center; border-radius: 1.7rem; background: radial-gradient(#fff9 1px, transparent 1.5px) 0 0 / 9px 9px, linear-gradient(120deg, color-mix(in srgb, var(--hi) 60%, #fff), #fff 35%, var(--hi) 68%, color-mix(in srgb, var(--hi) 45%, #fff)); box-shadow: inset 0 0 0 5px #fffb; }
+[data-design="blister"] .prompt-art { order: 2; height: 15.5rem; width: 100%; padding-right: 0.9rem; }
+[data-design="blister"] .prompt-words { padding-right: 0.9rem; border-right: 2px dashed color-mix(in srgb, var(--b) 45%, transparent); }
+[data-design="blister"] .prompt-actions { gap: 0.1rem; }
+[data-design="blister"] .prompt-x { top: -0.9rem; right: -0.7rem; --x: #fff; --x-back: var(--b); }
+
+/* ---------- 7. Speech bubble ---------- */
+[data-design="bubble"] { --go-round: 99px; }
+[data-design="bubble"] .prompt-card { margin-bottom: 1.5rem; border-radius: 2.4rem; background: linear-gradient(150deg, var(--a), var(--b) 55%, var(--c)); }
+[data-design="bubble"] .prompt-card::after { content: ""; position: absolute; z-index: -1; bottom: -1.45rem; width: 3rem; height: 1.5rem; background: color-mix(in srgb, var(--b) 28%, var(--c)); clip-path: polygon(0 0, 100% 0, 85% 100%); right: 3rem; }
+[data-design="bubble"][data-side$="left"] .prompt-card::after { right: auto; left: 3rem; scale: -1 1; background: color-mix(in srgb, var(--b) 88%, var(--c)); }
+[data-design="bubble"] .prompt-art { width: 11rem; margin-left: 1.5rem; padding-top: 1.1rem; }
+[data-design="bubble"] .prompt-words { padding: 0.4rem 1.8rem 1.2rem; }
+[data-design="bubble"] h2 { font-size: 1.65rem; }
+
+/* ---------- 8. Document folder ---------- */
+[data-design="dossier"] { --w: 24rem; }
+[data-design="dossier"] .prompt-card { background: none; }
+[data-design="dossier"] .prompt-art { padding: 0 1rem; margin-bottom: -1.2rem; }
+[data-design="dossier"] .prompt-words { border-radius: 0 0.9rem 0.9rem; background: var(--fade); box-shadow: inset 0 1px 0 #fff5; padding-top: 1.1rem; }
+[data-design="dossier"] .prompt-words::before { content: ""; position: absolute; bottom: calc(100% - 1px); left: 0; width: 9.5rem; height: 1.5rem; background: var(--a); clip-path: polygon(0 100%, 0 22%, 4% 0, 84% 0, 100% 100%); }
+[data-design="dossier"] .prompt-x { top: 6.5rem; }
+
+/* ---------- 9. Pack scanner ---------- */
+[data-design="scan"] { --w: 28rem; --go-round: 0; }
+[data-design="scan"] .prompt-card { display: grid; grid-template-columns: 8.6rem 1fr; align-items: center; clip-path: polygon(1.4rem 0, 100% 0, 100% calc(100% - 1.4rem), calc(100% - 1.4rem) 100%, 0 100%, 0 1.4rem); background: repeating-linear-gradient(0deg, transparent 0 3px, #ffffff08 3px 4px), var(--fade); }
+[data-design="scan"] .prompt-art { padding-left: 1.2rem; }
+[data-design="scan"] .prompt-words { padding: 1.4rem 1.4rem 1rem 1.2rem; }
+[data-design="scan"] .prompt-eyebrow { padding-right: 1.6rem; color: var(--hi); }
+
+/* ---------- 10. Delivery road ---------- */
+[data-design="route"] { --w: 25rem; --go-round: 0.3rem; }
+[data-design="route"] .prompt-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.2rem 1.2rem 0.3rem 0.3rem; background: linear-gradient(180deg, var(--a), var(--b) 55%, var(--c)); }
+[data-design="route"] .prompt-words { order: -1; padding-bottom: 0; }
+[data-design="route"] .prompt-art { margin-top: -0.6rem; }
+
+/* ---------- 11. Petri dish ---------- */
+[data-design="petri"] { --w: 22rem; --go-round: 99px; }
+[data-design="petri"] .prompt-card { overflow: hidden; border-radius: 11rem 11rem 1.8rem 1.8rem; text-align: center; background: linear-gradient(180deg, var(--b), var(--a) 70%); }
+[data-design="petri"] .prompt-words { padding: 0.6rem 1.6rem 1rem; margin-top: -1.2rem; background: linear-gradient(transparent, var(--a) 1.4rem); padding-top: 1.7rem; }
+[data-design="petri"] .prompt-actions { flex-direction: column; gap: 0.1rem; }
+[data-design="petri"] .prompt-stop { margin-inline: auto; }
+[data-design="petri"] .prompt-x { top: 7.4rem; }
+
+/* ---------- 12. Glowing molecule ---------- */
+[data-design="molecule"] { --w: 23.5rem; --go-round: 99px; }
+[data-design="molecule"] .prompt-card { border-radius: 1.2rem; background: radial-gradient(circle at 75% 12%, var(--c), transparent 62%), linear-gradient(160deg, var(--a), var(--b)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hi) 55%, transparent); }
+[data-design="molecule"] .prompt-art { padding: 1.4rem 2.6rem 0 1.6rem; overflow: visible; }
+[data-design="molecule"] .prompt-words { padding-top: 0.6rem; }
+[data-design="molecule"] h2 { font-size: 1.6rem; }
+.pa-atom { font: 700 17px var(--font-heading); }
+
+/* ---------- 13. Thermometer ---------- */
+[data-design="thermometer"] { --w: 21rem; }
+[data-design="thermometer"] .prompt-card { display: grid; grid-template-columns: 1fr 5.6rem; align-items: center; border-radius: 0.6rem 5rem 5rem 0.6rem; background: linear-gradient(0deg, var(--a), var(--b) 55%, var(--c)); }
+[data-design="thermometer"] .prompt-art { order: 2; width: 5rem; max-height: 19rem; }
+[data-design="thermometer"] .prompt-words { padding-right: 0.5rem; }
+[data-design="thermometer"] .prompt-actions { gap: 0.1rem; }
+[data-design="thermometer"] .prompt-x { top: -0.7rem; right: auto; left: -0.9rem; --x-back: var(--deep); }
+
+/* ---------- 14. Carbon rings ---------- */
+[data-design="hive"] { --w: 26rem; --go-round: 0; }
+[data-design="hive"] .prompt-card { display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; overflow: hidden; border-radius: 0.2rem; background: linear-gradient(100deg, var(--a) 24%, var(--b) 60%, var(--c)); border-top: 5px solid var(--hi); }
+[data-design="hive"] .prompt-art { position: absolute; top: 50%; left: -0.7rem; width: 7.4rem; translate: 0 -50%; }
+[data-design="hive"] .prompt-words { grid-column: 2; padding-left: 0.8rem; }
+
+/* ---------- 15. Capsule heart ---------- */
+[data-design="heart"] { --w: 21.5rem; --go-round: 99px; }
+[data-design="heart"] .prompt-card { margin-top: 4.2rem; border-radius: 2.2rem; text-align: center; background: radial-gradient(circle at 50% 0, var(--c), var(--b) 45%, var(--a)); }
+[data-design="heart"] .prompt-art { width: 10.5rem; margin: 0 auto; translate: 0 -4.2rem; margin-bottom: -5rem; overflow: visible; }
+[data-design="heart"] .prompt-actions { flex-direction: column; gap: 0.1rem; }
+[data-design="heart"] .prompt-stop { margin-inline: auto; }
+
+/* ---------- 16. Filling flask ---------- */
+[data-design="flask"] { --w: 24rem; }
+[data-design="flask"] .prompt-card { overflow: hidden; border-radius: 0.5rem 0.5rem 2.6rem 2.6rem; background: linear-gradient(200deg, var(--c), var(--b) 45%, var(--a)); }
+[data-design="flask"] .prompt-art { position: absolute; z-index: -1; bottom: 0; left: 0; }
+[data-design="flask"] .prompt-words { padding-bottom: 1.2rem; }
+[data-design="flask"] .prompt-body { padding-right: 1rem; }
+[data-design="flask"] .prompt-actions { flex-direction: column; align-items: flex-start; gap: 0.1rem; margin-top: 2.2rem; padding-right: 8rem; }
+
+/* ---------- 17. Medicine bottle ---------- */
+[data-design="bottle"] { --w: 20rem; --go-round: 99px; --x-back: transparent; }
+[data-design="bottle"] .prompt-card { margin-top: 3.1rem; padding: 0.4rem 0 1.3rem; border-radius: 2.6rem 2.6rem 1.5rem 1.5rem; background: linear-gradient(90deg, #ffffff40 3%, transparent 9%, transparent 88%, #0003), var(--fade); }
+[data-design="bottle"] .prompt-card::before { content: ""; position: absolute; z-index: -1; top: -3.1rem; left: 14%; right: 14%; height: 3.4rem; border-radius: 0.6rem 0.6rem 0 0; background: linear-gradient(transparent 82%, var(--a) 82%), repeating-linear-gradient(90deg, #fff 0 0.5rem, color-mix(in srgb, var(--hi) 80%, var(--a)) 0.5rem 0.7rem); }
+[data-design="bottle"] .prompt-art { padding: 0 3.2rem 0 1.4rem; }
+[data-design="bottle"] .prompt-words { margin-top: 0.3rem; padding: 1rem 1.4rem 0.6rem; background: linear-gradient(90deg, color-mix(in srgb, var(--hi) 60%, #fff), #fff 18% 82%, var(--tint)); border-block: 4px solid var(--hi); }
+[data-design="bottle"] .prompt-actions { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+[data-design="bottle"] .prompt-x { top: 0.3rem; --x: #fff; --x-back: var(--deep); }
+
+/* ---------- 18. Tablet press ---------- */
+[data-design="press"] { --w: 26rem; --go-round: 0.2rem; }
+[data-design="press"] .prompt-card { display: grid; grid-template-columns: 7.6rem 1fr; border-radius: 0.8rem; overflow: hidden; background: linear-gradient(105deg, var(--deep) 32%, transparent 32.3%), linear-gradient(200deg, var(--c), var(--b) 50%, var(--a)); }
+[data-design="press"] .prompt-art { height: 100%; max-height: 17.5rem; align-self: end; padding: 0 0.6rem; }
+[data-design="press"] .prompt-words { padding: 1.4rem 1.3rem 0.9rem 2.6rem; }
+[data-design="press"] .prompt-eyebrow { padding-right: 1.6rem; }
+
+/* ---------- 19. DNA ribbon ---------- */
+[data-design="helix"] { --w: 25rem; --go-round: 99px; --x-back: transparent; }
+[data-design="helix"] .prompt-card { display: grid; grid-template-columns: 1fr 6.4rem; border-radius: 3.4rem 0.6rem 3.4rem 0.6rem; overflow: hidden; background: #fff; }
+[data-design="helix"] .prompt-card::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 6.4rem; background: linear-gradient(180deg, var(--a), var(--b) 45%, var(--c)); }
+[data-design="helix"] .prompt-art { order: 2; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 6.4rem; padding: 0 0.6rem; }
+[data-design="helix"] .prompt-words { padding: 1.7rem 1.1rem 1.3rem 1.8rem; }
+[data-design="helix"] .prompt-x { --x: var(--tint); --x-back: var(--deep); }
+
+/* ---------- 20. Shipping label ---------- */
+[data-design="parcel"] { --w: 27rem; --go-round: 0.3rem; --x-back: transparent; }
+[data-design="parcel"] .prompt-card { display: grid; grid-template-columns: 1fr 8.4rem; align-items: center; background: linear-gradient(120deg, #fff, var(--tint) 60%, var(--hi)); border-radius: 0.8rem; mask: radial-gradient(circle 0.8rem at calc(100% - 8.4rem) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 0.8rem at calc(100% - 8.4rem) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
+[data-design="parcel"] .prompt-art { order: 2; padding: 1.5rem 0.3rem 0 0.5rem; }
+[data-design="parcel"] .prompt-words { padding: 1.3rem 1rem 1.2rem 1.4rem; border-right: 2px dashed color-mix(in srgb, var(--b) 60%, transparent); }
+[data-design="parcel"] .prompt-words::after { content: ""; display: block; height: 1.3rem; margin-top: 0.6rem; background: repeating-linear-gradient(90deg, var(--deep) 0 2px, transparent 2px 5px, var(--deep) 5px 9px, transparent 9px 11px, var(--deep) 11px 12px, transparent 12px 17px); }
+
+/* ---------- Phones: one narrow layout, always from the bottom ---------- */
+@media (width < 40rem) {
+  .prompt { --edge: 0.75rem; }
+  .prompt[data-side] { top: auto; bottom: 0.75rem; height: auto; margin: 0 auto; right: 0.75rem; left: 0.75rem; width: min(var(--w), calc(100vw - 1.5rem)); }
+  .prompt h2, .prompt[data-design] h2 { font-size: 1.2rem; }
+  .prompt-body { font-size: 0.85rem; line-height: 1.42; margin-top: 0.35rem; }
+  .prompt-actions { margin-top: 0.65rem; }
+  .prompt-go { padding-inline: 0.95rem; }
+  .prompt-more { min-height: 2.25rem; }
+  .prompt-words { padding-bottom: 0.6rem; }
+  [data-design="calendar"] .prompt-art { height: 6.6rem; }
+  [data-design="clipboard"] .prompt-art { height: 6rem; padding-top: 1.2rem; }
+  [data-design="blister"] .prompt-card { grid-template-columns: 1fr 6rem; }
+  [data-design="blister"] .prompt-words { padding: 1.1rem 0.6rem 0.8rem 1.1rem; }
+  [data-design="blister"] .prompt-art { height: 13rem; }
+  [data-design="scan"] .prompt-card { grid-template-columns: 6.2rem 1fr; }
+  [data-design="scan"] .prompt-art { padding-left: 0.8rem; }
+  [data-design="press"] .prompt-card { grid-template-columns: 6rem 1fr; }
+  [data-design="press"] .prompt-words { padding-left: 1.7rem; }
+  [data-design="hive"] .prompt-card { grid-template-columns: 4.6rem 1fr; }
+  [data-design="hive"] .prompt-art { left: -2.6rem; }
+  [data-design="parcel"] .prompt-card { grid-template-columns: 1fr 6.4rem; mask: none; }
+}
+
+/* A low window has no room for the drawings. */
+@media (height < 34rem) {
+  /* On the left, beside the contact button and under the menu. */
+  .prompt[data-side] { top: auto; right: auto; bottom: 0.75rem; left: 0.75rem; width: min(var(--w), calc(100vw - 12rem)); margin: 0; }
+  .prompt[data-side] .prompt-card { display: block; margin: 0; padding: 0; border-radius: 1rem; overflow: hidden; }
+  .prompt[data-side] .prompt-card::before, .prompt[data-side] .prompt-card::after { display: none; }
+  .prompt .prompt-art { display: none; }
+  .prompt[data-design] .prompt-words { max-height: calc(100vh - 6.5rem); border-radius: 0; overflow-y: auto; margin-top: 0; padding: 1.2rem 1.5rem 1rem; }
+  .prompt[data-design] .prompt-eyebrow { min-height: 0; margin-left: 0; padding-right: 2rem; }
+  .prompt[data-design] .prompt-x { top: 0.2rem; right: 0.2rem; left: auto; }
+}
+
+/* ==========================================================================
+   Movement of the drawings
+   ========================================================================== */
+.prompt-art g, .prompt-art path, .prompt-art circle { transform-box: fill-box; transform-origin: center; }
+.pa-rung, .pa-strand { transform-box: view-box !important; transform-origin: 0 0 !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pa-draw { stroke-dasharray: 1; animation: pa-draw 0.7s ease-out calc(0.6s + var(--i, 0) * 0.13s) backwards; }
+  .pa-pop { animation: pa-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.45s + var(--i, 0) * 0.09s) backwards; }
+  .pa-sweep { stroke-dasharray: 0.22 0.78; animation: pa-sweep 2.8s linear infinite; }
+  .pa-beat { animation: pa-beat 1.4s ease-in-out infinite; }
+  .pa-pulse { animation: pa-pulse 2.4s ease-in-out infinite; }
+  .pa-ring { animation: pa-ring 2s ease-out 1.6s infinite; }
+  .pa-spin { animation: pa-spin 2.8s linear infinite; }
+  .pa-turn { animation: pa-spin 18s linear infinite; }
+
+  .pa-bottles { animation: pa-bottles 2.8s ease-in-out infinite; }
+  .pa-nozzle { animation: pa-nozzle 2.8s ease-in-out infinite; }
+  .pa-stream { animation: pa-stream 2.8s linear infinite; }
+  .prompt-art .pa-fill { transform-origin: bottom; animation: pa-fill 2.8s linear infinite; }
+
+  .pa-pen { animation: pa-pen 3.6s ease-in-out infinite; }
+  .pa-pan { animation: pa-pan 7s ease-in-out infinite; }
+  .pa-crack-left { animation: pa-crack 2.6s ease-in-out infinite; --x: -4px; }
+  .pa-crack-right { animation: pa-crack 2.6s ease-in-out infinite; --x: 4px; }
+  .pa-pill-out { animation: pa-pill-out 4.5s ease-in-out 1.5s infinite; }
+  .pa-hop { animation: pa-hop 1.3s ease-in-out calc(var(--i) * 0.16s) infinite; }
+  .pa-twinkle { animation: pa-pulse 1.8s ease-in-out calc(var(--i) * 0.4s) infinite; }
+  .pa-page { animation: pa-page 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) calc(0.5s + var(--i) * 0.18s) backwards, pa-breathe 4s ease-in-out calc(1.8s + var(--i) * 0.5s) infinite; }
+  .pa-laser { animation: pa-laser 2.6s ease-in-out infinite; }
+  .pa-blink { animation: pa-blink 1.3s ease-in-out infinite; }
+
+  .pa-hills { animation: pa-hills 16s linear infinite; }
+  .pa-near { animation-duration: 8s; }
+  .pa-road { animation: pa-road 0.7s linear infinite; }
+  .pa-truck { animation: pa-truck 0.7s ease-in-out infinite; }
+  .pa-truck .pa-spin { animation-duration: 1s; }
+
+  .pa-wiggle { animation: pa-wiggle 1.9s ease-in-out calc(var(--i) * -0.37s) infinite; }
+  .pa-clear { animation: pa-clear 5s ease-in-out infinite; }
+  .pa-float { animation: pa-float 6s ease-in-out infinite; }
+  .pa-glow { animation: pa-pulse 2.6s ease-in-out calc(var(--i) * -0.4s) infinite; }
+  .prompt-art .pa-mercury { transform-origin: bottom; animation: pa-mercury 6s ease-in-out infinite; }
+
+  .pa-join-left { animation: pa-join 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s backwards; --x: -50px; }
+  .pa-join-right { animation: pa-join 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s backwards; --x: 50px; }
+  .pa-wave { animation: pa-wave 5s linear infinite; }
+  .pa-slow { animation-duration: 9s; animation-direction: reverse; }
+  .pa-bubble { animation: pa-bubble 3.2s ease-in calc(var(--i) * -0.7s) infinite; }
+  .prompt-art .pa-level { transform-origin: bottom; animation: pa-level 1.8s ease-out 0.4s backwards; }
+  .pa-drop { animation: pa-drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.5s + var(--i) * 0.14s) backwards, pa-breathe 3s ease-in-out calc(1.6s + var(--i) * 0.3s) infinite; }
+
+  .pa-punch { animation: pa-punch 2.6s ease-in-out infinite; }
+  .pa-powder { animation: pa-powder 2.6s linear infinite; }
+  .pa-tablet { animation: pa-tablet 2.6s ease-in infinite; }
+  .pa-rung { animation: pa-rung 1.8s ease-in-out calc(var(--i) * -0.32s) infinite alternate; }
+  .pa-strand { animation: pa-strand 1.8s ease-in-out calc(var(--i) * -0.32s) infinite alternate; }
+  .pa-other { --x: 34px; }
+  .pa-lift-out { animation: pa-lift-out 3.6s ease-in-out infinite; }
+  .prompt-art .pa-flap-left { transform-origin: 100% 0; animation: pa-flap 3.6s ease-in-out infinite; --x: 7deg; }
+  .prompt-art .pa-flap-right { transform-origin: 0 0; animation: pa-flap 3.6s ease-in-out infinite; --x: -7deg; }
+}
+
+@keyframes pa-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+@keyframes pa-pop { from { opacity: 0; transform: scale(0.2); } }
+@keyframes pa-sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pa-beat { 0%, 45%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(0.98); } }
+@keyframes pa-pulse { 50% { transform: scale(1.18); opacity: 0.75; } }
+@keyframes pa-ring { from { transform: scale(1); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes pa-spin { to { transform: rotate(360deg); } }
+@keyframes pa-bottles { 0%, 52% { transform: translateX(0); } 95%, 100% { transform: translateX(70px); } }
+@keyframes pa-nozzle { 0%, 60%, 100% { transform: translateY(-5px); } 10%, 50% { transform: translateY(5px); } }
+@keyframes pa-stream { 0%, 12%, 48%, 100% { opacity: 0; } 14%, 46% { opacity: 1; } }
+@keyframes pa-fill { 0%, 12% { transform: scaleY(0); } 48%, 100% { transform: scaleY(1); } }
+@keyframes pa-pen { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-22px, -4px) rotate(-3deg); } 60% { transform: translate(-6px, 4px) rotate(2deg); } }
+@keyframes pa-pan { 0%, 100% { transform: translate(6px, 4px); } 50% { transform: translate(-8px, -5px); } }
+@keyframes pa-crack { 50% { transform: translateX(var(--x)); } }
+@keyframes pa-pill-out { 0%, 55%, 100% { transform: none; opacity: 1; } 20% { transform: translateY(-14px) scale(1.35) rotate(24deg); } 40% { transform: translateY(0) scale(1); } }
+@keyframes pa-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translate(-7px, -12px); } }
+@keyframes pa-page { from { transform: translateY(90px); opacity: 0; } }
+@keyframes pa-breathe { 50% { transform: translateY(-4px); } }
+@keyframes pa-laser { 0%, 100% { transform: translateY(-42px); } 50% { transform: translateY(52px); } }
+@keyframes pa-blink { 50% { opacity: 0.35; } }
+@keyframes pa-hills { to { transform: translateX(-200px); } }
+@keyframes pa-road { to { stroke-dashoffset: 40; } }
+@keyframes pa-truck { 50% { transform: translateY(-1.6px); } }
+@keyframes pa-wiggle { 0%, 100% { transform: rotate(-14deg) scale(1); } 50% { transform: rotate(14deg) scale(1.1); } }
+@keyframes pa-clear { 0% { transform: scale(0.42); } 45%, 100% { transform: scale(1); } }
+@keyframes pa-float { 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes pa-mercury { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+@keyframes pa-join { from { transform: translateX(var(--x)); opacity: 0; } }
+@keyframes pa-wave { to { transform: translateX(-200px); } }
+@keyframes pa-bubble { from { transform: translateY(12px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+@keyframes pa-level { from { transform: scaleY(0.1); } }
+@keyframes pa-drop { from { transform: translateY(-70px) rotate(-60deg); opacity: 0; } }
+@keyframes pa-punch { 0%, 70%, 100% { transform: translateY(0); } 35%, 45% { transform: translateY(58px); } }
+@keyframes pa-powder { 0%, 34% { opacity: 1; } 38%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pa-tablet { 0%, 36% { opacity: 0; transform: none; } 40%, 62% { opacity: 1; transform: none; } 88% { opacity: 1; transform: translateY(88px) rotate(12deg); } 100% { opacity: 0; transform: translateY(96px); } }
+@keyframes pa-rung { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+@keyframes pa-strand { from { transform: translateX(calc(-1 * var(--x, -34px))); } to { transform: translateX(var(--x, -34px)); } }
+@keyframes pa-lift-out { 0%, 100% { transform: translateY(24px); } 50% { transform: translateY(-4px); } }
+@keyframes pa-flap { 50% { transform: rotate(var(--x)); } }
