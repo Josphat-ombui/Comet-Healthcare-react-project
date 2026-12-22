@@ -45,16 +45,21 @@ async function seedAdmin() {
   console.log('✓ Administrator created')
 }
 
-/** Earlier versions stored certificates Comet does not hold. Wording changed by hand is kept. */
-const OLD_CLAIMS = {
+/** Earlier versions stored sample details and certificates Comet does not hold. Values changed by hand are kept. */
+const OLD_VALUES = {
+  name: /^Comet Healthcare Pharmaceutical Ltd$/,
+  legalName: /^Comet Healthcare Pharmaceutical Limited$/,
+  addressLine1: /^Plot 89, Export Processing Zone, Athi River$/,
+  addressLine2: /^Machakos County, Kenya$/,
+  poBox: /^P\.O\. Box 1000-00100, Nairobi$/,
   tagline: /GMP[\s-]certified/i,
   ppbNo: /^PPB RE-2021-0045$/,
   footerNote: /GMP[\s-]certified/i,
 }
 
-async function removeOldClaims() {
+async function replaceOldValues() {
   const row = await prisma.setting.findUnique({ where: { key: 'company_profile' } })
-  const stale = Object.keys(OLD_CLAIMS).filter((key) => OLD_CLAIMS[key].test(row?.value?.[key] ?? ''))
+  const stale = Object.keys(OLD_VALUES).filter((key) => OLD_VALUES[key].test(row?.value?.[key] ?? ''))
   if (!stale.length) return
   const value = { ...row.value, ...Object.fromEntries(stale.map((key) => [key, DEFAULT_COMPANY[key]])) }
   await prisma.setting.update({ where: { key: 'company_profile' }, data: { value } })
@@ -70,7 +75,7 @@ async function main() {
     update: {},
     create: { key: 'company_profile', value: DEFAULT_COMPANY },
   })
-  await removeOldClaims()
+  await replaceOldValues()
   await seedAdmin()
 }
 

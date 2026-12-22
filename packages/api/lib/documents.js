@@ -32,12 +32,12 @@ const CW = PAGE_W - M * 2
 // ------------------------------------------------------------ company profile
 
 export const DEFAULT_COMPANY = {
-  name: 'Comet Healthcare Pharmaceutical Ltd',
-  legalName: 'Comet Healthcare Pharmaceutical Limited',
+  name: 'Comet Healthcare Ltd',
+  legalName: 'Comet Healthcare Limited',
   tagline: 'Pharmaceutical Manufacturer, Machakos, Kenya',
-  addressLine1: 'Plot 89, Export Processing Zone, Athi River',
-  addressLine2: 'Machakos County, Kenya',
-  poBox: 'P.O. Box 1000-00100, Nairobi',
+  addressLine1: 'Mua-Kitanga Road, off Mombasa Road',
+  addressLine2: 'Machakos, Kenya',
+  poBox: 'P.O. Box 6293-00300, Nairobi, Kenya',
   phone: '+254 725 519 844',
   email: 'info@comethealthcares.com',
   website: 'www.comethealthcares.com',
@@ -427,7 +427,7 @@ function drawCoatable(pdf, document, data, y) {
 function drawSignatures(pdf, document, y) {
   const w = CW / 2 - 10
   const blocks = [
-    { party: 'For and on behalf of Comet Healthcare Pharmaceutical Limited', who: 'Comet Authorised Signatory' },
+    { party: 'For and on behalf of Comet Healthcare Limited', who: 'Comet Authorised Signatory' },
     { party: `For and on behalf of ${document.clientCompany || document.clientName}`, who: 'Client Authorised Signatory' },
   ]
   for (let i = 0; i < blocks.length; i += 1) {
