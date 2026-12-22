@@ -2,6 +2,45 @@
 // in the database and win over these values.
 
 export const popups = {
+  // The assistant says hello once in each visit, in place of the welcome card. The facts were
+  // checked. No line gives advice about a medicine or makes a claim about the company, and the
+  // reply to someone who is not well stays serious.
+  greeting: {
+    visible: true,
+    hello: 'Karibu, welcome to Comet Healthcare. No queue, no waiting room!',
+    facts: [
+      { intro: 'A Kiswahili saying', quote: 'Kinga ni bora kuliko tiba: prevention is better than cure. We make medicines, and we still agree.' },
+      { intro: 'Louis Pasteur, 1854', quote: '“In the fields of observation, chance favours only the prepared mind.” Clean glassware helps too.' },
+      { intro: 'True story', quote: 'In 1928 Alexander Fleming came back from holiday to a mouldy laboratory dish and discovered penicillin. Please do not try this with your lunch box.' },
+      { intro: 'Did you know?', quote: 'The ℞ on a prescription comes from the Latin “recipe”, meaning “take”. Where the handwriting comes from is still a mystery.' },
+      { intro: 'Did you know?', quote: '“Pharmacy” goes back to the Greek “pharmakon”, which could mean a remedy or a poison. Reading the label has been a good idea ever since.' },
+      { intro: 'Did you know?', quote: 'Ibuprofen was first made in 1961 in Nottingham, England. The city had already given the world Robin Hood.' },
+      { intro: 'Did you know?', quote: 'The World Health Organization published its first list of essential medicines in 1977. Coffee did not make it, to the regret of night-shift pharmacists.' },
+      { intro: 'Did you know?', quote: '“BP” on a medicine pack stands for British Pharmacopoeia, a book of medicine standards first published in 1864. It is not your blood pressure, and it is not petrol.' },
+      { intro: 'Did you know?', quote: 'Tu Youyou shared the 2015 Nobel Prize in Medicine for discovering artemisinin, which comes from sweet wormwood. Never underestimate a weed.' },
+      { intro: 'Did you know?', quote: 'World Pharmacists Day is 25 September. On the other days they are busy reading handwriting.' },
+      { intro: 'Laboratory humour', quote: 'What is a chemist’s favourite dog? A Lab, naturally.' },
+      { intro: 'Laboratory humour', quote: 'Why are chemists so good with problems? They have all the solutions.' },
+      { intro: 'Laboratory humour', quote: 'Never trust an atom. They make up everything.' },
+      { intro: 'From the production floor', quote: 'A good tablet is like a good meeting: small, well prepared and finished on time.' },
+      { intro: 'From the production floor', quote: 'Measure twice, granulate once. It is the carpenter’s rule, with better hairnets.' },
+      { intro: 'From the quality desk', quote: 'If it is not written down, it did not happen. Quality teams say it about batches. Families say it about promises.' },
+      { intro: 'From the quality desk', quote: 'Patience is a virtue. In a stability study, it is also the job description.' },
+      { intro: 'From the quality desk', quote: '“Looks fine to me” is a compliment, not a test result.' },
+      { intro: 'Pharmacy humour', quote: 'Syrup bottles have the world’s easiest exercise plan: shake well before use.' },
+      { intro: 'Pharmacy humour', quote: 'A pharmacist is a person who can read any handwriting and still smile.' },
+    ],
+    question: 'How are you doing today?',
+    wellLabel: 'I’m well, thank you',
+    wellReply: 'Wonderful, that is the best result I have read all day! How can I help you? Choose something below, or type your own question.',
+    unwellLabel: 'Not so well',
+    unwellReply: 'I’m sorry to hear that, and I hope things get better soon. If it is about your health, please talk to a doctor or pharmacist. If you felt unwell after a medicine, our safety team would like to know. Is there anything else I can help you with?',
+    openLabel: 'Ask me something else',
+    servicesTitle: 'Our main services',
+    productsTitle: 'Some of our medicines',
+    products: [{ label: 'Pamol' }, { label: 'Zorafen-200' }, { label: 'Rizexin' }, { label: 'Toramin' }, { label: 'Comtrim' }],
+    contactTitle: 'Would you like to get in touch with our team?',
+  },
   welcome: {
     visible: true,
     eyebrow: 'Welcome',

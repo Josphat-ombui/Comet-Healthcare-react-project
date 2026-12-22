@@ -68,7 +68,7 @@ describe('the chat', () => {
     ask('I felt dizzy after taking Zorafen')
     expect(await within(dialog).findByRole('link', { name: /Report it to us/ })).toHaveAttribute('href', '/safety#report')
     ask('Do you sell syrups?')
-    await waitFor(() => expect(within(dialog).getAllByText('Assistant:')).toHaveLength(3))
+    await waitFor(() => expect(within(dialog).getAllByText('Assistant:')).toHaveLength(5))
     expect(JSON.stringify(calls)).not.toMatch(/dizzy/)
   })
 

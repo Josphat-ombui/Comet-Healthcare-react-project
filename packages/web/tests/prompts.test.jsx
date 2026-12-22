@@ -60,6 +60,7 @@ describe('showing the cards', () => {
     localStorage.clear()
     sessionStorage.clear()
     localStorage.setItem('comet.welcome', 'seen')
+    sessionStorage.setItem('comet.greeting', '1')
     vi.useFakeTimers()
   })
   afterEach(() => {
@@ -121,15 +122,16 @@ describe('showing the cards', () => {
     expect([...seen]).toEqual(prompts.items.slice(0, 6).map((item) => item.design))
     visit.unmount()
     sessionStorage.clear()
+    sessionStorage.setItem('comet.greeting', '1')
     show()
     wait(25_000)
     expect(card(prompts.items[6])).not.toBeNull()
   })
 
-  it('wait for the welcome card and for someone who is typing', () => {
-    localStorage.removeItem('comet.welcome')
+  it('wait for the greeting and for someone who is typing', () => {
+    sessionStorage.clear()
     show()
-    wait(60_000)
+    wait(39_000)
     expect(cards()).toHaveLength(0)
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     const field = document.body.appendChild(document.createElement('input'))

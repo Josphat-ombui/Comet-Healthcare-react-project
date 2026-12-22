@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { answer, isSafetyMatter, MAX_QUESTION } from '../../../../shared/src/assistant.js'
+import { answer, feelingReply, isSafetyMatter, MAX_QUESTION } from '../../../../shared/src/assistant.js'
 import { api } from '../../lib/api.js'
 
 const KEY = 'comet.chat' // The conversation, for this browser tab only.
@@ -16,10 +16,10 @@ function readTurns() {
   }
 }
 
-async function findReply(site, questions) {
+async function findReply(site, questions, ready) {
   const own = answer(site, questions.at(-1), questions.slice(0, -1))
   // Fixed answers are the same everywhere, so those words never leave the browser.
-  if (own.fixed || alone) return own
+  if (own.fixed || ready || alone) return own
   try {
     const sent = questions.filter((text, i) => i === questions.length - 1 || !isSafetyMatter(text)).slice(-4)
     const { reply } = await api.post('/assistant', { questions: sent })
@@ -54,14 +54,22 @@ export function useChat(site) {
     if (live.current) setTurns(latest.current)
   }, [])
 
-  const ask = async (text) => {
+  /** The visitor says how they are: 'well' or 'unwell'. Small talk is never sent to anyone. */
+  const feel = useCallback((mood) => {
+    const { wellLabel, unwellLabel } = site.popups.greeting
+    add({ from: 'visitor', text: mood === 'well' ? wellLabel : unwellLabel, small: true })
+    add({ from: 'assistant', ...feelingReply(site, mood) })
+  }, [add, site])
+
+  /** `ready` means that the website is sure to have the answer. */
+  const ask = async (text, ready = false) => {
     const question = text.trim().slice(0, MAX_QUESTION)
     if (!question || thinking) return
-    add({ from: 'visitor', text: question })
+    add({ from: 'visitor', text: question, small: answer(site, question).kind === 'feeling' })
     setThinking(true)
-    const questions = latest.current.filter((turn) => turn.from === 'visitor').map((turn) => turn.text)
-    const { text: reply, links, topic, offer, kind } = await findReply(site, questions)
-    add({ from: 'assistant', text: reply, links, topic, offer, kind })
+    const questions = latest.current.filter((turn) => turn.from === 'visitor' && (!turn.small || turn === latest.current.at(-1))).map((turn) => turn.text)
+    const { text: reply, links, topic, offer, kind, menu } = await findReply(site, questions, ready)
+    add({ from: 'assistant', text: reply, links, topic, offer, kind, menu })
     if (live.current) setThinking(false)
   }
 
@@ -71,5 +79,5 @@ export function useChat(site) {
     setTurns([])
   }
 
-  return { turns, thinking, ask, add, clear }
+  return { turns, thinking, ask, feel, add, clear }
 }

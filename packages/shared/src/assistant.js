@@ -17,7 +17,7 @@ const STOP = new Set(`a an and any are as at be been but by can could did do doe
 him his how i if in into is it its just know let like looking may me more much my need of on or our out please really regarding she should so some
 something tell than that the their them then there these they this to too up us very want was we were what when where which who why will with would you your
 yours comet healthcare company about also am offer thing things use used using
-hi hello hey good morning afternoon evening habari jambo dear team staff employees work works`.split(/\s+/))
+ok okay well hi hello hey good morning afternoon evening habari jambo dear team staff employees work works`.split(/\s+/))
 
 // Common Kiswahili words in short questions, and words that mean the same here.
 const SAME = {
@@ -165,6 +165,12 @@ const CERTIFICATES = /\b(?:are|is) (?:you|comet|your|the)\b.*\b(?:certif\w+|gmp|
 const GREETING = /^\W*(?:(?:hi+|hello+|hey+|habari|jambo|hujambo|mambo|sasa|niaje|greetings|good (?:morning|afternoon|evening|day)|there|team|comet|everyone|dear|sir|madam|how are you|yako|zenu)\b\W*)+$/
 const THANKS = /\b(?:thanks?|thank you|asante|shukran|cheers|appreciate it)\b/
 const GOODBYE = /^\W*(?:bye|goodbye|kwaheri|see you|that's all|no,? that)\b/
+// How the visitor is, in answer to the greeting. "I am sick" is ADVICE above.
+const FINE = /^\W*(?:(?:i'?m|i am|am|we are|we're|feeling|doing|very|so|quite|pretty|just|all|really|fine|good|great|ok|okay|well|alright|wonderful|excellent|not bad|poa|nzuri|mzuri|salama|njema|sana|thanks?|thank you|asante|and you|how are you|you|today|too)\b\W*)+$/
+// After an answer, a bare "ok" only means "I see".
+const NOTED = /^\W*(?:ok|okay|alright|well|good|great|all|just|really|thanks?|thank you|\W)+$/
+const FINE_WORD = /\b(?:fine|good|great|ok|okay|well|alright|wonderful|excellent|not bad|poa|nzuri|mzuri|salama|njema)\b/
+const LOW = /^\W*(?:(?:i'?m|i am|am|feeling|doing|i feel)\W+)*(?:not (?:so |very |too |really |feeling |doing )*(?:well|good|great|fine|ok|okay)|bad|sad|tired|stressed|down|terrible|awful|low)\b(?:\W+(?:today|really|at all|thanks?|thank you))*\W*$/
 const ROBOT = /\bare you (?:a |an |really )*(?:human|robot|bot|real|person|ai|machine|computer|automated)\b|\bwho (?:are you|am i (?:talking|chatting|speaking))\b|\bis this (?:a )?(?:bot|robot|human|real)/
 const PERSON = /\b(?:human|real person|live (?:agent|chat|person)|customer (?:care|service|support)|representative|call me|call.?back)\b|\b(?:speak|talk|chat|connect\w*|contact|reach)\b.*\b(?:someone|somebody|person|agent|staff|team|you|department)\b/
 const LEAVE_MESSAGE = /\b(?:send|leave|write|drop|submit)\b.*\b(?:message|email|e-mail|enquiry|inquiry|complaint|feedback)\b|\b(?:complain\w*|complaint|suggestion|recommendation|feedback)\b/
@@ -179,6 +185,16 @@ const REPORT_LINK = '/safety#report'
 export function isSafetyMatter(text) {
   const said = plain(text)
   return [SELF_HARM, URGENT, HARM, PRODUCT_FAULT].some((pattern) => pattern.test(said))
+}
+
+/** The reply to how the visitor is ('well' or 'unwell'), with the menu of what the assistant can do. */
+export function feelingReply(site, mood) {
+  const { wellReply, unwellReply } = site.popups.greeting
+  const well = mood === 'well'
+  return {
+    kind: 'feeling', text: well ? wellReply : unwellReply, links: well ? [] : link('Report a side effect', REPORT_LINK),
+    topic: DEFAULT_TOPIC, offer: false, fixed: true, menu: well ? 'all' : 'gentle',
+  }
 }
 
 function ruled(site, question) {
@@ -203,8 +219,10 @@ function ruled(site, question) {
   if (CERTIFICATES.test(said)) return fixed('certificates', chat.certificatesReply, [], { topic: 'quality', offer: true })
 
   if (ROBOT.test(said)) return fixed('robot', `I’m ${chat.title}, an automated assistant. I answer from what is on this website, and I can pass your message to a person at ${global.brand}.`, [], { offer: true })
+  if (LOW.test(said)) return feelingReply(site, 'unwell')
+  if (FINE.test(said) && FINE_WORD.test(said) && !NOTED.test(said)) return feelingReply(site, 'well')
   if (GREETING.test(said)) return fixed('greeting', chat.greeting)
-  if (THANKS.test(said) && few <= 3) return fixed('thanks', 'You’re welcome! Is there anything else I can help you with?')
+  if (NOTED.test(said) || (THANKS.test(said) && few <= 3)) return fixed('thanks', 'You’re welcome! Is there anything else I can help you with?')
   if (GOODBYE.test(said)) return fixed('goodbye', 'Thank you for visiting. Have a good day!')
   return null
 }

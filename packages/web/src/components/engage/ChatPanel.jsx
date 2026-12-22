@@ -2,24 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Send, Trash2, X } from 'lucide-react'
 import { MAX_QUESTION } from '../../../../shared/src/assistant.js'
 import { useContent } from '../../context/ContentContext.jsx'
+import { dayGreeting } from '../../lib/greeting.js'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { Link } from '../ui/SmartLink.jsx'
+import ChatMenu from './ChatMenu.jsx'
 import ChatMessageForm from './ChatMessageForm.jsx'
 import { contactWays } from './corner.js'
+import Ring from './Ring.jsx'
 import { useChat } from './useChat.js'
 
 // The chat fills a phone's screen, also one held sideways (the `low:` classes).
 const isPhone = () => window.matchMedia?.('(width < 40rem), (height < 30rem) and (orientation: landscape)').matches
 
-/** A carbon ring, the shape at the heart of most medicines. */
-const Ring = () => (
-  <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-azure" aria-hidden="true">
-    <path d="M20 4 33.9 12v16L20 36 6.1 28V12Z" />
-    <path d="M20 9.5 29.1 14.8M29.1 25.2 20 30.5M10.9 25.2V14.8" opacity="0.65" />
-  </svg>
-)
-
-function Bubble({ turn, onLink, onOffer, offerLabel }) {
+function Bubble({ turn, onLink, onOffer, offerLabel, children }) {
   const mine = turn.from === 'visitor'
   return (
     <li className={`flex flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
@@ -35,6 +30,7 @@ function Bubble({ turn, onLink, onOffer, offerLabel }) {
           ))}
         </div>
       )}
+      {children}
     </li>
   )
 }
@@ -43,15 +39,16 @@ function Bubble({ turn, onLink, onOffer, offerLabel }) {
  * The chat window. On a computer the page beside it stays usable; on a phone
  * it fills the screen and keeps the keyboard inside.
  */
-export default function ChatPanel({ content, contact, onClose }) {
+export default function ChatPanel({ content, greeting, fact, mood, contact, onClose }) {
   const { site } = useContent()
-  const { turns, thinking, ask, add, clear } = useChat(site)
+  const { turns, thinking, ask, feel, add, clear } = useChat(site)
   const [question, setQuestion] = useState('')
   const [writing, setWriting] = useState(null) // The topic of the message being written.
   const dialog = useRef(null)
   const field = useRef(null)
   const title = useRef(null)
   const end = useRef(null)
+  const log = useRef(null)
 
   useEffect(() => {
     const element = dialog.current
@@ -63,9 +60,20 @@ export default function ChatPanel({ content, contact, onClose }) {
     if (!isPhone() && !IS_PREVIEW) field.current?.focus()
   }, [])
 
+  // What the visitor chose on the greeting starts the conversation.
+  const told = useRef(false)
+  useEffect(() => {
+    if (!mood || told.current) return
+    told.current = true
+    feel(mood)
+  }, [mood, feel])
+
   const last = turns.at(-1)
   useEffect(() => {
-    if (writing === null && turns.length) end.current?.scrollIntoView?.({ block: 'end' })
+    if (writing !== null || !turns.length) return
+    // A long list of choices is read from its top.
+    if (turns.at(-1).menu) log.current?.lastElementChild?.scrollIntoView?.({ block: 'start' })
+    else end.current?.scrollIntoView?.({ block: 'end' })
   }, [turns, thinking, writing])
 
   const close = () => dialog.current.close()
@@ -76,6 +84,8 @@ export default function ChatPanel({ content, contact, onClose }) {
     ask(question)
     setQuestion('')
   }
+  // The website itself answers its own suggestions, which saves the AI service for real questions.
+  const pick = (text) => ask(text, true)
   const startMessage = (topic) => setWriting(topic || last?.topic || 'general')
   const finishMessage = (text) => {
     if (text) add({ from: 'assistant', text })
@@ -99,7 +109,7 @@ export default function ChatPanel({ content, contact, onClose }) {
       className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem] low:inset-0 low:h-dvh low:w-full"
     >
       <header className="flex items-center gap-3 bg-primary-deeper py-2 pl-4 low:py-0 pr-1 text-white">
-        {writing === null ? <Ring /> : (
+        {writing === null ? <Ring className="text-azure" /> : (
           <button type="button" onClick={() => finishMessage()} aria-label="Back to the chat" className={`${headerButton} -ml-3`}><ArrowLeft size={20} aria-hidden="true" /></button>
         )}
         <h2 ref={title} id="chat-title" tabIndex={-1} className="min-w-0 flex-1 truncate py-2 text-base outline-none sm:text-lg font-semibold">{content.title}</h2>
@@ -110,14 +120,42 @@ export default function ChatPanel({ content, contact, onClose }) {
       </header>
 
       {writing !== null ? (
-        <ChatMessageForm content={content} topic={writing} questions={turns.filter((turn) => turn.from === 'visitor').map((turn) => turn.text)} onReport={leaveForPage} onDone={finishMessage} />
+        <ChatMessageForm content={content} topic={writing} questions={turns.filter((turn) => turn.from === 'visitor' && !turn.small).map((turn) => turn.text)} onReport={leaveForPage} onDone={finishMessage} />
       ) : (
         <>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-            <ol role="log" aria-label="Conversation" className="grid gap-4">
-              <Bubble turn={{ from: 'assistant', text: content.greeting }} />
+            <ol ref={log} role="log" aria-label="Conversation" className="grid gap-4">
+              {greeting.visible ? (
+                <>
+                  <Bubble turn={{ from: 'assistant', text: `${dayGreeting()}! ${greeting.hello}` }} />
+                  {fact && <Bubble turn={{ from: 'assistant', text: [fact.intro, fact.quote].filter(Boolean).join('\n') }} />}
+                  {greeting.question && (
+                    <Bubble turn={{ from: 'assistant', text: greeting.question }}>
+                      {!turns.length && (
+                        <div className="flex flex-wrap gap-2">
+                          {greeting.wellLabel && <button type="button" onClick={() => feel('well')} className="btn btn-primary px-3.5">{greeting.wellLabel}</button>}
+                          {greeting.unwellLabel && <button type="button" onClick={() => feel('unwell')} className="btn btn-secondary px-3.5">{greeting.unwellLabel}</button>}
+                        </div>
+                      )}
+                    </Bubble>
+                  )}
+                </>
+              ) : <Bubble turn={{ from: 'assistant', text: content.greeting }} />}
               {turns.map((turn, i) => (
-                <Bubble key={i} turn={turn} onLink={leaveForPage} onOffer={() => startMessage(turn.topic)} offerLabel={content.messageLabel} />
+                <Bubble key={i} turn={turn} onLink={leaveForPage} onOffer={() => startMessage(turn.topic)} offerLabel={content.messageLabel}>
+                  {turn.menu && (
+                    <ChatMenu
+                      content={greeting}
+                      services={site.services.list.items}
+                      gentle={turn.menu === 'gentle'}
+                      messageLabel={content.messageLabel}
+                      bookLink={contact.link}
+                      onAsk={pick}
+                      onMessage={() => startMessage('general')}
+                      onLink={leaveForPage}
+                    />
+                  )}
+                </Bubble>
               ))}
               {thinking && (
                 <li className="flex w-fit gap-1.5 bg-white px-4 py-4">
@@ -129,7 +167,7 @@ export default function ChatPanel({ content, contact, onClose }) {
             {!turns.length && (
               <ul className="mt-4 grid justify-items-start gap-2">
                 {content.suggestions.map(({ label }, i) => label && (
-                  <li key={i}><button type="button" onClick={() => ask(label)} className="btn btn-secondary px-3.5 text-left">{label}</button></li>
+                  <li key={i}><button type="button" onClick={() => pick(label)} className="btn btn-secondary px-3.5 text-left">{label}</button></li>
                 ))}
               </ul>
             )}

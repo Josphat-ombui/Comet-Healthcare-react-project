@@ -34,6 +34,9 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 - A chat on the public pages that answers from the website and sends messages to the right department,
   with the conversation's questions included. Side effects are led to the report page instead.
 - Website editor > Popups > Chat assistant: its words, on/off switch, and your own questions and answers.
+- The assistant says hello once in each visit with a light-hearted saying or fact in random order, asks how
+  the visitor is, and offers the main services, some medicines and ways to get in touch. All its words are in
+  Website editor > Popups > Assistant's greeting. It takes the place of the welcome card while it is on.
 - `POST /api/assistant` and the optional `CHAT_AI_KEY` for a language model.
 
 **Changed**
