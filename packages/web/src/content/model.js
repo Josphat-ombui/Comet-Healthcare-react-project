@@ -160,9 +160,11 @@ export function contentProblems(content) {
   return problems
 }
 
-/** Claims the company has said it does not hold. The editor warns about them. */
+const CLAIMS = /\bISO[\s-]?\d{4,5}|HAZMAT|\b(?:c?GMP|PPB|WHO|FDA)[\s-]+(?:certified|compliant|approved|accredited|licen[sc]ed|registered|aligned)|\b(?:certified|licen[sc]ed|approved|accredited|registered) by\b/i
+
+/** Certificates and approvals the company has said it does not hold. The editor warns about them. */
 export function unsupportedClaims(content) {
   return contentLeaves(content)
-    .filter(([, value]) => typeof value === 'string' && /\bISO[\s-]?\d{4,5}|HAZMAT/i.test(value))
+    .filter(([, value]) => typeof value === 'string' && CLAIMS.test(value))
     .map(([path, value]) => ({ path, value }))
 }

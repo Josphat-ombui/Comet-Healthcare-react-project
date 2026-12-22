@@ -31,7 +31,7 @@ export const menu = {
   aboutLinks: [
     { label: 'Our Mission', to: '/mission', desc: 'What we work toward' },
     { label: 'Our Culture', to: '/culture', desc: 'How we work together' },
-    { label: 'Our Science', to: '/science', desc: 'Quality & GMP rigor' },
+    { label: 'Our Science', to: '/science', desc: 'How we test our medicines' },
     { label: 'Our Team', to: '/team', desc: 'The people behind the plant' },
   ],
   button: { label: 'Book a Consultation', to: '/book' },
@@ -43,7 +43,7 @@ export const menu = {
 }
 
 export const footer = {
-  about: 'A trusted pharmaceutical manufacturer and scientific partner, delivering affordable, reliable medicines and expert guidance across Kenya and East Africa.',
+  about: 'A Kenyan pharmaceutical manufacturer in Machakos, making affordable medicines and sharing practical expertise since 2006.',
   companyTitle: 'Company',
   companyLinks: [
     { label: 'About Us', to: '/about' },
@@ -59,7 +59,6 @@ export const footer = {
     { label: 'Our Experts', to: '/experts' },
     { label: 'What We Offer', to: '/services' },
     { label: 'Pharma Products', to: '/products' },
-    { label: 'Client Testimonials', to: '/testimonials' },
     { label: 'Book a Consultation', to: '/book' },
     { label: 'Client Portal', to: '/portal' },
   ],
@@ -68,5 +67,5 @@ export const footer = {
   safetyTitle: 'Side effect or product problem?',
   safetyLink: { label: 'Report it here', to: '/safety' },
   rights: 'All rights reserved.',
-  credentials: 'PPB Certified · GMP Compliant',
+  credentials: 'Made with care in Machakos, Kenya · Since 2006',
 }

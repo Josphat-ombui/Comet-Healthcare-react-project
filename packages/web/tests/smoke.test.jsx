@@ -8,7 +8,7 @@ afterEach(cleanup)
 const routes = [
   { path: '/', heading: /expert guidance for the journey/i },
   { path: '/services', heading: /services built for the whole drug lifecycle/i },
-  { path: '/products', heading: /products built on 20 years of gmp discipline/i },
+  { path: '/products', heading: /medicines built on 20 years of experience/i },
   { path: '/about', heading: /about comet healthcare/i },
   { path: '/purpose', heading: /^our purpose$/i },
   { path: '/our-purpose', heading: /^our purpose$/i },
@@ -18,7 +18,7 @@ const routes = [
   { path: '/team', heading: /^our team$/i },
   { path: '/experts', heading: /senior specialists, ready to consult/i },
   { path: '/book', heading: /find a time that works/i },
-  { path: '/testimonials', heading: /trusted by facilities, distributors and partners/i },
+  { path: '/testimonials', heading: /what our customers and partners say/i },
   { path: '/contact', heading: /contact comet healthcare/i },
   { path: '/safety', heading: /^report a side effect or product problem$/i },
   { path: '/login', heading: /welcome back/i },

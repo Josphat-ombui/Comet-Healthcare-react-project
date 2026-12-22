@@ -4,12 +4,12 @@
 export const products = {
   seo: {
     title: 'Our Products',
-    description: 'A curated portfolio of medications that combine scientific innovation with proven therapeutic value — every batch quality-assured.',
+    description: 'Everyday tablets and oral liquids for pain, fever, allergies and infections, made at our plant in Machakos.',
   },
   hero: {
     eyebrow: 'Our Portfolio',
-    title: 'Products built on 20 years of GMP discipline',
-    lead: 'A curated portfolio of medications that combine scientific innovation with proven therapeutic value — every batch quality-assured.',
+    title: 'Medicines built on 20 years of experience',
+    lead: 'Everyday tablets and oral liquids for pain, fever, allergies and infections, made at our plant in Machakos.',
     image: '/images/gallery/DSC_3177.jpg',
     imageAlt: 'Packing team preparing medicine cartons at Comet Healthcare',
     focus: 'center 35%',
@@ -82,7 +82,7 @@ export const products = {
   gallery: {
     eyebrow: 'Product Showcase',
     title: 'Browse the range',
-    lead: 'Quality-assured formulations across our registered product lines.',
+    lead: 'Our medicines, and the rooms, equipment and people behind them.',
     browseTitle: 'Browse the gallery',
     items: [
       { image: '/images/gallery/DSC_2897.jpg', alt: 'Pamol paracetamol 500 mg tablets' },
@@ -124,13 +124,13 @@ export const products = {
     items: [
       {
         icon: 'shield',
-        title: 'Quality Assurance & GMP Compliance',
-        desc: 'Every product meets Kenyan and international standards through batch testing, SOP development, supplier verification and continuous improvement.',
+        title: 'Quality Assurance Support',
+        desc: 'Practical help with batch testing, written procedures, supplier checks and continuous improvement.',
       },
       {
         icon: 'file',
         title: 'Regulatory Affairs & Product Registration',
-        desc: 'Full PPB compliance through dossier preparation, product registration and renewals — regional pathways included.',
+        desc: 'Help with preparing dossiers and applications for product registration and renewal.',
       },
       {
         icon: 'trend',
@@ -140,7 +140,7 @@ export const products = {
       {
         icon: 'package',
         title: 'Contract Manufacturing (CDMO)',
-        desc: 'Bespoke end-to-end CDMO support for your complete drug lifecycle at any scale.',
+        desc: 'Bespoke end-to-end CDMO support for your complete drug lifecycle.',
       },
     ],
   },

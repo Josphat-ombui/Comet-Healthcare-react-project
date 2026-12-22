@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
+import { home } from '../src/content/defaults/home.js'
 
 const SITE = {
   global: {
@@ -105,7 +106,7 @@ describe('CMS-driven homepage and calls to action', () => {
     const why = await screen.findByRole('heading', { name: /the difference is in how we work/i }, { timeout: 30000 })
     const next = screen.getByRole('heading', { name: /three ways to move your product/i })
     expect(why.compareDocumentPosition(next)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.queryByText(/fully licensed by the pharmacy/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(home.trust.lead)).not.toBeInTheDocument()
     delete SITE.layout
   })
 

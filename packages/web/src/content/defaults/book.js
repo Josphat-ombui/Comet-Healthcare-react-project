@@ -9,7 +9,7 @@ export const book = {
   hero: {
     eyebrow: 'Book a Consultation',
     title: 'Find a time that works',
-    lead: 'Real availability from the people who build, register and qualify medicines at Comet — choose a specialist, pick a slot and get a clear written follow-up.',
+    lead: 'Real availability from the people who make and test medicines at Comet — choose a specialist, pick a slot and get a clear written follow-up.',
     image: '/images/gallery/DSC_0481.jpg',
     imageAlt: 'Comet Healthcare manufacturing facility in Machakos',
     focus: 'center',
@@ -18,7 +18,7 @@ export const book = {
   },
   assurances: {
     items: [
-      { icon: 'shieldcheck', value: '20+', label: 'Years of GMP practice' },
+      { icon: 'shieldcheck', value: '20+', label: 'Years of making medicines' },
       { icon: 'users', value: '8', label: 'Senior specialists' },
       { icon: 'clock', value: '30 min', label: 'Focused sessions' },
       { icon: 'file', value: 'Written', label: 'Follow-up notes' },
@@ -33,28 +33,28 @@ export const book = {
       {
         icon: 'flask',
         title: 'CDMO & manufacturing',
-        desc: 'Formulation, scale-up, technology transfer and contract manufacturing at any scale.',
+        desc: 'Formulation, scale-up, technology transfer and contract manufacturing.',
         image: '/images/gallery/DSC_3117.jpg',
         specialist: 'christopher-musembi',
       },
       {
         icon: 'file',
         title: 'Regulatory & registration',
-        desc: 'PPB and East African dossier strategy, renewals, variations and inspection readiness.',
+        desc: 'Dossier preparation, renewals, variations and answers to regulatory queries.',
         image: '/images/gallery/DSC_3138.jpg',
         specialist: 'dr-peter-asingo',
       },
       {
         icon: 'shieldcheck',
-        title: 'Quality & GMP',
-        desc: 'Batch release, SOPs, supplier verification, audits and laboratory control.',
+        title: 'Quality assurance',
+        desc: 'Batch records, written procedures, supplier checks and laboratory control.',
         image: '/images/gallery/DSC_2989.jpg',
         specialist: 'dr-george-wafula',
       },
       {
         icon: 'microscope',
         title: 'R&D & analytical work',
-        desc: 'Pre-formulation, method validation and bioequivalence-driven development.',
+        desc: 'Pre-formulation, test methods and laboratory questions.',
         image: '/images/gallery/DSC_3011.jpg',
         specialist: 'bramwel-wambua',
       },
@@ -68,7 +68,7 @@ export const book = {
       {
         icon: 'users',
         title: 'Operations & facilities',
-        desc: 'Production planning, equipment qualification and compliant infrastructure.',
+        desc: 'Production planning, equipment, utilities and maintenance.',
         image: '/images/gallery/DSC_3480.jpg',
         specialist: 'julius-mala',
       },
@@ -114,7 +114,7 @@ export const book = {
   trust: {
     eyebrow: 'Why Comet',
     title: 'Advice from the people who do the work',
-    lead: 'You are not routed to a call centre. Our specialists sit inside a PPB-registered, GMP-driven manufacturing operation in Machakos — so the guidance you get is practical, current and accountable.',
+    lead: 'You are not routed to a call centre. Our specialists work inside our own manufacturing plant in Machakos, so the guidance you get is practical and comes from daily experience.',
     image: '/images/gallery/DSC_3119.jpg',
     imageAlt: 'Comet Healthcare quality and manufacturing team at work',
     points: [
@@ -126,12 +126,12 @@ export const book = {
       {
         icon: 'shieldcheck',
         title: 'Quality is the baseline',
-        desc: 'Every conversation starts from patient safety, documented systems and standards that stand up to inspection.',
+        desc: 'Every conversation starts from patient safety, clear records and honest answers.',
       },
       {
         icon: 'globe',
         title: 'Built for East Africa',
-        desc: 'We understand PPB and regional pathways, local supply realities and the pressure to keep medicines affordable.',
+        desc: 'We understand local supply realities and the pressure to keep medicines affordable.',
       },
     ],
   },
@@ -139,7 +139,7 @@ export const book = {
     expectEyebrow: 'What to expect',
     expectTitle: 'A useful conversation, not a sales call',
     expectPoints: [
-      'A focused 30-minute conversation about your product, programme or compliance question.',
+      'A focused 30-minute conversation about your product, programme or quality question.',
       'Straight answers grounded in real Kenyan manufacturing and regulatory practice.',
       'A short written summary with proposed next steps — no obligation to proceed.',
       'Direct introductions to the right quality, regulatory or production colleague when needed.',

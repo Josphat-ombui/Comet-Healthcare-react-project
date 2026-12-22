@@ -4,12 +4,12 @@
 export const services = {
   seo: {
     title: 'Our Services',
-    description: 'Direct expert consultation layered on 20+ years of GMP manufacturing — so you can move faster with people who have done it before.',
+    description: 'Direct expert consultation, backed by 20+ years of making medicines in Kenya.',
   },
   hero: {
     eyebrow: 'What We Offer',
     title: 'Services built for the whole drug lifecycle',
-    lead: 'Direct expert consultation layered on 20+ years of GMP manufacturing — so you can move faster with people who have done it before.',
+    lead: 'Direct expert consultation, backed by 20+ years of making medicines in Kenya.',
     image: '/images/gallery/DSC_3117.jpg',
     imageAlt: 'Liquid filling and capping line at Comet Healthcare',
     focus: 'center',
@@ -20,12 +20,12 @@ export const services = {
       {
         icon: 'flask',
         title: 'CDMO & Contract Manufacturing',
-        blurb: 'Bespoke end-to-end development and manufacturing partnerships at any scale.',
+        blurb: 'Bespoke end-to-end development and manufacturing partnerships.',
         image: '/images/gallery/DSC_3480.jpg',
         alt: 'Rapid mixer granulator in the production area',
         bullets: [
           'Pre-formulation studies & formulation development',
-          'Scale-up and technology transfer to GMP lines',
+          'Scale-up and technology transfer to production',
           'Process optimisation and packaging design',
           'Analytical method development & validation',
         ],
@@ -34,12 +34,12 @@ export const services = {
       {
         icon: 'file',
         title: 'Regulatory Affairs & Registration',
-        blurb: 'Get products registered across East Africa without the guesswork.',
+        blurb: 'Practical help with preparing product applications and answering queries.',
         image: '/images/gallery/DSC_3021.jpg',
         alt: 'Team preparing product documents',
         bullets: [
           'Dossier preparation and submission',
-          'Product registration and renewals (PPB + EAC)',
+          'Support with registration and renewal applications',
           'Pharmacopoeia alignment and labelling review',
           'Post-approval change management',
         ],
@@ -47,12 +47,12 @@ export const services = {
       },
       {
         icon: 'shield',
-        title: 'Quality Assurance & GMP Compliance',
-        blurb: 'Independent quality discipline from batch release to plant readiness.',
+        title: 'Quality Assurance Support',
+        blurb: 'Practical help to build quality into daily work.',
         image: '/images/gallery/DSC_3014.jpg',
         alt: 'Analyst working in the quality control laboratory',
         bullets: [
-          'Batch testing, release and documentation',
+          'Batch testing and documentation',
           'SOP development and training',
           'Supplier and raw-material verification',
           'Internal audits & continuous improvement',
@@ -68,7 +68,7 @@ export const services = {
         bullets: [
           'Pre-formulation and excipient selection',
           'Fixed-dose combination development',
-          'Bioequivalence-driven optimisation',
+          'Dissolution testing and optimisation',
           'Scale-up batch strategy',
         ],
         link: { label: 'Book an R&D consultation', to: '/book/christopher-musembi' },
@@ -80,7 +80,7 @@ export const services = {
         image: '/images/gallery/DSC_2982.jpg',
         alt: 'Colleagues taking part in a training session',
         bullets: [
-          'Regulatory compliance & safety training',
+          'Regulatory & safety training',
           'Digital tools & website security',
           'Healthcare branding & communication',
           'Leadership & professional growth',
@@ -90,14 +90,14 @@ export const services = {
       {
         icon: 'package',
         title: 'Pharmaceutical Products & Supply',
-        blurb: 'Affordable, quality-assured medicines for facilities and distributors.',
+        blurb: 'Affordable medicines for facilities and distributors.',
         image: '/images/gallery/DSC_3163.jpg',
         alt: 'Packing team preparing product cartons',
         bullets: [
-          '14+ registered product lines',
+          '14+ products in our range',
           'County facility and NGO partnership supply',
           'Distributor and stockist programmes',
-          'Certificate of Analysis with every batch',
+          'Product documents on request',
         ],
         link: { label: 'Request our product catalogue', to: '/products#catalogue' },
       },
@@ -184,11 +184,11 @@ export const services = {
     ],
     relyTitle: 'What you can rely on',
     relyPoints: [
-      '20+ years GMP expertise',
-      'End-to-end CDMO capabilities',
-      'Regulatory experience across East Africa',
+      '20+ years of making medicines in Kenya',
+      'Production, laboratory and packing on one site',
+      'Direct access to the specialists doing the work',
     ],
     industriesTitle: 'Industries we serve',
-    industriesBody: 'Pharmaceuticals, biotechnology, medical devices and nutrition, from early-stage development to commercial-scale manufacturing.',
+    industriesBody: 'Pharmacies, clinics, hospitals, distributors and companies looking for a manufacturer of tablets and oral liquids.',
   },
 }

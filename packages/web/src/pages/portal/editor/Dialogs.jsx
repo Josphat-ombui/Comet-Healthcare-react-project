@@ -82,7 +82,7 @@ export function PublishDialog({ open, onClose, content, published, onPublish, on
             <div className="flex gap-3 border-l-4 border-warning bg-warning-light p-4 text-sm text-ink">
               <AlertTriangle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-warning" />
               <div>
-                <p>An ISO or HAZMAT certificate is mentioned here. Publish it only if Comet holds that certificate today.</p>
+                <p>A certificate or approval is mentioned here. Publish it only if Comet holds it today.</p>
                 {claims.slice(0, 5).map((claim) => <button key={claim.path} type="button" onClick={() => { onClose(); onPath(claim.path) }} className="mt-1 block text-left font-semibold underline underline-offset-2">{where(claim.path)}</button>)}
               </div>
             </div>

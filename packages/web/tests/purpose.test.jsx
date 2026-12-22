@@ -34,7 +34,7 @@ describe('Our Purpose page', () => {
 
     const excellence = await screen.findByRole('tab', { name: /build trust through excellence/i })
     expect(excellence).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel', { name: /build trust through excellence/i })).toHaveTextContent(/ppb-registered operations/i)
+    expect(screen.getByRole('tabpanel', { name: /build trust through excellence/i })).toHaveTextContent(/our own plant, our own laboratory/i)
   })
 
   it('exposes on-page navigation and working CTA links', async () => {

@@ -61,6 +61,10 @@ describe('website content', () => {
   it('points out certificates Comet does not hold', () => {
     expect(unsupportedClaims(edit('home.trust.items.0.title', 'ISO 9001:2015 certified'))).toHaveLength(1)
     expect(unsupportedClaims(edit('home.trust.items.0.title', 'HAZMAT approved'))).toHaveLength(1)
+    for (const claim of ['PPB Certified', 'GMP Compliant', 'cGMP-aligned facility', 'Fully licensed by the Pharmacy & Poisons Board']) {
+      expect(unsupportedClaims(edit('footer.credentials', claim)), claim).toHaveLength(1)
+    }
+    expect(unsupportedClaims(DEFAULT_SITE_CONTENT)).toEqual([])
   })
 
   it('puts sections in the chosen order and new ones where they belong', () => {

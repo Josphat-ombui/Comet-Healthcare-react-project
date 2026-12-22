@@ -1,7 +1,7 @@
 # Comet Healthcare
 
 Premium enterprise platform for **Comet Healthcare Pharmaceutical Ltd** — a Kenyan
-GMP pharmaceutical manufacturer and CDMO. This site is B2B: it presents products and
+Pharmaceutical manufacturer and CDMO. This site is B2B: it presents products and
 services, and turns interest into **consultations with senior in-house experts** and
 **tracked inquiries**. Partners/clients are the "patients" and the experts/consultants
 are the "providers" — the naming was kept supplier-neutral in the data model.

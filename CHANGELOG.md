@@ -8,6 +8,17 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Claims removed from the website
+
+**Changed**
+
+- Certificate, licence, award, ranking and "100%" claims are gone from every page, the search and sharing
+  text, and generated documents. In their place: what Comet makes, where, since when and by whom.
+- Specialists' ratings and consultation counts, and an unnamed partner's quote, are removed: they had no source.
+- `prisma/seed-production.js` replaces the old company profile wording stored in the database, unless it was
+  changed by hand.
+- The website editor warns before publishing any certificate or approval, not only ISO and HAZMAT.
+
 ### Side effect and product problem reports
 
 **Added**
