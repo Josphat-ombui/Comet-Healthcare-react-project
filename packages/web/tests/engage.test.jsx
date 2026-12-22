@@ -4,10 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactButton from '../src/components/engage/ContactButton.jsx'
 import Engage from '../src/components/engage/Engage.jsx'
 import ProductRange from '../src/components/ProductRange.jsx'
+import { ContentProvider } from '../src/context/ContentContext.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 
 const { home, products, popups } = DEFAULT_SITE_CONTENT
-const show = (path) => render(<MemoryRouter initialEntries={[path]}><Engage /></MemoryRouter>)
+// The welcome card comes only when the assistant does not say hello.
+const noGreeting = { popups: { greeting: { visible: false } } }
+const show = (path) => render(<ContentProvider><MemoryRouter initialEntries={[path]}><Engage /></MemoryRouter></ContentProvider>)
 const wait = (ms) => act(() => vi.advanceTimersByTime(ms))
 const card = () => screen.queryByRole('region', { name: popups.welcome.title })
 const contactButton = () => screen.queryByRole('button', { name: popups.contact.buttonLabel })
@@ -15,10 +18,13 @@ const contactButton = () => screen.queryByRole('button', { name: popups.contact.
 describe('welcome card', () => {
   beforeEach(() => {
     localStorage.clear()
+    localStorage.setItem('comet.site', JSON.stringify(noGreeting))
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
     vi.useFakeTimers()
   })
   afterEach(() => {
     cleanup()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 

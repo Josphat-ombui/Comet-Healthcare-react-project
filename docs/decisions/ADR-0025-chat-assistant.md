@@ -28,3 +28,11 @@ invented certificate or a lost side effect report does real harm.
   of the website. Administrators teach it more under "Your own questions and answers".
 - The patterns err on the side of caution: some harmless questions get the safety or health answer.
 - Nobody can read what visitors asked unless they send a message, so gaps show only through enquiries.
+
+## Addition: the greeting
+
+The assistant greets each visit once, after about five seconds. Its sayings and facts are a fixed list in the
+website content, not written by the language model, so each one can be checked before a visitor sees it. The
+answers to "How are you?" and the choices in the menu are answered in the browser: they use none of the free
+daily allowance, and how a visitor feels is never sent to the AI service or to a department. Someone who is not
+well gets a serious reply and is not offered medicines.

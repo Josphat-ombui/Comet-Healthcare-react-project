@@ -116,7 +116,8 @@ export const SHARED = [
     url: ROUTES.home,
     sections: [
       { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time, in the order of the list. Open a card to change it and see it in the preview. They never show on the contact, booking, side effect and sign-in pages.' },
-      { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds. It never shows on the contact, booking and sign-in pages.' },
+      { id: 'greeting', label: 'Assistant’s greeting', path: 'popups.greeting', page: null, extra: true, help: 'The chat assistant says hello once in each visit, after about 5 seconds, with one of these sayings or facts by chance. It then asks how the visitor is and shows your services, medicines and ways to get in touch. Good morning, afternoon or evening is added by itself. Please add only facts you have checked.' },
+      { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 12 seconds, but only when the assistant’s greeting or the chat is off. It never shows on the contact, booking and sign-in pages.' },
       { id: 'chat', label: 'Chat assistant', path: 'popups.chat', page: null, extra: true, help: 'The chat in the corner answers from the words on your website. Add your own questions and answers here to teach it more. Messages go to the holder of the department, set under Inboxes in the admin portal.' },
       { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The ways to reach you. They are small buttons in the chat, or a button of their own when the chat is off. The phone number, email and WhatsApp number are under Contact details.' },
       { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
@@ -325,9 +326,22 @@ const BY_PATH = {
   'book.faq.items': 'Questions',
   'footer.about': 'About the company',
   'popups.welcome.visible': 'Show the welcome card',
+  'popups.greeting.visible': 'Show the assistant’s greeting',
+  'popups.greeting.hello': 'Words of welcome',
+  'popups.greeting.facts': 'Sayings and facts',
+  'popups.greeting.question': 'Question about how the visitor is',
+  'popups.greeting.wellLabel': 'Button: the visitor is well',
+  'popups.greeting.wellReply': 'Reply when the visitor is well',
+  'popups.greeting.unwellLabel': 'Button: the visitor is not well',
+  'popups.greeting.unwellReply': 'Reply when the visitor is not well',
+  'popups.greeting.openLabel': 'Link that opens the chat',
+  'popups.greeting.servicesTitle': 'Heading above the services',
+  'popups.greeting.productsTitle': 'Heading above the medicines',
+  'popups.greeting.products': 'Medicines to show, by name',
+  'popups.greeting.contactTitle': 'Question about contacting your team',
   'popups.chat.visible': 'Show the chat assistant',
   'popups.chat.title': 'Name of the assistant',
-  'popups.chat.greeting': 'First words',
+  'popups.chat.greeting': 'First words when the greeting is off, and reply to “hello”',
   'popups.chat.suggestions': 'Questions to choose from',
   'popups.chat.placeholder': 'Words in the empty question box',
   'popups.chat.privacy': 'Privacy line under the chat',
@@ -348,6 +362,7 @@ const BY_PATH = {
 }
 
 const CHAT_LABELS = { words: 'Other words people use for this', topic: 'Department for follow-up messages', label: 'Words' }
+const GREETING_LABELS = { intro: 'Small heading, or who said it', quote: 'Saying or fact', label: 'Name of the medicine' }
 const CHAT_TOPICS = { '': 'None', ...Object.fromEntries(ENQUIRY_TOPICS.map(({ code, label }) => [code, label])) }
 
 const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Colours', side: 'Where it comes in' }
@@ -368,6 +383,8 @@ export function fieldLabel(path) {
   if (CARD_LABELS[inCard]) return CARD_LABELS[inCard]
   const inAnswer = path.match(/^popups\.chat\.(?:answers|suggestions)\.\d+\.(\w+)$/)?.[1]
   if (CHAT_LABELS[inAnswer]) return CHAT_LABELS[inAnswer]
+  const inGreeting = path.match(/^popups\.greeting\.(?:facts|products)\.\d+\.(\w+)$/)?.[1]
+  if (GREETING_LABELS[inGreeting]) return GREETING_LABELS[inGreeting]
   if (/^experts\.profiles\.items\.\d+\.title$/.test(path)) return 'Job title'
   if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`
   if (path.endsWith('.seo.title')) return 'Page name in Google'
@@ -389,7 +406,7 @@ export const itemPhoto = (item) => (isObject(item) ? item.image : undefined)
 /** A line of text that shows what a section says now. */
 export function sectionPreview(content, item) {
   const value = getAt(content, item.path)
-  const text = value.title || value.legalName || value.about || itemTitle(value.items?.[0]) || value.links?.map((link) => link.label).join(', ') || value.expectTitle || value.visitTitle
+  const text = value.title || value.hello || value.legalName || value.about || itemTitle(value.items?.[0]) || value.links?.map((link) => link.label).join(', ') || value.expectTitle || value.visitTitle
   return [text, value.highlight].filter(Boolean).join(' ')
 }
 

@@ -152,3 +152,14 @@ test('without a key, or when the model fails, the assistant answers by itself', 
   assert.equal((await reply(site, ['What is Pamol for?'])).text, own)
   assert.equal(received.length, 0)
 })
+
+test('how the visitor is gets a kind reply, and health always comes first', () => {
+  for (const question of ['I\u2019m fine, thanks', 'Very well, and you?', 'nzuri sana']) assert.equal(ask(question).menu, 'all', question)
+  for (const question of ['not so good', 'I am not feeling well', 'sad']) assert.equal(ask(question).menu, 'gentle', question)
+  assert.equal(ask('ok').kind, 'thanks')
+  assert.equal(ask('I am sick').kind, 'advice')
+  assert.equal(ask('I am not well after taking Pamol').kind, 'safety')
+  assert.match(ask('Well, do you make Pamol?').text, /Pamol is Paracetamol/)
+  for (const { title } of site.services.list.items) assert.equal(ask(title).kind, 'answer', title)
+  for (const { label } of site.popups.greeting.products) assert.ok(ask(`What is ${label}?`).text.startsWith(`${label} is`), label)
+})

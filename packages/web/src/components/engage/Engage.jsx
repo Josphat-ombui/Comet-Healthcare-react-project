@@ -2,11 +2,14 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useContent } from '../../context/ContentContext.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
+import { pickFact } from '../../lib/greeting.js'
 import { promptTiming } from '../../lib/prompts.js'
 import { isBusy, TRY_AGAIN } from './busy.js'
 import ChatButton from './ChatButton.jsx'
 import ContactButton from './ContactButton.jsx'
+import GreetingCard from './GreetingCard.jsx'
 import PromptCard from './PromptCard.jsx'
+import { useGreeting } from './useGreeting.js'
 import { usePrompts } from './usePrompts.js'
 import WelcomeCard from './WelcomeCard.jsx'
 
@@ -76,12 +79,18 @@ function useWelcome(allowed) {
 /** Friendly prompts in the corners of the page. */
 export default function Engage() {
   const { pathname } = useLocation()
-  const { welcome, chat, contact, prompts } = useContent().site.popups
+  const { greeting, welcome, chat, contact, prompts } = useContent().site.popups
   const quiet = QUIET.test(pathname)
-  const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible)
+  // One hello is enough: the assistant's takes the place of the welcome card.
+  const greets = chat.visible && greeting.visible
+  const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible && !greets)
   const [chatOpen, setChatOpen] = useState(false)
-  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen && !chatOpen)
+  const [greetingOpen, closeGreeting, setGreetingOpen] = useGreeting(!quiet && greets && !chatOpen)
+  const [fact] = useState(() => pickFact(greeting.facts))
+  const [mood, setMood] = useState(null) // How the visitor is, when they said so on the greeting.
+  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen && !greetingOpen && !chatOpen)
   useShownInEditor('popups.chat', setChatOpen)
+  useShownInEditor('popups.greeting', setGreetingOpen)
   // The page with a form comes first; the conversation is kept for later.
   useEffect(() => { if (quiet) setChatOpen(false) }, [quiet])
 
@@ -95,11 +104,22 @@ export default function Engage() {
     setChatOpen(false)
   }, [rest])
 
+  const leaveGreeting = useCallback(() => {
+    rest()
+    closeGreeting()
+  }, [rest, closeGreeting])
+
+  const openChat = (feeling = null) => {
+    setMood(feeling)
+    setChatOpen(true)
+  }
+
   if (quiet) return null
-  const aside = welcomeOpen || current !== null
+  const aside = welcomeOpen || greetingOpen || current !== null
   return (
     <div className="engage">
       {welcomeOpen && <WelcomeCard content={welcome} onClose={leaveWelcome} />}
+      {greetingOpen && <GreetingCard content={greeting} name={chat.title} fact={fact} openLabel={greeting.openLabel} onAnswer={openChat} onClose={leaveGreeting} />}
       {current !== null && (
         <PromptCard
           key={`${current}-${prompts.items[current].design}-${prompts.items[current].side}`}
@@ -112,10 +132,10 @@ export default function Engage() {
         />
       )}
       {chat.visible
-        ? <ChatButton label={chat.buttonLabel || chat.title} open={chatOpen} onOpen={() => setChatOpen(true)} aside={aside} />
+        ? <ChatButton label={chat.buttonLabel || chat.title} open={chatOpen} onOpen={() => openChat()} aside={aside} />
         : contact.visible && <ContactButton content={contact} aside={aside} />}
       {chat.visible && chatOpen && (
-        <Suspense fallback={null}><ChatPanel content={chat} contact={contact} onClose={closeChat} /></Suspense>
+        <Suspense fallback={null}><ChatPanel content={chat} greeting={greeting} fact={fact} mood={mood} contact={contact} onClose={closeChat} /></Suspense>
       )}
     </div>
   )
