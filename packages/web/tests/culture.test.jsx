@@ -21,7 +21,7 @@ describe('Our Culture page', () => {
     expect(screen.getByRole('heading', { name: /a workplace where people and purpose grow together/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /what we build, every day/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /how we show up for each other/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /the specialists shaping our culture/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /the people shaping our culture/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /build something meaningful with us/i })).toBeInTheDocument()
   })
 

@@ -118,7 +118,7 @@ export async function seedExperts(prisma) {
           yearsExperience: exp.yearsExperience,
           rating: exp.rating,
           reviewsCount: exp.reviewsCount,
-          email: exp.email,
+          email: INBOX_ADDRESSES[exp.slug],
           phone: exp.phone,
         },
       })
@@ -152,6 +152,19 @@ const TOPIC_OWNERS = {
   facilities: 'josphat-ombui',
 }
 const DEFAULT_OWNER = 'dr-peter-asingo'
+
+// Where each person's private messages go at first setup. Never part of the
+// website's content, which every visitor's browser downloads.
+const INBOX_ADDRESSES = {
+  'dr-peter-asingo': 'info@comethealthcares.com',
+  'christopher-musembi': 'projects@comethealthcares.com',
+  'dr-george-wafula': 'qualityassurance@comethealthcares.com',
+  'bramwel-wambua': 'qc@comethealthcares.com',
+  'peter-ngossi': 'sales@comethealthcares.com',
+  'julius-mala': 'production@comethealthcares.com',
+  'josphat-ombui': 'engineering@comethealthcares.com',
+  'ben-nyarondia': 'dispatch@comethealthcares.com',
+}
 
 /**
  * The inbox for side effects and product problems. It starts without an address:
@@ -196,7 +209,7 @@ export async function seedEnquiryInboxes(prisma, companyId) {
           isDefault: expert.slug === DEFAULT_OWNER,
           providerId: provider?.id,
           // Confirmed by Comet on 2026-12-22.
-          email: expert.email,
+          email: INBOX_ADDRESSES[expert.slug],
           emailConfirmedAt: new Date(),
         },
       })

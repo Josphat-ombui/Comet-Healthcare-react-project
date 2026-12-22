@@ -1,4 +1,4 @@
-// The specialists visitors can read about and book. Their public details are
+// The people visitors can read about and book. Their public details are
 // edited in the website editor (`experts.profiles`); booking hours and the
 // addresses of old demo profiles are kept here.
 
@@ -24,14 +24,14 @@ const LEGACY_SLUGS = {
   'samuel-otieno': 'peter-ngossi',
 }
 
-/** The edited profile behind a specialist's address, or null. */
+/** The edited profile behind a person's address, or null. */
 export function findExpertProfile(slug, site) {
   const current = LEGACY_SLUGS[slug] || slug
   return site.experts.profiles.items.find((profile) => profile.slug === current) || null
 }
 
 /**
- * Show a specialist with the details from the website editor. The record id,
+ * Show a person with the details from the website editor. The record id,
  * address and booking hours stay as they are, so bookings keep working.
  */
 export function withProfile(provider, site) {
@@ -39,8 +39,14 @@ export function withProfile(provider, site) {
   return profile ? { ...provider, ...profile, slug: provider.slug } : provider
 }
 
-/** Specialists shown on the website, in the order set in the editor. */
+/** People shown on the website, in the order set in the editor. */
 export const publicExperts = (site) => site.experts.profiles.items.filter((profile) => profile.visible)
+
+/** The same people as the website groups them: "Our Leadership" and "Our Team". */
+export function peopleGroups(site) {
+  const people = publicExperts(site)
+  return { leaders: people.filter((person) => person.leader), team: people.filter((person) => !person.leader) }
+}
 
 /** First-time records for the booking system. */
 export const SEED_EXPERTS = experts.profiles.items.map((profile) => ({

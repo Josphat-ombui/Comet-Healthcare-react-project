@@ -81,7 +81,7 @@ export const mission = {
       {
         icon: 'users',
         title: 'Collaboration',
-        desc: 'We bring scientists, operators, quality specialists and customers into the same conversation early, because better decisions are shared decisions.',
+        desc: 'We bring scientists, operators, quality teams and customers into the same conversation early, because better decisions are shared decisions.',
       },
       {
         icon: 'shieldcheck',
@@ -113,10 +113,10 @@ export const mission = {
         icon: 'heart',
         tabLabel: 'Customer centricity',
         title: 'Customer Centricity & Service',
-        body: 'Every decision starts with the patient and the healthcare professional who depends on us. We anticipate regulatory, formulation and supply needs before they become delays, and we give partners direct access to senior specialists.',
+        body: 'Every decision starts with the patient and the healthcare professional who depends on us. We anticipate regulatory, formulation and supply needs before they become delays, and we give partners direct access to senior team members.',
         bullets: [
           'Patient-first decisions in formulation, packaging and supply',
-          'Direct access to senior technical and regulatory specialists',
+          'Direct access to senior technical and regulatory staff',
           'Feedback loops that shape better products and services',
           'Clear answers, realistic timelines and proactive updates',
         ],
@@ -146,7 +146,7 @@ export const mission = {
           'Shared problem-solving with customers and regulators',
           'Long-term partnerships built on evidence, not promises',
         ],
-        action: { label: 'Meet our experts', to: '/experts' },
+        action: { label: 'Meet our people', to: '/people' },
       },
       {
         icon: 'award',
@@ -188,6 +188,6 @@ export const mission = {
       { label: 'Our Team', to: '/team' },
       { label: 'Our Services', to: '/services' },
     ],
-    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior specialists', 'East Africa'],
+    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
   },
 }

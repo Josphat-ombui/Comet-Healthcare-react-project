@@ -51,9 +51,9 @@ Phase 5 does not change the seed accounts or their passwords.
 
 ## What's implemented
 
-- **Public site** — Home, Services, Products (catalogue request form), Experts
-  directory with live search/filter/pagination, expert profiles, consultation
-  **booking flow** (expert → 14-day availability → slot → details → confirmation
+- **Public site** — Home, Services, Products (catalogue request form), Our People
+  page with live search and filters, profiles, consultation
+  **booking flow** (person → 14-day availability → slot → details → confirmation
   with reference), About / Purpose / Mission / Science / Team / Testimonials,
   Contact with a working inquiry form and WhatsApp handoff.
 - **Identity (Phase 3)** — per-tenant email uniqueness, password policy and breach

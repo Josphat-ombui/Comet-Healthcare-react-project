@@ -4,22 +4,22 @@
 export const book = {
   seo: {
     title: 'Book a Consultation',
-    description: 'Book a direct consultation with Comet Healthcare’s senior pharmaceutical specialists. Real availability, focused 30-minute sessions and clear written next steps.',
+    description: 'Book a direct consultation with Comet Healthcare’s senior team. Real availability, focused 30-minute sessions and clear written next steps.',
   },
   hero: {
     eyebrow: 'Book a Consultation',
     title: 'Find a time that works',
-    lead: 'Real availability from the people who make and test medicines at Comet — choose a specialist, pick a slot and get a clear written follow-up.',
+    lead: 'Real availability from the people who make and test medicines at Comet — choose a person, pick a slot and get a clear written follow-up.',
     image: '/images/gallery/DSC_0481.jpg',
     imageAlt: 'Comet Healthcare manufacturing facility in Machakos',
     focus: 'center',
-    primary: { label: 'Browse specialists', to: '#specialists' },
+    primary: { label: 'See who you can book', to: '#people' },
     secondary: { label: 'How booking works', to: '#how-it-works' },
   },
   assurances: {
     items: [
       { icon: 'shieldcheck', value: '20+', label: 'Years of making medicines' },
-      { icon: 'users', value: '8', label: 'Senior specialists' },
+      { icon: 'users', value: '8', label: 'Senior team members' },
       { icon: 'clock', value: '30 min', label: 'Focused sessions' },
       { icon: 'file', value: 'Written', label: 'Follow-up notes' },
     ],
@@ -27,7 +27,7 @@ export const book = {
   topics: {
     eyebrow: 'Consultation topics',
     title: 'Start with the outcome you need',
-    lead: 'Each topic routes you to the specialist who owns that discipline. Pick one to pre-fill your consultation type and jump straight to their live availability.',
+    lead: 'Each topic routes you to the person who owns that discipline. Pick one to pre-fill your consultation type and jump straight to their live availability.',
     linkLabel: 'Book this topic',
     items: [
       {
@@ -77,9 +77,9 @@ export const book = {
   wizard: {
     eyebrow: 'Live scheduling',
     title: 'Book your consultation',
-    lead: 'Three quick steps: choose a specialist, pick a live slot, then add a short brief so we come prepared.',
-    chooseTitle: 'Choose a specialist',
-    chooseLead: 'Every consultant is a senior member of the Comet team, not an anonymous advisor.',
+    lead: 'Three quick steps: choose a person, pick a live slot, then add a short brief so we come prepared.',
+    chooseTitle: 'Choose who to meet',
+    chooseLead: 'Everyone here is a senior member of the Comet team, not an anonymous advisor.',
     types: [
       'CDMO consultation',
       'Regulatory consultation',
@@ -95,10 +95,10 @@ export const book = {
   process: {
     eyebrow: 'How it works',
     title: 'A clear path from question to next step',
-    lead: 'No sales funnel and no vague hand-offs. You get a named specialist, a confirmed slot and a written summary you can act on.',
+    lead: 'No sales funnel and no vague hand-offs. You get a named person, a confirmed slot and a written summary you can act on.',
     items: [
       {
-        title: 'Choose the right specialist',
+        title: 'Choose the right person',
         desc: 'Match your question to the person who owns that discipline — from regulatory strategy to production and quality.',
       },
       {
@@ -114,7 +114,7 @@ export const book = {
   trust: {
     eyebrow: 'Why Comet',
     title: 'Advice from the people who do the work',
-    lead: 'You are not routed to a call centre. Our specialists work inside our own manufacturing plant in Machakos, so the guidance you get is practical and comes from daily experience.',
+    lead: 'You are not routed to a call centre. Our people work inside our own manufacturing plant in Machakos, so the guidance you get is practical and comes from daily experience.',
     image: '/images/gallery/DSC_3119.jpg',
     imageAlt: 'Comet Healthcare quality and manufacturing team at work',
     points: [
@@ -144,7 +144,7 @@ export const book = {
       'A short written summary with proposed next steps — no obligation to proceed.',
       'Direct introductions to the right quality, regulatory or production colleague when needed.',
     ],
-    button: { label: 'See live availability', to: '#specialists' },
+    button: { label: 'See live availability', to: '#people' },
     eyebrow: 'FAQ',
     title: 'Frequently asked questions',
     items: [
@@ -168,21 +168,21 @@ export const book = {
   },
   cta: {
     title: 'Still not sure who to book?',
-    body: 'Tell us the challenge in a short message and we will point you to the right specialist — or explore the full team and their disciplines first.',
+    body: 'Tell us the challenge in a short message and we will point you to the right person — or explore the full team and their disciplines first.',
     primary: { label: 'Ask us a question', to: '/contact' },
-    secondary: { label: 'Meet all experts', to: '/experts' },
+    secondary: { label: 'Meet our people', to: '/people' },
   },
   expect: {
     eyebrow: 'What to expect',
     title: 'A practical conversation with the right person',
-    body: 'Tell us about your product, its stage and your target market. You will speak with a specialist who does this work at our plant.',
+    body: 'Tell us about your product, its stage and your target market. You will speak with someone who does this work at our plant.',
     points: [
       'A focused 30-minute conversation about your question',
       'Straight answers based on Kenyan manufacturing and regulatory practice',
       'A short written summary with suggested next steps',
     ],
     image: '/images/gallery/DSC_2980.jpg',
-    alt: 'Comet Healthcare specialists in discussion around a meeting table',
+    alt: 'Comet Healthcare team members in discussion around a meeting table',
     link: { label: 'Book a consultation', to: '/book' },
   },
 }

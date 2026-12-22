@@ -1,9 +1,9 @@
 // Plain-language list of what differs between two versions of the website.
 
-import { contentLeaves, getAt, isObject, replaceText, sameContent, setAt } from '../../../content/model.js'
+import { contentLeaves, getAt, isObject, replaceText, sameContent } from '../../../content/model.js'
 import { describePath, fieldLabel, findPlace } from './places.js'
 
-const QUIET_KEYS = new Set(['icon', 'to', 'focus', 'slug', 'specialist', 'image', 'secondaryImage', 'logo'])
+const QUIET_KEYS = new Set(['icon', 'to', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 const keyOf = (path) => path.split('.').pop()
 
 function walk(before, after, path, out) {
@@ -56,45 +56,27 @@ export function listChanges(before, after) {
 
 // ------------------------------------------------------- keeping details equal
 
-// The same person appears in several lists.
-const PEOPLE = ['experts.profiles.items', 'experts.leadership.members', 'team.members.items', 'culture.people.members']
-const PERSON_KEYS = new Set(['name', 'image', 'email', 'phone'])
-
 /**
- * After a contact detail or a person's name, photo, email or phone is changed
- * in one place, make the same change wherever the old one is still shown.
+ * After a contact detail is changed in one place, make the same change wherever
+ * the old one is still shown.
  * Returns the new content and how many other places changed.
  */
 export function carryOver(content, path, before) {
   const after = getAt(content, path)
   const unchanged = { content, count: 0 }
   if (typeof before !== 'string' || !before || !after || before === after) return unchanged
-  const key = keyOf(path)
 
   if (/^global\.(brand|legalName|email|phone|whatsapp|address)$/.test(path)) {
     const { tree, count } = replaceText(content, before, after)
     return { content: tree, count }
   }
 
-  const list = PEOPLE.find((item) => path.startsWith(`${item}.`))
-  if (!list || !PERSON_KEYS.has(key)) return unchanged
-  const person = getAt(content, path.slice(0, path.lastIndexOf('.')))
-  const name = key === 'name' ? before : person.name
-  let next = content
-  let count = 0
-  for (const other of PEOPLE) {
-    getAt(content, other).forEach((item, i) => {
-      if (item === person || item.name !== name || item[key] !== before) return
-      next = setAt(next, `${other}.${i}.${key}`, after)
-      count += 1
-    })
-  }
-  return { content: next, count }
+  return unchanged
 }
 
 // --------------------------------------------------------------------- search
 
-const NOT_WORDS = new Set(['to', 'icon', 'focus', 'slug', 'specialist', 'image', 'secondaryImage', 'logo'])
+const NOT_WORDS = new Set(['to', 'icon', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 
 /** Every place whose words contain `term`. */
 export function findWords(content, term) {

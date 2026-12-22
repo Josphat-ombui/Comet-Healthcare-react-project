@@ -4,12 +4,12 @@
 export const services = {
   seo: {
     title: 'Our Services',
-    description: 'Direct expert consultation, backed by 20+ years of making medicines in Kenya.',
+    description: 'Direct consultation, backed by 20+ years of making medicines in Kenya.',
   },
   hero: {
     eyebrow: 'What We Offer',
     title: 'Services built for the whole drug lifecycle',
-    lead: 'Direct expert consultation, backed by 20+ years of making medicines in Kenya.',
+    lead: 'Direct consultation, backed by 20+ years of making medicines in Kenya.',
     image: '/images/gallery/DSC_3117.jpg',
     imageAlt: 'Liquid filling and capping line at Comet Healthcare',
     focus: 'center',
@@ -119,9 +119,9 @@ export const services = {
   brief: {
     eyebrow: 'Not sure where to start?',
     title: "Tell us what you're trying to build.",
-    lead: 'Send your brief and the right specialist will reach out with a concrete next step — usually within one business day.',
+    lead: 'Send your brief and the right person will reach out with a concrete next step — usually within one business day.',
     primary: { label: 'Send an inquiry', to: '/contact' },
-    secondary: { label: 'Browse all experts', to: '/experts' },
+    secondary: { label: 'Meet our people', to: '/people' },
   },
   route: {
     eyebrow: 'How we manufacture',
@@ -171,7 +171,7 @@ export const services = {
     items: [
       {
         title: 'Share your brief',
-        desc: 'Tell us about your product, timeline and goals. Our team will review it and match you with the right specialist.',
+        desc: 'Tell us about your product, timeline and goals. Our team will review it and match you with the right person.',
       },
       {
         title: 'Receive a custom proposal',
@@ -186,7 +186,7 @@ export const services = {
     relyPoints: [
       '20+ years of making medicines in Kenya',
       'Production, laboratory and packing on one site',
-      'Direct access to the specialists doing the work',
+      'Direct access to the people doing the work',
     ],
     industriesTitle: 'Industries we serve',
     industriesBody: 'Pharmacies, clinics, hospitals, distributors and companies looking for a manufacturer of tablets and oral liquids.',

@@ -1,9 +1,10 @@
 import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Lock, MapPin, Star, Phone, Mail, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
+import { Mail, MapPin, Star, Phone, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
 import { api } from '../lib/api.js'
 import { useContent } from '../context/ContentContext.jsx'
+import { ROUTES } from '../lib/navigation.js'
 import { withProfile } from '../lib/experts.js'
 import { contactHref } from '../lib/site.js'
 import { IS_PREVIEW } from '../lib/preview.js'
@@ -42,7 +43,7 @@ export default function ExpertProfile() {
         setProvider(res.provider)
         setSchedules(res.schedules)
       })
-      .catch(() => setError('Expert not found.'))
+      .catch(() => setError('Profile not found.'))
       .finally(() => setLoading(false))
   }, [slug])
 
@@ -60,8 +61,8 @@ export default function ExpertProfile() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-24 text-center">
         <h1 className="font-heading text-2xl font-bold text-ink mb-3">{error || 'Not found'}</h1>
-        <Button to="/experts" variant="outline">
-          <ChevronLeft size={16} aria-hidden="true" /> Back to experts
+        <Button to={ROUTES.experts} variant="outline">
+          <ChevronLeft size={16} aria-hidden="true" /> Back to our people
         </Button>
       </div>
     )
@@ -80,7 +81,7 @@ export default function ExpertProfile() {
         <Button cta={{ label: profilePage.bookLabel, to: `/book/${person.slug}` }} size="lg">
           <CalendarDays size={17} aria-hidden="true" /> {profilePage.bookLabel}
         </Button>
-        <Button cta={{ label: profilePage.backLabel, to: '/experts' }} variant="outline" size="lg">
+        <Button cta={{ label: profilePage.backLabel, to: ROUTES.experts }} variant="outline" size="lg">
           <ChevronLeft size={16} aria-hidden="true" /> {profilePage.backLabel}
         </Button>
       </PageHero>
@@ -118,12 +119,6 @@ export default function ExpertProfile() {
                       <a href={contactHref(person.phone)} className="font-semibold text-ink hover:text-primary">{person.phone}</a>
                     </div>
                   )}
-                  {person.email && (
-                    <div className="flex items-start gap-3">
-                      <Mail size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                      <a href={`mailto:${person.email}`} className="font-semibold text-ink hover:text-primary break-all">{person.email}</a>
-                    </div>
-                  )}
                   <div className="flex items-start gap-3">
                     <Clock size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <div>
@@ -136,7 +131,7 @@ export default function ExpertProfile() {
                   {profilePage.bookLabel}
                 </Button>
                 <Button cta={{ label: profilePage.messageLabel, to: `/contact?to=${person.slug}#message` }} variant="outline" block size="md" className="mt-3">
-                  <Lock size={15} aria-hidden="true" /> {profilePage.messageLabel}
+                  <Mail size={15} aria-hidden="true" /> {profilePage.messageLabel}
                 </Button>
               </div>
             </Reveal>
@@ -144,7 +139,7 @@ export default function ExpertProfile() {
             <div className="lg:col-span-2 space-y-8">
               <Reveal delay={0.1} className="card p-8">
                 <div className="flex flex-wrap items-center gap-3 mb-5">
-                  <h2 className="font-heading text-2xl font-bold text-ink">About {person.name.split(' ')[0]}</h2>
+                  <h2 className="font-heading text-2xl font-bold text-ink">About {person.name}</h2>
                   {person.specialty && <Badge tone="primary">{person.specialty}</Badge>}
                   {person.yearsExperience && (
                     <Badge tone="success">
@@ -152,7 +147,9 @@ export default function ExpertProfile() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-slate leading-relaxed">{person.bio}</p>
+                <div className="space-y-3 leading-relaxed text-slate">
+                  {[person.bio, person.bioMore].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
+                </div>
               </Reveal>
 
               <Reveal delay={0.2} className="card p-8">

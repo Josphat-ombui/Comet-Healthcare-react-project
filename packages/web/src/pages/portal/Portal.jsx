@@ -495,7 +495,7 @@ function AdminDashboard() {
               <div className="card p-5"><CalendarDays size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.appointments}</div><div className="text-xs text-slate uppercase tracking-wide">Total bookings</div></div>
               <div className="card p-5"><Inbox size={18} className="text-secondary-dark" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.inquiriesByStatus.NEW || 0}</div><div className="text-xs text-slate uppercase tracking-wide">Open leads</div></div>
               <div className="card p-5"><Users size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.users}</div><div className="text-xs text-slate uppercase tracking-wide">Client accounts</div></div>
-              <div className="card p-5"><Shield size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.providers}</div><div className="text-xs text-slate uppercase tracking-wide">Active experts</div></div>
+              <div className="card p-5"><Shield size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.providers}</div><div className="text-xs text-slate uppercase tracking-wide">People who can be booked</div></div>
             </div>
 
             <div className="card p-6 mb-6">
@@ -552,7 +552,7 @@ function AdminDashboard() {
                 <thead>
                   <tr>
                     <th>Client</th>
-                    <th>Expert</th>
+                    <th>With</th>
                     <th>When</th>
                     <th>Status</th>
                     <th><span className="sr-only">Change status</span></th>

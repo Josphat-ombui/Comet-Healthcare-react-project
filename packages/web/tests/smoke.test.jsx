@@ -6,7 +6,7 @@ import App from '../src/App.jsx'
 afterEach(cleanup)
 
 const routes = [
-  { path: '/', heading: /expert guidance for the journey/i },
+  { path: '/', heading: /practical guidance for the journey/i },
   { path: '/services', heading: /services built for the whole drug lifecycle/i },
   { path: '/products', heading: /medicines built on 20 years of experience/i },
   { path: '/about', heading: /about comet healthcare/i },
@@ -15,8 +15,8 @@ const routes = [
   { path: '/mission', heading: /our mission\s*&\s*vision/i },
   { path: '/culture', heading: /^our culture$/i },
   { path: '/science', heading: /^our science$/i },
-  { path: '/team', heading: /^our team$/i },
-  { path: '/experts', heading: /senior specialists, ready to consult/i },
+  { path: '/team', heading: /our leadership and team/i },
+  { path: '/people', heading: /meet the team, ready to consult/i },
   { path: '/book', heading: /find a time that works/i },
   { path: '/testimonials', heading: /what our customers and partners say/i },
   { path: '/contact', heading: /contact comet healthcare/i },

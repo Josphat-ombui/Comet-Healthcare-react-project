@@ -1,65 +1,47 @@
 import ScienceArt from '../components/ScienceArt.jsx'
-import { Mail } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoGrid from '../components/PhotoGrid.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import SectionReveal from '../components/SectionReveal'
 import CTASection from '../components/CTASection'
 import { useContent } from '../context/ContentContext.jsx'
-import Photo from '../components/ui/Photo.jsx'
+import People from '../components/people/People.jsx'
+import { peopleGroups } from '../lib/experts.js'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 
+function PeopleSection({ id, art, content, people, large = false, muted = false }) {
+  if (!people.length) return null
+  return (
+    <section id={id} className={`relative isolate overflow-clip scroll-mt-32 py-16 lg:py-24 ${muted ? 'bg-cream' : 'bg-white'}`} aria-labelledby={`${id}-title`}>
+      <ScienceArt kind={art} />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionReveal>
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            {content.eyebrow && <span className="eyebrow">{content.eyebrow}</span>}
+            <h2 id={`${id}-title`} className="mt-3 font-heading text-3xl font-semibold text-ink sm:text-4xl">{content.title}</h2>
+            {content.lead && <p className="mt-4 leading-relaxed text-slate">{content.lead}</p>}
+          </div>
+        </SectionReveal>
+        <People people={people} large={large} />
+      </div>
+    </section>
+  )
+}
+
 export default function Team() {
-  const { team } = useContent().site
-  const { hero, members } = team
+  const { site } = useContent()
+  const { team } = site
+  const groups = peopleGroups(site)
 
   usePageMeta(team.seo)
 
   return (
     <PageSections page="team">
-      <Section id="hero"><PageHero art="carbon" content={hero} /></Section>
+      <Section id="hero"><PageHero art="carbon" content={team.hero} /></Section>
 
-      <Section id="members">
-      <section className="relative isolate overflow-clip py-20 lg:py-28">
-        <ScienceArt kind="helix" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal>
-            <div className="text-center mb-16">
-              <span className="eyebrow">{members.eyebrow}</span>
-              <h2 className="text-3xl md:text-4xl font-bold text-ink mt-3 font-heading">{members.title}</h2>
-              <p className="text-slate mt-4 max-w-2xl mx-auto">
-                {members.lead}
-              </p>
-            </div>
-          </SectionReveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {members.items.map((member, i) => (
-              <SectionReveal key={`${member.name}-${i}`} delay={i * 50}>
-                <div className="lift lift-line group bg-white rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist overflow-hidden">
-                  <div className="aspect-[4/3] overflow-hidden bg-primary-100">
-                    <Photo src={member.image} alt={member.name} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover object-top transition-transform duration-700 ease-out-strong group-hover:scale-105" />
-                  </div>
-                  <div className="p-6 text-center">
-                    <h3 className="text-lg font-bold text-ink font-heading leading-tight">{member.name}</h3>
-                    <p className="text-primary text-sm font-medium mt-1">{member.role}</p>
-                    <p className="text-slate text-xs mt-3 leading-relaxed">{member.bio}</p>
-                    {member.email && <a
-                      href={`mailto:${member.email}`}
-                      className="inline-flex items-center gap-1.5 text-primary hover:text-primary-light text-xs font-medium mt-4 transition-colors"
-                    >
-                      <Mail size={12} /> {member.email}
-                    </a>}
-                  </div>
-                </div>
-              </SectionReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      </Section>
-
+      <Section id="leaders"><PeopleSection id="our-leadership" art="helix" content={team.leaders} people={groups.leaders} large /></Section>
+      <Section id="members"><PeopleSection id="our-team" art="lattice" content={team.members} people={groups.team} muted /></Section>
       <Section id="leadership"><PhotoPanel id="leadership" art="lattice" content={team.leadership} muted /></Section>
       <Section id="floor"><PhotoGrid id="across-the-site" art="tablets" content={team.floor} /></Section>
       <Section id="finalCta"><CTASection /></Section>

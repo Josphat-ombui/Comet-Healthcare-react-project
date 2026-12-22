@@ -198,7 +198,7 @@ export const visitDateSchema = z
   .refine((v) => v <= addDays(localIsoDay(), 60), 'Bookings are limited to 60 days ahead')
 
 export const bookSchema = z.object({
-  providerSlug: z.string().min(1, 'Choose an expert'),
+  providerSlug: z.string().min(1, 'Choose who to meet'),
   date: visitDateSchema,
   startTime: z.string().refine(isValidIsoTime, 'Choose a start time'),
   type: z.string().trim().max(80).default('Consultation'),

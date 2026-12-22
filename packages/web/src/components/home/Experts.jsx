@@ -1,12 +1,13 @@
 import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight, CalendarDays } from 'lucide-react'
-import { SmartImage } from '../ui/SmartImage.jsx'
-import { Reveal, Stagger, StaggerItem } from './motion.jsx'
-import { useExperts } from '../../lib/useExperts.js'
+import People from '../people/People.jsx'
+import { Reveal } from './motion.jsx'
+import { useContent } from '../../context/ContentContext.jsx'
+import { peopleGroups } from '../../lib/experts.js'
 
 export default function Experts({ content }) {
-  const { experts } = useExperts()
+  const { leaders } = peopleGroups(useContent().site)
 
   return (
     <section className="isolate overflow-clip relative bg-white py-24 lg:py-28" aria-labelledby="experts-title">
@@ -33,33 +34,7 @@ export default function Experts({ content }) {
           </Reveal>
         </div>
 
-        <Stagger from="tilt" className="mt-14 grid gap-6 md:grid-cols-3" stagger={0.1}>
-          {experts.slice(0, 3).map((expert) => (
-            <StaggerItem key={expert.slug}>
-              <Link
-                to={`/experts/${expert.slug}`}
-                className="lift lift-line group relative flex items-center gap-5 overflow-hidden border border-mist/80 bg-cream/50 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover"
-              >
-                <SmartImage
-                  src={expert.image}
-                  alt={`Portrait of ${expert.name}`}
-                  className="h-20 w-20 shrink-0 rounded-2xl"
-                  imgClassName="h-full w-full object-cover"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-base font-semibold leading-snug text-ink group-hover:text-primary sm:text-lg">{expert.name}</span>
-                  <span className="mt-1 block text-sm text-slate">{expert.title}</span>
-                  {content.tag && (
-                    <span className="mt-2.5 inline-flex items-center gap-1.5 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary">
-                      <CalendarDays size={11} aria-hidden="true" /> {content.tag}
-                    </span>
-                  )}
-                </span>
-                <ArrowUpRight size={18} className="absolute right-4 top-4 text-primary/0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <People people={leaders} large className="mt-14" />
       </div>
     </section>
   )

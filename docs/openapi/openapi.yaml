@@ -9409,7 +9409,7 @@ paths:
   /api/providers:
     get:
       tags: [Website]
-      summary: 'Search experts'
+      summary: 'Search the people who can be booked'
       security: []
       parameters:
         - { name: q, in: query, schema: { type: string } }
@@ -9419,11 +9419,11 @@ paths:
         - { name: pageSize, in: query, schema: { type: integer } }
       responses:
         '200':
-          description: 'A page of experts.'
+          description: 'A page of people, without email addresses.'
   /api/providers/{slug}:
     get:
       tags: [Website]
-      summary: 'One expert'
+      summary: 'One person'
       security: []
       parameters:
         - { name: slug, in: path, required: true, schema: { type: string } }

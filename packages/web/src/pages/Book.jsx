@@ -20,6 +20,7 @@ import { Icon } from '../lib/icons.jsx'
 import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import { addDays, localIsoDay } from '../lib/dates.js'
 import usePageMeta from '../lib/usePageMeta.js'
+import { ROUTES } from '../lib/navigation.js'
 import { findExpertProfile, withProfile } from '../lib/experts.js'
 import { useExperts } from '../lib/useExperts.js'
 import { thumbnail } from '../lib/media.js'
@@ -127,10 +128,10 @@ export default function Book() {
         if (profile) {
           setProvider({ ...profile, id: slug, active: true })
           setStep(STEPS.time)
-          setServerError('Live availability is temporarily unavailable for this specialist.')
+          setServerError('Live availability is temporarily unavailable for this person.')
         } else {
           setStep(STEPS.expert)
-          setServerError('We could not find that specialist — please pick one below.')
+          setServerError('We could not find that person — please pick one below.')
         }
       })
     return () => { active = false }
@@ -196,7 +197,7 @@ export default function Book() {
     setForm((f) => ({ ...f, type: `${topic.title} consultation` }))
     if (specialist) {
       selectProvider(specialist)
-      document.getElementById('specialists')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('people')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
@@ -247,14 +248,14 @@ export default function Book() {
             Keep this reference: <strong className="text-primary">{bookingRef ?? 'CMT-…'}</strong>
           </p>
           <div className="card mt-6 space-y-1.5 p-5 text-left text-sm">
-            <div className="flex justify-between"><span className="text-slate">Specialist</span><span className="font-semibold text-ink">{activeProvider?.name}</span></div>
+            <div className="flex justify-between"><span className="text-slate">With</span><span className="font-semibold text-ink">{activeProvider?.name}</span></div>
             <div className="flex justify-between"><span className="text-slate">Date</span><span className="font-semibold text-ink">{selectedDate}</span></div>
             <div className="flex justify-between"><span className="text-slate">Time</span><span className="font-semibold text-ink">{selectedSlot?.start} – {selectedSlot?.end}</span></div>
             <div className="flex justify-between"><span className="text-slate">Type</span><span className="font-semibold text-ink">{form.type}</span></div>
           </div>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             {user && <Button to="/portal">Manage in your portal</Button>}
-            <Button to="/experts" variant="outline">Book another</Button>
+            <Button to={ROUTES.experts} variant="outline">Book another</Button>
           </div>
         </div>
       </section>
@@ -376,7 +377,7 @@ export default function Book() {
       </Section>
 
       <Section id="wizard" fixed>
-      <section id="specialists" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
+      <section id="people" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8 max-w-2xl">
             <span className="eyebrow">{wizard.eyebrow}</span>
@@ -390,7 +391,7 @@ export default function Book() {
 
           <nav className="mb-8 flex items-center gap-2 text-sm" aria-label="Booking progress">
             {[
-              { n: STEPS.expert, label: 'Specialist' },
+              { n: STEPS.expert, label: 'Person' },
               { n: STEPS.time, label: 'Time' },
               { n: STEPS.details, label: 'Your details' },
             ].map((item, i) => (
@@ -410,7 +411,7 @@ export default function Book() {
 
           {(serverError || offline) && (
             <div className="mb-6">
-              <Alert type="error">{serverError || 'Live availability is temporarily unavailable. Specialist profiles are shown below.'}</Alert>
+              <Alert type="error">{serverError || 'Live availability is temporarily unavailable. Profiles are shown below.'}</Alert>
             </div>
           )}
 
@@ -427,14 +428,14 @@ export default function Book() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search by name, role or discipline"
-                  aria-label="Search specialists"
+                  aria-label="Search people"
                   className="input !pl-10"
                 />
               </div>
 
               {filteredExperts.length === 0 ? (
                 <p className="rounded-xl border border-mist bg-cream/60 p-5 text-sm text-slate">
-                  No specialist matches that search. Try a broader term or contact us for a recommendation.
+                  Nobody matches that search. Try a broader term or contact us for a recommendation.
                 </p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">

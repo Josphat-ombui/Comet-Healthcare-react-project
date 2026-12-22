@@ -184,6 +184,8 @@ test('published specialists can be booked, and message routing stays as it was',
   assert.ok(!slugs.includes(people[1].slug), 'hidden')
   assert.ok(!slugs.includes(people[2].slug), 'removed')
   assert.ok(slugs.includes('zoe-test'))
+  const { provider } = (await call('GET', '/providers/zoe-test')).data
+  assert.ok(!JSON.stringify([listed, provider]).includes('@'), 'email addresses stay private')
   const day = new Date(Date.now() + 7 * 86_400_000)
   while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1)
   const { slots } = (await call('GET', `/providers/zoe-test/slots?date=${day.toISOString().slice(0, 10)}`)).data

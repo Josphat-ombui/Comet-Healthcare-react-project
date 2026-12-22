@@ -242,6 +242,17 @@
   .photo-row-5 { @apply sm:gap-4 lg:grid-cols-5; }
   .photo-row-5 > * { @apply w-[62%] sm:w-auto; }
 
+  /* People cards: two on a phone, and a short last row stays centred. */
+  .people {
+    @apply flex flex-wrap justify-center gap-4 sm:gap-6;
+    --per-row: 2;
+    --gap: 1rem;
+  }
+  .people > * { width: calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row)); }
+  @media (min-width: 40rem) { .people { --gap: 1.5rem; --per-row: 3; } }
+  @media (max-width: 39.99rem) { .people-large { --per-row: 1; } }
+  @media (min-width: 40rem) { .people-pairs { --per-row: 2; } }
+
   .bg-stone {
     background-color: var(--color-stone);
   }

@@ -66,6 +66,19 @@ async function replaceOldValues() {
   console.log(`✓ Company profile: replaced ${stale.join(', ')}`)
 }
 
+/** Job titles as Comet writes them. A title changed by hand is kept. */
+const RENAMED_TITLES = {
+  'dr-peter-asingo': ['CEO & Founder', 'CEO and Founder'],
+  'josphat-ombui': ['Facilities & Equipment Manager', 'F & E Manager'],
+}
+
+async function renameTitles() {
+  for (const [slug, [from, to]] of Object.entries(RENAMED_TITLES)) {
+    await prisma.provider.updateMany({ where: { slug, title: from }, data: { title: to } })
+    await prisma.inbox.updateMany({ where: { companyId, code: slug, description: from }, data: { description: to } })
+  }
+}
+
 async function main() {
   await seedReferenceData(prisma, companyId)
   await seedExperts(prisma)
@@ -76,6 +89,7 @@ async function main() {
     create: { key: 'company_profile', value: DEFAULT_COMPANY },
   })
   await replaceOldValues()
+  await renameTitles()
   await seedAdmin()
 }
 

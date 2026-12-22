@@ -3,12 +3,12 @@
 
 export const home = {
   seo: {
-    title: 'Comet Healthcare — Pharmaceutical Manufacturing & Expert Consultation',
+    title: 'Comet Healthcare — Pharmaceutical Manufacturing & Consultation',
     description: 'Comet Healthcare combines 20+ years of medicine manufacturing in Kenya with senior scientific consultation — from formulation and registration to quality assurance across Kenya and East Africa.',
   },
   hero: {
     badge: '20+ years of making medicines · Machakos, Kenya',
-    title: 'Expert guidance for the journey from',
+    title: 'Practical guidance for the journey from',
     highlight: 'molecule to market',
     sub: 'From formulation and scale-up to registration and quality assurance, Comet gives you direct access to the seniors who make and test medicines at our plant in Machakos — one accountable partner from molecule to market.',
     slides: [
@@ -58,7 +58,7 @@ export const home = {
     image: '/images/gallery/DSC_3000.jpg',
     imageAlt: 'Scientists and analytical equipment in the Comet Healthcare quality control laboratory',
     links: [
-      { label: 'Meet our experts', to: '/experts' },
+      { label: 'Meet our people', to: '/people' },
       { label: 'Browse the product portfolio', to: '/products' },
     ],
     badges: ['Since 2006', 'Made in Machakos', 'In-house laboratory', 'East Africa'],
@@ -91,7 +91,7 @@ export const home = {
         icon: 'calendar',
         eyebrow: 'Start here',
         title: 'Book a consultation',
-        desc: 'Pick a live slot with the specialist who owns your question.',
+        desc: 'Pick a live slot with the person who owns your question.',
         to: '/book',
       },
       {
@@ -104,16 +104,16 @@ export const home = {
       {
         icon: 'users',
         eyebrow: 'Meet the team',
-        title: 'Talk to an expert',
+        title: 'Talk to our team',
         desc: 'Senior scientists and pharmacists, available for direct consultation.',
-        to: '/experts',
+        to: '/people',
       },
     ],
   },
   valueProps: {
     eyebrow: 'What We Offer',
     title: 'One partner through the entire drug lifecycle',
-    lead: 'From early formulation to packed product, our senior specialists work with you at every stage.',
+    lead: 'From early formulation to packed product, our senior team works with you at every stage.',
     image: '/images/gallery/DSC_3000.jpg',
     imageAlt: 'Quality control laboratory at Comet Healthcare',
     badge: 'Core capability',
@@ -145,7 +145,7 @@ export const home = {
       },
     ],
     primary: { label: 'View all services', to: '/services' },
-    secondary: { label: 'Book a specialist', to: '/book' },
+    secondary: { label: 'Book a consultation', to: '/book' },
   },
   range: {
     eyebrow: 'From our range',
@@ -216,19 +216,18 @@ export const home = {
   plant: {
     eyebrow: 'Made in Machakos',
     title: 'See where your medicines are made',
-    body: 'Granulation, tablet compression, liquid filling, laboratory testing, packing and storage all happen at our plant off Mombasa Road. The specialists you speak to work on the same site.',
+    body: 'Granulation, tablet compression, liquid filling, laboratory testing, packing and storage all happen at our plant off Mombasa Road. The people you speak to work on the same site.',
     image: '/images/gallery/DSC_3138.jpg',
     alt: 'Production corridor with sealed doors on both sides',
     link: { label: 'Take a look inside', to: '/about#plant' },
   },
   experts: {
-    eyebrow: 'Our Experts',
+    eyebrow: 'Our Leadership',
     title: 'Talk to the people who',
     highlight: 'do the work.',
-    lead: 'Senior pharmacists, scientists and regulatory specialists — available for direct consultation.',
-    link: { label: 'View all experts', to: '/experts' },
-    button: { label: 'Book a specialist', to: '/book' },
-    tag: 'Available to consult',
+    lead: 'Senior pharmacists, scientists and managers — available for direct consultation.',
+    link: { label: 'Meet the full team', to: '/people' },
+    button: { label: 'Book a consultation', to: '/book' },
   },
   whyUs: {
     eyebrow: 'Why Comet',
@@ -242,7 +241,7 @@ export const home = {
       },
       {
         title: 'Senior people, directly',
-        desc: 'Speak with the specialists who actually do the work — not a call centre.',
+        desc: 'Speak with the people who actually do the work — not a call centre.',
       },
       {
         title: 'Quality in daily work',
@@ -265,7 +264,7 @@ export const home = {
       rows: [
         {
           feature: 'Regulatory registration',
-          comet: 'In-house dossier specialists',
+          comet: 'In-house dossier team',
           other: 'Handled by a third party',
         },
         {
@@ -274,8 +273,8 @@ export const home = {
           other: 'Samples sent elsewhere',
         },
         {
-          feature: 'Direct expert access',
-          comet: 'Book senior specialists',
+          feature: 'Direct access to our team',
+          comet: 'Book senior team members',
           other: 'Through an account manager',
         },
         {
@@ -325,12 +324,12 @@ export const home = {
   finalCta: {
     badge: "Let's build what's next",
     title: 'Have a product question worth',
-    highlight: "an expert's time?",
+    highlight: 'our time?',
     lead: "Book a direct consultation or start a conversation with our business development team. From formulation to packing, you will speak with people who do the work.",
     image: '/images/gallery/DSC_3205.jpg',
     primary: { label: 'Book a Consultation', to: '/book' },
     secondary: { label: 'Send an Inquiry', to: '/contact' },
     tertiary: { label: 'Explore our services', to: '/services' },
-    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior specialists', 'East Africa'],
+    assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
   },
 }

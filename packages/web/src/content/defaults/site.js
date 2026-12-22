@@ -22,7 +22,7 @@ export const menu = {
   links: [
     { label: 'Home', to: '/' },
     { label: 'Purpose', to: '/our-purpose' },
-    { label: 'Experts', to: '/experts' },
+    { label: 'Our People', to: '/people' },
     { label: 'Services', to: '/services' },
     { label: 'Products', to: '/products' },
     { label: 'About', to: '/about' },
@@ -56,7 +56,7 @@ export const footer = {
   ],
   exploreTitle: 'Explore',
   exploreLinks: [
-    { label: 'Our Experts', to: '/experts' },
+    { label: 'Our People', to: '/people' },
     { label: 'What We Offer', to: '/services' },
     { label: 'Pharma Products', to: '/products' },
     { label: 'Book a Consultation', to: '/book' },

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -59,6 +59,12 @@ function ScrollToTop() {
   return null
 }
 
+/** Links to the page's former address, also ones to a person, keep working. */
+function FormerExpertsPage() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate replace to={`${pathname.replace(ROUTES.expertsOld, ROUTES.experts)}${search}${hash}`} />
+}
+
 function Fallback() {
   return (
     <div className="flex min-h-screen items-center justify-center">
@@ -89,8 +95,9 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/services" element={<Services />} />
-                  <Route path="/experts" element={<Experts />} />
-                  <Route path="/experts/:slug" element={<ExpertProfile />} />
+                  <Route path={ROUTES.experts} element={<Experts />} />
+                  <Route path={`${ROUTES.experts}/:slug`} element={<ExpertProfile />} />
+                  <Route path={`${ROUTES.expertsOld}/*`} element={<FormerExpertsPage />} />
                   <Route path="/book" element={<Book />} />
                   <Route path="/book/:slug" element={<Book />} />
                   <Route path="/testimonials" element={<Testimonials />} />

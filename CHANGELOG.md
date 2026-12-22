@@ -8,6 +8,22 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Our Leadership and Our Team
+
+**Changed**
+
+- People are shown as "Our Leadership" and "Our Team" on cards with a photo, name and job title. Choosing
+  a card opens the rest of the profile in a popup, with a booking and a Contact button.
+- Nobody is called an expert or specialist any more, in the pages, menus, booking form or portal. The page
+  at `/experts` is now `/people`; old links are redirected.
+- Each person is stored once (`experts.profiles` in the page content) and edited under People in the
+  website editor, which also decides who is shown under "Our Leadership".
+
+**Removed**
+
+- Staff email addresses, from the pages, the page source and the public `/api/providers` answers. The
+  Contact button opens the message form addressed to that person.
+
 ### Staff email
 
 **Added**
