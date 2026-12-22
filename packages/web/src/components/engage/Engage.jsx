@@ -3,8 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { useContent } from '../../context/ContentContext.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { pickFact } from '../../lib/greeting.js'
-import { promptTiming } from '../../lib/prompts.js'
-import { isBusy, TRY_AGAIN } from './busy.js'
+import { between, promptTiming } from '../../lib/prompts.js'
+import { isBusy, TRY_AGAIN, useFillingIn } from './busy.js'
 import ChatButton from './ChatButton.jsx'
 import ContactButton from './ContactButton.jsx'
 import GreetingCard from './GreetingCard.jsx'
@@ -16,10 +16,12 @@ import WelcomeCard from './WelcomeCard.jsx'
 const ChatPanel = lazy(() => import('./ChatPanel.jsx'))
 
 const SEEN_KEY = 'comet.welcome'
-const FIRST_LOOK = 12_000
+const FIRST_LOOK = [8_000, 16_000]
 
-// Pages with a form of their own, where the visitor is already busy.
+// Pages with a form of their own: the chat and its greeting stay away.
 const QUIET = /^\/(?:book|contact|portal|safety|login|register|forgot-password|reset-password)(?:\/|$)/
+// The pop-up cards come on every public page, and keep clear of its forms.
+const PRIVATE = /^\/(?:portal|login|register|forgot-password|reset-password)(?:\/|$)/
 
 function alreadySeen() {
   try {
@@ -66,7 +68,7 @@ function useWelcome(allowed) {
       setOpen(true)
     }
     // Counted from the start of the visit, not from each page.
-    timer = setTimeout(attempt, Math.max(TRY_AGAIN, FIRST_LOOK - performance.now()))
+    timer = setTimeout(attempt, Math.max(TRY_AGAIN, between(...FIRST_LOOK) - performance.now()))
     return () => clearTimeout(timer)
   }, [allowed])
 
@@ -88,7 +90,8 @@ export default function Engage() {
   const [greetingOpen, closeGreeting, setGreetingOpen] = useGreeting(!quiet && greets && !chatOpen)
   const [fact] = useState(() => pickFact(greeting.facts))
   const [mood, setMood] = useState(null) // How the visitor is, when they said so on the greeting.
-  const { current, close, stop, rest } = usePrompts(prompts, !quiet && !welcomeOpen && !greetingOpen && !chatOpen)
+  const fillingIn = useFillingIn(pathname)
+  const { current, close, stop, rest, placed, blocked } = usePrompts(prompts, !PRIVATE.test(pathname) && !fillingIn && !welcomeOpen && !greetingOpen && !chatOpen)
   useShownInEditor('popups.chat', setChatOpen)
   useShownInEditor('popups.greeting', setGreetingOpen)
   // The page with a form comes first; the conversation is kept for later.
@@ -114,27 +117,30 @@ export default function Engage() {
     setChatOpen(true)
   }
 
-  if (quiet) return null
+  if (PRIVATE.test(pathname)) return null
   const aside = welcomeOpen || greetingOpen || current !== null
   return (
     <div className="engage">
-      {welcomeOpen && <WelcomeCard content={welcome} onClose={leaveWelcome} />}
-      {greetingOpen && <GreetingCard content={greeting} name={chat.title} fact={fact} openLabel={greeting.openLabel} onAnswer={openChat} onClose={leaveGreeting} />}
+      {welcomeOpen && <WelcomeCard key={prompts.entry} content={welcome} entry={prompts.entry} onClose={leaveWelcome} />}
+      {greetingOpen && <GreetingCard key={prompts.entry} content={greeting} entry={prompts.entry} name={chat.title} fact={fact} openLabel={greeting.openLabel} onAnswer={openChat} onClose={leaveGreeting} />}
       {current !== null && (
         <PromptCard
-          key={`${current}-${prompts.items[current].design}-${prompts.items[current].side}`}
+          key={`${current}-${prompts.items[current].design}-${prompts.items[current].side}-${prompts.entry}`}
           item={prompts.items[current]}
           index={current}
+          entry={prompts.entry}
           stay={promptTiming(prompts).stay}
           stopLabel={prompts.closeLabel}
           onClose={close}
           onStop={stop}
+          onPlaced={placed}
+          onBlocked={blocked}
         />
       )}
-      {chat.visible
+      {!quiet && (chat.visible
         ? <ChatButton label={chat.buttonLabel || chat.title} open={chatOpen} onOpen={() => openChat()} aside={aside} />
-        : contact.visible && <ContactButton content={contact} aside={aside} />}
-      {chat.visible && chatOpen && (
+        : contact.visible && <ContactButton content={contact} aside={aside} />)}
+      {!quiet && chat.visible && chatOpen && (
         <Suspense fallback={null}><ChatPanel content={chat} greeting={greeting} fact={fact} mood={mood} contact={contact} onClose={closeChat} /></Suspense>
       )}
     </div>

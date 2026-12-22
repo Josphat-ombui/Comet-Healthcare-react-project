@@ -332,7 +332,7 @@ export default function Book() {
       </Section>
 
       <Section id="topics">
-      <section id="topics" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
+      <section id="topics" data-steps="" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
         <ScienceArt kind="tablets" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
@@ -377,7 +377,7 @@ export default function Book() {
       </Section>
 
       <Section id="wizard" fixed>
-      <section id="people" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
+      <section id="people" data-steps="" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8 max-w-2xl">
             <span className="eyebrow">{wizard.eyebrow}</span>

@@ -4,15 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Engage from '../src/components/engage/Engage.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 import { contentProblems, unsupportedClaims } from '../src/content/model.js'
-import { DESIGNS, PALETTES, PROMPT_CHOICES, promptLook, promptTiming } from '../src/lib/prompts.js'
+import { DESIGNS, PALETTES, PROMPT_CHOICES, pickEntry, promptLook, promptTiming, sidesToTry } from '../src/lib/prompts.js'
 import { ENQUIRY_TOPICS } from '../../shared/src/enquiries.js'
 
 const { prompts } = DEFAULT_SITE_CONTENT.popups
-const [first, second] = prompts.items
 const wait = (ms) => act(() => vi.advanceTimersByTime(ms))
 const show = (path = '/') => render(<MemoryRouter initialEntries={[path]}><Engage /></MemoryRouter>)
-const card = (item) => screen.queryByRole('region', { name: item.title })
 const cards = () => document.querySelectorAll('.prompt')
+const card = () => cards()[0]
 
 const light = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
@@ -38,7 +37,7 @@ describe('the 20 cards', () => {
       const topic = item.secondary.to.match(/topic=(\w+)/)?.[1]
       if (topic) expect(ENQUIRY_TOPICS.map(({ code }) => code)).toContain(topic)
     }
-    for (const key of ['firstAfter', 'every', 'stay', 'perVisit']) expect(PROMPT_CHOICES[key]).toHaveProperty([prompts[key]])
+    for (const key of ['firstAfter', 'everyFrom', 'everyTo', 'stay', 'perVisit', 'entry']) expect(PROMPT_CHOICES[key]).toHaveProperty([prompts[key]])
   })
 
   it('have words that can be read in every set of colours', () => {
@@ -50,8 +49,18 @@ describe('the 20 cards', () => {
   })
 
   it('still show when a design, colour or number is unknown', () => {
-    expect(promptLook({ design: 'gone', colours: 'gone', side: '' }, 1)).toEqual({ design: 'pulse', side: 'bottom-left', palette: PALETTES[DESIGNS.pulse.colours] })
-    expect(promptTiming({ firstAfter: 'x', every: '0', stay: 'never', perVisit: '' })).toEqual({ firstAfter: 20_000, every: 40_000, stay: Infinity, perVisit: 6 })
+    expect(promptLook({ design: 'gone', colours: 'gone' })).toEqual({ design: 'pulse', palette: PALETTES[DESIGNS.pulse.colours] })
+    expect(promptTiming({ firstAfter: 'x', everyFrom: '0', everyTo: '10', stay: 'never', perVisit: '' })).toEqual({ firstAfter: 20_000, shortest: 10_000, longest: 20_000, stay: Infinity, perVisit: 6 })
+    expect(sidesToTry('gone')).toHaveLength(4)
+    expect(['pop', 'slide', 'fade']).toContain(pickEntry('gone'))
+  })
+
+  it('come from any side and in any way, unless one is chosen', () => {
+    const many = (pick) => new Set(Array.from({ length: 200 }, pick))
+    expect(many(() => sidesToTry('')[0]).size).toBe(4)
+    expect(many(() => pickEntry('')).size).toBe(3)
+    expect(many(() => sidesToTry('left')[0])).toEqual(new Set(['left']))
+    expect(many(() => pickEntry('fade'))).toEqual(new Set(['fade']))
   })
 })
 
@@ -68,32 +77,43 @@ describe('showing the cards', () => {
     vi.useRealTimers()
   })
 
-  it('come one at a time, leave by themselves and keep their distance', () => {
+  /** Runs the clock and returns when each card came and which it was. */
+  const watch = (seconds) => {
+    const came = []
+    let last
+    for (let second = 0; second < seconds; second += 1) {
+      wait(1000)
+      expect(cards().length).toBeLessThanOrEqual(1)
+      if (card() && card() !== last) came.push({ second, design: card().dataset.design })
+      last = card()
+    }
+    return came
+  }
+
+  it('come one at a time, leave by themselves and keep a changing distance', () => {
     show()
     wait(19_000)
     expect(cards()).toHaveLength(0)
-    wait(1500)
-    expect(card(first)).not.toBeNull()
-    wait(20_000)
-    wait(500)
-    expect(cards()).toHaveLength(0)
-    wait(38_000)
-    expect(cards()).toHaveLength(0)
-    wait(2500)
-    expect(cards()).toHaveLength(1)
-    expect(card(second)).not.toBeNull()
+    const came = watch(500)
+    expect(came).toHaveLength(6)
+    const pauses = came.slice(1).map(({ second }, i) => second - came[i].second - 20) // Each stays 20 seconds.
+    expect(Math.min(...pauses)).toBeGreaterThanOrEqual(19)
+    expect(Math.max(...pauses)).toBeLessThanOrEqual(63)
+    expect(new Set(pauses).size).toBeGreaterThan(1)
   })
 
   it('stay while the visitor is on them, and close with the button or Escape', () => {
     show()
-    wait(20_500)
-    fireEvent.pointerEnter(card(first))
+    wait(31_000)
+    const [open] = cards()
+    fireEvent.pointerEnter(open)
     wait(60_000)
-    fireEvent.click(within(card(first)).getByRole('button', { name: 'Close' }))
+    expect(card()).toBe(open)
+    fireEvent.click(within(open).getByRole('button', { name: 'Close' }))
     wait(400)
     expect(cards()).toHaveLength(0)
-    wait(41_000)
-    expect(card(second)).not.toBeNull()
+    wait(61_000)
+    if (!card()) wait(1000)
     fireEvent.keyDown(window, { key: 'Escape' })
     wait(400)
     expect(cards()).toHaveLength(0)
@@ -101,7 +121,7 @@ describe('showing the cards', () => {
 
   it('stop for good when the visitor asks, also on the next visit', () => {
     const visit = show()
-    wait(20_500)
+    wait(31_000)
     fireEvent.click(screen.getByRole('button', { name: prompts.closeLabel }))
     wait(200_000)
     expect(cards()).toHaveLength(0)
@@ -112,20 +132,19 @@ describe('showing the cards', () => {
     expect(cards()).toHaveLength(0)
   })
 
-  it('show at most six in one visit and carry on from there next time', () => {
-    const visit = show()
-    const seen = new Set()
-    for (let i = 0; i < 700; i += 1) {
-      wait(1000)
-      cards().forEach((element) => seen.add(element.dataset.design))
+  it('come in a random order, and none returns before all 20 were met', () => {
+    const met = []
+    for (let visit = 0; visit < 4; visit += 1) {
+      const page = show()
+      const came = watch(520)
+      expect(came).toHaveLength(6)
+      met.push(...came.map(({ design }) => design))
+      page.unmount()
+      sessionStorage.clear()
+      sessionStorage.setItem('comet.greeting', '1')
     }
-    expect([...seen]).toEqual(prompts.items.slice(0, 6).map((item) => item.design))
-    visit.unmount()
-    sessionStorage.clear()
-    sessionStorage.setItem('comet.greeting', '1')
-    show()
-    wait(25_000)
-    expect(card(prompts.items[6])).not.toBeNull()
+    expect(new Set(met.slice(0, 20)).size).toBe(20)
+    expect(met.slice(0, 20)).not.toEqual(prompts.items.map((item) => item.design))
   })
 
   it('wait for the greeting and for someone who is typing', () => {
@@ -143,9 +162,63 @@ describe('showing the cards', () => {
     expect(cards()).toHaveLength(1)
   })
 
-  it.each(['/contact', '/book', '/safety', '/portal', '/login'])('leave %s alone', (path) => {
+  it.each(['/portal', '/login'])('leave %s alone', (path) => {
     show(path)
     wait(120_000)
     expect(cards()).toHaveLength(0)
+  })
+
+  describe('beside a form', () => {
+    let field
+    let box
+    beforeEach(() => {
+      const main = document.body.appendChild(document.createElement('main'))
+      main.innerHTML = '<form><input><button type="button">Send</button></form>'
+      field = main.querySelector('input')
+      field.getBoundingClientRect = () => box
+      // The window is 1000 by 800 and every card is 300 by 300.
+      const place = { offsetWidth: () => 300, offsetHeight: () => 300, offsetTop: () => 400, offsetLeft: (side) => (side.endsWith('left') ? 20 : 680) }
+      for (const [name, value] of Object.entries(place)) {
+        vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function measure() { return value(this.dataset.side || '') })
+      }
+    })
+    afterEach(() => {
+      document.querySelector('main').remove()
+      vi.restoreAllMocks()
+    })
+    const at = (left, right) => ({ left, right, top: 500, bottom: 540, width: right - left })
+
+    it.each(['/contact', '/book', '/safety'])('come on %s, on the side that is free', (path) => {
+      box = at(600, 900)
+      show(path)
+      wait(31_000)
+      expect(card().dataset.side).toMatch(/left$/)
+    })
+
+    it('wait when there is no room, and leave when a field comes under them', () => {
+      box = at(0, 1000)
+      show('/contact')
+      wait(60_000)
+      expect(cards()).toHaveLength(0)
+      expect(localStorage.getItem('comet.prompts')).toBeNull()
+      box = at(400, 500)
+      wait(5000)
+      expect(cards()).toHaveLength(1)
+      box = at(0, 1000)
+      wait(300)
+      wait(400)
+      expect(cards()).toHaveLength(0)
+    })
+
+    it.each(['focusIn', 'click'])('go at the first %s in the form and stay away from that page', (use) => {
+      box = at(400, 500)
+      show('/contact')
+      wait(31_000)
+      expect(cards()).toHaveLength(1)
+      fireEvent[use](field)
+      expect(cards()).toHaveLength(0)
+      wait(200_000)
+      expect(cards()).toHaveLength(0)
+    })
   })
 })

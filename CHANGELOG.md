@@ -8,6 +8,17 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Pop-up cards by chance
+
+**Changed**
+
+- The 20 pop-up cards have new, lighter words and come in a random order, from a random side, after a pause of
+  random length. No card returns before a visitor has met them all.
+- Cards, the assistant's greeting and the welcome card pop, slide or fade in, by chance.
+- Cards now also come on the contact, booking and side effect pages. They pick a side where they cover no form
+  field or button, wait when there is none, and stay away once a visitor starts on a form.
+- Website editor > Popups: choose the way they come in and the shortest and longest pause.
+
 ### Every screen size
 
 **Changed**

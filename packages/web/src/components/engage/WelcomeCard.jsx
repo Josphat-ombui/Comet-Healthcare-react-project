@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { ChevronRight, X } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
 import { IS_PREVIEW } from '../../lib/preview.js'
+import { oneOf, pickEntry } from '../../lib/prompts.js'
 import Photo from '../ui/Photo.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 
 /** A small card in the corner. It never covers the page or takes the keyboard. */
-export default function WelcomeCard({ content, onClose }) {
+export default function WelcomeCard({ content, entry, onClose }) {
   const [leaving, setLeaving] = useState(false)
+  const [comes] = useState(() => ({ entry: pickEntry(entry), side: oneOf(['bottom-left', 'bottom-right']) }))
   const leave = () => setLeaving(true)
 
   useEffect(() => {
@@ -19,16 +21,19 @@ export default function WelcomeCard({ content, onClose }) {
   // The card is gone when its short way out ends, or at once without movement.
   useEffect(() => {
     if (!leaving) return undefined
-    const timer = setTimeout(onClose, 200)
+    const timer = setTimeout(onClose, 300)
     return () => clearTimeout(timer)
   }, [leaving, onClose])
 
   return (
     <section
+      data-popup=""
+      data-entry={comes.entry}
+      data-side={comes.side}
       aria-labelledby="welcome-title"
       data-edit={IS_PREVIEW ? 'popups.welcome' : undefined}
       data-leaving={leaving || undefined}
-      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] animate-rise overflow-y-auto overscroll-contain border-t-4 border-primary bg-white shadow-pop sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-96"
+      className={`fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)]  overflow-y-auto overscroll-contain border-t-4 border-primary bg-white shadow-pop sm:w-96 low:bottom-3 low:left-3 low:right-auto ${comes.side === 'bottom-left' ? 'sm:bottom-5 sm:right-auto sm:left-5' : 'sm:bottom-24 sm:left-auto sm:right-5'}`}
     >
       {content.image && (
         <div className="hidden h-32 overflow-hidden bg-primary-100 sm:block low:hidden">
