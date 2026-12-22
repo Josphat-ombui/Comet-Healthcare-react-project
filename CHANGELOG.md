@@ -8,6 +8,15 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Comet logo
+
+**Changed**
+
+- The red and yellow Comet logo, redrawn as `packages/web/public/images/comet-logo.svg`, replaces the
+  placeholder mark in the header, footer, sign-in pages and website editor. A logo chosen in the
+  website editor still wins.
+- New browser tab icon, phone home-screen icon and picture for shared links.
+
 ### Website editor
 
 **Added**

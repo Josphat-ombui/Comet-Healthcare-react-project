@@ -128,7 +128,7 @@ export default function Navbar() {
       <nav className="sticky top-0 z-50 border-b border-mist bg-white" aria-label="Main navigation">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[5.25rem] lg:px-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={`${global.brand} home`}>
-            <Logo markClassName="h-11 w-11 lg:h-12 lg:w-12" />
+            <Logo markClassName="h-12 lg:h-[3.75rem]" />
           </Link>
 
           <div className="hidden h-full items-center xl:flex">
