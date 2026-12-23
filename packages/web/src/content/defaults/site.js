@@ -19,7 +19,7 @@ export const global = {
 }
 
 // The website's colours: a name from lib/theme.js.
-export const look = { theme: 'blue' }
+export const look = { theme: 'logo' }
 
 export const menu = {
   links: [

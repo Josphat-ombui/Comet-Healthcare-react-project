@@ -58,7 +58,7 @@ describe('chosen colours', () => {
     localStorage.clear()
   })
 
-  it.each([[{}, 'blue'], [{ look: { theme: 'logo' } }, 'logo']])('%j shows the %s theme', async (changes, theme) => {
+  it.each([[{}, 'logo'], [{ look: { theme: 'blue' } }, 'blue']])('%j shows the %s theme', async (changes, theme) => {
     vi.stubGlobal('fetch', vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('/content/site') ? { changes } : {}) })))
     render(<MemoryRouter initialEntries={['/contact']}><App /></MemoryRouter>)
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe(theme))
