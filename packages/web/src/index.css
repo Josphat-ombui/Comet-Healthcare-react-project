@@ -3,11 +3,13 @@
 @import "tailwindcss" source("../src");
 @import "./styles/motion.css";
 @import "./styles/science.css";
+@import "./styles/themes.css";
 
 /* ==========================================================================
    Comet Healthcare — design tokens ("Comet Blue")
    Flat, square blocks in navy, blue and pale blue on white. Large plant
-   photography is overlapped by solid panels. Change the palette here.
+   photography is overlapped by solid panels. Change the palette here; other
+   themes, such as the logo colours, are in styles/themes.css.
    Headings: Manrope (modern geometric). Body: Inter (high legibility).
    ========================================================================== */
 
@@ -33,6 +35,11 @@
   --color-navy-soft: #0A2F6B;
    --color-stone: #F1F5F9;
    --color-stone-soft: #E2E8F0;
+
+  /* A block that stands out, and the main button on a dark panel */
+  --color-highlight: #D7E7FF;
+  --color-on-deep: #FFFFFF;
+  --color-on-deep-hover: #D7E7FF;
 
   /* Accent blues (kept as aliases so existing pages stay consistent) */
   --color-secondary: #0052CC;
@@ -166,6 +173,9 @@
   }
   .btn-outline-light {
     @apply border border-white/60 text-white hover:border-white hover:bg-white/10;
+  }
+  .btn-on-deep {
+    @apply bg-on-deep text-primary-deeper hover:bg-on-deep-hover;
   }
   .btn-ghost {
     @apply text-primary hover:bg-primary-50 active:bg-primary-100;

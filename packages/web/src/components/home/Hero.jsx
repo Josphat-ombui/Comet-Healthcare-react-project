@@ -90,7 +90,7 @@ export default function Hero({ content }) {
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{content.sub}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link cta={content.primary} className="sheen btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
+              <Link cta={content.primary} className="sheen btn btn-lg btn-on-deep">
                 {content.primary.label} <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Button cta={content.secondary} variant="outlineLight" size="lg">
@@ -99,7 +99,7 @@ export default function Hero({ content }) {
             </div>
           </div>
 
-          <div className="flex flex-col bg-primary-100 lg:col-span-4 lg:mt-24">
+          <div className="flex flex-col bg-highlight lg:col-span-4 lg:mt-24">
             <Photo
               src={content.image}
               alt={content.imageAlt}

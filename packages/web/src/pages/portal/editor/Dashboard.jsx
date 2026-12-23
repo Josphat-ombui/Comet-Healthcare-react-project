@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Contact, History, Images, Menu, MessageCircle, PanelBottom, Search, UsersRound, X } from 'lucide-react'
+import { ArrowRight, Contact, History, Images, Menu, MessageCircle, Palette, PanelBottom, Search, UsersRound, X } from 'lucide-react'
 import { getAt } from '../../../content/model.js'
 import { thumbnail } from '../../../lib/media.js'
 import { findWords } from './changes.js'
 import { describePath, PAGES, SHARED } from './places.js'
 
-const ICONS = { global: Contact, people: UsersRound, menu: Menu, footer: PanelBottom, popups: MessageCircle }
+const ICONS = { global: Contact, people: UsersRound, look: Palette, menu: Menu, footer: PanelBottom, popups: MessageCircle }
 const MAX_RESULTS = 30
 
 function Changed() {

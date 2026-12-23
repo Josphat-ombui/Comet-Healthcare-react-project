@@ -9,7 +9,7 @@ const THEME_ORDER = ['deep', 'light', 'plain']
 
 const THEMES = {
   deep: 'bg-blue-deep text-white border-primary-deeper',
-  light: 'bg-primary-100 text-ink border-primary/15 shadow-card',
+  light: 'bg-highlight text-ink border-primary/15 shadow-card',
   plain: 'bg-white text-ink border-mist shadow-card',
 }
 

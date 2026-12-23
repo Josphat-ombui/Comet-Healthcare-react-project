@@ -37,7 +37,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
           )}
           {children}
           {content.link && (
-            <Link cta={content.link} className="sheen btn btn-md mt-7 bg-white text-primary-deeper hover:bg-primary-100">
+            <Link cta={content.link} className="sheen btn btn-md mt-7 btn-on-deep">
               {content.link.label} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}

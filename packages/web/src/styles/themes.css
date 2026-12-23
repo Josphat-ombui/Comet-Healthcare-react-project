@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Other sets of colours for the website, chosen in the website editor under
+   Colours (see lib/theme.js). Each one replaces the tokens of index.css, so no
+   component knows which theme is on.
+   ========================================================================== */
+
+/* The logo: red oval, yellow letters, white. Its bright red (#EE1D23) is too light behind small
+   white words, so buttons and text use a deeper one. Yellow only goes on or under dark red. */
+[data-theme="logo"] {
+  --color-primary: #CC1218;
+  --color-primary-strong: #EE1D23;
+  --color-primary-light: #A30E14;
+  --color-primary-dark: #A30E14;
+  --color-primary-deeper: #A30E14;
+  --color-primary-50: #FEF1F1;
+  --color-primary-100: #FDE8E9;
+  --color-primary-200: #FBCECF;
+  --color-primary-300: #F68C8F;
+
+  --color-ice: #FFF9EC;
+  --color-ice-dark: #FFF1D2;
+  --color-sky: #EE1D23;
+  --color-azure: #FFF101;
+  --color-periwinkle: #F68C8F;
+  --color-navy: #5E070B;
+  --color-navy-soft: #7D0A0F;
+  --color-stone: #FAF5F1;
+  --color-stone-soft: #EFE4DF;
+  --color-highlight: #FFF101;
+  --color-on-deep: #FFF101;
+  --color-on-deep-hover: #FFFFFF;
+
+  --color-secondary: #CC1218;
+  --color-secondary-light: #EE1D23;
+  --color-secondary-dark: #A30E14;
+
+  --color-ink: #2A1012;
+  --color-slate: #6B5355;
+  --color-mist: #F1E0DC;
+  --color-cream: #FFFCF6;
+  --color-cream-dark: #FBF1E6;
+  --color-dark: #3B0A0D;
+  --color-dark-light: #5E070B;
+  --color-accent: #FDE8E9;
+
+  --shadow-card: 0 1px 3px rgb(66 10 14 / 0.1), 0 6px 20px -12px rgb(66 10 14 / 0.2);
+  --shadow-card-hover: 0 2px 6px rgb(66 10 14 / 0.12), 0 14px 30px -14px rgb(66 10 14 / 0.3);
+  --shadow-soft: 0 1px 2px rgb(66 10 14 / 0.06);
+  --shadow-pop: 0 14px 36px -12px rgb(66 10 14 / 0.35);
+  --shadow-deep: 0 14px 36px -16px rgb(66 10 14 / 0.35);
+}
+
+/* A red ring would vanish on red and look like a mistake around a field. Dark with yellow shows on
+   white, yellow and red alike. */
+[data-theme="logo"] :focus-visible {
+  outline-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-azure);
+}
+[data-theme="logo"] :is(.input, .select, .textarea):not([class*="-invalid"], [aria-invalid="true"]):focus {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 4px var(--color-azure);
+}
+
+/* Faint white words need a little more strength on red than on navy. */
+[data-theme="logo"] :is(.text-white\/60, .text-white\/65, .text-white\/70, .text-white\/75) {
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* A photo shining through a red panel turns it pink, so it stays fainter. */
+[data-theme="logo"] .bg-primary-deeper img.opacity-20 {
+  opacity: 0.1;
+}

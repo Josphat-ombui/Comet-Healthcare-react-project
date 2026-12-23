@@ -268,7 +268,7 @@ export default function Contact() {
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-md mt-6 bg-white text-primary-deeper hover:bg-primary-100"
+          className="btn btn-md mt-6 btn-on-deep"
         >
           <MapPin size={16} aria-hidden="true" /> {visit.mapLabel}
         </a>
