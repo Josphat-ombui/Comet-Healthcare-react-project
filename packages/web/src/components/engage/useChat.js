@@ -62,6 +62,8 @@ export function useChat(site) {
     setThinking(true)
     const questions = latest.current.filter((turn) => turn.from === 'visitor' && (!turn.small || turn === latest.current.at(-1))).map((turn) => turn.text)
     const { text: reply, links, topic, offer, kind, menu } = await findReply(site, questions, ready)
+    // Words about harm go only into a report, also when just the language model understood them.
+    if (['urgent', 'safety'].includes(kind)) latest.current.at(-1).small = true
     add({ from: 'assistant', text: reply, links, topic, offer, kind, menu })
     if (live.current) setThinking(false)
   }

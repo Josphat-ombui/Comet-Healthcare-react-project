@@ -60,6 +60,8 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 - The assistant says hello once in each visit with a light-hearted saying or fact in random order, asks how
   the visitor is, and offers the main services, some medicines and ways to get in touch. All its words are in
   Website editor > Popups > Assistant's greeting. It takes the place of the welcome card while it is on.
+- The assistant keeps a strictly professional manner, declines matters outside the company, handles unhappy
+  clients calmly, and answers side effect, dose and certificate questions in Kiswahili too.
 - `POST /api/assistant` and the optional `CHAT_AI_KEY` for a language model.
 
 **Changed**
