@@ -323,6 +323,9 @@ function ColoursField({ path, label, choices }) {
 
 // ---------------------------------------------------------------------- lists
 
+// Long lists where the order matters: each card shows its place.
+const ARRANGED = new Set(['popups.prompts.items'])
+
 const swap = (list, i, j) => {
   const next = [...list]
   ;[next[i], next[j]] = [next[j], next[i]]
@@ -352,7 +355,16 @@ function TextRow({ path, name, tools }) {
   )
 }
 
-function ItemCard({ path, name, open, onToggle, tools }) {
+/** Puts a card in another place of the list. */
+function PlaceSelect({ index, count, name, onPlace }) {
+  return (
+    <select aria-label={`Place of ${name}`} title="Place in the order" className="select ml-2 !w-19 shrink-0" value={index} onChange={(event) => onPlace(index, Number(event.target.value))}>
+      {Array.from({ length: count }, (_, i) => <option key={i} value={i}>{i + 1}</option>)}
+    </select>
+  )
+}
+
+function ItemCard({ path, name, open, onToggle, tools, place }) {
   const { content } = useEditor()
   const item = getAt(content, path)
   const photo = itemPhoto(item)
@@ -361,11 +373,12 @@ function ItemCard({ path, name, open, onToggle, tools }) {
   return (
     <li className={`border bg-white ${open ? 'border-primary shadow-card' : 'border-mist'}`}>
       <div className="flex items-center">
+        {place}
         <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left hover:bg-primary-50">
           {'image' in item && (photo ? <img src={thumbnail(photo)} alt="" className="h-12 w-16 shrink-0 bg-ice object-cover object-top" /> : <span className="flex h-12 w-16 shrink-0 items-center justify-center bg-ice text-slate"><ImageOff size={17} aria-hidden="true" /></span>)}
           {look && <span aria-hidden="true" className="h-11 w-11 shrink-0" style={{ background: gradient(look.palette) }} />}
           {Glyph && <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-ice text-primary"><Glyph size={19} aria-hidden="true" /></span>}
-          <span className="line-clamp-2 min-w-0 flex-1 py-1 text-sm font-semibold text-ink">{itemTitle(item) || name}{item.visible === false && <span className="ml-2 font-normal text-slate">(hidden)</span>}{look && <span className="block text-xs font-normal text-slate">{DESIGNS[look.design].name}</span>}</span>
+          <span className={`${look ? 'line-clamp-3' : 'line-clamp-2'} min-w-0 flex-1 py-1 text-sm font-semibold text-ink`}>{itemTitle(item) || name}{item.visible === false && <span className="ml-2 font-normal text-slate">(hidden)</span>}{look && <span className="block text-xs font-normal text-slate">{DESIGNS[look.design].name}</span>}</span>
           <ChevronDown size={17} aria-hidden="true" className={`shrink-0 text-slate transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -392,6 +405,7 @@ function ListField({ path, label }) {
   useEffect(() => { onItem?.(openItem === null ? null : `${path}.${openItem}`) }, [onItem, path, openItem])
 
   const move = (from, to) => { update(path, swap(list, from, to)); setOpenItem((open) => (open === from ? to : open === to ? from : open)) }
+  const place = (from, to) => { update(path, list.toSpliced(from, 1).toSpliced(to, 0, list[from])); setOpenItem(null) }
   const remove = (index) => { update(path, list.filter((_, i) => i !== index)); setOpenItem(null) }
   const copy = (index) => {
     const item = cards && 'slug' in list[index] ? { ...list[index], slug: '' } : list[index]
@@ -411,7 +425,7 @@ function ListField({ path, label }) {
           const name = itemTitle(item) || `number ${i + 1}`
           const tools = <RowTools index={i} count={list.length} name={name} onMove={move} onCopy={cards && !full ? copy : undefined} onRemove={remove} />
           return cards
-            ? <ItemCard key={i} path={`${path}.${i}`} name="New, not filled in yet" open={openItem === i} onToggle={() => setOpenItem(openItem === i ? null : i)} tools={tools} />
+            ? <ItemCard key={i} path={`${path}.${i}`} name="New, not filled in yet" open={openItem === i} onToggle={() => setOpenItem(openItem === i ? null : i)} tools={tools} place={ARRANGED.has(path) && <PlaceSelect index={i} count={list.length} name={name} onPlace={place} />} />
             : <TextRow key={i} path={`${path}.${i}`} name={`${label}, number ${i + 1}`} tools={tools} />
         })}
       </ul>

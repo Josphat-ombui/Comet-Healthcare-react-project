@@ -89,6 +89,12 @@ export const pickEntry = (chosen) => (named(ENTRIES).includes(chosen) ? chosen :
 
 const names = (list) => Object.fromEntries(Object.entries(list).map(([id, { name }]) => [id, name]))
 
+const ORDERS = {
+  first: 'Card 1 first in every visit, then the others at random',
+  listed: 'Card 1 first in every visit, then in the order of the list',
+  any: 'All at random',
+}
+
 const PAUSES = { 10: '10 seconds', 20: '20 seconds', 40: '40 seconds', 60: '1 minute', 90: '1 and a half minutes', 120: '2 minutes', 300: '5 minutes' }
 
 /** The choices the website editor offers for each field of `popups.prompts`. */
@@ -99,6 +105,7 @@ export const PROMPT_CHOICES = {
   firstAfter: { 10: '10 seconds', 20: '20 seconds', 30: '30 seconds', 60: '1 minute', 120: '2 minutes' },
   everyFrom: PAUSES,
   everyTo: PAUSES,
+  order: ORDERS,
   entry: ENTRIES,
   stay: { 10: '10 seconds', 20: '20 seconds', 30: '30 seconds', 60: '1 minute', never: 'Until the visitor closes it' },
   perVisit: { 1: '1 card', 3: '3 cards', 6: '6 cards', 10: '10 cards', 20: '20 cards', all: 'No limit' },
