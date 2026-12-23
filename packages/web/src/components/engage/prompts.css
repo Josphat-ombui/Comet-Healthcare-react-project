@@ -76,6 +76,11 @@
 .prompt-go:hover { box-shadow: inset 0 0 0 2px var(--go-text); }
 .prompt-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .prompt-more:hover { text-decoration-thickness: 2px; }
+.prompt-help { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 0.5rem; border-top: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); font-size: 0.8125rem; font-weight: 600; }
+.prompt-help > * { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; cursor: pointer; }
+.prompt-help > :hover { text-decoration: underline; text-underline-offset: 4px; }
+.prompt-help:empty { display: none; }
+.prompt-help + .prompt-stop { margin-top: -0.5rem; }
 .prompt-stop { display: block; min-height: 2.75rem; margin-bottom: -0.6rem; font-size: 0.75rem; cursor: pointer; }
 .prompt-stop:hover { text-decoration: underline; }
 .prompt-x {
@@ -175,6 +180,7 @@
 [data-design="petri"] .prompt-card { overflow: hidden; border-radius: 11rem 11rem 1.8rem 1.8rem; text-align: center; background: linear-gradient(180deg, var(--b), var(--a) 70%); }
 [data-design="petri"] .prompt-words { padding: 0.6rem 1.6rem 1rem; margin-top: -1.2rem; background: linear-gradient(transparent, var(--a) 1.4rem); padding-top: 1.7rem; }
 [data-design="petri"] .prompt-actions { flex-direction: column; gap: 0.1rem; }
+[data-design="petri"] .prompt-help { justify-content: center; }
 [data-design="petri"] .prompt-stop { margin-inline: auto; }
 [data-design="petri"] .prompt-x { top: 7.4rem; }
 
@@ -205,15 +211,14 @@
 [data-design="heart"] .prompt-card { margin-top: 4.2rem; border-radius: 2.2rem; text-align: center; background: radial-gradient(circle at 50% 0, var(--c), var(--b) 45%, var(--a)); }
 [data-design="heart"] .prompt-art { width: 10.5rem; margin: 0 auto; translate: 0 -4.2rem; margin-bottom: -5rem; overflow: visible; }
 [data-design="heart"] .prompt-actions { flex-direction: column; gap: 0.1rem; }
+[data-design="heart"] .prompt-help { justify-content: center; }
 [data-design="heart"] .prompt-stop { margin-inline: auto; }
 
 /* ---------- 16. Filling flask ---------- */
 [data-design="flask"] { --w: 24rem; }
 [data-design="flask"] .prompt-card { overflow: hidden; border-radius: 0.5rem 0.5rem 2.6rem 2.6rem; background: linear-gradient(200deg, var(--c), var(--b) 45%, var(--a)); }
-[data-design="flask"] .prompt-art { position: absolute; z-index: -1; bottom: 0; left: 0; }
-[data-design="flask"] .prompt-words { padding-bottom: 1.2rem; }
-[data-design="flask"] .prompt-body { padding-right: 1rem; }
-[data-design="flask"] .prompt-actions { flex-direction: column; align-items: flex-start; gap: 0.1rem; margin-top: 2.2rem; padding-right: 8rem; }
+[data-design="flask"] .prompt-art { position: absolute; z-index: -1; bottom: 0; left: 0; height: 7.5rem; mask: linear-gradient(90deg, transparent 18%, #000 45%); }
+[data-design="flask"] .prompt-words { padding-bottom: 6.5rem; }
 
 /* ---------- 17. Medicine bottle ---------- */
 [data-design="bottle"] { --w: 20rem; --go-round: 99px; --x-back: transparent; }
@@ -282,7 +287,14 @@
   .prompt[data-design] .prompt-x { top: 0.2rem; right: 0.2rem; left: auto; }
 }
 @media (height < 40rem) and (width >= 40rem) {
-  .prompt[data-side] { width: min(var(--w), calc(100vw - 13rem)); }
+  .prompt[data-side] { width: min(32rem, calc(100vw - 13rem)); }
+  /* The page's menu is at its tallest before the first scroll, so everything sits close together. */
+  .prompt[data-design] .prompt-words { padding: 0.7rem 1.25rem 0.4rem; text-align: left; }
+  .prompt[data-design] h2 { font-size: 1.2rem; }
+  .prompt .prompt-body { margin-top: 0.3rem; line-height: 1.4; }
+  .prompt[data-side] .prompt-actions { flex-direction: row; gap: 0 1.1rem; margin-top: 0.5rem; }
+  .prompt .prompt-help { display: inline-flex; margin: 0 1.1rem 0 0; border: 0; }
+  .prompt[data-side] .prompt-stop { display: inline-flex; align-items: center; margin: 0; }
 }
 
 /* ==========================================================================

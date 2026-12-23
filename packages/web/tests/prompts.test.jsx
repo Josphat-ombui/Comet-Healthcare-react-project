@@ -2,9 +2,11 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Engage from '../src/components/engage/Engage.jsx'
+import { ContentProvider } from '../src/context/ContentContext.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 import { contentProblems, unsupportedClaims } from '../src/content/model.js'
 import { DESIGNS, PALETTES, PROMPT_CHOICES, pickEntry, promptLook, promptTiming, sidesToTry } from '../src/lib/prompts.js'
+import { PAGES } from '../src/pages/portal/editor/places.js'
 import { ENQUIRY_TOPICS } from '../../shared/src/enquiries.js'
 
 const { prompts } = DEFAULT_SITE_CONTENT.popups
@@ -26,7 +28,6 @@ describe('the 20 cards', () => {
   it('are all different and can be published', () => {
     expect(prompts.items).toHaveLength(20)
     for (const key of ['design', 'title', 'body']) expect(new Set(prompts.items.map((item) => item[key])).size, key).toBe(20)
-    expect(new Set(prompts.items.map((item) => promptLook(item).palette)).size).toBe(20)
     expect(contentProblems(DEFAULT_SITE_CONTENT)).toEqual([])
     expect(unsupportedClaims(DEFAULT_SITE_CONTENT)).toEqual([])
   })
@@ -34,10 +35,29 @@ describe('the 20 cards', () => {
   it('use only choices and topics that exist', () => {
     for (const item of prompts.items) {
       for (const key of ['design', 'colours', 'side']) expect(PROMPT_CHOICES[key], item.title).toHaveProperty([item[key]])
-      const topic = item.secondary.to.match(/topic=(\w+)/)?.[1]
-      if (topic) expect(ENQUIRY_TOPICS.map(({ code }) => code)).toContain(topic)
     }
     for (const key of ['firstAfter', 'everyFrom', 'everyTo', 'stay', 'perVisit', 'entry']) expect(PROMPT_CHOICES[key]).toHaveProperty([prompts[key]])
+  })
+
+  it('lead to pages, people and topics that exist', () => {
+    const { experts } = DEFAULT_SITE_CONTENT
+    const people = experts.profiles.items.filter((person) => person.visible).map((person) => person.slug)
+    const sections = { '/safety': ['report'], '/products': ['range', 'catalogue'], '/services': ['route'], '/contact': ['message'] }
+    const pages = [...PAGES.map((page) => page.url), '/portal', ...people.map((slug) => `/book/${slug}`)]
+    const { greeting } = DEFAULT_SITE_CONTENT.popups
+    const links = [...prompts.items.flatMap((item) => [item.primary, item.secondary]), ...greeting.tips.map((tip) => tip.link), ...greeting.actions]
+    for (const { label, to } of links) {
+      expect(label).toBeTruthy()
+      if (to.startsWith('https://')) continue
+      const url = new URL(to, 'https://comet.test')
+      expect(pages, to).toContain(url.pathname)
+      if (url.hash) expect(sections[url.pathname], to).toContain(url.hash.slice(1))
+      if (url.searchParams.has('topic')) expect(ENQUIRY_TOPICS.map(({ code }) => code), to).toContain(url.searchParams.get('topic'))
+    }
+  })
+
+  it('offer the phone and the chat, but not for reports about safety', () => {
+    for (const item of prompts.items) expect(item.help, item.title).toBe(!item.primary.to.startsWith('/safety') && !item.primary.to.includes('pv.pharmacyboard'))
   })
 
   it('have words that can be read in every set of colours', () => {
@@ -117,6 +137,28 @@ describe('showing the cards', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     wait(400)
     expect(cards()).toHaveLength(0)
+  })
+
+  it('offer a call and open the chat, which stays away from pages with a form', async () => {
+    HTMLDialogElement.prototype.show = function open() { this.open = true }
+    const only = (path) => {
+      const items = prompts.items.filter((item) => item.help).slice(0, 1)
+      localStorage.setItem('comet.site', JSON.stringify({ popups: { prompts: { items } } }))
+      return render(
+        <ContentProvider><MemoryRouter initialEntries={[path]}><Engage /></MemoryRouter></ContentProvider>
+      )
+    }
+    const page = only('/contact')
+    wait(31_000)
+    expect(within(card()).getByRole('link', { name: prompts.callLabel })).toHaveAttribute('href', 'tel:+254725519844')
+    expect(within(card()).queryByRole('button', { name: prompts.askLabel })).toBeNull()
+    page.unmount()
+    only('/')
+    wait(31_000)
+    fireEvent.click(within(card()).getByRole('button', { name: prompts.askLabel }))
+    expect(cards()).toHaveLength(0)
+    vi.useRealTimers()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('stop for good when the visitor asks, also on the next visit', () => {

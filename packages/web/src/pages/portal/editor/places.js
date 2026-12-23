@@ -115,8 +115,8 @@ export const SHARED = [
     desc: 'Chat assistant, pop-up cards, welcome card, contact button and medicine details',
     url: ROUTES.home,
     sections: [
-      { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time and in random order, on every public page. No card comes back before a visitor has met them all. They step aside for forms and never show on the sign-in pages or in the portal. Open a card to change it and see it in the preview.' },
-      { id: 'greeting', label: 'Assistant’s greeting', path: 'popups.greeting', page: null, extra: true, help: 'The chat assistant says hello once in each visit, after about 5 seconds, with one of these sayings or facts by chance. It then asks how the visitor is and shows your services, medicines and ways to get in touch. Good morning, afternoon or evening is added by itself. Please add only facts you have checked.' },
+      { id: 'prompts', label: 'Pop-up cards', path: 'popups.prompts', page: null, extra: true, help: 'These cards come in from the corners and sides, one at a time and in random order, on every public page. No card comes back before a visitor has met them all. They step aside for forms and never show on the sign-in pages or in the portal. “Call us” uses the phone number under Contact details, and “Ask a question” opens the chat. Open a card to change it and see it in the preview.' },
+      { id: 'greeting', label: 'Assistant’s greeting', path: 'popups.greeting', page: null, extra: true, help: 'The chat assistant says hello once in each visit, after about 5 seconds, with one of these tips by chance and buttons for what visitors ask for most. Good morning, afternoon or evening is added by itself.' },
       { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 8 to 16 seconds, but only when the assistant’s greeting or the chat is off. It never shows on the contact, booking and sign-in pages.' },
       { id: 'chat', label: 'Chat assistant', path: 'popups.chat', page: null, extra: true, help: 'The chat in the corner answers from the words on your website. Add your own questions and answers here to teach it more. Messages go to the holder of the department, set under Inboxes in the admin portal.' },
       { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The ways to reach you. They are small buttons in the chat, or a button of their own when the chat is off. The phone number, email and WhatsApp number are under Contact details.' },
@@ -311,6 +311,8 @@ const BY_PATH = {
   'popups.prompts.entry': 'How cards, greeting and welcome card come in',
   'popups.prompts.stay': 'A card leaves by itself after',
   'popups.prompts.perVisit': 'Most cards in one visit',
+  'popups.prompts.callLabel': 'Words on the phone link',
+  'popups.prompts.askLabel': 'Words on the link that opens the chat',
   'popups.prompts.closeLabel': 'Words on the link that stops the cards',
   'home.hero.links': 'Links under the buttons',
   'products.range.items': 'Medicines',
@@ -330,12 +332,11 @@ const BY_PATH = {
   'popups.welcome.visible': 'Show the welcome card',
   'popups.greeting.visible': 'Show the assistant’s greeting',
   'popups.greeting.hello': 'Words of welcome',
-  'popups.greeting.facts': 'Sayings and facts',
-  'popups.greeting.question': 'Question about how the visitor is',
-  'popups.greeting.wellLabel': 'Button: the visitor is well',
-  'popups.greeting.wellReply': 'Reply when the visitor is well',
-  'popups.greeting.unwellLabel': 'Button: the visitor is not well',
-  'popups.greeting.unwellReply': 'Reply when the visitor is not well',
+  'popups.greeting.tips': 'Tips about the website',
+  'popups.greeting.question': 'Question above the buttons',
+  'popups.greeting.actions': 'Buttons',
+  'popups.greeting.wellReply': 'Chat reply when someone says they are well',
+  'popups.greeting.unwellReply': 'Chat reply when someone says they are not well',
   'popups.greeting.openLabel': 'Link that opens the chat',
   'popups.greeting.servicesTitle': 'Heading above the services',
   'popups.greeting.productsTitle': 'Heading above the medicines',
@@ -364,10 +365,10 @@ const BY_PATH = {
 }
 
 const CHAT_LABELS = { words: 'Other words people use for this', topic: 'Department for follow-up messages', label: 'Words' }
-const GREETING_LABELS = { intro: 'Small heading, or who said it', quote: 'Saying or fact', label: 'Name of the medicine' }
+const GREETING_LABELS = { label: 'Name of the medicine' }
 const CHAT_TOPICS = { '': 'None', ...Object.fromEntries(ENQUIRY_TOPICS.map(({ code, label }) => [code, label])) }
 
-const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Colours', side: 'Where it comes in' }
+const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Colours', side: 'Where it comes in', help: 'Show the phone and chat links' }
 
 /** The options of a field with a fixed choice, as { value: name }, or null. */
 export const fieldChoices = (path) =>
@@ -385,7 +386,7 @@ export function fieldLabel(path) {
   if (CARD_LABELS[inCard]) return CARD_LABELS[inCard]
   const inAnswer = path.match(/^popups\.chat\.(?:answers|suggestions)\.\d+\.(\w+)$/)?.[1]
   if (CHAT_LABELS[inAnswer]) return CHAT_LABELS[inAnswer]
-  const inGreeting = path.match(/^popups\.greeting\.(?:facts|products)\.\d+\.(\w+)$/)?.[1]
+  const inGreeting = path.match(/^popups\.greeting\.products\.\d+\.(\w+)$/)?.[1]
   if (GREETING_LABELS[inGreeting]) return GREETING_LABELS[inGreeting]
   if (/^experts\.profiles\.items\.\d+\.title$/.test(path)) return 'Job title'
   if (/^\d+$/.test(key)) return `Number ${Number(key) + 1}`

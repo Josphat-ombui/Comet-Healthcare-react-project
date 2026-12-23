@@ -8,6 +8,18 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Pop-ups that lead somewhere useful
+
+**Changed**
+
+- The 20 pop-up cards have plain, professional words about what is on the website, and each leads to a request form,
+  a booking, a page or a report. Colours follow the subject: red for safety, blue for services, green for medicines.
+- Cards also offer "Call us" and "Ask a question" (the chat), except the ones about side effects and faulty medicines.
+- The assistant's greeting shows a tip about the website and buttons to request a quotation or service, book, report
+  a problem, ask or call, instead of sayings and jokes.
+- Links to the contact form can fill in the subject, for example `/contact?topic=cdmo&subject=Quotation#message`.
+- A link to a section of the page you are on works again after scrolling away from it.
+
 ### Pop-up cards by chance
 
 **Changed**

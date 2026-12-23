@@ -31,8 +31,9 @@ invented certificate or a lost side effect report does real harm.
 
 ## Addition: the greeting
 
-The assistant greets each visit once, after about five seconds. Its sayings and facts are a fixed list in the
-website content, not written by the language model, so each one can be checked before a visitor sees it. The
-answers to "How are you?" and the choices in the menu are answered in the browser: they use none of the free
-daily allowance, and how a visitor feels is never sent to the AI service or to a department. Someone who is not
-well gets a serious reply and is not offered medicines.
+The assistant greets each visit once, after about five seconds, with one tip about the website and buttons for what
+visitors ask for most: a quotation, a service, a booking or a report. The tips are a fixed list in the website
+content, not written by the language model, so each one can be checked before a visitor sees it. The choices in the
+chat's menu are answered in the browser and use none of the free daily allowance. What a visitor types about how
+they feel gets a fixed reply and is never sent to the AI service or to a department. Someone who is not well is not
+offered medicines.

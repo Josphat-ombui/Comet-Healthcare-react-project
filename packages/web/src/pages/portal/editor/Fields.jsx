@@ -127,7 +127,7 @@ function LinkTarget({ path, label = 'Where it goes' }) {
   ]
   if (value && isSafeLink(value) && !/^(https?:|mailto:|tel:)/i.test(value) && !pages.some(([to]) => to === value)) {
     const base = PAGES.find((page) => page.url === value.split(/[?#]/)[0])
-    pages.push([value, value.startsWith('#') ? 'A section on the same page' : `${base?.label || value}${value.includes('#') ? ', at a section' : value.includes('?') ? ', with a topic chosen' : ''}`])
+    pages.push([value, value.startsWith('#') ? 'A section on the same page' : `${base?.label || value}${value.includes('?') ? ', with a topic chosen' : value.includes('#') ? ', at a section' : ''}`])
   }
   const [custom, setCustom] = useState(false)
   const listed = !custom && pages.some(([to]) => to === value)

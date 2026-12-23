@@ -39,9 +39,9 @@ function Bubble({ turn, onLink, onOffer, offerLabel, children }) {
  * The chat window. On a computer the page beside it stays usable; on a phone
  * it fills the screen and keeps the keyboard inside.
  */
-export default function ChatPanel({ content, greeting, fact, mood, contact, onClose }) {
+export default function ChatPanel({ content, greeting, tip, contact, onClose }) {
   const { site } = useContent()
-  const { turns, thinking, ask, feel, add, clear } = useChat(site)
+  const { turns, thinking, ask, add, clear } = useChat(site)
   const [question, setQuestion] = useState('')
   const [writing, setWriting] = useState(null) // The topic of the message being written.
   const dialog = useRef(null)
@@ -59,14 +59,6 @@ export default function ChatPanel({ content, greeting, fact, mood, contact, onCl
     // On a phone the keyboard would hide the greeting, so the visitor opens it.
     if (!isPhone() && !IS_PREVIEW) field.current?.focus()
   }, [])
-
-  // What the visitor chose on the greeting starts the conversation.
-  const told = useRef(false)
-  useEffect(() => {
-    if (!mood || told.current) return
-    told.current = true
-    feel(mood)
-  }, [mood, feel])
 
   const last = turns.at(-1)
   useEffect(() => {
@@ -93,6 +85,18 @@ export default function ChatPanel({ content, greeting, fact, mood, contact, onCl
     setTimeout(() => (isPhone() ? title : field).current?.focus())
   }
 
+  const menu = (kind) => (
+    <ChatMenu
+      content={greeting}
+      services={site.services.list.items}
+      gentle={kind === 'gentle'}
+      messageLabel={content.messageLabel}
+      bookLink={contact.link}
+      onAsk={pick}
+      onMessage={() => startMessage('general')}
+      onLink={leaveForPage}
+    />
+  )
   const ways = contact.visible ? contactWays(contact, site.global) : []
   const headerButton = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-white transition-colors hover:bg-white/15'
   return (
@@ -128,33 +132,13 @@ export default function ChatPanel({ content, greeting, fact, mood, contact, onCl
               {greeting.visible ? (
                 <>
                   <Bubble turn={{ from: 'assistant', text: `${dayGreeting()}! ${greeting.hello}` }} />
-                  {fact && <Bubble turn={{ from: 'assistant', text: [fact.intro, fact.quote].filter(Boolean).join('\n') }} />}
-                  {greeting.question && (
-                    <Bubble turn={{ from: 'assistant', text: greeting.question }}>
-                      {!turns.length && (
-                        <div className="flex flex-wrap gap-2">
-                          {greeting.wellLabel && <button type="button" onClick={() => feel('well')} className="btn btn-primary px-3.5">{greeting.wellLabel}</button>}
-                          {greeting.unwellLabel && <button type="button" onClick={() => feel('unwell')} className="btn btn-secondary px-3.5">{greeting.unwellLabel}</button>}
-                        </div>
-                      )}
-                    </Bubble>
-                  )}
+                  {tip && <Bubble onLink={leaveForPage} turn={{ from: 'assistant', text: [tip.title, tip.body].filter(Boolean).join('\n'), links: tip.link.label ? [tip.link] : [] }} />}
+                  {greeting.question && <Bubble turn={{ from: 'assistant', text: greeting.question }}>{!turns.length && menu('all')}</Bubble>}
                 </>
               ) : <Bubble turn={{ from: 'assistant', text: content.greeting }} />}
               {turns.map((turn, i) => (
                 <Bubble key={i} turn={turn} onLink={leaveForPage} onOffer={() => startMessage(turn.topic)} offerLabel={content.messageLabel}>
-                  {turn.menu && (
-                    <ChatMenu
-                      content={greeting}
-                      services={site.services.list.items}
-                      gentle={turn.menu === 'gentle'}
-                      messageLabel={content.messageLabel}
-                      bookLink={contact.link}
-                      onAsk={pick}
-                      onMessage={() => startMessage('general')}
-                      onLink={leaveForPage}
-                    />
-                  )}
+                  {turn.menu && menu(turn.menu)}
                 </Bubble>
               ))}
               {thinking && (

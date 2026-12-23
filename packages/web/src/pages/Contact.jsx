@@ -23,14 +23,16 @@ import { ENQUIRY_TOPICS } from '../../../shared/src/enquiries.js'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 
+const MAX_SUBJECT = 150
 const INITIAL = { topic: 'general', recipient: '', name: '', company: '', email: '', phone: '', subject: '', message: '', website: '' }
 
-function InquiryForm({ content, whatsapp }) {
-  const [params] = useSearchParams()
+/** The form. A link can choose the person, topic and subject: /contact?topic=cdmo&subject=Quotation. */
+function InquiryForm({ content, whatsapp, params }) {
   const [form, setForm] = useState(() => ({
     ...INITIAL,
     recipient: params.get('to') || '',
     topic: ENQUIRY_TOPICS.find((topic) => topic.code === params.get('topic'))?.code || INITIAL.topic,
+    subject: (params.get('subject') || '').slice(0, MAX_SUBJECT),
   }))
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
@@ -142,6 +144,7 @@ function InquiryForm({ content, whatsapp }) {
 }
 
 export default function Contact() {
+  const [params] = useSearchParams()
   const { contact, global } = useContent().site
   const { hero, details, locations, guide, visit } = contact
   const whatsapp = whatsappHref(global.whatsapp)
@@ -206,7 +209,7 @@ export default function Contact() {
 
             <div id="message" className="lg:col-span-3 scroll-mt-32">
               <SectionReveal delay={150}>
-                <InquiryForm content={details} whatsapp={whatsapp} />
+                <InquiryForm key={params.toString()} params={params} content={details} whatsapp={whatsapp} />
               </SectionReveal>
             </div>
           </div>

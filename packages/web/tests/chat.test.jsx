@@ -97,7 +97,7 @@ describe('the chat', () => {
 
   it('asks first when the message itself is about a side effect', async () => {
     await open()
-    fireEvent.click(screen.getByRole('button', { name: chat.messageLabel }))
+    fireEvent.click(screen.getAllByRole('button', { name: chat.messageLabel }).at(-1))
     type(/^Message/, 'My son got a rash after the syrup')
     type(/^Your name/, 'Amina Visitor')
     type(/^Email address/, 'amina@example.test')
