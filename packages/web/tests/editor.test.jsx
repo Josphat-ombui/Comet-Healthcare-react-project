@@ -161,7 +161,7 @@ describe('website editor', () => {
 
   it('changes the design, colours and side of a pop-up card', async () => {
     await openEditor('?page=popups&section=prompts')
-    fireEvent.click(await screen.findByRole('button', { name: /Had a side effect/ }, { timeout: 30000 }))
+    fireEvent.click(await screen.findByRole('button', { name: /Side effect or complaint/, expanded: false }, { timeout: 30000 }))
     fireEvent.change(screen.getByLabelText('Design'), { target: { value: 'flask' } })
     fireEvent.click(screen.getByRole('button', { name: 'Honey' }))
     fireEvent.change(screen.getByLabelText('Where it comes in'), { target: { value: 'left' } })
@@ -171,6 +171,16 @@ describe('website editor', () => {
     await waitFor(() => expect(saved.draft.popups?.prompts.items?.[0].visible).toBe(false), { timeout: 4000 })
     expect(saved.draft.popups.prompts).toMatchObject({ everyTo: '120', entry: 'fade' })
     expect(saved.draft.popups.prompts.items[0]).toMatchObject({ design: 'flask', colours: 'honey', side: 'left' })
+  })
+
+  it('arranges the pop-up cards and sets how they are ordered', async () => {
+    await openEditor('?page=popups&section=prompts')
+    const [first, second, third] = DEFAULT_SITE_CONTENT.popups.prompts.items.map((item) => item.title)
+    fireEvent.change(await screen.findByLabelText(`Place of ${third}`, {}, { timeout: 30000 }), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('Order of the cards'), { target: { value: 'listed' } })
+    await waitFor(() => expect(saved.draft.popups?.prompts.order).toBe('listed'), { timeout: 4000 })
+    expect(saved.draft.popups.prompts.items.slice(0, 3).map((item) => item.title)).toEqual([third, first, second])
+    expect(screen.getByLabelText(`Place of ${third}`)).toHaveValue('0')
   })
 
   it('hides, moves, adds and removes', async () => {

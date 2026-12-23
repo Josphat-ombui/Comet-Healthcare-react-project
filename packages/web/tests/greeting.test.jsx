@@ -14,6 +14,7 @@ const card = () => screen.queryByRole('region', { name: new RegExp(greeting.hell
 beforeEach(() => {
   localStorage.clear()
   sessionStorage.clear()
+  sessionStorage.setItem('comet.prompts.visit', '1') // The first card has been.
   HTMLDialogElement.prototype.show = function open() { this.open = true }
   HTMLDialogElement.prototype.close = function close() {
     this.open = false

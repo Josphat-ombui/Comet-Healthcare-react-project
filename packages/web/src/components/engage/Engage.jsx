@@ -10,7 +10,7 @@ import ContactButton from './ContactButton.jsx'
 import GreetingCard from './GreetingCard.jsx'
 import PromptCard from './PromptCard.jsx'
 import { useGreeting } from './useGreeting.js'
-import { usePrompts } from './usePrompts.js'
+import { firstCardPending, usePrompts } from './usePrompts.js'
 import WelcomeCard from './WelcomeCard.jsx'
 
 const ChatPanel = lazy(() => import('./ChatPanel.jsx'))
@@ -53,14 +53,14 @@ function useShownInEditor(section, setOpen) {
 }
 
 /** The welcome card, once per visitor, when they have had time to look around. */
-function useWelcome(allowed) {
+function useWelcome(allowed, cards) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
     if (!allowed || IS_PREVIEW || alreadySeen()) return undefined
     let timer
     const attempt = () => {
-      if (isBusy()) {
+      if (isBusy() || firstCardPending(cards)) {
         timer = setTimeout(attempt, TRY_AGAIN)
         return
       }
@@ -70,7 +70,7 @@ function useWelcome(allowed) {
     // Counted from the start of the visit, not from each page.
     timer = setTimeout(attempt, Math.max(TRY_AGAIN, between(...FIRST_LOOK) - performance.now()))
     return () => clearTimeout(timer)
-  }, [allowed])
+  }, [allowed, cards])
 
   useShownInEditor('popups.welcome', setOpen)
 
@@ -86,9 +86,9 @@ export default function Engage() {
   const quiet = QUIET.test(pathname)
   // One hello is enough: the assistant's takes the place of the welcome card.
   const greets = chat.visible && greeting.visible
-  const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible && !greets)
+  const [welcomeOpen, closeWelcome] = useWelcome(!quiet && welcome.visible && !greets, prompts)
   const [chatOpen, setChatOpen] = useState(false)
-  const [greetingOpen, closeGreeting, setGreetingOpen] = useGreeting(!quiet && greets && !chatOpen)
+  const [greetingOpen, closeGreeting, setGreetingOpen] = useGreeting(!quiet && greets && !chatOpen, prompts)
   const [tip] = useState(() => pickTip(greeting.tips))
   const fillingIn = useFillingIn(pathname)
   const { current, close, stop, rest, placed, blocked } = usePrompts(prompts, !PRIVATE.test(pathname) && !fillingIn && !welcomeOpen && !greetingOpen && !chatOpen)

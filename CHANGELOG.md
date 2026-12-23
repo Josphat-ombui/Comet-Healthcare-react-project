@@ -8,6 +8,14 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Order of the pop-up cards
+
+**Added**
+
+- The card for side effects and complaints opens every visit, before the greeting; the others follow at random.
+- Website editor > Popups > Pop-up cards: "Order of the cards" (at random or as listed), and a number beside each card
+  to move it to another place.
+
 ### Pop-ups that lead somewhere useful
 
 **Changed**

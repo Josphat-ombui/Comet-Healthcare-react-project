@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { isBusy, TRY_AGAIN } from './busy.js'
+import { firstCardPending } from './usePrompts.js'
 
 const KEY = 'comet.greeting' // Greeted in this visit.
 const AFTER = 5_000
@@ -13,15 +14,15 @@ function alreadyGreeted() {
   }
 }
 
-/** [open, close]: the assistant's greeting, once in each visit, soon after the visitor arrives. */
-export function useGreeting(allowed) {
+/** [open, close]: the assistant's greeting, once in each visit, soon after the visitor arrives or after the first of the `cards`. */
+export function useGreeting(allowed, cards) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (!allowed || IS_PREVIEW) return undefined
     let timer
     const attempt = () => {
       if (alreadyGreeted()) return
-      if (isBusy()) {
+      if (isBusy() || firstCardPending(cards)) {
         timer = setTimeout(attempt, TRY_AGAIN)
         return
       }
@@ -35,7 +36,7 @@ export function useGreeting(allowed) {
     // Counted from the start of the visit, not from each page.
     timer = setTimeout(attempt, Math.max(1_000, AFTER - performance.now()))
     return () => clearTimeout(timer)
-  }, [allowed])
+  }, [allowed, cards])
   // Away from here (a page with a form, or the chat itself) it does not come back.
   useEffect(() => { if (!allowed) setOpen(false) }, [allowed])
 

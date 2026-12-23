@@ -18,6 +18,7 @@ const contactButton = () => screen.queryByRole('button', { name: popups.contact.
 describe('welcome card', () => {
   beforeEach(() => {
     localStorage.clear()
+    sessionStorage.setItem('comet.prompts.visit', '1') // The first pop-up card has been.
     localStorage.setItem('comet.site', JSON.stringify(noGreeting))
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
     vi.useFakeTimers()

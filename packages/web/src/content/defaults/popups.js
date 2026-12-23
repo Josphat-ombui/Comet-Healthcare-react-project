@@ -134,7 +134,8 @@ export const popups = {
     primary: { label: 'Ask about this medicine', to: '/contact' },
     secondary: { label: 'See all medicines', to: '/products' },
   },
-  // Small cards that come in from the corners and sides, one at a time, in random order. The names of
+  // Small cards that come in from the corners and sides, one at a time. With the order `first`, the
+  // first card of the list opens every visit and the others follow at random. The names of
   // the designs, colours and places are in lib/prompts.js; empty colours are the design's own.
   // Every card is about something on the website and leads there. Links to the contact form choose
   // its topic and fill in the subject. `help` adds the phone number and the chat; reports about
@@ -145,6 +146,7 @@ export const popups = {
     everyFrom: '20',
     everyTo: '60',
     stay: '20',
+    order: 'first',
     entry: '',
     perVisit: '6',
     closeLabel: 'Don’t show these again',
@@ -157,10 +159,10 @@ export const popups = {
         colours: 'ruby',
         side: '',
         eyebrow: 'Medicine safety',
-        title: 'Had a side effect? Please report it',
-        body: 'Tell us about any unwanted effect after taking one of our medicines, even a mild one. You do not need to be sure of the cause.',
+        title: 'Side effect or complaint? Tell us',
+        body: 'Report any unwanted effect of our medicines, even a mild one. You do not need to be sure of the cause. You can also send us a complaint.',
         primary: { label: 'Report a side effect', to: '/safety#report' },
-        secondary: { label: 'What you can report', to: '/safety' },
+        secondary: { label: 'Make a complaint', to: '/contact?topic=general&subject=Complaint#message' },
         help: false,
       },
       {

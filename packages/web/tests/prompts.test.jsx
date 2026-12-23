@@ -36,7 +36,7 @@ describe('the 20 cards', () => {
     for (const item of prompts.items) {
       for (const key of ['design', 'colours', 'side']) expect(PROMPT_CHOICES[key], item.title).toHaveProperty([item[key]])
     }
-    for (const key of ['firstAfter', 'everyFrom', 'everyTo', 'stay', 'perVisit', 'entry']) expect(PROMPT_CHOICES[key]).toHaveProperty([prompts[key]])
+    for (const key of ['firstAfter', 'everyFrom', 'everyTo', 'stay', 'perVisit', 'order', 'entry']) expect(PROMPT_CHOICES[key]).toHaveProperty([prompts[key]])
   })
 
   it('lead to pages, people and topics that exist', () => {
@@ -174,23 +174,52 @@ describe('showing the cards', () => {
     expect(cards()).toHaveLength(0)
   })
 
-  it('come in a random order, and none returns before all 20 were met', () => {
-    const met = []
-    for (let visit = 0; visit < 4; visit += 1) {
-      const page = show()
-      const came = watch(520)
-      expect(came).toHaveLength(6)
-      met.push(...came.map(({ design }) => design))
-      page.unmount()
-      sessionStorage.clear()
-      sessionStorage.setItem('comet.greeting', '1')
-    }
-    expect(new Set(met.slice(0, 20)).size).toBe(20)
-    expect(met.slice(0, 20)).not.toEqual(prompts.items.map((item) => item.design))
+  const visits = (count, order) => Array.from({ length: count }, () => {
+    if (order) localStorage.setItem('comet.site', JSON.stringify({ popups: { prompts: { order } } }))
+    const page = render(<ContentProvider><MemoryRouter><Engage /></MemoryRouter></ContentProvider>)
+    const came = watch(520).map(({ design }) => design)
+    expect(came).toHaveLength(6)
+    page.unmount()
+    sessionStorage.clear()
+    sessionStorage.setItem('comet.greeting', '1')
+    return came
+  })
+  const [first, ...others] = prompts.items.map((item) => item.design)
+
+  it('start every visit with the report card, then come at random, and none returns before all were met', () => {
+    expect(prompts.items[0].primary.to).toBe('/safety#report')
+    const came = visits(4)
+    expect(came.map(([design]) => design)).toEqual([first, first, first, first])
+    const rest = came.flatMap((visit) => visit.slice(1)).slice(0, 19)
+    expect(new Set(rest).size).toBe(19)
+    expect(rest).not.toEqual(others)
+  })
+
+  it('follow the list when that is chosen, and go on where the last visit stopped', () => {
+    expect(visits(2, 'listed')).toEqual([[first, ...others.slice(0, 5)], [first, ...others.slice(5, 10)]])
+  })
+
+  it('can all come at random, and none returns before all 20 were met', () => {
+    expect(new Set(visits(4, 'any').flat().slice(0, 20)).size).toBe(20)
+  })
+
+  it('let the report card come before the greeting', () => {
+    sessionStorage.clear()
+    show()
+    wait(18_000)
+    expect(document.querySelectorAll('[data-popup]')).toHaveLength(0)
+    wait(13_000)
+    expect(card().dataset.design).toBe(first)
+    fireEvent.click(within(card()).getByRole('button', { name: 'Close' }))
+    wait(400)
+    wait(6000)
+    expect(cards()).toHaveLength(0)
+    expect(document.querySelectorAll('[data-popup]')).toHaveLength(1)
   })
 
   it('wait for the greeting and for someone who is typing', () => {
     sessionStorage.clear()
+    sessionStorage.setItem('comet.prompts.visit', '1')
     show()
     wait(39_000)
     expect(cards()).toHaveLength(0)
