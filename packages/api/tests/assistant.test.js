@@ -167,7 +167,7 @@ test('how the visitor is gets a kind reply, and health always comes first', () =
 
 test('Kiswahili questions about harm, doses and certificates get the fixed replies in Kiswahili', () => {
   const kind = (question) => ask(question).kind
-  for (const question of ['Nimepata kizunguzungu baada ya kunywa dawa yenu', 'Mtoto wangu anatapika tangu atumie Comtrim', 'Dawa hii ina madhara?', 'Vidonge vimeharibika']) {
+  for (const question of ['Nimepata kizunguzungu baada ya kunywa dawa yenu', 'Mtoto wangu anatapika tangu atumie Comtrim', 'Dawa hii ina madhara?', 'Nimepata mzio', 'Vidonge vimeharibika']) {
     assert.equal(kind(question), 'safety', question)
     assert.ok(isSafetyMatter(question), question)
   }
@@ -176,7 +176,7 @@ test('Kiswahili questions about harm, doses and certificates get the fixed repli
   assert.equal(kind('nataka kujiua'), 'urgent')
   assert.equal(kind('Mna cheti cha GMP?'), 'certificates')
   assert.match(ask('Habari yako').text, /karibu Comet/)
-  for (const question of ['Mnatengeneza dawa gani?', 'Mko wapi?', 'Bei ya Pamol ni gani?', 'Pakiti ina vidonge vingapi?', 'Tunaanza biashara baada ya Januari', 'Oda ilitumwa baada ya wiki moja']) assert.ok(!ask(question).fixed, question)
+  for (const question of ['Mnatengeneza dawa gani?', 'Mko wapi?', 'Bei ya Pamol ni gani?', 'Pakiti ina vidonge vingapi?', 'Tunaanza biashara baada ya Januari', 'Oda ilitumwa baada ya wiki moja', 'Mnauza dawa za mzio kwa hospitali?', 'Dawa ya homa ni gani?', 'Mna dawa ya maumivu?']) assert.ok(!ask(question).fixed, question)
 })
 
 test('unhappy clients and off-topic questions get a calm, professional reply', () => {
