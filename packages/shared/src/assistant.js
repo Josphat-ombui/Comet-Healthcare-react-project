@@ -179,12 +179,28 @@ const PLACE = /\bwhere\b.*\b(?:you|comet|located|based|find|office|plant|factory
 const PHONE = /\b(?:phone|telephone|whatsapp|simu)\b|\b(?:your|contact|mobile|call\w*) numbers?\b|\bcan i call\b/
 const EMAIL = /\be-?mail\b|\bbarua pepe\b/
 
+// The same in Kiswahili, answered in Kiswahili.
+const SW_SELF_HARM = /\b\w*jiua\b|\bnataka kufa\b|\b\w*jidhuru\b/
+const SW_URGENT = /\b(?:siwezi|hawezi|nashindwa|anashindwa|shida ya) kupumua\b|\b(?:ni|a)mezimia\b|\bdegedege\b|\b(?:ni|a)me(?:meza|kunywa) (?:\w+ )?(?:vingi|nyingi|zote|vyote|sumu)\b/
+const SW_SYMPTOM = '(?:kizunguzungu|\\w*tapika|vipele|upele|(?:ku|na|ana|nime|ame)hara|\\w*harisha|kichefuchefu|\\w*washwa|muwasho|\\w*vimba|uvimbe|(?:na|ana|nili|ali|nime|ame)umwa|\\w*(?:hisi|sikia) vibaya|mgonjwa)'
+const SW_AFTER = '(?:baada|tangu|kutokana|imenifanya|imemfanya|ilinifanya|ilimfanya)'
+const SW_HARM = new RegExp(`\\bmadhara\\b|\\bmzio\\b|\\b${SW_SYMPTOM}\\b.*\\b${SW_AFTER}\\b|\\b${SW_AFTER}\\b.*\\b${SW_SYMPTOM}\\b`)
+const SW_FAULT = /\b(?:dawa|vidonge|chupa|pakiti|syrup)\b.*\b(?:feki|bandia|\w+haribika|\w+pasuka|\w+vunjika|\w*expired?|\w+isha muda|inanuka|zinanuka)\b/
+const SW_ADVICE = /\bdozi\b|\bkipimo\b|^(?!.*\b(?:pakiti|boksi|katoni)\b).*\bvidonge vingapi\b|\bmara ngapi\b|\b(?:m|wa)jamzito\b|\bujauzito\b|\b\w*nyonyesha\b|\b(?:naweza|anaweza|tunaweza|napaswa|anapaswa|nifae|niruhusiwe) (?:ku)?(?:meza|kunywa|nywa|tumia|changanya|mpa)\b|\b(?:naumwa|anaumwa|naugua|anaugua)\b|\b(?:nina|ana) (?:homa|maumivu|kikohozi|mafua|malaria|kizunguzungu|vipele)\b/
+const SW_CERTIFICATES = /\b(?:mna|mnayo|mko|mmepata|ina|zina)\b.*\b(?:cheti|vyeti|leseni|kibali|idhini|gmp|iso)\b|\bmme(?:idhinishwa|thibitishwa|sajiliwa)\b/
+const SW_HELLO = /\b(?:habari|jambo|hujambo|mambo|sasa|niaje)\b/
+const SW_THANKS = /\b(?:asante|shukran)\b/
+
+// Outside its work, and unhappy clients.
+const NOT_WORK = /\b(?:jokes?|poem|riddle|horoscope|football|election|politic\w*|flirt|girlfriend|boyfriend|mzaha|kichekesho)\b/
+const UNHAPPY = /\b(?:terrible|useless|horrible|awful|worst|pathetic|rubbish|nonsense|stupid|idiots?|incompetent|scam\w*|frustrat\w*|disappoint\w*|unacceptable|angry|fed up|unprofessional|rude|ignored|nobody (?:answers|replies)|no one (?:answers|replies)|(?:bad|poor) (?:service|experience)|huduma mbaya|mbaya sana|sijaridhika|nimekasirika)\b/
+
 const REPORT_LINK = '/safety#report'
 
 /** True for words that belong in a safety report and must not travel with an ordinary message. */
 export function isSafetyMatter(text) {
   const said = plain(text)
-  return [SELF_HARM, URGENT, HARM, PRODUCT_FAULT].some((pattern) => pattern.test(said))
+  return [SELF_HARM, URGENT, HARM, PRODUCT_FAULT, SW_SELF_HARM, SW_URGENT, SW_HARM, SW_FAULT].some((pattern) => pattern.test(said))
 }
 
 /** The reply to how the visitor is ('well' or 'unwell'), with the menu of what the assistant can do. */
@@ -197,33 +213,59 @@ export function feelingReply(site, mood) {
   }
 }
 
+const reportLinks = ({ safety }) => [{ label: 'Report it to us', to: REPORT_LINK }, ...link(safety.next.boardLink.label, safety.next.boardLink.to)]
+
+/** The fixed reply when a language model finds that a question is about harm ('harm') or health advice ('health'). */
+export function concernReply(site, concern) {
+  const { chat } = site.popups
+  const same = { topic: DEFAULT_TOPIC, offer: false, fixed: true }
+  if (concern === 'harm') return { kind: 'safety', text: chat.safetyReply, links: reportLinks(site), ...same }
+  return { kind: 'advice', text: chat.adviceReply, links: link('See our medicines', '/products'), ...same }
+}
+
 function ruled(site, question) {
   const said = plain(question)
   const { global, safety, popups } = site
   const chat = popups.chat
   const few = words(question).length
   const fixed = (kind, text, links = [], extra = {}) => ({ kind, text, links, topic: DEFAULT_TOPIC, offer: false, fixed: true, ...extra })
-  const report = [{ label: 'Report it to us', to: REPORT_LINK }, ...link(safety.next.boardLink.label, safety.next.boardLink.to)]
+  const report = reportLinks(site)
 
   if (SELF_HARM.test(said)) {
-    return fixed('urgent', 'I’m sorry things are this hard. Please get help from a person right now: call 999 or 112, go to the nearest hospital, or stay with someone you trust. I am an automated assistant, so I cannot give you the help you deserve.')
+    return fixed('urgent', 'I am sorry that things are this hard. Please get help from a person right now: call 999 or 112, go to the nearest hospital, or stay with someone you trust. I am an automated assistant, so I cannot give you the help you deserve.')
   }
+  if (SW_SELF_HARM.test(said)) {
+    return fixed('urgent', 'Pole sana kwa unayopitia. Tafadhali pata msaada wa mtu sasa hivi: piga simu 999 au 112, nenda hospitali iliyo karibu, au kaa na mtu unayemwamini. Mimi ni msaidizi wa kiotomatiki, kwa hivyo siwezi kukupa msaada unaostahili.')
+  }
+  if (SW_URGENT.test(said)) return fixed('urgent', 'Tafadhali pata matibabu kwanza. Nenda hospitali iliyo karibu au piga simu 999 au 112 sasa hivi. Unaweza kutuma ripoti baadaye.', [{ label: 'Medicine safety page', to: '/safety' }])
   if (URGENT.test(said)) return fixed('urgent', safety.contact.urgentBody, [{ label: 'Medicine safety page', to: '/safety' }])
   if (HARM.test(said)) return fixed('safety', chat.safetyReply, report)
   if (PRODUCT_FAULT.test(said)) return fixed('safety', `Please do not use it, and keep the pack. ${chat.safetyReply}`, report)
+
+  if (SW_HARM.test(said) || SW_FAULT.test(said)) return fixed('safety', chat.safetyReplySw, report)
 
   const medicine = knowledge(site).passages.find((passage) => passage.medicine && words(passage.medicine).every((word) => words(question).includes(word)))
   if (ADVICE.test(said)) {
     return fixed('advice', join(chat.adviceReply, medicine && `\n\nFrom the pack: ${medicine.text}`), medicine?.links || link('See our medicines', '/products'))
   }
+  if (SW_ADVICE.test(said)) return fixed('advice', chat.adviceReplySw, medicine?.links || link('See our medicines', '/products'))
+  if (SW_CERTIFICATES.test(said)) return fixed('certificates', chat.certificatesReplySw, [], { topic: 'quality', offer: true })
   if (CERTIFICATES.test(said)) return fixed('certificates', chat.certificatesReply, [], { topic: 'quality', offer: true })
 
-  if (ROBOT.test(said)) return fixed('robot', `I’m ${chat.title}, an automated assistant. I answer from what is on this website, and I can pass your message to a person at ${global.brand}.`, [], { offer: true })
+  if (ROBOT.test(said)) return fixed('robot', `I am ${chat.title}, an automated assistant. I answer from the information on this website, and I can pass your message to a person at ${global.brand}.`, [], { offer: true })
+  if (UNHAPPY.test(said)) {
+    return fixed('complaint', 'I am sorry that our service has not met your expectations. Please send us the details, with any order number, and I will pass them to the responsible department for a direct reply.', [], { topic: topicOf(question), offer: true })
+  }
+  if (NOT_WORK.test(said)) {
+    return fixed('scope', `I can only assist with matters about ${global.brand}: our medicines, services, orders, consultations and people. How may I help you with one of these?`)
+  }
   if (LOW.test(said)) return feelingReply(site, 'unwell')
   if (FINE.test(said) && FINE_WORD.test(said) && !NOTED.test(said)) return feelingReply(site, 'well')
+  if (GREETING.test(said) && SW_HELLO.test(said)) return fixed('greeting', `Habari, na karibu ${global.brand}. Ninaweza kukueleza kuhusu dawa na huduma zetu, au kupeleka ujumbe wako kwa idara inayohusika. Naweza kukusaidia vipi?`)
   if (GREETING.test(said)) return fixed('greeting', chat.greeting)
-  if (NOTED.test(said) || (THANKS.test(said) && few <= 3)) return fixed('thanks', 'You’re welcome! Is there anything else I can help you with?')
-  if (GOODBYE.test(said)) return fixed('goodbye', 'Thank you for visiting. Have a good day!')
+  if (SW_THANKS.test(said) && few <= 3) return fixed('thanks', 'Karibu. Je, kuna jambo lingine ninaloweza kukusaidia?')
+  if (NOTED.test(said) || (THANKS.test(said) && few <= 3)) return fixed('thanks', 'You are welcome. Is there anything else I can help you with?')
+  if (GOODBYE.test(said)) return fixed('goodbye', 'Thank you for contacting us. Have a good day.')
   return null
 }
 
@@ -235,11 +277,11 @@ function practical(site, question) {
   const tel = `tel:${global.phone.replace(/[^\d+]/g, '')}`
   const reply = (kind, text, links, offer = false) => ({ kind, text, links, topic, offer })
   if (HOURS.test(said) && global.hours) return reply('hours', `We are open ${global.hours}.`, link('Contact page', '/contact'))
-  if (LEAVE_MESSAGE.test(said)) return reply('message', 'Of course. Write your message here and I will send it to the right person.', [], true)
-  if (PERSON.test(said)) return reply('person', `You can call us on ${global.phone}${global.hours ? ` (${global.hours})` : ''}, or leave a message here and I will send it to the right person.`, link('Call us', tel), true)
+  if (LEAVE_MESSAGE.test(said)) return reply('message', 'Certainly. Please write your message here, and I will send it to the responsible person.', [], true)
+  if (PERSON.test(said)) return reply('person', `You can call us on ${global.phone}${global.hours ? ` (${global.hours})` : ''}, or leave a message here, and I will send it to the responsible person.`, link('Call us', tel), true)
   if (PLACE.test(said)) return reply('place', join('You will find us at', `${global.address}.`, global.poBox && `Our post address is ${global.poBox}.`, 'Please call or write before you travel.'), link('Contact page', '/contact'))
   if (PHONE.test(said)) return reply('phone', `Our number is ${global.phone}${global.whatsapp ? `, and we are on WhatsApp at ${global.whatsapp}` : ''}.`, link('Call us', tel))
-  if (EMAIL.test(said)) return reply('email', `Our email address is ${global.email}. You can also write your message here and I will send it to the right person.`, link('Send an email', `mailto:${global.email}`), true)
+  if (EMAIL.test(said)) return reply('email', `Our email address is ${global.email}. You can also write your message here, and I will send it to the responsible person.`, link('Send an email', `mailto:${global.email}`), true)
   return null
 }
 
