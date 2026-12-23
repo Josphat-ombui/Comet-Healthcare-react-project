@@ -8,6 +8,15 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### A second set of colours, from the logo
+
+**Added**
+
+- Website editor > Colours: choose between "Comet blue" (as before, and still the standard) and "Logo red and
+  yellow". It shows in the preview and reaches visitors after publishing. The portal stays blue, because red means
+  deleted, cancelled or failed there.
+- Themes replace the colour tokens in `packages/web/src/styles/themes.css`; the list is in `src/lib/theme.js`.
+
 ### Order of the pop-up cards
 
 **Added**

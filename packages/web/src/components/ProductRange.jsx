@@ -67,7 +67,7 @@ export default function ProductRange({ content, items, link, id = 'range', compa
             <StaggerItem as="li" className="flex flex-col justify-center bg-primary-deeper p-7 text-white">
               <h3 className="text-2xl font-semibold">{content.more.title}</h3>
               <p className="mt-3 leading-relaxed text-white/85">{content.more.desc}</p>
-              <Link cta={content.more.link} className="btn btn-md mt-6 self-start bg-white text-primary-deeper hover:bg-primary-100">
+              <Link cta={content.more.link} className="btn btn-md mt-6 self-start btn-on-deep">
                 {content.more.link.label} <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </StaggerItem>

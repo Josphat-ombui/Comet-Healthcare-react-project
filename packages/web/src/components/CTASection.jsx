@@ -30,7 +30,7 @@ export default function CTASection() {
           </h2>
           <p className="mt-5 max-w-xl leading-relaxed text-white/85 sm:text-lg">{cta.lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link cta={cta.primary} className="sheen sheen-once btn btn-lg bg-white text-primary-deeper hover:bg-primary-100">
+            <Link cta={cta.primary} className="sheen sheen-once btn btn-lg btn-on-deep">
               <CalendarDays size={17} aria-hidden="true" /> {cta.primary.label}
             </Link>
             <Link cta={cta.secondary} className="btn btn-lg btn-outline-light">

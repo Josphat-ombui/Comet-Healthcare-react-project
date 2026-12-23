@@ -9,6 +9,7 @@ import { ContentProvider } from './context/ContentContext.jsx'
 import { Spinner } from './components/ui/Alert.jsx'
 import { ROUTES } from './lib/navigation.js'
 import { IS_PREVIEW } from './lib/preview.js'
+import { SiteTheme } from './lib/theme.js'
 
 // Code-split every route so the shell stays light (Lighthouse friendly).
 const Home = lazy(() => import('./pages/Home.jsx'))
@@ -81,6 +82,7 @@ export default function App() {
       <ToastProvider>
         <ContentProvider>
           <div className="min-h-screen flex flex-col bg-white">
+            <SiteTheme />
             <ScrollToTop />
             <a
               href="#main-content"

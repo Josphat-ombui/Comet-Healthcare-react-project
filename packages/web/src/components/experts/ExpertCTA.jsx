@@ -34,7 +34,7 @@ export default function ExpertCTA({ content }) {
           <div className="mt-9 flex flex-col justify-center gap-3.5 sm:flex-row">
             <Link
               cta={content.primary}
-              className="group inline-flex items-center justify-center gap-2 bg-white px-8 py-4 text-sm font-bold text-primary transition-all duration-300 hover:bg-primary-50"
+              className="group inline-flex items-center justify-center gap-2 btn-on-deep px-8 py-4 text-sm font-bold transition-all duration-300"
             >
               {content.primary.label}
               <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

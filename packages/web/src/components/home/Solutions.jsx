@@ -50,7 +50,7 @@ export default function Solutions({ content }) {
                   {featured?.title}
                 </h3>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">{featured?.desc}</p>
-                <Link cta={content.featureLink} className="btn btn-md mt-6 bg-white text-primary-deeper hover:bg-primary-100">
+                <Link cta={content.featureLink} className="btn btn-md mt-6 btn-on-deep">
                   {content.featureLink.label}
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
