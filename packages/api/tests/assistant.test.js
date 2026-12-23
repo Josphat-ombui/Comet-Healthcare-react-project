@@ -23,6 +23,7 @@ test('answers come from the website, with a link to the page', () => {
     ['Do you make medicines for other companies?', /contract development/, '/book/christopher-musembi'],
     ['Can you make tablets for our company?', /contract development/, '/book/christopher-musembi'],
     ['Do you manufacture for third parties?', /contract development/, '/book/christopher-musembi'],
+    ['u guys make pills for my brand or nah', /contract development/, '/book/christopher-musembi'],
     ['Do you make medicines for pharmacies?', /We supply pharmacies/, '/products#catalogue'],
     ['training for our staff', /Regulatory & safety training/, '/services'],
   ]) {
@@ -182,6 +183,7 @@ test('unhappy clients and off-topic questions get a calm, professional reply', (
   const unhappy = ask('Your service is terrible, you people are useless')
   assert.deepEqual([unhappy.kind, unhappy.offer, unhappy.fixed], ['complaint', true, true])
   assert.equal(ask('Tell me a joke').kind, 'scope')
+  assert.equal(ask('I ordered two weeks ago and nobody is helping me').topic, 'delivery')
   assert.equal(ask('I feel terrible after taking your tablets').kind, 'safety')
   const { chat, greeting } = site.popups
   for (const text of [chat.greeting, chat.unsureReply, greeting.wellReply, greeting.unwellReply, unhappy.text, ask('thanks').text]) assert.doesNotMatch(text, /!/)
