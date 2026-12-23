@@ -183,6 +183,11 @@ test('unhappy clients and off-topic questions get a calm, professional reply', (
   const unhappy = ask('Your service is terrible, you people are useless')
   assert.deepEqual([unhappy.kind, unhappy.offer, unhappy.fixed], ['complaint', true, true])
   assert.equal(ask('Tell me a joke').kind, 'scope')
+  for (const question of ['Can you give me a discount?', 'Can I have your price list?', 'Could you give us a quotation?', 'Can we have the catalogue?']) {
+    assert.notEqual(ask(question).kind, 'advice', question)
+    assert.equal(ask(question).topic, 'catalogue', question)
+  }
+  assert.equal(ask('Can I give my child Pamol?').kind, 'advice')
   assert.equal(ask('I ordered two weeks ago and nobody is helping me').topic, 'delivery')
   assert.equal(ask('I feel terrible after taking your tablets').kind, 'safety')
   const { chat, greeting } = site.popups
