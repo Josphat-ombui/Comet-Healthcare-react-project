@@ -8,6 +8,13 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### The website is red and yellow
+
+**Changed**
+
+- "Logo red and yellow" is now the website's standard set of colours. "Comet blue" can be chosen again under
+  Website editor > Colours.
+
 ### A second set of colours, from the logo
 
 **Added**
