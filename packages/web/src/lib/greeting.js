@@ -1,6 +1,6 @@
-// The assistant's welcome: which saying or fact a visitor gets, and the words for the time of day.
+// The assistant's welcome: which part of the website it points to, and the words for the time of day.
 
-const SEEN_KEY = 'comet.facts' // The ones this visitor has had.
+const SEEN_KEY = 'comet.tips' // The ones this visitor has had.
 
 /** "Good morning", "Good afternoon" or "Good evening", by the visitor's own clock. */
 export function dayGreeting(date = new Date()) {
@@ -18,18 +18,18 @@ function readSeen() {
   }
 }
 
-/** One of the sayings and facts by chance. None comes back before this visitor has had them all. */
-export function pickFact(facts) {
-  const ready = facts.filter((fact) => fact.quote?.trim())
+/** One of the tips by chance. None comes back before this visitor has had them all. */
+export function pickTip(tips) {
+  const ready = tips.filter((tip) => tip.body?.trim())
   const seen = readSeen()
-  let left = ready.filter((fact) => !seen.includes(fact.quote))
+  let left = ready.filter((tip) => !seen.includes(tip.body))
   const again = !left.length
-  if (again) left = ready.filter((fact) => ready.length === 1 || fact.quote !== seen.at(-1))
-  const fact = left[Math.floor(Math.random() * left.length)] || null
+  if (again) left = ready.filter((tip) => ready.length === 1 || tip.body !== seen.at(-1))
+  const tip = left[Math.floor(Math.random() * left.length)] || null
   try {
-    if (fact) localStorage.setItem(SEEN_KEY, JSON.stringify([...(again ? [] : seen), fact.quote]))
+    if (tip) localStorage.setItem(SEEN_KEY, JSON.stringify([...(again ? [] : seen), tip.body]))
   } catch {
     // It could not be remembered, so the same one may come twice.
   }
-  return fact
+  return tip
 }

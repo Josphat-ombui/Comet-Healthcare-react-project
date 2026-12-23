@@ -35,7 +35,8 @@ const PreviewBridge = lazy(() => import('./components/PreviewBridge.jsx'))
 const EDITOR_PATH = '/portal/admin/website'
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const visit = hash && key // A link to a section works again after scrolling away from it.
   useEffect(() => {
     if (!hash) {
       window.scrollTo(0, 0)
@@ -55,7 +56,7 @@ function ScrollToTop() {
     })
     observer.observe(document.getElementById('main-content'), { childList: true, subtree: true })
     return () => observer.disconnect()
-  }, [pathname, hash])
+  }, [pathname, hash, visit])
   return null
 }
 

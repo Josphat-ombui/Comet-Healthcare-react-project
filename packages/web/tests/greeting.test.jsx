@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Engage from '../src/components/engage/Engage.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 import { contentProblems, unsupportedClaims } from '../src/content/model.js'
-import { dayGreeting, pickFact } from '../src/lib/greeting.js'
+import { dayGreeting, pickTip } from '../src/lib/greeting.js'
 
 const { chat, greeting } = DEFAULT_SITE_CONTENT.popups
 const show = (path = '/') => render(<MemoryRouter initialEntries={[path]}><Engage /></MemoryRouter>)
@@ -27,15 +27,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('sayings and facts', () => {
+describe('tips', () => {
   it('come by chance, and none returns before all were shown', () => {
-    const round = () => greeting.facts.map(() => pickFact(greeting.facts).quote)
+    const round = () => greeting.tips.map(() => pickTip(greeting.tips).body)
     const first = round()
     const second = round()
-    expect(new Set(first).size).toBe(greeting.facts.length)
-    expect(new Set(second).size).toBe(greeting.facts.length)
+    expect(new Set(first).size).toBe(greeting.tips.length)
+    expect(new Set(second).size).toBe(greeting.tips.length)
     expect(first).not.toEqual(second)
-    expect(pickFact([])).toBeNull()
+    expect(pickTip([])).toBeNull()
   })
 
   it('claim nothing the company may not say', () => {
@@ -72,19 +72,25 @@ describe('the greeting', () => {
     expect(card()).toBeNull()
   })
 
-  const choose = async (label) => {
+  it('leads to a request form, booking, the safety report and the phone', () => {
+    vi.useFakeTimers()
+    show()
+    wait(6000)
+    for (const { label, to } of greeting.actions) expect(within(card()).getByRole('link', { name: label })).toHaveAttribute('href', to)
+    expect(within(card()).getByRole('link', { name: 'Call us' })).toHaveAttribute('href', 'tel:+254725519844')
+    fireEvent.click(within(card()).getByRole('link', { name: greeting.actions[0].label }))
+    wait(400)
+    expect(card()).toBeNull()
+  })
+
+  it('opens the chat with the services, medicines and team, answered by the website itself', async () => {
     vi.useFakeTimers()
     show()
     wait(6000)
     vi.useRealTimers()
-    fireEvent.click(within(card()).getByRole('button', { name: label }))
-    return screen.findByRole('dialog', { name: chat.title })
-  }
-
-  it('leads to the services, medicines and team, answered by the website itself', async () => {
-    const dialog = await choose(greeting.wellLabel)
+    fireEvent.click(within(card()).getByRole('button', { name: greeting.openLabel }))
+    const dialog = await screen.findByRole('dialog', { name: chat.title })
     expect(card()).toBeNull()
-    expect(within(dialog).getAllByText(greeting.wellReply)).toHaveLength(1)
     const [service] = DEFAULT_SITE_CONTENT.services.list.items
     expect(within(dialog).getByRole('button', { name: service.title })).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Pamol' }))
@@ -93,8 +99,12 @@ describe('the greeting', () => {
   })
 
   it('does not offer medicines to someone who is not well', async () => {
-    const dialog = await choose(greeting.unwellLabel)
-    expect(within(dialog).getByText(greeting.unwellReply)).toBeInTheDocument()
+    show()
+    fireEvent.click(screen.getByRole('button', { name: chat.buttonLabel }))
+    const dialog = await screen.findByRole('dialog', { name: chat.title })
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'not so well' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send' }))
+    expect(await within(dialog).findByText(greeting.unwellReply)).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: /Report a side effect/ })).toHaveAttribute('href', '/safety#report')
     expect(within(dialog).queryByRole('button', { name: 'Pamol' })).toBeNull()
   })

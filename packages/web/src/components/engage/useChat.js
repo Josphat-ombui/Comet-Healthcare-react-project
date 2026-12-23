@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { answer, feelingReply, isSafetyMatter, MAX_QUESTION } from '../../../../shared/src/assistant.js'
+import { answer, isSafetyMatter, MAX_QUESTION } from '../../../../shared/src/assistant.js'
 import { api } from '../../lib/api.js'
 
 const KEY = 'comet.chat' // The conversation, for this browser tab only.
@@ -54,13 +54,6 @@ export function useChat(site) {
     if (live.current) setTurns(latest.current)
   }, [])
 
-  /** The visitor says how they are: 'well' or 'unwell'. Small talk is never sent to anyone. */
-  const feel = useCallback((mood) => {
-    const { wellLabel, unwellLabel } = site.popups.greeting
-    add({ from: 'visitor', text: mood === 'well' ? wellLabel : unwellLabel, small: true })
-    add({ from: 'assistant', ...feelingReply(site, mood) })
-  }, [add, site])
-
   /** `ready` means that the website is sure to have the answer. */
   const ask = async (text, ready = false) => {
     const question = text.trim().slice(0, MAX_QUESTION)
@@ -79,5 +72,5 @@ export function useChat(site) {
     setTurns([])
   }
 
-  return { turns, thinking, ask, feel, add, clear }
+  return { turns, thinking, ask, add, clear }
 }

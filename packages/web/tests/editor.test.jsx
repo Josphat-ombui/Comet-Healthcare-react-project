@@ -161,7 +161,7 @@ describe('website editor', () => {
 
   it('changes the design, colours and side of a pop-up card', async () => {
     await openEditor('?page=popups&section=prompts')
-    fireEvent.click(await screen.findByRole('button', { name: /If a medicine surprised you/ }, { timeout: 30000 }))
+    fireEvent.click(await screen.findByRole('button', { name: /Had a side effect/ }, { timeout: 30000 }))
     fireEvent.change(screen.getByLabelText('Design'), { target: { value: 'flask' } })
     fireEvent.click(screen.getByRole('button', { name: 'Honey' }))
     fireEvent.change(screen.getByLabelText('Where it comes in'), { target: { value: 'left' } })

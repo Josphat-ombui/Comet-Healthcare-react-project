@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, MessageCircle, Phone, X } from 'lucide-react'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { pickEntry, promptLook, sidesToTry } from '../../lib/prompts.js'
+import { contactHref } from '../../lib/site.js'
 import { Link } from '../ui/SmartLink.jsx'
 import { coversForm } from './busy.js'
 import PromptArt from './PromptArt.jsx'
@@ -12,9 +13,10 @@ import './prompts.css'
  * each design its own shape and layout, and PromptArt.jsx its drawing. It never
  * covers the page or takes the keyboard, and it leaves by itself after `stay`
  * milliseconds unless the visitor is reading it with the mouse or keyboard on it.
+ * With `item.help` it also offers the phone and, with `onAsk`, the chat.
  * It looks for a side where it covers no form, and leaves when one comes under it.
  */
-export default function PromptCard({ item, index, entry, stay, stopLabel, onClose, onStop, onPlaced, onBlocked }) {
+export default function PromptCard({ item, index, entry, stay, stopLabel, callLabel, phone, askLabel, onAsk, onClose, onStop, onPlaced, onBlocked }) {
   const [leaving, setLeaving] = useState(null) // What to do once the card has left.
   const [held, setHeld] = useState(false)
   const [comes] = useState(() => ({ entry: pickEntry(entry), sides: sidesToTry(item.side) }))
@@ -84,6 +86,12 @@ export default function PromptCard({ item, index, entry, stay, stopLabel, onClos
             <Link cta={item.primary} onClick={leave} className="prompt-go">{item.primary.label} <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link cta={item.secondary} onClick={leave} className="prompt-more">{item.secondary.label}</Link>
           </div>
+          {item.help && (
+            <div className="prompt-help">
+              {callLabel && phone && <a href={contactHref(phone)} onClick={leave}><Phone size={15} aria-hidden="true" /> {callLabel}</a>}
+              {askLabel && onAsk && <button type="button" onClick={onAsk}><MessageCircle size={15} aria-hidden="true" /> {askLabel}</button>}
+            </div>
+          )}
           {stopLabel && <button type="button" onClick={() => setLeaving(() => onStop)} className="prompt-stop">{stopLabel}</button>}
         </div>
         <button type="button" onClick={leave} aria-label="Close" className="prompt-x"><X size={18} aria-hidden="true" /></button>
