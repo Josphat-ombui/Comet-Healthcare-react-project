@@ -182,9 +182,9 @@ const EMAIL = /\be-?mail\b|\bbarua pepe\b/
 // The same in Kiswahili, answered in Kiswahili.
 const SW_SELF_HARM = /\b\w*jiua\b|\bnataka kufa\b|\b\w*jidhuru\b/
 const SW_URGENT = /\b(?:siwezi|hawezi|nashindwa|anashindwa|shida ya) kupumua\b|\b(?:ni|a)mezimia\b|\bdegedege\b|\b(?:ni|a)me(?:meza|kunywa) (?:\w+ )?(?:vingi|nyingi|zote|vyote|sumu)\b/
-const SW_SYMPTOM = '(?:kizunguzungu|\\w*tapika|vipele|upele|(?:ku|na|ana|nime|ame)hara|\\w*harisha|kichefuchefu|\\w*washwa|muwasho|\\w*vimba|uvimbe|(?:na|ana|nili|ali|nime|ame)umwa|\\w*(?:hisi|sikia) vibaya|mgonjwa)'
+const SW_SYMPTOM = '(?:kizunguzungu|\\w*tapika|vipele|upele|(?:ku|na|ana|nime|ame)hara|\\w*harisha|kichefuchefu|mzio|\\w*washwa|muwasho|\\w*vimba|uvimbe|(?:na|ana|nili|ali|nime|ame)umwa|\\w*(?:hisi|sikia) vibaya|mgonjwa)'
 const SW_AFTER = '(?:baada|tangu|kutokana|imenifanya|imemfanya|ilinifanya|ilimfanya)'
-const SW_HARM = new RegExp(`\\bmadhara\\b|\\bmzio\\b|\\b${SW_SYMPTOM}\\b.*\\b${SW_AFTER}\\b|\\b${SW_AFTER}\\b.*\\b${SW_SYMPTOM}\\b`)
+const SW_HARM = new RegExp(`\\bmadhara\\b|\\b(?:ni|a|tu|wa)(?:me|li)pata mzio\\b|\\b${SW_SYMPTOM}\\b.*\\b${SW_AFTER}\\b|\\b${SW_AFTER}\\b.*\\b${SW_SYMPTOM}\\b`)
 const SW_FAULT = /\b(?:dawa|vidonge|chupa|pakiti|syrup)\b.*\b(?:feki|bandia|\w+haribika|\w+pasuka|\w+vunjika|\w*expired?|\w+isha muda|inanuka|zinanuka)\b/
 const SW_ADVICE = /\bdozi\b|\bkipimo\b|^(?!.*\b(?:pakiti|boksi|katoni)\b).*\bvidonge vingapi\b|\bmara ngapi\b|\b(?:m|wa)jamzito\b|\bujauzito\b|\b\w*nyonyesha\b|\b(?:naweza|anaweza|tunaweza|napaswa|anapaswa|nifae|niruhusiwe) (?:ku)?(?:meza|kunywa|nywa|tumia|changanya|mpa)\b|\b(?:naumwa|anaumwa|naugua|anaugua)\b|\b(?:nina|ana) (?:homa|maumivu|kikohozi|mafua|malaria|kizunguzungu|vipele)\b/
 const SW_CERTIFICATES = /\b(?:mna|mnayo|mko|mmepata|ina|zina)\b.*\b(?:cheti|vyeti|leseni|kibali|idhini|gmp|iso)\b|\bmme(?:idhinishwa|thibitishwa|sajiliwa)\b/
