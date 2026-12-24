@@ -88,6 +88,13 @@ describe('colour profiles', () => {
     }
   })
 
+  it('picks a main colour that needs no further fixing', () => {
+    for (const base of ['blue', 'logo']) for (const main of ['#39B86B', '#FFD400', '#FF8A00', '#40E0D0', '#FF69B4']) {
+      const profile = own({ base, main })
+      expect(hardToRead({ ...profile, main: readableColour(profile, 'main') }), `${base} ${main}`).toEqual({})
+    }
+  })
+
   it('refuses to publish anything that is not a colour, or has no name', () => {
     const problems = (profile) => contentProblems(resolveContent({ look: { profiles: [profile] } })).map(({ path: at }) => at)
     expect(problems(own({ main: '#1E6B3A' }))).toEqual([])

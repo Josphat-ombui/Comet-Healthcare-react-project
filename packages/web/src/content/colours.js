@@ -49,6 +49,9 @@ export function contrast(a, b) {
 const WHITE = '#FFFFFF'
 const BLACK = '#000000'
 const READABLE = 4.5
+// Colours also used for words, and the contrast with white that keeps them readable on pale tints.
+const WORDS = ['main', 'ink', 'slate']
+const ON_TINTS = 5.2
 
 const chosen = (profile, key) => (isColour(profile[key]) ? profile[key].toUpperCase() : '')
 
@@ -112,7 +115,7 @@ for (const key of ['tint', 'page']) {
   CHECKS[key] = {
     fix: WHITE,
     message: 'Words on this background are hard to read. Choose a lighter one.',
-    ok: (c) => ['main', 'ink', 'slate'].every((words) => !CHECKS[words].ok(c) || contrast(c[words], c[key]) >= READABLE),
+    ok: (c) => WORDS.every((words) => !CHECKS[words].ok(c) || contrast(c[words], c[key]) >= READABLE),
   }
 }
 
@@ -130,7 +133,7 @@ export function readableColour(profile, key) {
   const { ok, fix } = CHECKS[key]
   for (let share = 0; share <= 1; share += 0.04) {
     const colour = mix(c[key], fix, share)
-    if (ok({ ...c, [key]: colour })) return colour
+    if (ok({ ...c, [key]: colour }) && (!WORDS.includes(key) || contrast(colour, WHITE) >= ON_TINTS)) return colour
   }
   return fix
 }
