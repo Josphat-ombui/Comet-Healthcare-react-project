@@ -1,12 +1,12 @@
 // What the website editor calls things, in plain words. Every part of the
 // content tree belongs to exactly one place here (checked by tests).
 
+import { COLOURS } from '../../../content/colours.js'
 import { DEFAULT_SITE_CONTENT } from '../../../content/index.js'
 import { getAt, isObject } from '../../../content/model.js'
 import { ENQUIRY_TOPICS } from '../../../../../shared/src/enquiries.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { PROMPT_CHOICES } from '../../../lib/prompts.js'
-import { THEME_CHOICES } from '../../../lib/theme.js'
 
 // `path` is where a section's content is stored. `fixed` sections are needed
 // for the page to work, so they cannot be hidden. `extra` ones are not a block
@@ -109,7 +109,7 @@ export const SHARED = [
     ],
   },
   single('look', 'Colours', 'The colours of the whole website', ROUTES.home, {
-    help: 'Choose a set and see it in the preview. Visitors see it after you publish, and you can change back at any time. Photos and pop-up cards keep their own colours, and the portal stays blue.',
+    help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. Photos and pop-up cards keep their own colours, and the portal stays blue.',
   }),
   single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
   single('footer', 'Footer', 'Links and words at the bottom of every page', ROUTES.home),
@@ -309,6 +309,7 @@ const FIELD_LABELS = {
 
 const BY_PATH = {
   'look.theme': 'Colours of the website',
+  'look.profiles': 'Your own colours',
   'popups.prompts.visible': 'Show pop-up cards',
   'popups.prompts.firstAfter': 'First card comes after about',
   'popups.prompts.everyFrom': 'Shortest pause between two cards',
@@ -381,7 +382,6 @@ const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Col
 
 /** The options of a field with a fixed choice, as { value: name }, or null. */
 export const fieldChoices = (path) =>
-  (path === 'look.theme' && THEME_CHOICES) ||
   (/^popups\.chat\.answers\.\d+\.topic$/.test(path) && CHAT_TOPICS) || (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
 
 const humanise = (key) => {
@@ -392,6 +392,8 @@ const humanise = (key) => {
 export function fieldLabel(path) {
   const key = path.split('.').pop()
   if (BY_PATH[path]) return BY_PATH[path]
+  const inProfile = path.match(/^look\.profiles\.\d+\.(\w+)$/)?.[1]
+  if (inProfile) return COLOURS.find((colour) => colour.key === inProfile)?.name || 'Name'
   const inCard = path.match(/^popups\.prompts\.items\.\d+\.(\w+)$/)?.[1]
   if (CARD_LABELS[inCard]) return CARD_LABELS[inCard]
   const inAnswer = path.match(/^popups\.chat\.(?:answers|suggestions)\.\d+\.(\w+)$/)?.[1]

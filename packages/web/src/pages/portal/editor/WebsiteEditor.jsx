@@ -41,6 +41,7 @@ export default function WebsiteEditor() {
   const [params, setParams] = useSearchParams()
   const [focus, setFocus] = useState(null) // { path }
   const [item, setItem] = useState(null) // Path of the list entry that is open.
+  const [triedTheme, tryTheme] = useState(null) // Colour profile that is open, shown only in the preview.
   const [dialog, setDialog] = useState(null) // publish | history | photos
   const [pane, setPane] = useState('edit') // On phones only one side fits: edit | preview
 
@@ -96,6 +97,8 @@ export default function WebsiteEditor() {
   const target = card || (section && (!section.extra || place.id === 'popups') ? `${place.id}.${section.id}` : ['menu', 'footer'].includes(place?.id) ? place.id : null)
   const show = useMemo(() => ({ url, section: target, still }), [url, target, still])
 
+  const previewed = useMemo(() => (triedTheme ? setAt(content, 'look.theme', triedTheme) : content), [content, triedTheme])
+
   const commit = useCallback((path, before, after) => {
     const { count } = carryOver(setAt(latest.current, path, after), path, before)
     if (!count) return
@@ -127,7 +130,7 @@ export default function WebsiteEditor() {
   const problems = useMemo(() => (content ? contentProblems(content) : []), [content])
   const groups = useMemo(() => (content && !place ? listChanges(published, content) : []), [content, place, published])
   const changedPlaces = useMemo(() => new Set(groups.map((group) => group.place)), [groups])
-  const context = useMemo(() => ({ content, update, commit, focus, problems, onItem: setItem }), [content, update, commit, focus, problems])
+  const context = useMemo(() => ({ content, update, commit, focus, problems, onItem: setItem, tryTheme }), [content, update, commit, focus, problems])
 
   if (!content) {
     return (
@@ -165,7 +168,7 @@ export default function WebsiteEditor() {
                 <PlaceEditor place={place} section={section} content={content} update={update} onOpenSection={(id) => open(place.id, id)} onBack={back} />
               </div>
               <div className={`min-h-0 lg:block ${pane === 'preview' ? '' : 'hidden'}`}>
-                <Preview content={content} show={show} onPick={pick} />
+                <Preview content={previewed} show={show} onPick={pick} />
               </div>
             </div>
             <div className="grid shrink-0 grid-cols-2 border-t border-mist bg-white lg:hidden" role="group" aria-label="Edit or preview">
@@ -196,7 +199,9 @@ export default function WebsiteEditor() {
         onClose={closeDialog}
         live={editor.live}
         onRestore={(next) => {
-          change(next)
+          // An older version never takes away colour profiles made since.
+          const kept = content.look.profiles.filter((profile) => !next.look.profiles.some((item) => item.id === profile.id))
+          change(setAt(next, 'look.profiles', [...next.look.profiles, ...kept]))
           push('Loaded. Look it over, then press Publish.')
         }}
       />

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Other sets of colours for the website, chosen in the website editor under
-   Colours (see lib/theme.js). Each one replaces the tokens of index.css, so no
+   Colours (see lib/theme.js). Sets made there are in content/colours.js. Each one replaces the tokens of index.css, so no
    component knows which theme is on.
    ========================================================================== */
 
@@ -62,11 +62,20 @@
 }
 
 /* Faint white words need a little more strength on red than on navy. */
-[data-theme="logo"] :is(.text-white\/60, .text-white\/65, .text-white\/70, .text-white\/75) {
+:is([data-theme="logo"], [data-own-colours]) :is(.text-white\/60, .text-white\/65, .text-white\/70, .text-white\/75) {
   color: rgb(255 255 255 / 0.85);
 }
 
 /* A photo shining through a red panel turns it pink, so it stays fainter. */
 [data-theme="logo"] .bg-primary-deeper img.opacity-20 {
   opacity: 0.1;
+}
+
+/* Sets made in the website editor can have any highlight colour, so words on it are chosen to be
+   readable (see profileTokens in content/colours.js). */
+[data-own-colours] .bg-highlight {
+  --color-primary: var(--color-highlight-link);
+  --color-primary-strong: var(--color-highlight-link);
+  --color-primary-dark: var(--color-highlight-label);
+  --color-slate: var(--color-highlight-text);
 }

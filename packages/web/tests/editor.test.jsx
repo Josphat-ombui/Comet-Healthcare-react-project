@@ -139,6 +139,44 @@ describe('website editor', () => {
     expect(await screen.findByRole('button', { name: 'All published' })).toBeDisabled()
   })
 
+  it('makes, changes, chooses and deletes colour profiles', async () => {
+    const click = (name) => fireEvent.click(screen.getByRole('button', { name }))
+    await openEditor('?page=look')
+    fireEvent.click(await screen.findByRole('button', { name: 'New colour profile' }, { timeout: 30000 }))
+    expect(screen.getByLabelText('Name')).toHaveValue('My colours')
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Summer' } })
+    fireEvent.change(screen.getByLabelText('Highlight'), { target: { value: '#7ed957' } })
+    fireEvent.change(screen.getByLabelText('Colour code of Main colour'), { target: { value: 'ffd400' } })
+    expect(screen.getByText(/White words on this colour are hard to read/)).toBeInTheDocument()
+    click('Make Main colour readable')
+    expect(screen.queryByText(/White words on this colour are hard to read/)).toBeNull()
+    click('Reset Main colour')
+    const only = { base: 'logo', name: 'Summer', main: '', accent: '#7ED957' }
+    await waitFor(() => expect(saved.draft.look).toEqual({ profiles: [expect.objectContaining(only)] }), { timeout: 4000 })
+
+    // Only the preview follows until it is chosen.
+    click('Use on the website')
+    click('All colour profiles')
+    expect(screen.getByRole('button', { name: /^Summer/, pressed: true })).toBeInTheDocument()
+    click('Copy Summer')
+    expect(screen.getByLabelText('Name')).toHaveValue('Summer copy')
+    expect(screen.getByLabelText('Highlight')).toHaveValue('#7ed957')
+    click('All colour profiles')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Publish your changes?' })
+    expect(within(dialog).getByText('Logo red and yellow')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('New colour profile')).toHaveLength(2)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish now' }))
+    await waitFor(() => expect(saved.version).toBe(1))
+    expect(saved.published.look.theme).toBe(saved.published.look.profiles[0].id)
+
+    click('Delete Summer')
+    expect(screen.getByRole('button', { name: /^Logo red and yellow/, pressed: true })).toBeInTheDocument()
+    click('Undo')
+    expect(screen.getByRole('button', { name: /^Summer(?! copy)/, pressed: true })).toBeInTheDocument()
+  })
+
   it('blocks publishing until a problem is fixed', async () => {
     saved.draft = { global: { email: 'not-an-email' } }
     await openEditor()

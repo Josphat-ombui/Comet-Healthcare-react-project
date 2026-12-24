@@ -18,8 +18,9 @@ export const global = {
   },
 }
 
-// The website's colours: a name from lib/theme.js.
-export const look = { theme: 'logo' }
+// The website's colours: a name from lib/theme.js, or the id of one of the administrator's own profiles
+// (content/colours.js).
+export const look = { theme: 'logo', profiles: [] }
 
 export const menu = {
   links: [

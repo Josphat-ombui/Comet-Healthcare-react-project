@@ -1,15 +1,15 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, ImageOff, Images, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Copy, ImageOff, Images, Plus, Trash2 } from 'lucide-react'
 import { getAt, isObject, isSafeLink, listItemShape, MAX_ITEMS } from '../../../content/model.js'
 import { ICONS } from '../../../lib/icons.jsx'
 import { thumbnail } from '../../../lib/media.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { DESIGNS, PALETTES, promptLook } from '../../../lib/prompts.js'
-import { THEMES } from '../../../lib/theme.js'
 import { fieldChoices, fieldLabel, itemPhoto, itemTitle, PAGES } from './places.js'
+import ColourProfiles from './ColourProfiles.jsx'
 import PhotoLibrary from './PhotoLibrary.jsx'
 
-/** { content, update(path, value, options), commit(path, before, after), focus: { path }, onItem(path) } */
+/** { content, update(path, value, options), commit(path, before, after), focus: { path }, onItem(path), tryTheme(id) } */
 export const EditorContext = createContext(null)
 const useEditor = () => useContext(EditorContext)
 
@@ -322,34 +322,6 @@ function ColoursField({ path, label, choices }) {
   )
 }
 
-/** The website's sets of colours, as large buttons. */
-function ThemeField({ path, label }) {
-  const { content, update } = useEditor()
-  const ref = useFocusTarget(path)
-  const value = getAt(content, path)
-  return (
-    <div>
-      <span className="label">{label}</span>
-      <div ref={ref} tabIndex={-1} role="group" aria-label={label} className="grid grid-cols-1 gap-3">
-        {Object.entries(THEMES).map(([id, { name, desc, swatches }]) => (
-          <button key={id} type="button" aria-pressed={id === value} onClick={() => update(path, id)} className={`border-2 bg-white text-left ${id === value ? 'border-primary' : 'border-mist hover:border-primary-300'}`}>
-            <span aria-hidden="true" className="flex h-14">
-              {swatches.map((colour) => <span key={colour} className="flex-1" style={{ background: colour }} />)}
-            </span>
-            <span className="flex items-center justify-between gap-3 p-3">
-              <span>
-                <span className="block text-sm font-semibold text-ink">{name}</span>
-                <span className="block text-sm text-slate">{desc}</span>
-              </span>
-              {id === value && <Check size={20} aria-hidden="true" className="shrink-0 text-primary" />}
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 // ---------------------------------------------------------------------- lists
 
 // Long lists where the order matters: each card shows its place.
@@ -474,7 +446,6 @@ export function Field({ path }) {
   if (Array.isArray(value)) return <ListField path={path} label={label} />
   if (typeof value === 'boolean') return <Toggle path={path} label={label} />
   const choices = fieldChoices(path)
-  if (path === 'look.theme') return <ThemeField path={path} label={label} />
   if (choices && key === 'colours') return <ColoursField path={path} label={label} choices={choices} />
   if (choices) return <ChoiceField path={path} label={label} choices={choices} />
   if (isButton(value)) return <ButtonField path={path} label={label} />
@@ -495,8 +466,9 @@ export function Field({ path }) {
 
 /** Every field of the object at `path`, in the order it appears on the page. */
 export function FieldGroup({ path }) {
-  const { content } = useEditor()
-  const value = getAt(content, path)
+  const editor = useEditor()
+  const value = getAt(editor.content, path)
+  if (path === 'look') return <ColourProfiles editor={editor} />
   const withPhoto = new Set(Object.keys(value).filter((key) => PHOTO_KEYS.has(key)).flatMap((key) => PHOTO_DETAILS[key]))
   return Object.keys(value)
     .filter((key) => !HIDDEN_KEYS.has(key) && !withPhoto.has(key))

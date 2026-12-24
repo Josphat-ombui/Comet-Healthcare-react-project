@@ -1,6 +1,8 @@
 // Plain-language list of what differs between two versions of the website.
 
 import { contentLeaves, getAt, isObject, replaceText, sameContent } from '../../../content/model.js'
+import { COLOURS } from '../../../content/colours.js'
+import { themeName } from '../../../lib/theme.js'
 import { describePath, fieldChoices, fieldLabel, findPlace } from './places.js'
 
 const QUIET_KEYS = new Set(['icon', 'to', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
@@ -33,10 +35,27 @@ function walk(before, after, path, out) {
   else out.push({ path, before, after })
 }
 
+/** Colour profiles are compared by id, because their place in the list can change. */
+function lookChanges(before, after) {
+  const add = (where, rest) => ({ path: '', where, ...rest })
+  const [old, now] = [before, after].map((look) => new Map(look.profiles.map((profile) => [profile.id, profile])))
+  const out = []
+  if (before.theme !== after.theme) out.push(add('Colours of the website', { before: themeName(before, before.theme), after: themeName(after, after.theme) }))
+  for (const [id, profile] of now) {
+    const was = old.get(id)
+    if (!was) { out.push(add(profile.name, { text: 'New colour profile' })); continue }
+    if (was.name !== profile.name) out.push(add('Name of a colour profile', { before: was.name, after: profile.name }))
+    const changed = COLOURS.filter(({ key }) => was[key] !== profile[key]).map(({ name }) => name)
+    if (changed.length) out.push(add(profile.name, { text: `Changed: ${changed.join(', ')}` }))
+  }
+  for (const [id, profile] of old) if (!now.has(id)) out.push(add(profile.name, { text: 'Colour profile deleted' }))
+  return out
+}
+
 /** Changes grouped by place: [{ place, items: [{ path, where, text | before+after }] }]. */
 export function listChanges(before, after) {
   const out = []
-  for (const key of Object.keys(after)) if (key !== 'layout') walk(before[key], after[key], key, out)
+  for (const key of Object.keys(after)) if (key !== 'layout' && key !== 'look') walk(before[key], after[key], key, out)
   const groups = new Map()
   const add = (place, item) => groups.set(place, [...(groups.get(place) || []), item])
 
@@ -44,6 +63,7 @@ export function listChanges(before, after) {
     const { place, section, field } = describePath(item.path)
     add(place, { ...item, where: [section, field].filter(Boolean).join(', ') })
   }
+  lookChanges(before.look, after.look).forEach((item) => add(findPlace('look').label, item))
   for (const [id, layout] of Object.entries(after.layout)) {
     const old = before.layout[id]
     const place = findPlace(id)
@@ -79,7 +99,7 @@ export function carryOver(content, path, before) {
 
 const NOT_WORDS = new Set(['to', 'icon', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 
-const isWords = (path) => !NOT_WORDS.has(keyOf(path)) && !fieldChoices(path)
+const isWords = (path) => !NOT_WORDS.has(keyOf(path)) && !path.startsWith('look.') && !fieldChoices(path)
 
 /** Every place whose words contain `term`. */
 export function findWords(content, term) {
