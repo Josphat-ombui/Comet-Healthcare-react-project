@@ -8,6 +8,18 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Your own colour profiles
+
+**Added**
+
+- Website editor > Colours: make, copy, rename and delete colour profiles, and change each of nine colours (main,
+  highlight, dark panels and so on) with a colour picker or a code. "Comet blue" and "Logo red and yellow" stay as
+  they are. The open profile shows in the preview; visitors see it once it is chosen and published.
+- A colour that makes words hard to read (WCAG contrast) gets a warning and a button that picks a readable one.
+- Going back to an earlier version keeps the profiles made since.
+- Profiles are part of the website content (`look.profiles`), so no database migration is needed. The rules are in
+  `packages/web/src/content/colours.js`.
+
 ### The website is red and yellow
 
 **Changed**

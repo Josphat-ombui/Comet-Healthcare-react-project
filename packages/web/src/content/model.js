@@ -1,5 +1,6 @@
 // Pure helpers for the website content tree, shared by the browser and the API.
 
+import { COLOURS, isColour, MAX_PROFILES } from './colours.js'
 import { DEFAULT_SITE_CONTENT, EMPTY_LIST_ITEMS } from './index.js'
 
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
@@ -154,6 +155,14 @@ export function contentProblems(content) {
   for (const path of ['global.brand', 'global.email', 'global.phone', 'safety.contact.email']) {
     if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'Visitors need this to reach you, so it cannot be empty.' })
   }
+  const { profiles } = content.look
+  if (profiles.length > MAX_PROFILES) problems.push({ path: 'look.profiles', message: `Keep at most ${MAX_PROFILES} colour profiles.` })
+  profiles.forEach((profile, i) => {
+    if (!profile.name.trim()) problems.push({ path: `look.profiles.${i}.name`, message: 'Give these colours a name.' })
+    for (const { key } of COLOURS) {
+      if (profile[key] && !isColour(profile[key])) problems.push({ path: `look.profiles.${i}.${key}`, message: 'This is not a colour. Pick one, or reset it.' })
+    }
+  })
   content.experts.profiles.items.forEach((person, i) => {
     if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every person needs a name.' })
   })

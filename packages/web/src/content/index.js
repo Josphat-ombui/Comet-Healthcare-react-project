@@ -2,6 +2,7 @@
 // button, photo and list. The website editor saves only what differs from this
 // tree, so the pages always have something safe to show.
 
+import { NEW_PROFILE } from './colours.js'
 import { global, look, menu, footer } from './defaults/site.js'
 import { home } from './defaults/home.js'
 import { products } from './defaults/products.js'
@@ -33,5 +34,6 @@ export const DEFAULT_SITE_CONTENT = {
 
 // Lists that start empty need an example of what one entry looks like.
 export const EMPTY_LIST_ITEMS = {
+  'look.profiles': NEW_PROFILE,
   'testimonials.list.items': { quote: '', name: '', role: '', rating: '5' },
 }

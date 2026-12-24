@@ -106,6 +106,7 @@ test('content that would break or endanger the website is refused', options, asy
     { home: { hero: { image: 'https://example.com/tracker.gif' } } },
     { global: { phone: '' } },
     { home: { hero: { image: '/api/content/photos/missing' } } },
+    { look: { profiles: [{ id: 'own-1', name: 'Mine', base: 'logo', main: 'red;}' }] } },
   ]) {
     const result = await publish(changes)
     assert.equal(result.status, 422)
@@ -195,4 +196,17 @@ test('published specialists can be booked, and message routing stays as it was',
   await publish({})
   const restored = (await call('GET', '/providers?pageSize=50')).data.items.map((person) => person.slug)
   assert.deepEqual(new Set(restored), new Set(people.map((person) => person.slug)))
+})
+
+test('colour profiles are saved, and shown once chosen and published', options, async () => {
+  const before = (await live()).changes
+  const profile = { id: 'own-1', name: 'Green', base: 'logo', main: '#1E6B3A' }
+  const { data: draft } = await save({ look: { theme: 'own-1', profiles: [{ ...profile, junk: 1 }] } })
+  const stored = (await state()).draft.look
+  assert.equal(stored.theme, 'own-1')
+  assert.deepEqual(Object.fromEntries(Object.entries(stored.profiles[0]).filter(([, value]) => value)), profile)
+  assert.deepEqual((await live()).changes, before)
+
+  assert.equal((await call('POST', '/admin/content/publish', { token: admin, body: { revision: draft.revision } })).status, 200)
+  assert.deepEqual((await live()).changes.look, stored)
 })
