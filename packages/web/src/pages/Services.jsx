@@ -3,7 +3,7 @@ import PhotoGrid from '../components/PhotoGrid.jsx'
 import CTA from '../components/CTASection.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import { Reveal } from '../components/home/motion.jsx'
-import ScienceArt from '../components/art/ScienceArt.jsx'
+import ScienceArt, { isLong } from '../components/art/ScienceArt.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Block, ColumnHead, Columns, Figure, Head, Points, TextLink, wrap } from '../components/ui/Layout.jsx'
 import { useContent } from '../context/ContentContext.jsx'
@@ -36,7 +36,7 @@ export default function Services() {
                   <Points items={s.bullets} className="mt-6 max-w-xl" />
                   <TextLink cta={s.link} className="mt-6" />
                 </Reveal>
-                {serviceDrawing(s.icon) && <ScienceArt kind={serviceDrawing(s.icon)} className="w-3/5 sm:w-1/3 lg:col-span-3 lg:w-full lg:self-center lg:pl-4" />}
+                {serviceDrawing(s.icon) && <ScienceArt kind={serviceDrawing(s.icon)} className={`${isLong(serviceDrawing(s.icon)) ? '' : 'w-3/5'} sm:w-1/3 lg:col-span-3 lg:w-full lg:self-center lg:pl-4`} />}
               </li>
             ))}
           </ul>

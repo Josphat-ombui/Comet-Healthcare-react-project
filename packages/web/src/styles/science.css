@@ -56,8 +56,8 @@
   .art-small { @apply text-[13px]; }
   .art-label { @apply stroke-none font-body text-[13px] font-medium; fill: color-mix(in srgb, var(--art-ink) 65%, transparent); }
   .art-label-large { @apply text-[19px]; }
-  .art-name { @apply mt-3 text-[0.9375rem] font-semibold; color: var(--art-ink); }
-  .art-name span { @apply ml-1 font-normal opacity-75; }
+  .art-name { @apply mt-3 flex flex-wrap gap-x-1.5 text-[0.9375rem] font-semibold; color: var(--art-ink); }
+  .art-name span { @apply font-normal opacity-75; }
 
   /* These belong to the movement, and are not there without it. */
   .art-read, .art-glow, .art-mark { stroke: var(--art-ink); opacity: 0; }
