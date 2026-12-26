@@ -66,8 +66,6 @@ export default function ContactButton({ content, aside }) {
         </div>
       )}
       <span className="relative block">
-        {/* Three soft rings, then it stays still. */}
-        <span className="absolute inset-0 bg-primary opacity-0 motion-safe:animate-ring" aria-hidden="true" />
         <button
           ref={button}
           type="button"
@@ -75,7 +73,7 @@ export default function ContactButton({ content, aside }) {
           aria-controls={open ? 'contact-options' : undefined}
           aria-label={content.buttonLabel || content.title || 'Contact us'}
           onClick={() => setOpen((value) => !value)}
-          className="btn btn-primary h-14 min-w-14 px-4 shadow-pop"
+          className="btn btn-primary h-14 min-w-14 px-4 shadow-pop ring-2 ring-white"
         >
           {open ? <X size={22} aria-hidden="true" /> : <MessageCircle size={22} aria-hidden="true" />}
           {content.buttonLabel && <span className="hidden sm:inline">{content.buttonLabel}</span>}

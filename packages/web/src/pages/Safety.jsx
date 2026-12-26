@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Clock, ExternalLink, Mail, Phone, TriangleAlert } from 'lucide-react'
+import { ExternalLink, TriangleAlert } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import SafetyReportForm from '../components/SafetyReportForm.jsx'
-import SectionHeading from '../components/SectionHeading.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import Button from '../components/ui/Button.jsx'
+import { Block, Columns, Head, wrap } from '../components/ui/Layout.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { api } from '../lib/api.js'
-import { Icon } from '../lib/icons.jsx'
 import { contactHref } from '../lib/site.js'
 import usePageMeta from '../lib/usePageMeta.js'
 
@@ -26,15 +25,12 @@ function useFormOpen() {
   return open
 }
 
-function ContactRow({ icon: RowIcon, title, children }) {
+function ContactRow({ title, children }) {
   return (
-    <li className="flex items-start gap-4">
-      <RowIcon size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-      <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-ink">{title}</h3>
-        <div className="mt-0.5 text-slate">{children}</div>
-      </div>
-    </li>
+    <div className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[12rem_1fr]">
+      <dt className="soft">{title}</dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
   )
 }
 
@@ -51,58 +47,50 @@ export default function Safety() {
   return (
     <PageSections page="safety">
       <Section id="hero">
-        <PageHero content={hero}>
-          <Button cta={hero.primary} size="lg">{hero.primary.label} <ArrowRight size={16} aria-hidden="true" /></Button>
+        <PageHero art="chlorpheniramine" content={hero}>
+          <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
         </PageHero>
       </Section>
 
       <Section id="contact" fixed>
-        <section className="py-12 lg:py-16" aria-labelledby="safety-contact-title">
-          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="border-l-4 border-danger bg-danger-light p-6 sm:p-8">
-              <h2 className="flex items-center gap-3 text-xl font-semibold text-ink">
-                <TriangleAlert size={24} className="shrink-0 text-danger" aria-hidden="true" /> {contact.urgentTitle}
+        <Block labelledBy="safety-contact-title" className="py-12 lg:py-20">
+          <div className={`${wrap} grid gap-x-8 gap-y-12 lg:grid-cols-12`}>
+            <div className="border-t-4 border-danger bg-danger-light p-6 sm:p-8 lg:col-span-6">
+              <h2 className="flex items-start gap-3 text-2xl font-semibold">
+                <TriangleAlert size={26} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" /> {contact.urgentTitle}
               </h2>
-              <p className="mt-3 leading-relaxed text-ink">{contact.urgentBody}</p>
+              <p className="mt-3 text-lg leading-relaxed">{contact.urgentBody}</p>
             </div>
-            <div className="border border-mist bg-white p-6 sm:p-8">
-              <h2 id="safety-contact-title" className="text-xl font-semibold text-ink">{contact.title}</h2>
-              <p className="mt-1 text-slate">{contact.lead}</p>
-              <ul className="mt-5 space-y-4">
-                <ContactRow icon={Phone} title={contact.callTitle}>
-                  <a href={contactHref(phone)} className="tap font-semibold text-primary hover:underline">{phone}</a>
+            <div className="lg:col-span-5 lg:col-start-8">
+              <h2 id="safety-contact-title" className="text-2xl font-semibold">{contact.title}</h2>
+              <p className="soft mt-1">{contact.lead}</p>
+              <dl className="mt-5 divide-y divide-mist border-y border-mist">
+                <ContactRow title={contact.callTitle}>
+                  <a href={contactHref(phone)} className="tap text-lg font-semibold hover:text-primary hover:underline">{phone}</a>
                 </ContactRow>
-                <ContactRow icon={Mail} title={contact.emailTitle}>
-                  <a href={contactHref(email, 'mailto')} className="tap wrap-anywhere font-semibold text-primary hover:underline">{email}</a>
+                <ContactRow title={contact.emailTitle}>
+                  <a href={contactHref(email, 'mailto')} className="tap wrap-anywhere text-lg font-semibold hover:text-primary hover:underline">{email}</a>
                 </ContactRow>
-                <ContactRow icon={Clock} title={contact.hoursTitle}>{global.hours}</ContactRow>
-              </ul>
+                <ContactRow title={contact.hoursTitle}>{global.hours}</ContactRow>
+              </dl>
             </div>
           </div>
-        </section>
+        </Block>
       </Section>
 
       <Section id="what">
-        <section className="bg-ice py-16 lg:py-20" aria-labelledby="what-title">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="what-title" eyebrow={what.eyebrow} title={what.title} />
-            <ul className="mt-10 grid gap-6 md:grid-cols-3">
-              {what.items.map((item, i) => (
-                <li key={i} className="border-t-4 border-primary bg-white p-6 sm:p-7">
-                  <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
-                  <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-                </li>
-              ))}
-            </ul>
+        <Block labelledBy="what-title" tone="tint">
+          <div className={wrap}>
+            <Head id="what-title" eyebrow={what.eyebrow} title={what.title} art="blister" />
+            <Columns items={what.items} className="mt-10 md:grid-cols-3" />
           </div>
-        </section>
+        </Block>
       </Section>
 
       <Section id="form" fixed>
-        <section id="report" className="scroll-mt-24 py-16 lg:py-20" aria-label={form.title}>
+        <section id="report" className="scroll-mt-24 py-16 lg:py-24" aria-label={form.title}>
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <div className="card p-5 sm:p-8 lg:p-10">
+            <div>
               {open ? <SafetyReportForm content={form} phone={phone} email={email} /> : (
                 <Alert type="warning" title="The online form is not open yet">
                   Please report by phone or email, using the details on this page.
@@ -114,40 +102,32 @@ export default function Safety() {
       </Section>
 
       <Section id="next">
-        <section className="bg-ice py-16 lg:py-20" aria-labelledby="next-title">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="next-title" eyebrow={next.eyebrow} title={next.title} />
-            <ol className="mt-10 grid gap-6 md:grid-cols-3">
-              {next.items.map((item, i) => (
-                <li key={i} className="bg-white p-6 sm:p-7">
-                  <span className="text-3xl font-semibold text-primary" aria-hidden="true">{i + 1}</span>
-                  <h3 className="mt-3 text-lg font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 flex flex-col gap-4 border-l-4 border-primary bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="leading-relaxed text-ink">{next.boardText}</p>
+        <Block labelledBy="next-title" tone="tint">
+          <div className={wrap}>
+            <Head id="next-title" eyebrow={next.eyebrow} title={next.title} art="record" />
+            <Columns numbered items={next.items} className="mt-10 md:grid-cols-3" />
+            <div className="mt-12 flex flex-col items-start gap-x-8 gap-y-4 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-2xl leading-relaxed">{next.boardText}</p>
               <Button cta={next.boardLink} variant="outline" className="shrink-0">{next.boardLink.label} <ExternalLink size={15} aria-hidden="true" /></Button>
             </div>
           </div>
-        </section>
+        </Block>
       </Section>
 
       <Section id="privacy" fixed>
-        <section id="privacy" className="scroll-mt-24 py-16 lg:py-20" aria-labelledby="privacy-title">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} />
-            <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        <Block id="privacy" labelledBy="privacy-title">
+          <div className={wrap}>
+            <Head id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} />
+            <dl className="mt-10 divide-y divide-mist border-y border-mist lg:mt-14">
               {privacy.items.map((item, i) => (
-                <div key={i}>
-                  <dt className="text-lg font-semibold text-ink">{item.title}</dt>
-                  <dd className="mt-1.5 leading-relaxed text-slate">{item.desc}</dd>
+                <div key={i} className="grid gap-x-8 gap-y-1.5 py-5 md:grid-cols-12">
+                  <dt className="text-lg font-semibold md:col-span-4">{item.title}</dt>
+                  <dd className="soft leading-relaxed md:col-span-7">{item.desc}</dd>
                 </div>
               ))}
             </dl>
           </div>
-        </section>
+        </Block>
       </Section>
     </PageSections>
   )

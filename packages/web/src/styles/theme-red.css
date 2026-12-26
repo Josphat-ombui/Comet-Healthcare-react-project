@@ -1,0 +1,58 @@
+/* ==========================================================================
+   "Comet red": the red of the logo made deeper and calmer, with charcoal panels, soft warm greys and
+   plenty of white. The logo's yellow is kept for small touches on charcoal. It stands beside the blue
+   theme (index.css) and the red and yellow one (themes.css), and replaces the same tokens.
+   ========================================================================== */
+[data-theme="red"] {
+  --color-primary: #C0142B;
+  --color-primary-strong: #DB1F39;
+  --color-primary-light: #DB1F39;
+  --color-primary-dark: #9C0F22;
+  --color-primary-deeper: #231C1E;
+  --color-primary-50: #FBF1F1;
+  --color-primary-100: #F5E4E5;
+  --color-primary-200: #E9C7CB;
+  --color-primary-300: #D98E98;
+
+  --color-ice: #F6F4F3;
+  --color-ice-dark: #ECE8E6;
+  --color-sky: #DB1F39;
+  --color-azure: #FFD65C;
+  --color-periwinkle: #D98E98;
+  --color-navy: #171213;
+  --color-navy-soft: #2E2527;
+  --color-stone: #F3F0EF;
+  --color-stone-soft: #E4DFDD;
+  --color-highlight: #F8E9E9;
+  --color-on-deep: #FFFFFF;
+  --color-on-deep-hover: #F5E4E5;
+
+  --color-secondary: #C0142B;
+  --color-secondary-light: #DB1F39;
+  --color-secondary-dark: #9C0F22;
+
+  --color-ink: #1F181A;
+  --color-slate: #5E5457;
+  --color-mist: #E2DCDA;
+  --color-cream: #FAF9F8;
+  --color-cream-dark: #F1EEEC;
+  --color-dark: #171213;
+  --color-dark-light: #2E2527;
+  --color-accent: #F5E4E5;
+
+  --shadow-card: 0 1px 3px rgb(35 28 30 / 0.08), 0 6px 20px -12px rgb(35 28 30 / 0.18);
+  --shadow-card-hover: 0 2px 6px rgb(35 28 30 / 0.1), 0 14px 30px -14px rgb(35 28 30 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(35 28 30 / 0.06);
+  --shadow-pop: 0 14px 36px -12px rgb(35 28 30 / 0.35);
+  --shadow-deep: 0 14px 36px -16px rgb(35 28 30 / 0.35);
+}
+
+/* A red ring would vanish on red, and around a field it would look like a mistake. */
+[data-theme="red"] :focus-visible {
+  outline-color: var(--color-ink);
+  box-shadow: 0 0 0 2px #fff;
+}
+[data-theme="red"] :is(.input, .select, .textarea):not([class*="-invalid"], [aria-invalid="true"]):focus {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 3px rgb(31 24 26 / 0.14);
+}

@@ -1,81 +1,94 @@
-import ScienceArt from './ScienceArt.jsx'
-import { Link } from './ui/SmartLink.jsx'
 import { useCallback, useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
-import SectionHeading from './SectionHeading.jsx'
-import Photo from './ui/Photo.jsx'
-import { Reveal, Stagger, StaggerItem } from './home/motion.jsx'
-import MedicineDetails from './engage/MedicineDetails.jsx'
-import { moleculeIn } from '../lib/molecules.js'
 import { useContent } from '../context/ContentContext.jsx'
+import { moleculeIn } from '../lib/molecules.js'
+import ScienceArt from './art/ScienceArt.jsx'
+import MedicineDetails from './engage/MedicineDetails.jsx'
+import Button from './ui/Button.jsx'
+import { Block, Head, wrap } from './ui/Layout.jsx'
+import Photo from './ui/Photo.jsx'
 
-/**
- * Real Comet packs. `compact` is the homepage teaser with a `link` to the full
- * list, where each card opens its details in a popup; the full card shows them.
- */
-export default function ProductRange({ content, items, link, id = 'range', compact = false, muted = false, art }) {
-  const titleId = `${id}-title`
+/** The homepage teaser: the packs stand together on one shelf, and each opens its details in a popup. */
+function Shelf({ items, titleId }) {
   const { medicine } = useContent().site.popups
   const [open, setOpen] = useState(null)
   const close = useCallback(() => setOpen(null), [])
-  const quickLook = compact && medicine.visible
   return (
-    <section id={id} className={`relative isolate overflow-clip scroll-mt-28 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
-      {art && <ScienceArt kind={art} />}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} />
-          {link && (
-            <Link cta={link} className="link-underline shrink-0 py-2">
-              {link.label} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          )}
-        </Reveal>
-        <Stagger from="tilt" as="ul" stagger={0.07} aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
-          {items.map((item, i) => (
-            <StaggerItem as="li" key={i} className="flex">
-              <div className="lift lift-line group relative flex w-full flex-col border border-mist bg-white hover:shadow-card-hover">
-              <div className={`flex items-center justify-center bg-white p-5 ${compact ? 'h-52' : 'h-64'}`}>
-                <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 70vw" className="max-h-full w-auto max-w-full object-contain transition-transform duration-500 ease-out-strong group-hover:scale-105" />
-              </div>
-              <div className="flex-1 border-t border-mist p-5">
-                <h3 className="text-lg font-semibold text-ink">{item.name}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate">{item.generic}</p>
-                {!compact && (
-                  <dl className="mt-4 space-y-2.5 border-t border-mist pt-4 text-sm leading-relaxed">
-                    {['use', 'form', 'pack', 'storage'].map((key) => item[key] && (
-                      <div key={key} className="grid grid-cols-[4.5rem_1fr] gap-2">
-                        <dt className="font-semibold text-ink">{content.labels[key]}</dt>
-                        <dd className="text-slate">{item[key]}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {!compact && moleculeIn(item.generic) && <ScienceArt kind={moleculeIn(item.generic)} at="card" named />}
-                {quickLook && (
-                  // The button covers the whole card, so a tap anywhere opens it.
-                  <button type="button" aria-haspopup="dialog" onClick={() => setOpen(item)} className="mt-3 inline-flex min-h-6 cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary after:absolute after:inset-0">
-                    <Plus size={15} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90" /> {medicine.linkLabel}
-                    <span className="sr-only">: {item.name}</span>
-                  </button>
-                )}
-              </div>
-              </div>
-            </StaggerItem>
-          ))}
-          {!compact && content.more.title && (
-            <StaggerItem as="li" className="flex flex-col justify-center bg-primary-deeper p-7 text-white">
-              <h3 className="text-2xl font-semibold">{content.more.title}</h3>
-              <p className="mt-3 leading-relaxed text-white/85">{content.more.desc}</p>
-              <Link cta={content.more.link} className="btn btn-md mt-6 self-start btn-on-deep">
-                {content.more.link.label} <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </StaggerItem>
-          )}
-        </Stagger>
-        {!compact && <p className="mt-6 max-w-3xl text-sm leading-relaxed text-slate">{content.note}</p>}
-      </div>
+    <>
+      <ul aria-labelledby={titleId} className="shelf mt-10 lg:mt-14">
+        {items.map((item, i) => (
+          <li key={i} className="group relative flex flex-col">
+            <div className="flex h-64 items-end border-b-[6px] border-ink px-4 sm:h-72 lg:h-80">
+              <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 60vw" className="mx-auto max-h-[92%] w-auto max-w-full object-contain object-bottom mix-blend-multiply transition-transform duration-500 ease-out-strong group-hover:-translate-y-2" />
+            </div>
+            <div className="pr-6 pt-4">
+              <h3 className="text-xl font-semibold">{item.name}</h3>
+              <p className="soft mt-1 text-[0.9375rem] leading-snug">{item.generic}</p>
+              {medicine.visible && (
+                // The button covers the whole pack, so a tap anywhere opens it.
+                <button type="button" aria-haspopup="dialog" onClick={() => setOpen(item)} className="mt-3 inline-flex min-h-6 cursor-pointer items-center text-[0.9375rem] font-semibold underline decoration-primary decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:text-primary">
+                  {medicine.linkLabel}<span className="sr-only">: {item.name}</span>
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
       {open && <MedicineDetails item={open} onClose={close} />}
-    </section>
+    </>
+  )
+}
+
+/** The products page: every medicine as a line of a catalogue, with what is printed on its pack. */
+function Catalogue({ content, items, titleId }) {
+  return (
+    <>
+      <ul aria-labelledby={titleId} className="mt-10 divide-y divide-mist border-y border-mist lg:mt-14">
+        {items.map((item, i) => (
+          <li key={i} className="grid items-start gap-x-8 gap-y-6 py-8 sm:grid-cols-[13rem_1fr] lg:grid-cols-12 lg:py-10">
+            <div className="flex h-56 items-center bg-ice p-5 sm:h-52 lg:col-span-3 lg:h-60">
+              <Photo src={item.image} alt={item.alt} sizes="320px" className="mx-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply" />
+            </div>
+            <div className="lg:col-span-9 lg:grid lg:grid-cols-9 lg:gap-x-8">
+              <div className="lg:col-span-4">
+                <h3 className="text-2xl font-semibold sm:text-3xl">{item.name}</h3>
+                <p className="soft mt-1.5 text-lg leading-snug">{item.generic}</p>
+                {moleculeIn(item.generic) && <ScienceArt kind={moleculeIn(item.generic)} named className="mt-6 w-1/2 min-w-44 sm:w-2/5 lg:w-3/5" />}
+              </div>
+              <dl className="mt-5 space-y-2.5 leading-snug lg:col-span-5 lg:mt-1.5">
+                {['use', 'form', 'pack', 'storage'].map((key) => item[key] && (
+                  <div key={key} className="grid grid-cols-[5.5rem_1fr] gap-3">
+                    <dt className="soft">{content.labels[key]}</dt>
+                    <dd>{item[key]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="soft mt-5 max-w-3xl text-[0.9375rem] leading-relaxed">{content.note}</p>
+      {content.more.title && (
+        <div className="on-dark mt-12 flex flex-col gap-x-8 gap-y-6 bg-primary-deeper p-6 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h3 className="text-2xl font-semibold sm:text-3xl">{content.more.title}</h3>
+            <p className="soft mt-2 max-w-xl text-lg leading-relaxed">{content.more.desc}</p>
+          </div>
+          <Button cta={content.more.link} variant="onDeep" size="lg" className="shrink-0">{content.more.link.label}</Button>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Real Comet packs. `compact` is the homepage teaser with a `link` to the full list. */
+export default function ProductRange({ content, items, link, id = 'range', compact = false, art }) {
+  const titleId = `${id}-title`
+  return (
+    <Block id={id} labelledBy={titleId} tone={compact ? 'tint' : 'white'}>
+      <div className={wrap}>
+        <Head id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} link={link} art={art} />
+        {compact ? <Shelf items={items} titleId={titleId} /> : <Catalogue content={content} items={items} titleId={titleId} />}
+      </div>
+    </Block>
   )
 }

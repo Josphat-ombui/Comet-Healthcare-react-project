@@ -1,19 +1,16 @@
-import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { Mail, MapPin, Star, Phone, CalendarDays, Clock, ChevronLeft, BadgeCheck } from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { ChevronLeft, Mail } from 'lucide-react'
 import { api } from '../lib/api.js'
 import { useContent } from '../context/ContentContext.jsx'
 import { ROUTES } from '../lib/navigation.js'
 import { withProfile } from '../lib/experts.js'
 import { contactHref } from '../lib/site.js'
 import { IS_PREVIEW } from '../lib/preview.js'
-import { Reveal } from '../components/home/motion.jsx'
-import Photo from '../components/ui/Photo.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
-import Badge from '../components/ui/Badge.jsx'
+import { Block, Figure, Points, TextLink, wrap } from '../components/ui/Layout.jsx'
 import { SkeletonBlock, SkeletonText } from '../components/ui/SmartImage.jsx'
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -68,6 +65,14 @@ export default function ExpertProfile() {
     )
   }
 
+  const facts = [
+    [person.location, 'Location'],
+    [[person.rating, person.reviewsCount && `${person.reviewsCount} consultations`].filter(Boolean).join(', '), 'Rating'],
+    [person.phone && <a key="phone" href={contactHref(person.phone)} className="tap hover:text-primary hover:underline">{person.phone}</a>, 'Phone'],
+    [person.yearsExperience && `${person.yearsExperience}+ years`, 'Experience'],
+    [scheduleLabel(schedules), 'Availability'],
+  ].filter(([value]) => value)
+
   return (
     <div data-edit={IS_PREVIEW ? `profile.${person.slug}` : undefined}>
       <PageHero
@@ -79,103 +84,44 @@ export default function ExpertProfile() {
         }}
       >
         <Button cta={{ label: profilePage.bookLabel, to: `/book/${person.slug}` }} size="lg">
-          <CalendarDays size={17} aria-hidden="true" /> {profilePage.bookLabel}
+          {profilePage.bookLabel}
         </Button>
         <Button cta={{ label: profilePage.backLabel, to: ROUTES.experts }} variant="outline" size="lg">
           <ChevronLeft size={16} aria-hidden="true" /> {profilePage.backLabel}
         </Button>
       </PageHero>
 
-      <section className="relative isolate overflow-clip py-16 lg:py-20">
-        <ScienceArt kind="helix" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-3 gap-10">
-            <Reveal from="left" className="space-y-6">
-              {/* Portrait card */}
-              <div className="card p-6 sticky top-24">
-                <div className="rounded-2xl overflow-hidden mb-5">
-                  <Photo src={person.image} alt={`Portrait of ${person.name}`} sizes="(min-width: 1024px) 340px, 100vw" className="w-full h-72 object-cover" />
+      <Block className="py-10 lg:py-20">
+        <div className={`${wrap} grid gap-x-8 gap-y-12 lg:grid-cols-12`}>
+          <div className="lg:col-span-5">
+            <Figure src={person.image} alt={`Portrait of ${person.name}`} focus={person.focus} eager ratio="aspect-square" sizes="(min-width: 1024px) 520px, 100vw" />
+            <dl className="mt-6 divide-y divide-mist border-y border-mist">
+              {facts.map(([value, name]) => (
+                <div key={name} className="grid grid-cols-[7rem_1fr] gap-4 py-3">
+                  <dt className="soft">{name}</dt>
+                  <dd className="font-semibold leading-snug">{value}</dd>
                 </div>
-                <div className="space-y-3.5 text-sm">
-                  {person.location && <div className="flex items-start gap-3">
-                    <MapPin size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                    <div>
-                      <div className="text-xs text-slate">Location</div>
-                      <div className="font-semibold text-ink">{person.location}</div>
-                    </div>
-                  </div>}
-                  {(person.rating || person.reviewsCount) && <div className="flex items-start gap-3">
-                    <Star size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                    <div>
-                      <div className="text-xs text-slate">Rating</div>
-                      <div className="font-semibold text-ink">
-                        {[person.rating, person.reviewsCount && `${person.reviewsCount} consultations`].filter(Boolean).join(' · ')}
-                      </div>
-                    </div>
-                  </div>}
-                  {person.phone && (
-                    <div className="flex items-start gap-3">
-                      <Phone size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                      <a href={contactHref(person.phone)} className="tap font-semibold text-ink hover:text-primary">{person.phone}</a>
-                    </div>
-                  )}
-                  <div className="flex items-start gap-3">
-                    <Clock size={17} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                    <div>
-                      <div className="text-xs text-slate">Availability</div>
-                      <div className="font-semibold text-ink leading-relaxed">{scheduleLabel(schedules)}</div>
-                    </div>
-                  </div>
-                </div>
-                <Button cta={{ label: profilePage.bookLabel, to: `/book/${person.slug}` }} block size="md" className="mt-6">
-                  {profilePage.bookLabel}
-                </Button>
-                <Button cta={{ label: profilePage.messageLabel, to: `/contact?to=${person.slug}#message` }} variant="outline" block size="md" className="mt-3">
-                  <Mail size={15} aria-hidden="true" /> {profilePage.messageLabel}
-                </Button>
-              </div>
-            </Reveal>
-
-            <div className="lg:col-span-2 space-y-8">
-              <Reveal delay={0.1} className="card p-8">
-                <div className="flex flex-wrap items-center gap-3 mb-5">
-                  <h2 className="font-heading text-2xl font-bold text-ink">About {person.name}</h2>
-                  {person.specialty && <Badge tone="primary">{person.specialty}</Badge>}
-                  {person.yearsExperience && (
-                    <Badge tone="success">
-                      <BadgeCheck size={13} aria-hidden="true" /> {person.yearsExperience}+ years
-                    </Badge>
-                  )}
-                </div>
-                <div className="space-y-3 leading-relaxed text-slate">
-                  {[person.bio, person.bioMore].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.2} className="card p-8">
-                <h2 className="font-heading text-2xl font-bold text-ink mb-4">{profilePage.expectTitle}</h2>
-                <ul className="space-y-3">
-                  {profilePage.expectPoints.map((point, i) => (
-                    <li key={i} className="flex items-start gap-3 text-slate text-sm leading-relaxed">
-                      <CalendarDays size={16} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-7 pt-6 border-t border-mist/70">
-                  <Link to={`/book/${person.slug}`} className="link-underline">
-                    {profilePage.availabilityLabel} <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </Reveal>
+              ))}
+            </dl>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <h2 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">About {person.name}</h2>
+            <div className="soft mt-5 space-y-4 text-lg leading-relaxed">
+              {[person.bio, person.bioMore].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
             </div>
+            <Button cta={{ label: profilePage.messageLabel, to: `/contact?to=${person.slug}#message` }} variant="outline" size="lg" className="mt-8">
+              <Mail size={17} aria-hidden="true" /> {profilePage.messageLabel}
+            </Button>
+            <h2 className="mt-14 text-2xl font-semibold sm:text-3xl">{profilePage.expectTitle}</h2>
+            <Points items={profilePage.expectPoints} className="mt-5" />
+            <TextLink cta={{ label: profilePage.availabilityLabel, to: `/book/${person.slug}` }} className="mt-6" />
           </div>
         </div>
-      </section>
+      </Block>
 
       <PhotoPanel
-        art="tablets"
         id="expect"
+        art="schedule"
         muted
         content={{ ...site.book.expect, link: { label: profilePage.bookLabel, to: `/book/${person.slug}` } }}
       />

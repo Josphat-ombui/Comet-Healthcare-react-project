@@ -7,6 +7,7 @@ const VARIANTS = {
   secondary: 'btn btn-secondary',
   outline: 'btn btn-outline',
   outlineLight: 'btn btn-outline-light',
+  onDeep: 'btn btn-on-deep',
   ghost: 'btn btn-ghost',
   danger: 'btn btn-danger',
 }

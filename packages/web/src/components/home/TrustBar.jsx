@@ -1,48 +1,25 @@
-import { Link } from '../ui/SmartLink.jsx'
-import { ArrowRight } from 'lucide-react'
-import { Icon } from '../../lib/icons.jsx'
-import { Reveal, Stagger, StaggerItem } from './motion.jsx'
+import { Reveal } from './motion.jsx'
+import { ArtBand, Block, Columns, TextLink, wrap } from '../ui/Layout.jsx'
 
+/** Who Comet is, in one large sentence, with the facts behind it. */
 export default function TrustBar({ content }) {
   return (
-    <section id="at-a-glance" className="relative overflow-hidden border-b border-mist bg-white" aria-labelledby="trust-title">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <Reveal className="mb-9 text-center">
-          <p id="trust-title" className="eyebrow justify-center">{content.eyebrow}</p>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
-            {content.lead}
-          </p>
+    <Block id="at-a-glance" labelledBy="trust-title" className="py-14 sm:py-20 lg:py-28">
+      <div className={wrap}>
+        <Reveal>
+          <h2 id="trust-title" className="font-body text-[0.9375rem] font-medium tracking-normal text-slate">{content.eyebrow}</h2>
+          <p className="mt-4 max-w-5xl text-balance text-2xl font-medium leading-[1.22] tracking-[-0.02em] sm:text-4xl lg:text-[2.75rem]">{content.lead}</p>
         </Reveal>
-
-        <Stagger from="flip" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
-          {content.items.map((item, i) => (
-            <StaggerItem key={i}>
-              <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/80 bg-cream/70 p-3.5 py-5 text-center transition-all duration-300 hover:border-primary/30 hover:bg-white hover:shadow-card sm:p-6">
-                <div className="icon-tile mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-primary-strong group-hover:text-white group-hover:shadow-glow">
-                  <Icon name={item.icon} size={22} aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-heading text-base font-bold text-ink sm:text-lg">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate">{item.desc}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
-
-        <Reveal delay={0.2} className="mt-10 flex flex-col items-center gap-5 border-t border-mist/80 pt-8 lg:flex-row lg:justify-between">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 lg:justify-start">
-            <span className="text-xs font-bold text-slate">{content.partnersLabel}</span>
-            {content.partners.map((name, i) => (
-              <span key={i} className="font-heading text-sm font-semibold text-slate transition-colors hover:text-primary">
-                {name}
-              </span>
-            ))}
-          </div>
-          <Link cta={content.link} className="tap group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-            {content.link.label}
-            <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </Reveal>
+        {/* Production, laboratory and stores on one site: a batch goes from room to room. */}
+        <ArtBand kind="plan" className="mt-10 lg:mt-14" />
+        <Columns items={content.items} className="mt-12 min-[26rem]:grid-cols-2 lg:mt-16 lg:grid-cols-4" />
+        <div className="mt-12 flex flex-col gap-x-8 gap-y-5 lg:flex-row lg:items-baseline lg:justify-between">
+          {content.partners.length > 0 && (
+            <p className="text-lg text-slate">{content.partnersLabel} <span className="text-ink">{content.partners.join(', ')}</span></p>
+          )}
+          <TextLink cta={content.link} className="shrink-0 self-start" />
+        </div>
       </div>
-    </section>
+    </Block>
   )
 }

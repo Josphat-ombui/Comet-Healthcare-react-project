@@ -1,14 +1,11 @@
-import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, MessageCircle } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
-import SectionHeading from '../components/SectionHeading.jsx'
-import SectionReveal from '../components/SectionReveal.jsx'
-import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import { Field, Input, Textarea, Select } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
+import { Block, Columns, Head, Rows, wrap } from '../components/ui/Layout.jsx'
 import { Link } from '../components/ui/SmartLink.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
@@ -16,7 +13,6 @@ import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
-import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, whatsappHref } from '../lib/site.js'
 import { ENQUIRY_TOPICS } from '../../../shared/src/enquiries.js'
@@ -70,10 +66,8 @@ function InquiryForm({ content, whatsapp, params }) {
 
   if (success) {
     return (
-      <div className="bg-white rounded-2xl shadow-card border border-mist p-6 sm:p-10 lg:p-12 text-center">
-        <div className="w-16 h-16 mx-auto bg-success-light rounded-full flex items-center justify-center mb-5 animate-toast-in">
-          <CheckCircle2 size={32} className="text-success" aria-hidden="true" />
-        </div>
+      <div className="border-t-4 border-success bg-success-light p-6 text-center sm:p-10 lg:p-12">
+        <CheckCircle2 size={44} className="mx-auto mb-5 animate-toast-in text-success" aria-hidden="true" />
         <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">Message received</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
           Your message is kept confidential. We will reply to you directly within one business day.
@@ -89,9 +83,9 @@ function InquiryForm({ content, whatsapp, params }) {
   }
 
   return (
-    <div className="bg-white relative rounded-2xl shadow-card border border-mist p-6 sm:p-8 lg:p-10">
-      <h2 className="font-heading text-2xl font-bold text-ink mb-2">{content.formTitle}</h2>
-      <p className="text-slate text-sm mb-8">{content.formLead}</p>
+    <div className="relative">
+      <h2 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{content.formTitle}</h2>
+      <p className="soft mb-8 mt-3 max-w-xl text-lg leading-relaxed">{content.formLead}</p>
       <form className="space-y-5" onSubmit={submit} noValidate>
         {error && <Alert type="error">{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-5">
@@ -131,10 +125,10 @@ function InquiryForm({ content, whatsapp, params }) {
           <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="How can we help you? Be specific: it helps us give you a useful first answer." />
         </Field>
         <SpamTrap value={form.website} onChange={setField('website')} />
-        <Button type="submit" size="md" loading={submitting} disabled={submitting}>
-          {content.sendLabel} <Send size={16} aria-hidden="true" />
+        <Button type="submit" size="lg" loading={submitting} disabled={submitting} className="w-full sm:w-auto">
+          {content.sendLabel}
         </Button>
-        <p className="text-xs text-slate mt-3">
+        <p className="soft">
           {content.talkText} {whatsapp && <><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{content.talkWhatsapp}</a> {content.talkBook.label && content.talkOr}{' '}</>}
           <Link cta={content.talkBook} className="font-semibold text-primary hover:underline">{content.talkBook.label}</Link>
         </p>
@@ -149,128 +143,81 @@ export default function Contact() {
   const { hero, details, locations, guide, visit } = contact
   const whatsapp = whatsappHref(global.whatsapp)
   const contactInfo = [
-    { icon: MapPin, title: details.visitTitle, lines: [global.address, global.poBox] },
-    { icon: Phone, title: details.callTitle, lines: [global.phone], href: contactHref(global.phone) },
-    { icon: Mail, title: details.emailTitle, lines: [global.email], href: contactHref(global.email, 'mailto') },
-    { icon: Clock, title: details.hoursTitle, lines: [global.hours] },
+    { title: details.visitTitle, lines: [global.address, global.poBox] },
+    { title: details.callTitle, lines: [global.phone], href: contactHref(global.phone) },
+    { title: details.emailTitle, lines: [global.email], href: contactHref(global.email, 'mailto') },
+    { title: details.hoursTitle, lines: [global.hours] },
   ]
 
   usePageMeta(contact.seo)
 
   return (
     <PageSections page="contact">
-      <Section id="hero"><PageHero art="paracetamol" content={hero} /></Section>
+      <Section id="hero"><PageHero art="trimethoprim" content={hero} /></Section>
 
       <Section id="details" fixed>
-      <section className="relative isolate overflow-clip py-16 lg:py-20">
-        <ScienceArt kind="carbon" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-5 gap-8">
-            <div className="lg:col-span-2 space-y-4">
-              {contactInfo.map((info, i) => (
-                <SectionReveal key={i} delay={i * 80}>
-                  <div className="lift lift-line card card-hover p-6 flex items-start gap-4">
-                    <div className="icon-tile w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
-                      <info.icon size={20} className="text-primary" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-heading font-bold text-ink mb-1">{info.title}</h3>
-                      {info.lines.filter(Boolean).map((line, idx) =>
-                        info.href && idx === 0 ? (
-                          <a key={line} href={info.href} className="tap block text-slate text-sm hover:text-primary transition-colors">
-                            {line}
-                          </a>
-                        ) : (
-                          <p key={line} className="text-slate text-sm">{line}</p>
-                        )
-                      )}
-                    </div>
+        <Block>
+          <div className={`${wrap} grid gap-x-8 gap-y-14 lg:grid-cols-12`}>
+            <div className="order-2 lg:order-1 lg:col-span-4">
+              <dl className="divide-y divide-mist border-y border-mist">
+                {contactInfo.map((info, i) => (
+                  <div key={i} className="py-5">
+                    <dt className="soft text-[0.9375rem]">{info.title}</dt>
+                    <dd className="mt-1 text-lg leading-snug">
+                      {info.lines.filter(Boolean).map((line, idx) => (info.href && idx === 0
+                        ? <a key={line} href={info.href} className="tap wrap-anywhere font-semibold hover:text-primary hover:underline">{line}</a>
+                        : <p key={line}>{line}</p>))}
+                    </dd>
                   </div>
-                </SectionReveal>
-              ))}
-              {whatsapp && <SectionReveal delay={400}>
-                <div className="rounded-2xl border border-primary/10 bg-white p-6 shadow-card">
-                  <div className="flex items-center gap-3 mb-3">
-                    <MessageCircle size={20} className="text-primary-strong" aria-hidden="true" />
-                    <h3 className="font-heading font-bold text-ink">{details.supportTitle}</h3>
-                  </div>
-                  <p className="text-sm text-slate mb-4">{details.supportBody}</p>
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
-                  >
-                    <MessageCircle size={16} aria-hidden="true" /> {details.whatsappLabel}
+                ))}
+              </dl>
+              {whatsapp && (
+                <div className="mt-8">
+                  <h3 className="text-lg font-semibold">{details.supportTitle}</h3>
+                  <p className="soft mt-1 leading-relaxed">{details.supportBody}</p>
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-md btn-outline mt-4">
+                    <MessageCircle size={17} aria-hidden="true" /> {details.whatsappLabel}
                   </a>
                 </div>
-              </SectionReveal>}
+              )}
             </div>
-
-            <div id="message" className="lg:col-span-3 scroll-mt-32">
-              <SectionReveal delay={150}>
-                <InquiryForm key={params.toString()} params={params} content={details} whatsapp={whatsapp} />
-              </SectionReveal>
+            <div id="message" className="order-1 scroll-mt-32 lg:order-2 lg:col-span-7 lg:col-start-6">
+              <InquiryForm key={params.toString()} params={params} content={details} whatsapp={whatsapp} />
             </div>
           </div>
-        </div>
-      </section>
-
+        </Block>
       </Section>
 
       <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="locations">
-      <section className="pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal>
-            <div className="rounded-3xl bg-cream p-10 lg:p-12">
-              <h2 className="font-heading text-2xl lg:text-3xl font-bold text-ink mb-6">{locations.title}</h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                {locations.items.map((loc, i) => (
-                  <div key={i} className="rounded-2xl bg-white p-6 border border-mist">
-                    <Icon name={loc.icon} size={20} className="text-primary mb-3" aria-hidden="true" />
-                    <h3 className="font-heading font-semibold text-ink mb-1">{loc.title}</h3>
-                    <p className="text-sm text-slate leading-relaxed">{loc.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </SectionReveal>
-        </div>
-      </section>
-
+        <Block labelledBy="locations-title" className="pb-16 pt-6 lg:pb-28">
+          <div className={wrap}>
+            <h2 id="locations-title" className="text-2xl font-semibold sm:text-3xl">{locations.title}</h2>
+            <Columns items={locations.items} className="mt-6 md:grid-cols-3" />
+          </div>
+        </Block>
       </Section>
 
       <Section id="guide">
-      <section className="relative isolate overflow-clip bg-ice py-16 lg:py-24" aria-labelledby="guide-title">
-        <ScienceArt kind="tablets" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal><SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} /></Reveal>
-          <Stagger from="flip" as="ul" className="mt-10 grid gap-6 md:grid-cols-3">
-            {guide.items.map((item, i) => (
-              <StaggerItem as="li" key={i} className="line-draw bg-white p-6 sm:p-7">
-                <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
-                <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
-                <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
+        <Block labelledBy="guide-title" tone="tint">
+          <div className={wrap}>
+            <Head id="guide-title" eyebrow={guide.eyebrow} title={guide.title} art="record" />
+            <Rows items={guide.items} className="mt-10 lg:mt-14" />
+          </div>
+        </Block>
       </Section>
 
       <Section id="visit">
-      <PhotoPanel id="visit" art="glass" content={visit}>
-        <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
+      <PhotoPanel id="visit" art="plan" content={visit}>
+        <p className="mt-5 text-lg font-semibold leading-snug">{global.address}</p>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-md mt-6 btn-on-deep"
+          className="btn btn-lg btn-primary mt-6"
         >
-          <MapPin size={16} aria-hidden="true" /> {visit.mapLabel}
+          {visit.mapLabel}
         </a>
       </PhotoPanel>
       </Section>

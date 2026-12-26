@@ -3,6 +3,7 @@ import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import SafetyNet from './components/SafetyNet.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { ContentProvider } from './context/ContentContext.jsx'
@@ -76,7 +77,8 @@ function Fallback() {
 }
 
 export default function App() {
-  const editing = useLocation().pathname === EDITOR_PATH
+  const { pathname } = useLocation()
+  const editing = pathname === EDITOR_PATH
   return (
     <AuthProvider>
       <ToastProvider>
@@ -94,7 +96,7 @@ export default function App() {
             {!editing && <Navbar />}
             {IS_PREVIEW && <Suspense fallback={null}><PreviewBridge /></Suspense>}
             <main id="main-content" className="flex-1">
-              <Suspense fallback={<Fallback />}>
+              <SafetyNet at={pathname}><Suspense fallback={<Fallback />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/services" element={<Services />} />
@@ -124,10 +126,10 @@ export default function App() {
                   <Route path="/portal/admin" element={<Portal view="admin" />} />
                   <Route path="*" element={<Home />} />
                 </Routes>
-              </Suspense>
+              </Suspense></SafetyNet>
             </main>
             {!editing && <Footer />}
-            {!editing && <Suspense fallback={null}><Engage /></Suspense>}
+            {!editing && <SafetyNet at={pathname} quiet><Suspense fallback={null}><Engage /></Suspense></SafetyNet>}
           </div>
         </ContentProvider>
       </ToastProvider>
