@@ -76,7 +76,7 @@ function InquiryForm({ content, whatsapp, params }) {
         <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">{done.title}</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
           {done.body}
-          {sent.emailed && done.emailed && <> {done.emailed} <strong className="text-ink break-all">{sent.email}</strong>.</>}
+          {sent.emailed && done.emailed && <> {done.emailed} <strong className="wrap-anywhere text-ink">{sent.email}</strong>.</>}
         </p>
         <p className="mt-5 text-sm text-slate">{done.reference}</p>
         <p className="font-heading text-xl font-bold text-primary">{sent.reference}</p>
