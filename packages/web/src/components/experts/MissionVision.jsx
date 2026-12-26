@@ -18,7 +18,7 @@ export default function MissionVision({ content }) {
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
           <Reveal delay={0.08} className="lg:col-span-5">
-            <div className="group relative h-full min-h-[20rem] overflow-hidden bg-white/70 shadow-card">
+            <div className="group relative h-full min-h-[20rem] overflow-hidden rounded-3xl bg-white/70 shadow-card">
               <Photo
                 src={content.image}
                 alt={content.imageAlt}

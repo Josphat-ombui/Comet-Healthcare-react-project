@@ -11,7 +11,7 @@ export default function CultureMatters({ content }) {
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal from="left" className="order-2 lg:order-1">
             <div className="relative grid grid-cols-5 gap-3">
-              <div className="col-span-3 overflow-hidden bg-white/70 shadow-card">
+              <div className="col-span-3 overflow-hidden rounded-3xl bg-white/70 shadow-card">
                 <SmartImage
                   src={content.image}
                   alt={content.imageAlt}
@@ -19,7 +19,7 @@ export default function CultureMatters({ content }) {
                   imgClassName="h-full w-full object-cover"
                 />
               </div>
-              <div className="col-span-2 mt-12 overflow-hidden bg-white/70 shadow-card">
+              <div className="col-span-2 mt-12 overflow-hidden rounded-3xl bg-white/70 shadow-card">
                 <SmartImage
                   src={content.secondaryImage}
                   alt={content.secondaryImageAlt}

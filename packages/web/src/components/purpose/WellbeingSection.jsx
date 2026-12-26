@@ -30,7 +30,7 @@ export default function WellbeingSection({ content }) {
           <div className="lg:col-span-6">
             <Reveal>
               {content.eyebrow && (
-                <span className="inline-flex items-center gap-2 border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold text-white">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold text-white">
                   <Sparkles size={13} aria-hidden="true" /> {content.eyebrow}
                 </span>
               )}
@@ -49,7 +49,7 @@ export default function WellbeingSection({ content }) {
             <Stagger from="zoom" className="mt-7 flex flex-wrap gap-2.5" stagger={0.07}>
               {content.badges.map((badge, i) => (
                 <StaggerItem key={i}>
-                  <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white">
                     <Check size={13} aria-hidden="true" /> {badge}
                   </span>
                 </StaggerItem>

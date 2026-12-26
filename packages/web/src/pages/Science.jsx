@@ -69,10 +69,10 @@ export default function Science() {
                   </div>
                 )}
               </div>
-              <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
+              <div className="lg:col-span-2 grid auto-rows-fr sm:grid-cols-2 gap-6">
                 {feature.items.map((item, i) => (
-                  <SectionReveal key={`${item.title}-${i}`} delay={i * 100}>
-                    <div className="lift lift-line bg-white p-6 rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist">
+                  <SectionReveal key={`${item.title}-${i}`} delay={i * 100} className="h-full">
+                    <div className="lift lift-line h-full bg-white p-6 rounded-2xl hover:shadow-card-hover transition-all duration-300 border border-mist">
                       <div className="icon-tile w-10 h-10 bg-primary rounded-lg flex items-center justify-center mb-3">
                         <Icon name={item.icon} size={18} className="text-white" />
                       </div>

@@ -39,7 +39,7 @@ export default function Story({ content }) {
                     className="h-full w-full object-cover brightness-[1.08] transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/80 via-transparent to-transparent" aria-hidden="true" />
-                  {content.badge && <div className="absolute left-5 top-5 inline-flex items-center gap-2 border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white">
+                  {content.badge && <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-primary shadow-card">
                     <Building2 size={14} aria-hidden="true" /> {content.badge}
                   </div>}
                   {content.caption && <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/70 bg-white p-4 shadow-card sm:p-5">

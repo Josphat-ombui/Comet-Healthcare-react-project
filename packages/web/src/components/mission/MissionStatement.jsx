@@ -10,7 +10,7 @@ export default function MissionStatement({ content }) {
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <Reveal from="left">
           <div className="relative">
-            <div className="overflow-hidden bg-white/70 shadow-card">
+            <div className="overflow-hidden rounded-3xl bg-white/70 shadow-card">
               <SmartImage
                 src={content.image}
                 alt={content.imageAlt}

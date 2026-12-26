@@ -3,6 +3,7 @@ import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import SafetyNet from './components/SafetyNet.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { ContentProvider } from './context/ContentContext.jsx'
@@ -106,40 +107,42 @@ export default function App() {
             {!editing && <Navbar />}
             {IS_PREVIEW && <Suspense fallback={null}><PreviewBridge /></Suspense>}
             <main ref={main} id="main-content" className="flex-1">
-              <Suspense fallback={<Fallback />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/services" element={<Services />} />
-                  <Route path={ROUTES.experts} element={<Experts />} />
-                  <Route path={`${ROUTES.experts}/:slug`} element={<ExpertProfile />} />
-                  <Route path={`${ROUTES.expertsOld}/*`} element={<FormerExpertsPage />} />
-                  <Route path="/book" element={<Book />} />
-                  <Route path="/book/:slug" element={<Book />} />
-                  <Route path="/testimonials" element={<Testimonials />} />
-                  <Route path="/products" element={<Products />} />
-                  <Route path="/about" element={<About />} />
-                  {/* Canonical source-site URL, with the original short URL kept as an alias. */}
-                  <Route path={ROUTES.purpose} element={<Purpose />} />
-                  <Route path={ROUTES.purposeAlias} element={<Purpose />} />
-                  <Route path="/mission" element={<Mission />} />
-                  <Route path="/culture" element={<Culture />} />
-                  <Route path="/science" element={<Science />} />
-                  <Route path="/team" element={<Team />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path={ROUTES.safety} element={<Safety />} />
-                  <Route path="/login" element={<AuthPages mode="login" />} />
-                  <Route path="/register" element={<AuthPages mode="register" />} />
-                  <Route path="/forgot-password" element={<AuthPages mode="forgot" />} />
-                  <Route path="/reset-password" element={<AuthPages mode="reset" />} />
-                  <Route path="/portal" element={<Portal view="client" />} />
-                  <Route path={EDITOR_PATH} element={<Portal view="website" />} />
-                  <Route path="/portal/admin" element={<Portal view="admin" />} />
-                  <Route path="*" element={<Home />} />
-                </Routes>
-              </Suspense>
+              <SafetyNet at={pathname}>
+                <Suspense fallback={<Fallback />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/services" element={<Services />} />
+                    <Route path={ROUTES.experts} element={<Experts />} />
+                    <Route path={`${ROUTES.experts}/:slug`} element={<ExpertProfile />} />
+                    <Route path={`${ROUTES.expertsOld}/*`} element={<FormerExpertsPage />} />
+                    <Route path="/book" element={<Book />} />
+                    <Route path="/book/:slug" element={<Book />} />
+                    <Route path="/testimonials" element={<Testimonials />} />
+                    <Route path="/products" element={<Products />} />
+                    <Route path="/about" element={<About />} />
+                    {/* Canonical source-site URL, with the original short URL kept as an alias. */}
+                    <Route path={ROUTES.purpose} element={<Purpose />} />
+                    <Route path={ROUTES.purposeAlias} element={<Purpose />} />
+                    <Route path="/mission" element={<Mission />} />
+                    <Route path="/culture" element={<Culture />} />
+                    <Route path="/science" element={<Science />} />
+                    <Route path="/team" element={<Team />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path={ROUTES.safety} element={<Safety />} />
+                    <Route path="/login" element={<AuthPages mode="login" />} />
+                    <Route path="/register" element={<AuthPages mode="register" />} />
+                    <Route path="/forgot-password" element={<AuthPages mode="forgot" />} />
+                    <Route path="/reset-password" element={<AuthPages mode="reset" />} />
+                    <Route path="/portal" element={<Portal view="client" />} />
+                    <Route path={EDITOR_PATH} element={<Portal view="website" />} />
+                    <Route path="/portal/admin" element={<Portal view="admin" />} />
+                    <Route path="*" element={<Home />} />
+                  </Routes>
+                </Suspense>
+              </SafetyNet>
             </main>
             {!editing && <Footer />}
-            {!editing && <Suspense fallback={null}><Engage /></Suspense>}
+            {!editing && <SafetyNet at={pathname} quiet><Suspense fallback={null}><Engage /></Suspense></SafetyNet>}
           </div>
         </ContentProvider>
       </ToastProvider>

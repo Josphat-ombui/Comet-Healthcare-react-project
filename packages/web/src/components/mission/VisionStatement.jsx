@@ -47,7 +47,7 @@ export default function VisionStatement({ content }) {
 
         <Reveal delay={0.12} from="right" className="order-1 lg:order-2">
           <div className="relative">
-            <div className="overflow-hidden bg-white/70 shadow-card">
+            <div className="overflow-hidden rounded-3xl bg-white/70 shadow-card">
               <SmartImage
                 src={content.image}
                 alt={content.imageAlt}

@@ -59,14 +59,14 @@ export default function BeliefSection({ content }) {
                     </div>
                   )}
                   {content.badge && (
-                    <span className="absolute left-5 top-5 inline-flex items-center gap-2 border border-white/30 bg-white/20 px-3.5 py-1.5 text-xs font-bold text-white">
+                    <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-primary shadow-card">
                       <ShieldCheck size={14} aria-hidden="true" /> {content.badge}
                     </span>
                   )}
                 </div>
               </div>
             </Reveal>
-            {content.statValue && <Reveal delay={0.2} className="mt-4 rounded-2xl border border-primary/10 bg-cream/70 px-5 py-4 text-center">
+            {content.statValue && <Reveal delay={0.2} className="mt-4 rounded-2xl border border-primary/10 bg-cream px-5 py-4 text-center">
               <span className="font-heading text-2xl font-semibold tracking-tight text-gradient">{content.statValue}</span>
               <span className="ml-2 text-xs font-semibold text-slate">{content.statLabel}</span>
             </Reveal>}

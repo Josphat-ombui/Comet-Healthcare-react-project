@@ -25,6 +25,12 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 - Borders of form fields are darker, so the boxes are easier to see.
 - When a form refuses an answer, the message stands beside the button and the visitor lands on the first field to fix
   (Contact, Products, Book and the chat). Before, the message could be above the part of the form on screen.
+- Labels on photos have a white background, so they can be read on a bright photo.
+
+**Fixed**
+
+- A tab left open while a new version goes live went blank as soon as the visitor opened the chat or another page.
+  It now loads the new version by itself (`components/SafetyNet.jsx`).
 
 Visitors who asked their device for less motion see every page finished and still.
 

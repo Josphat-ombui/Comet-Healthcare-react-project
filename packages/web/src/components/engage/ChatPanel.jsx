@@ -17,9 +17,9 @@ const isPhone = () => window.matchMedia?.('(width < 40rem), (height < 30rem) and
 function Bubble({ turn, onLink, onOffer, offerLabel, children }) {
   const mine = turn.from === 'visitor'
   return (
-    <li className={`flex flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
+    <li className={`flex animate-pop flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
       <span className="sr-only">{mine ? 'You:' : 'Assistant:'}</span>
-      <p className={`max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[0.9375rem] leading-relaxed wrap-anywhere ${mine ? 'bg-primary text-white' : `bg-white text-ink ${['urgent', 'safety'].includes(turn.kind) ? 'border-l-4 border-danger' : ''}`}`}>
+      <p className={`max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[0.9375rem] leading-relaxed wrap-anywhere rounded-2xl ${mine ? 'rounded-br-md bg-primary text-white' : `rounded-bl-md bg-white text-ink shadow-soft ${['urgent', 'safety'].includes(turn.kind) ? 'border-l-4 border-danger' : ''}`}`}>
         {turn.text}
       </p>
       {(turn.links?.length > 0 || turn.offer) && (
@@ -98,7 +98,7 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
     />
   )
   const ways = contact.visible ? contactWays(contact, site.global) : []
-  const headerButton = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-white transition-colors hover:bg-white/15'
+  const headerButton = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-white/15'
   return (
     <dialog
       ref={dialog}
@@ -110,7 +110,7 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
         event.preventDefault()
         close()
       }}
-      className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem] low:inset-0 low:h-dvh low:w-full"
+      className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none animate-pop overflow-hidden bg-ice p-0 text-ink shadow-pop open:flex open:flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-[25rem] sm:rounded-3xl low:rounded-none low:inset-0 low:h-dvh low:w-full"
     >
       <header className="flex items-center gap-3 bg-primary-deeper py-2 pl-4 low:py-0 pr-1 text-white">
         {writing === null ? <Ring className="text-azure" /> : (
@@ -142,9 +142,9 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
                 </Bubble>
               ))}
               {thinking && (
-                <li className="flex w-fit gap-1.5 bg-white px-4 py-4">
+                <li className="flex w-fit animate-pop gap-1.5 rounded-2xl rounded-bl-md bg-white px-4 py-4 shadow-soft">
                   <span className="sr-only">Looking for an answer</span>
-                  {[0, 1, 2].map((dot) => <span key={dot} aria-hidden="true" className="h-2 w-2 animate-pulse bg-primary" style={{ borderRadius: 999, animationDelay: `${dot * 200}ms` }} />)}
+                  {[0, 1, 2].map((dot) => <span key={dot} aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-primary" style={{ animationDelay: `${dot * 200}ms` }} />)}
                 </li>
               )}
             </ol>
@@ -168,7 +168,7 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
               <button type="button" onClick={() => startMessage()} className="min-h-11 cursor-pointer text-sm font-semibold text-primary underline-offset-4 hover:underline">{content.messageLabel || 'Send a message'}</button>
               <ul className="flex">
                 {ways.map(({ icon: Glyph, label, to }) => (
-                  <li key={label}><Link to={to} onClick={leaveForPage} aria-label={label} title={label} className="flex h-11 w-11 items-center justify-center text-primary transition-colors hover:bg-primary-50"><Glyph size={19} aria-hidden="true" /></Link></li>
+                  <li key={label}><Link to={to} onClick={leaveForPage} aria-label={label} title={label} className="flex h-11 w-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary-50"><Glyph size={19} aria-hidden="true" /></Link></li>
                 ))}
               </ul>
             </div>
