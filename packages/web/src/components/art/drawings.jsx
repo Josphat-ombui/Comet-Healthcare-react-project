@@ -289,7 +289,7 @@ export function Press() {
           <g key={x} className="art-pop" style={order(i * 2)}>
             <path d={`M${x - 13} 101V151M${x + 13} 101V151`} strokeWidth="1.25" className="art-step" style={{ '--dx': `${PITCH}px`, '--dy': '0px' }} />
             <g className="art-step" style={{ '--dx': `${PITCH}px`, '--dy': `${round(upperTip(next) - up)}px` }}>
-              <path d={`M${x - 16} ${round(up - 46)}h32v9h-22v0M${x - 11} ${round(up - 37)}V${round(up)}H${x + 11}V${round(up - 37)}`} className="art-solid" />
+              <path d={`M${x - 16} ${round(up - 46)}h32v9h-32ZM${x - 11} ${round(up - 37)}V${round(up)}H${x + 11}V${round(up - 37)}`} className="art-solid" />
             </g>
             <g className="art-step" style={{ '--dx': `${PITCH}px`, '--dy': `${round(lowerTip(next) - low)}px` }}>
               <path d={`M${x - 11} ${round(low + 43)}V${round(low)}H${x + 11}V${round(low + 43)}M${x - 16} ${round(low + 52)}h32v-9h-32Z`} className="art-solid" />

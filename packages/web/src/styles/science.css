@@ -25,7 +25,7 @@
   /* Across the whole width of the page. */
   .art-band { @apply overflow-hidden; max-width: none; }
   .art-band svg { min-width: 36rem; }
-  .art[data-art="helix"] svg, .art:is([data-art="press"], [data-art="filling"]) svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .art:is([data-art="helix"], [data-art="press"], [data-art="filling"], [data-art="compress"], [data-art="fill"], [data-art="label"]) svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 
   /* Above the introduction of a page. */
   .art-top { @apply mb-7 lg:mb-10; }
@@ -37,6 +37,10 @@
   .art-margin svg { max-height: 7.5rem; }
   @media (width >= 40rem) { .art-margin { width: 12rem; } }
   @media (width >= 64rem) { .art-margin { width: 100%; } .art-margin svg { max-height: 13rem; width: auto; max-width: 100%; } }
+
+  /* One step or service of a list: all of one height, standing on one line. */
+  .art-step-of { @apply flex h-32 items-end lg:h-36; }
+  .art-step-of svg { @apply w-auto; max-height: 100%; max-width: 100%; }
 
   .art-fill { @apply fill-current stroke-none; }
   .art-tint { fill: color-mix(in srgb, var(--art-ink) 13%, transparent); @apply stroke-none; }

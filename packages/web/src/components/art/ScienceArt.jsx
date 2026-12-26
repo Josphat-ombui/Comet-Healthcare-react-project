@@ -4,7 +4,7 @@ import { watchOnScreen } from '../../lib/onScreen.js'
 import { Blister, Carbon, Control, Dissolution, Glass, Helix, Lattice, Molecule, Press, Stability, Tablets, Titration, Trace } from './drawings.jsx'
 import { Cartons, Dryer, Filling, Granulator, Paddle, Plan, Record, Schedule } from './process.jsx'
 
-/** Every drawing with its width and height. */
+/** Every drawing with its width and height, and where it starts when it is one part of a longer one. */
 export const DRAWINGS = {
   carbon: [Carbon, 440, 220],
   lattice: [Lattice, 330, 280],
@@ -26,6 +26,9 @@ export const DRAWINGS = {
   cartons: [Cartons, 660, 230],
   plan: [Plan, 760, 200],
   schedule: [Schedule, 300, 214],
+  compress: [Press, 384, 240, 240],
+  fill: [Filling, 324, 184, 126],
+  label: [Filling, 288, 184, 414],
 }
 
 /** Long drawings, such as a line of machines, need the width of a text column to be read. */
@@ -41,10 +44,10 @@ export default function ScienceArt({ kind, className = '', band = false, named =
   const ref = useRef(null)
   useEffect(() => watchOnScreen(ref.current), [])
   const molecule = molecules[kind]
-  const [Drawing, width, height] = molecule ? [Molecule, ...molecule.size] : DRAWINGS[kind]
+  const [Drawing, width, height, from = 0] = molecule ? [Molecule, ...molecule.size] : DRAWINGS[kind]
   return (
     <div ref={ref} aria-hidden="true" data-art={kind} className={`art ${band ? 'art-band' : ''} ${className}`} style={{ '--art-w': width, '--art-h': height }}>
-      <svg viewBox={`0 0 ${width} ${height}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <svg viewBox={`${from} 0 ${width} ${height}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
         <Drawing name={kind} />
       </svg>
       {named && molecule && <p className="art-name">{molecule.label} <span>{molecule.formula}</span></p>}
