@@ -1,4 +1,4 @@
-import ScienceArt from './art/ScienceArt.jsx'
+import ScienceArt, { isLong } from './art/ScienceArt.jsx'
 import { Reveal } from './home/motion.jsx'
 import { Block, ColumnHead, Figure, Paragraphs, wrap } from './ui/Layout.jsx'
 
@@ -11,7 +11,7 @@ export default function SplitStory({ id, titleId = `${id}-title`, content, art, 
           <ColumnHead id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} />
           <Paragraphs items={content.paragraphs || []} className="mt-6 max-w-xl" />
           {children}
-          {art && <ScienceArt kind={art} named className="mt-10 w-4/5" />}
+          {art && <ScienceArt kind={art} named className={`mt-10 ${isLong(art) ? '' : 'w-4/5'}`} />}
         </Reveal>
         <div className={reverse ? 'lg:col-span-5' : 'lg:col-span-5 lg:col-start-8'}>
           <Figure src={content.image} alt={content.imageAlt} caption={content.caption} ratio={ratio} sizes="(min-width: 1024px) 520px, 100vw" />

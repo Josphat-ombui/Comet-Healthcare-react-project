@@ -51,7 +51,7 @@ export function Head({ id, eyebrow, title, highlight, lead, link, art, className
         <h2 id={id} className={`max-w-4xl ${h2Class}`}>{title}{highlight ? ` ${highlight}` : ''}</h2>
         {lead && <p className="soft mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">{lead}</p>}
         <TextLink cta={link} className="mt-6" />
-        {isLong(art) && <ScienceArt kind={art} band className="mt-10" />}
+        {isLong(art) && <ScienceArt kind={art} band={art !== 'dissolution'} className="mt-10" />}
         {children}
       </div>
     </Reveal>

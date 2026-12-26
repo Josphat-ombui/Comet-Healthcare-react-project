@@ -6,7 +6,7 @@ export default function PeopleVision({ content }) {
   return (
     <SplitStory
       id="people-vision"
-      art="carbon"
+      art="plan"
       titleId="culture-people-vision-title"
       content={{ ...content, lead: content.quote }}
       ratio="aspect-[3/2]"

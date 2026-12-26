@@ -31,8 +31,8 @@ export const DRAWINGS = {
   label: [Filling, 288, 184, 414],
 }
 
-/** Long drawings, such as a line of machines, need the width of a text column to be read. */
-export const isLong = (kind) => Boolean(DRAWINGS[kind]) && DRAWINGS[kind][1] > 2.6 * DRAWINGS[kind][2]
+/** Long drawings, such as a line of machines or a chart, need the width of a text column to be read. */
+export const isLong = (kind) => Boolean(DRAWINGS[kind]) && DRAWINGS[kind][1] > 2.3 * DRAWINGS[kind][2]
 
 /**
  * A drawing, by its name above or a medicine in lib/molecules.js. It takes the size of its place and
