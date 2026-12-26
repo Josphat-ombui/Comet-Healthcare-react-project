@@ -18,7 +18,7 @@ export function DrawingPicker({ ref, label, value, choices, onChoose }) {
         <ChevronDown size={17} aria-hidden="true" className={`shrink-0 text-slate transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="group" aria-label={`Choose: ${label}`} className="mt-2 grid max-h-96 grid-cols-2 gap-1.5 overflow-y-auto border border-mist bg-cream p-2 sm:grid-cols-3">
+        <div role="group" aria-label={`Choose: ${label}`} className="relative mt-2 grid max-h-96 grid-cols-2 gap-1.5 overflow-y-auto border border-mist bg-cream p-2 sm:grid-cols-3">
           {Object.entries(choices).map(([kind, words]) => (
             <button key={kind} type="button" aria-pressed={kind === value} onClick={() => { onChoose(kind); setOpen(false) }} className={`flex min-h-24 flex-col items-center justify-between gap-1 border-2 bg-white p-2 text-center text-xs font-semibold ${kind === value ? 'border-primary text-primary' : 'border-white text-slate hover:border-primary-300 hover:text-primary'}`}>
               <span className="flex min-h-12 w-full flex-1 items-center justify-center text-primary">

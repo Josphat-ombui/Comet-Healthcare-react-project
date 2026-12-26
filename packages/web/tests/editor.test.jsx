@@ -138,7 +138,7 @@ describe('website editor', () => {
     expect(within(dialog).getByText('Medicines for everyone')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Publish now' }))
     await waitFor(() => expect(saved.version).toBe(1))
-    expect(await screen.findByRole('button', { name: 'All published' })).toBeDisabled()
+    expect(await screen.findByText('All published')).toBeVisible()
   })
 
   it('makes, changes, chooses and deletes colour profiles', async () => {

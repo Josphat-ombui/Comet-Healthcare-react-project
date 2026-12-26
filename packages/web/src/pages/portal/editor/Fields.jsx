@@ -108,8 +108,8 @@ function Toggle({ path, label }) {
   return (
     <button ref={ref} type="button" role="switch" aria-checked={on} onClick={() => update(path, !on)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">
       <span className="text-sm font-semibold text-ink">{label}</span>
-      <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 !rounded-full transition-colors ${on ? 'bg-primary' : 'bg-slate/40'}`} style={{ borderRadius: 999 }}>
-        <span className={`absolute top-1 h-5 w-5 bg-white transition-all ${on ? 'left-6' : 'left-1'}`} style={{ borderRadius: 999 }} />
+      <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 transition-colors ${on ? 'bg-primary' : 'bg-slate/50'}`}>
+        <span className={`absolute top-1 h-5 w-5 bg-white transition-all ${on ? 'left-6' : 'left-1'}`} />
       </span>
     </button>
   )
@@ -440,7 +440,7 @@ function ItemCard({ path, name, open, onToggle, tools, place }) {
 }
 
 function ListField({ path, label }) {
-  const { content, update, focus, onItem } = useEditor()
+  const { content, update, focus, onItem, onOpened } = useEditor()
   const list = getAt(content, path)
   const shape = listItemShape(path)
   const cards = isObject(shape)
@@ -451,6 +451,11 @@ function ListField({ path, label }) {
   // The preview shows the entry that is open.
   useEffect(() => { onItem?.(openItem === null ? null : `${path}.${openItem}`) }, [onItem, path, openItem])
 
+  const toggle = (index) => {
+    const next = openItem === index ? null : index
+    setOpenItem(next)
+    onOpened?.(next === null ? '' : `${path}.${next}`)
+  }
   const move = (from, to) => { update(path, swap(list, from, to)); setOpenItem((open) => (open === from ? to : open === to ? from : open)) }
   const place = (from, to) => { update(path, list.toSpliced(from, 1).toSpliced(to, 0, list[from])); setOpenItem(null) }
   const remove = (index) => { update(path, list.filter((_, i) => i !== index)); setOpenItem(null) }
@@ -472,7 +477,7 @@ function ListField({ path, label }) {
           const name = itemTitle(item) || `number ${i + 1}`
           const tools = <RowTools index={i} count={list.length} name={name} onMove={move} onCopy={cards && !full ? copy : undefined} onRemove={remove} />
           return cards
-            ? <ItemCard key={i} path={`${path}.${i}`} name="New, not filled in yet" open={openItem === i} onToggle={() => setOpenItem(openItem === i ? null : i)} tools={tools} place={ARRANGED.has(path) && <PlaceSelect index={i} count={list.length} name={name} onPlace={place} />} />
+            ? <ItemCard key={i} path={`${path}.${i}`} name="New, not filled in yet" open={openItem === i} onToggle={() => toggle(i)} tools={tools} place={ARRANGED.has(path) && <PlaceSelect index={i} count={list.length} name={name} onPlace={place} />} />
             : <TextRow key={i} path={`${path}.${i}`} name={`${label}, number ${i + 1}`} tools={tools} />
         })}
       </ul>
