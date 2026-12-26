@@ -7,14 +7,12 @@ import { Field, Input } from '../../components/ui/Field.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Alert from '../../components/ui/Alert.jsx'
 import ScienceArt from '../../components/art/ScienceArt.jsx'
-import Logo from '../../components/Logo.jsx'
 
 function AuthShell({ title, subtitle, children, footer }) {
   return (
     <section className="bg-white lg:grid lg:min-h-[calc(100svh-var(--nav-h))] lg:grid-cols-2">
       <div className="mx-auto w-full max-w-md self-center px-4 py-12 lg:py-20">
-        <Logo markClassName="h-14" />
-        <h1 className="mt-8 text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
         <p className="soft mb-8 mt-3 leading-relaxed">{subtitle}</p>
         {children}
         {footer && <p className="soft mt-6 text-sm">{footer}</p>}

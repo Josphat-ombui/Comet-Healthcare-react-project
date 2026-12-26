@@ -150,12 +150,12 @@ export function Cartons() {
 /** The way through the plant: a batch goes from room to room along one corridor. */
 const ROOMS = [['Granulate', 'top'], ['Dry', 'bottom'], ['Compress', 'top'], ['Fill', 'bottom'], ['Test', 'top'], ['Pack', 'bottom'], ['Store', 'top']]
 export function Plan() {
-  const width = 104
+  const width = 107.4
   return (
     <>
       <Line d="M4 8H756V192H4ZM4 84H756M4 116H756" strokeWidth="1.25" />
       {ROOMS.map(([name, side], i) => {
-        const x = 16 + i * width
+        const x = round(4 + i * width)
         const top = side === 'top'
         return (
           <g key={name}>
