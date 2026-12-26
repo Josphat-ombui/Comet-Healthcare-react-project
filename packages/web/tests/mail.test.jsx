@@ -95,6 +95,14 @@ describe('Mailbox', () => {
     expect(calls).toContainEqual(['PUT', '/api/mail/connection', { password: 'secret' }])
   })
 
+  it('says why when a saved password has to be entered again', async () => {
+    status = { ...account, connected: false, reconnect: true }
+    show()
+    expect(await screen.findByRole('heading', { name: 'Enter your mailbox password again' })).toBeInTheDocument()
+    expect(screen.getByText(/Your emails are safe in your mailbox/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Mailbox password')).toBeInTheDocument()
+  })
+
   it('opens an email and sends a reply to its sender only', async () => {
     show()
     fireEvent.click((await screen.findByText('Grace')).closest('button'))

@@ -24,12 +24,14 @@ export default function ConnectMailbox({ account, onConnected }) {
 
   if (!account.available) return <Alert type="info" title="Email is not set up yet">An administrator needs to add the mail server settings to this website first.</Alert>
 
+  const again = account.reconnect
   return (
     <div className="card mx-auto max-w-xl p-6 sm:p-9">
       <MailCheck size={30} className="text-primary" aria-hidden="true" />
-      <h2 className="mt-4 font-heading text-2xl font-bold text-ink">Open your email here</h2>
+      <h2 className="mt-4 font-heading text-2xl font-bold text-ink">{again ? 'Enter your mailbox password again' : 'Open your email here'}</h2>
+      {again && <p className="mt-2 leading-relaxed text-slate">The password saved here can no longer be opened. Your emails are safe in your mailbox, and your signature is kept.</p>}
       <p className="mt-2 leading-relaxed text-slate">
-        Read and send email as <strong className="wrap-anywhere font-semibold text-ink">{account.address}</strong>, to colleagues and to anyone outside Comet. You only do this once.
+        Read and send email as <strong className="wrap-anywhere font-semibold text-ink">{account.address}</strong>, to colleagues and to anyone outside Comet.{again ? '' : ' You only do this once.'}
       </p>
       <form onSubmit={connect} className="mt-6">
         <input type="text" name="username" autoComplete="username" value={account.address} readOnly hidden />

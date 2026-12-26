@@ -46,8 +46,18 @@ async function readAccount(userId) {
   return { address, saved, name: saved?.displayName || `${user.firstName} ${user.lastName}`.trim(), signature: saved?.signature || '' }
 }
 
+/** The saved password, or null when it was encrypted with a key this website no longer has. */
+function openPassword(saved) {
+  try {
+    return decryptString(saved.passwordEncrypted)
+  } catch {
+    return null
+  }
+}
+
 export async function describeAccount(userId) {
   const { address, saved, name, signature } = await readAccount(userId)
+  const connected = Boolean(saved) && openPassword(saved) !== null
   const inboxes = await db.inbox.findMany({
     where: { kind: 'PERSONAL', receivesEnquiries: true, isActive: true, deletedAt: null, email: { not: null } },
     orderBy: { name: 'asc' },
@@ -55,7 +65,9 @@ export async function describeAccount(userId) {
   })
   return {
     available: webmailConfigured(),
-    connected: Boolean(saved),
+    connected,
+    // The saved password stays as it is until the person enters it again.
+    reconnect: Boolean(saved) && !connected,
     address,
     name,
     signature,
@@ -138,7 +150,8 @@ export async function updateSettings(userId, { name, signature }) {
 async function withMailbox(userId, work) {
   const { address, saved, name } = await readAccount(userId)
   if (!saved) throw new HttpError(409, 'Connect your mailbox first')
-  const password = decryptString(saved.passwordEncrypted)
+  const password = openPassword(saved)
+  if (password === null) throw new HttpError(409, 'Your saved mailbox password can no longer be opened. Please enter it again.')
   let client
   try {
     client = await openMailbox(address, password)

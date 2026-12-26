@@ -271,3 +271,25 @@ test('a changed mailbox password asks the person to connect again', options, asy
   assert.equal((await call('DELETE', '/mail/connection', { token: ann.token })).data.connected, false)
   assert.equal(await owner.mailAccount.count({ where: { userId: ann.id } }), 0)
 })
+
+test('a password saved with another key is asked for again, and kept until then', options, async () => {
+  const { encryptString } = await import('../lib/crypto.js')
+  const { config } = await import('../lib/config.js')
+  assert.equal((await connect(ann)).status, 200)
+  const key = config.objectEncryptionKey
+  config.objectEncryptionKey = randomBytes(32).toString('base64')
+  const passwordEncrypted = encryptString(TEST_MAIL_PASSWORD)
+  config.objectEncryptionKey = key
+  await owner.mailAccount.update({ where: { userId: ann.id }, data: { passwordEncrypted, signature: 'Ann' } })
+
+  const { status, data } = await call('POST', '/mail/list', { token: ann.token, body: {} })
+  assert.equal(status, 409)
+  assert.match(data.error, /enter it again/)
+  const account = (await call('GET', '/mail', { token: ann.token })).data
+  assert.deepEqual([account.connected, account.reconnect, account.signature], [false, true, 'Ann'])
+  assert.equal((await owner.mailAccount.findUnique({ where: { userId: ann.id } })).passwordEncrypted, passwordEncrypted)
+
+  const again = (await connect(ann)).data
+  assert.deepEqual([again.connected, again.reconnect, again.signature], [true, false, 'Ann'])
+  assert.equal((await call('POST', '/mail/list', { token: ann.token, body: {} })).status, 200)
+})
