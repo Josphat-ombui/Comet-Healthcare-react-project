@@ -7,14 +7,14 @@ export default function Breadcrumb({ current, about = false }) {
   const { menu } = useContent().site
   const parents = [[menu.homeCrumb, '/'], ...(about ? [[menu.aboutCrumb, '/about']] : [])]
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] text-slate">
       {parents.map(([label, to]) => (
         <span key={to} className="contents">
           <Link to={to} className="tap transition-colors hover:text-primary">{label}</Link>
-          <ChevronRight size={13} aria-hidden="true" className="text-primary/50" />
+          <ChevronRight size={13} aria-hidden="true" className="opacity-60" />
         </span>
       ))}
-      <span aria-current="page" className="text-primary">{current}</span>
+      <span aria-current="page" className="font-medium text-ink">{current}</span>
     </nav>
   )
 }

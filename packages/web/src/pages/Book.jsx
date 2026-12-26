@@ -576,7 +576,7 @@ export default function Book() {
       <Section id="process">
         <Block id="how-it-works" labelledBy="book-process-title">
           <div className={wrap}>
-            <Head id="book-process-title" {...content.process} art="record" />
+            <Head id="book-process-title" {...content.process} art="plan" />
             <Columns numbered items={content.process.items} className="mt-10 md:grid-cols-3 lg:mt-14" />
           </div>
         </Block>
@@ -595,7 +595,7 @@ export default function Book() {
               <ColumnHead id="book-expect-title" eyebrow={faq.expectEyebrow} title={faq.expectTitle} />
               <Points items={faq.expectPoints} className="mt-8" />
               <Button cta={faq.button} size="lg" className="mt-8">{faq.button.label}</Button>
-              <ScienceArt kind="dissolution" className="mt-12" />
+              <ScienceArt kind="record" className="mt-12 w-40 sm:w-48" />
             </Reveal>
             <div className="lg:col-span-6 lg:col-start-7">
               <ColumnHead id="book-faq-title" eyebrow={faq.eyebrow} title={faq.title} />

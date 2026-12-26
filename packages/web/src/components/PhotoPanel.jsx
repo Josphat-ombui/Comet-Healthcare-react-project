@@ -1,4 +1,4 @@
-import ScienceArt from './art/ScienceArt.jsx'
+import ScienceArt, { isLong } from './art/ScienceArt.jsx'
 import { Reveal } from './home/motion.jsx'
 import Photo from './ui/Photo.jsx'
 import { ArtBand, Block, ColumnHead, Points, TextLink, wrap } from './ui/Layout.jsx'
@@ -42,7 +42,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
         <Reveal className={`w-full self-center px-4 py-12 sm:px-6 sm:py-16 lg:max-w-[40rem] lg:py-20 ${reverse ? 'lg:justify-self-end lg:pl-8 lg:pr-16 xl:pr-24' : 'lg:pl-16 lg:pr-8 xl:pl-24'}`}>
           <ColumnHead id={titleId} eyebrow={content.eyebrow} title={content.title} className="mb-5" />
           {words}
-          {art && <ScienceArt kind={art} className="mt-10 w-3/4" />}
+          {art && <ScienceArt kind={art} className={`mt-10 ${isLong(art) ? '' : 'w-3/4'}`} />}
         </Reveal>
       </div>
     </Block>

@@ -32,4 +32,4 @@ export const Mark = ({ x, y, at, r = 4.5, i = 0 }) => (
     <circle cx={round(x)} cy={round(y)} r={r} className="art-mark" style={{ '--at': round(at * 100) / 100 }} />
   </g>
 )
-export const Label = ({ x, y, anchor = 'middle', children }) => <text x={x} y={y} textAnchor={anchor} className="art-pop art-label">{children}</text>
+export const Label = ({ x, y, anchor = 'middle', large, children }) => <text x={x} y={y} textAnchor={anchor} className={`art-pop art-label ${large ? 'art-label-large' : ''}`}>{children}</text>

@@ -163,7 +163,7 @@ export function Plan() {
             <Line d={`M${x} ${top ? 8 : 116}v76M${x + width} ${top ? 8 : 116}v76`} i={i * 2} />
             {/* The door, standing open */}
             <Line d={`M${x + width / 2 - 12} ${top ? 84 : 116}l0 ${top ? 22 : -22}`} i={i * 2 + 4} />
-            <Label x={x + width / 2} y={top ? 51 : 159}>{name}</Label>
+            <Label x={x + width / 2} y={top ? 52 : 160} large>{name}</Label>
           </g>
         )
       })}

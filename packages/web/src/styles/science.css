@@ -52,6 +52,7 @@
   .art-atom { @apply stroke-none font-heading text-[16px] font-semibold; fill: color-mix(in srgb, var(--art-ink) 75%, transparent); }
   .art-small { @apply text-[13px]; }
   .art-label { @apply stroke-none font-body text-[13px] font-medium; fill: color-mix(in srgb, var(--art-ink) 65%, transparent); }
+  .art-label-large { @apply text-[19px]; }
   .art-name { @apply mt-3 text-[0.9375rem] font-semibold; color: var(--art-ink); }
   .art-name span { @apply ml-1 font-normal opacity-75; }
 
