@@ -5,8 +5,8 @@ import { ENQUIRY_TOPICS } from '../../../../shared/src/enquiries.js'
 
 export const contact = {
   seo: {
-    title: 'Contact Us',
-    description: 'Product inquiries, CDMO partnerships, catalogue requests or support — our team is ready with reliable answers.',
+    title: 'Contact Us: Machakos, Kenya',
+    description: 'Call, email or visit Comet Healthcare on Mua-Kitanga Road, Machakos, for product enquiries, contract manufacturing and catalogue requests.',
   },
   hero: {
     eyebrow: 'Get in Touch',

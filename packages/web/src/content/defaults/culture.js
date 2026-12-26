@@ -3,8 +3,8 @@
 
 export const culture = {
   seo: {
-    title: 'Our Culture',
-    description: 'Meet the culture behind Comet Healthcare: accountable, collaborative people who care about quality, building affordable medicines for Kenya and East Africa.',
+    title: 'Our Culture: Working at Comet Healthcare',
+    description: 'Accountable, collaborative people who care about quality, making affordable medicines for Kenya and East Africa at our plant in Machakos.',
   },
   hero: {
     eyebrow: 'About Comet · Our Culture',

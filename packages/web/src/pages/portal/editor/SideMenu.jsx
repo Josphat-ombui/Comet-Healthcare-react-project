@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Contact, FileText, History, Images, KeyRound, LayoutGrid, Menu, MessageCircle, Palette, PanelBottom, UsersRound, X } from 'lucide-react'
+import { Contact, FileText, History, Images, KeyRound, LayoutGrid, Menu, MessageCircle, Palette, PanelBottom, Search, UsersRound, X } from 'lucide-react'
 import { PAGES, SHARED } from './places.js'
 
-export const PLACE_ICONS = { global: Contact, people: UsersRound, look: Palette, menu: Menu, footer: PanelBottom, popups: MessageCircle, account: KeyRound }
+export const PLACE_ICONS = { global: Contact, people: UsersRound, look: Palette, menu: Menu, footer: PanelBottom, popups: MessageCircle, search: Search, account: KeyRound }
 
 function Item({ icon: Glyph, label, current, changed, onClick }) {
   return (

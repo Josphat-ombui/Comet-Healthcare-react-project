@@ -3,8 +3,8 @@
 
 export const services = {
   seo: {
-    title: 'Our Services',
-    description: 'Direct consultation, backed by 20+ years of making medicines in Kenya.',
+    title: 'Pharmaceutical Consultation and CDMO',
+    description: 'Formulation, scale-up, regulatory registration, quality assurance and contract manufacturing, backed by 20+ years of making medicines in Kenya.',
   },
   hero: {
     eyebrow: 'What We Offer',

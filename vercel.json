@@ -8,12 +8,16 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "{node_modules/.prisma/client/{index.js,default.js,package.json,schema.prisma,*.node},packages/api/gallery-manifest.json}",
+      "includeFiles": "{node_modules/.prisma/client/{index.js,default.js,package.json,schema.prisma,*.node},packages/api/gallery-manifest.json,packages/api/page-shell.html}",
       "excludeFiles": "packages/web/{public,dist}/**"
     }
   },
   "crons": [{ "path": "/api/jobs/email-retry", "schedule": "0 5 * * *" }],
   "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
     {
       "source": "/images/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
@@ -21,10 +25,11 @@
   ],
   "redirects": [
     { "source": "/experts", "destination": "/people", "permanent": true },
-    { "source": "/experts/:slug", "destination": "/people/:slug", "permanent": true }
+    { "source": "/experts/:slug", "destination": "/people/:slug", "permanent": true },
+    { "source": "/purpose", "destination": "/our-purpose", "permanent": true }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/api/index" }
   ]
 }

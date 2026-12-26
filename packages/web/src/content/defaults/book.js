@@ -3,8 +3,8 @@
 
 export const book = {
   seo: {
-    title: 'Book a Consultation',
-    description: 'Book a direct consultation with Comet Healthcare’s senior team. Real availability, focused 30-minute sessions and clear written next steps.',
+    title: 'Book a Pharmaceutical Consultation',
+    description: 'Book a 30-minute consultation with Comet Healthcare’s senior team on formulation, registration, quality or manufacturing, with clear written next steps.',
   },
   hero: {
     eyebrow: 'Book a Consultation',

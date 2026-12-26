@@ -74,6 +74,7 @@ import { resolvePrincipal } from './lib/authorize.js'
 import { tenantContextMiddleware } from './lib/tenant.js'
 import { PasswordPolicyError } from './lib/password.js'
 import { webpForGalleryUrl } from './lib/media.js'
+import { isPageRequest, renderPage } from './lib/pages.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -185,13 +186,9 @@ app.use((req, res, next) => {
 app.use('/images', express.static(path.join(publicDir, 'images'), { maxAge: '7d' }))
 
 if (config.isProd) {
-  app.use(express.static(dist, { index: 'index.html', maxAge: '1h' }))
-  app.use((req, res, next) => {
-    if (req.method === 'GET' && !req.path.startsWith('/api')) {
-      return res.sendFile(path.join(dist, 'index.html'))
-    }
-    return next()
-  })
+  // Pages go through lib/pages.js, as on Vercel, so each has its own title and words for search engines.
+  app.use(express.static(dist, { index: false, maxAge: '1h' }))
+  app.use((req, res, next) => (isPageRequest(req) ? renderPage(req, res, { configured: true }).catch(next) : next()))
 }
 
 // Unknown API route -> JSON 404 (never the HTML fallback).
