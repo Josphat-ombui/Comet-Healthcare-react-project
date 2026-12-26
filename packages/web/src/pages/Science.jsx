@@ -3,7 +3,8 @@ import PhotoGrid from '../components/PhotoGrid.jsx'
 import CTASection from '../components/CTASection.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import { Reveal } from '../components/home/motion.jsx'
-import { ArtBand, Block, ColumnHead, Columns, Figure, Head, Rows, wrap } from '../components/ui/Layout.jsx'
+import ScienceArt from '../components/art/ScienceArt.jsx'
+import { Block, ColumnHead, Columns, Figure, Head, Rows, wrap } from '../components/ui/Layout.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 
@@ -37,7 +38,11 @@ export default function Science() {
             </Reveal>
             <Rows narrow items={feature.items} className="lg:col-span-6 lg:col-start-7 lg:self-start" />
           </div>
-          <div className={wrap}><ArtBand kind="dissolution" className="mt-14 lg:mt-20" /></div>
+          {/* The test, and the curve that it gives */}
+          <div className={`${wrap} mt-14 grid items-end gap-x-8 gap-y-12 md:grid-cols-12 lg:mt-20`}>
+            <ScienceArt kind="paddle" className="w-full md:col-span-5" />
+            <ScienceArt kind="dissolution" className="w-full md:col-span-6 md:col-start-7" />
+          </div>
         </Block>
       </Section>
 
