@@ -5,7 +5,7 @@ import { wrap } from './ui/Layout.jsx'
 
 /**
  * Top of an inner page: a large title, the introduction and buttons beside each
- * other, then the photo across the whole window. `art` is the drawing above the introduction.
+ * other, then the photo across the whole window. `art` is the drawing above the introduction. A breadcrumb stands in place of the small name.
  */
 export default function PageHero({ content, children, breadcrumb, art }) {
   const { eyebrow, title, lead, image, imageAlt, focus } = content
@@ -14,7 +14,7 @@ export default function PageHero({ content, children, breadcrumb, art }) {
       <div className={`${wrap} pb-10 pt-6 sm:pt-8 lg:pb-14`}>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[0.9375rem] text-slate">
           {breadcrumb}
-          {eyebrow && <p className={breadcrumb ? 'max-sm:hidden' : ''}>{eyebrow}</p>}
+          {!breadcrumb && eyebrow && <p>{eyebrow}</p>}
         </div>
         <div className="intro mt-8 grid items-end gap-x-8 gap-y-6 sm:mt-12 lg:mt-16 lg:grid-cols-12">
           <h1 className="text-[2.25rem] font-semibold leading-[1.04] sm:text-6xl lg:col-span-7 lg:text-[4.25rem]">{title}</h1>

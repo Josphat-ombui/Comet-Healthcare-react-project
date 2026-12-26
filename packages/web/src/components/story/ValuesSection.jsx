@@ -4,7 +4,7 @@ export default function ValuesSection({ content }) {
   return (
     <Block id="values" labelledBy="values-title" tone="deep">
       <div className={wrap}>
-        <Head id="values-title" {...content} art="lattice" />
+        <Head id="values-title" {...content} art="control" />
         <Rows items={content.items} className="mt-10 lg:mt-14" />
       </div>
     </Block>

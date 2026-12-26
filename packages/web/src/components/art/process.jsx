@@ -136,10 +136,11 @@ export function Cartons() {
     <>
       <Line d="M0 158H410M0 176H410" strokeWidth="1.25" />
       {range(10).map((i) => <circle key={i} cx={20 + i * 40} cy="167" r="5.5" strokeWidth="1.25" className="art-pop" style={order(i)} />)}
-      <g className="art-pop" style={order(6)}>
+      <g style={{ clipPath: 'polygon(-120px 0, 414px 0, 414px 230px, -120px 230px)', transformBox: 'view-box' }}>
         <g className="art-convey" style={{ '--dx': '104px' }}>{range(5).map((i) => box(-90 + i * 104, 119, i))}</g>
       </g>
-      <path d="M414 100H430V180H414Z" className="art-mask" />
+      {/* The wall between the packing room and the warehouse, with its hatch */}
+      <Line d="M414 20V106M428 20V106M410 106H432M414 176V224M428 176V224" i={4} />
       <Line d="M470 214H650M482 214V224M560 214V224M638 214V224M470 224H650" />
       {range(9).map((i) => box(480 + (i % 3) * 54, 175 - Math.floor(i / 3) * 40, `s${i}`, 'art-stack', { '--at': round(i / 9 * 100) / 100 }))}
     </>

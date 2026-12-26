@@ -5,7 +5,7 @@ export default function ServiceSection({ content }) {
   return (
     <Block id="service" labelledBy="purpose-service-title">
       <div className={wrap}>
-        <Head id="purpose-service-title" {...content} art="cartons" />
+        <Head id="purpose-service-title" {...content} art="record" />
         <Rows items={items} className="mt-10 lg:mt-14" />
       </div>
     </Block>
