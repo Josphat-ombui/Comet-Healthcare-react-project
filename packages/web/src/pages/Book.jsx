@@ -93,7 +93,7 @@ export default function Book() {
       setSelectedDate(null)
       setSelectedSlot(null)
       setDaySlots({})
-      if (slug !== selected.slug) navigate(`/book/${selected.slug}`, { replace: true })
+      if (slug !== selected.slug) navigate(`/book/${selected.slug}#people`, { replace: true })
     },
     [slug, navigate]
   )
@@ -189,7 +189,7 @@ export default function Book() {
       setStep(STEPS.time)
     } else if (step === STEPS.time) {
       setStep(STEPS.expert)
-      navigate('/book')
+      navigate('/book#people')
     }
   }
 
