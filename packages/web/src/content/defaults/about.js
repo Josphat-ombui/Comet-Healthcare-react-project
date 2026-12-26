@@ -3,8 +3,8 @@
 
 export const about = {
   seo: {
-    title: 'About Comet Healthcare',
-    description: 'A Kenyan company making affordable medicines in Machakos since 2006.',
+    title: 'About Us: Medicine Maker in Kenya',
+    description: 'Comet Healthcare Ltd has made affordable, quality medicines in Machakos, Kenya since 2006. Read our story, milestones and values.',
   },
   hero: {
     eyebrow: 'About Us',

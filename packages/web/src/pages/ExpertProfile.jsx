@@ -7,6 +7,7 @@ import { ROUTES } from '../lib/navigation.js'
 import { withProfile } from '../lib/experts.js'
 import { contactHref } from '../lib/site.js'
 import { IS_PREVIEW } from '../lib/preview.js'
+import usePageMeta from '../lib/usePageMeta.js'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -21,6 +22,8 @@ function scheduleLabel(schedules, noHours) {
   return sorted.map((s) => `${DAY_NAMES[s.dayOfWeek].slice(0, 3)} ${s.startTime}–${s.endTime}`).join(' · ')
 }
 
+const shorten = (text, max = 155) => (text.length <= max ? text : `${text.slice(0, text.lastIndexOf(' ', max - 1))}…`)
+
 export default function ExpertProfile() {
   const { slug } = useParams()
   const [provider, setProvider] = useState(null)
@@ -30,6 +33,12 @@ export default function ExpertProfile() {
   const { site } = useContent()
   const { profilePage } = site.experts
   const person = useMemo(() => withProfile(provider, site), [provider, site])
+  // The same words the server gives search engines for this person.
+  const entry = site.experts.profiles.items.find((item) => item.slug === slug)
+  usePageMeta({
+    title: entry ? [entry.name, entry.title].filter(Boolean).join(', ') : undefined,
+    description: entry?.bio ? shorten(entry.bio) : undefined,
+  })
 
   useEffect(() => {
     setLoading(true)

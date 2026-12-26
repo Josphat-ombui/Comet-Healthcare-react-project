@@ -2,7 +2,10 @@
 // in the database and win over these values.
 
 export const experts = {
-  seo: { title: '', description: '' },
+  seo: {
+    title: 'Our People: Consult Our Senior Team',
+    description: 'Meet the people behind 20 years of making medicines at Comet Healthcare in Kenya, and book a consultation on regulatory, quality and manufacturing work.',
+  },
   hero: {
     eyebrow: 'About Comet · Our People',
     title: 'Meet the team, ready to consult',

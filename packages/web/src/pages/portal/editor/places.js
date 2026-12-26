@@ -109,6 +109,9 @@ export const SHARED = [
       { id: 'profilePage', label: 'Words on every profile', path: 'experts.profilePage', page: null, extra: true },
     ],
   },
+  single('search', 'Search engines', 'Google and Bing codes, share picture and website address', ROUTES.home, {
+    help: 'Each page’s name and text in Google are under that page, in “Google search result”. Here: paste the code that Google Search Console or Bing Webmaster Tools gives you when you add the website (choose the “HTML tag” way), publish, then press Verify there. The picture is what people see when a page is shared on WhatsApp, Facebook, LinkedIn or X. Change the website address only after a new domain works, or search engines lose the pages.',
+  }),
   single('look', 'Colours', 'The colours of the whole website', ROUTES.home, {
     help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. This dashboard follows too. Photos and pop-up cards keep their own colours.',
   }),
@@ -347,6 +350,10 @@ const FIELD_LABELS = {
 }
 
 const BY_PATH = {
+  'search.google': 'Google Search Console code',
+  'search.bing': 'Bing Webmaster Tools code',
+  'search.image': 'Picture when a page is shared',
+  'search.address': 'Website address, only after a move',
   'products.gallery.hint': 'Help under the small photos',
   'contact.details.fields': 'Questions on the form',
   'contact.details.topics': 'Topics to choose from',

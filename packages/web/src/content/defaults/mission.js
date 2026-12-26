@@ -3,8 +3,8 @@
 
 export const mission = {
   seo: {
-    title: 'Our Mission & Vision',
-    description: 'Comet Healthcare exists to close the gap between scientific possibility and affordable, reliable medicine — building a pharmaceutical partner Kenya and East Africa can trust.',
+    title: 'Our Mission and Vision',
+    description: 'Comet Healthcare exists to close the gap between scientific possibility and affordable, reliable medicine for Kenya and East Africa.',
   },
   hero: {
     eyebrow: 'About Comet · Mission & Vision',

@@ -2,6 +2,7 @@
 
 import { COLOURS, isColour, MAX_PROFILES } from './colours.js'
 import { DEFAULT_SITE_CONTENT, EMPTY_LIST_ITEMS } from './index.js'
+import { siteAddress, verificationCode } from './search.js'
 
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
@@ -175,6 +176,13 @@ export function contentProblems(content) {
   }
   for (const path of SEND_BUTTONS) {
     if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'This button needs words, or nobody can send the form.' })
+  }
+  for (const engine of ['google', 'bing']) {
+    const value = content.search[engine]
+    if (value.trim() && !verificationCode(value)) problems.push({ path: `search.${engine}`, message: 'Paste the code, or the whole tag, exactly as the search engine shows it.' })
+  }
+  if (content.search.address.trim() && !siteAddress(content.search.address)) {
+    problems.push({ path: 'search.address', message: 'Write the full address, starting with https://, for example https://www.comethealthcares.com.' })
   }
   const { profiles } = content.look
   if (profiles.length > MAX_PROFILES) problems.push({ path: 'look.profiles', message: `Keep at most ${MAX_PROFILES} colour profiles.` })

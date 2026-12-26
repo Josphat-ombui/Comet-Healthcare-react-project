@@ -3,8 +3,8 @@
 
 export const science = {
   seo: {
-    title: 'Our Science',
-    description: "The Science and Soul Behind Our Formulations. We don't chase trends—we anticipate them, building formulations that perform under pressure while infusing every product with purpose.",
+    title: 'Our Science and Laboratory',
+    description: 'How Comet Healthcare develops, tests and improves its medicines in its own laboratory in Machakos, Kenya.',
   },
   hero: {
     eyebrow: 'Our Expertise',

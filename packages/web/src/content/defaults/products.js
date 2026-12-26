@@ -3,8 +3,8 @@
 
 export const products = {
   seo: {
-    title: 'Our Products',
-    description: 'Everyday tablets and oral liquids for pain, fever, allergies and infections, made at our plant in Machakos.',
+    title: 'Pharmaceutical Products Made in Kenya',
+    description: 'Tablets and oral liquids for pain, fever, allergies and infections, made at our plant in Machakos, Kenya. Ask for our product catalogue.',
   },
   hero: {
     eyebrow: 'Our Portfolio',

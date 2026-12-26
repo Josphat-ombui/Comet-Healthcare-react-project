@@ -24,3 +24,10 @@ if (process.env.VERCEL_ENV === 'production' && process.env.DATABASE_URL) {
 }
 
 run('npm', ['run', 'build'])
+
+// Pages are sent by the server (packages/api/lib/pages.js), each with its own
+// title and words for search engines, so the built page moves next to it.
+// Without a static index.html, "/" also reaches the server.
+const built = path.join(root, 'packages/web/dist/index.html')
+fs.copyFileSync(built, path.join(root, 'packages/api/page-shell.html'))
+fs.rmSync(built)

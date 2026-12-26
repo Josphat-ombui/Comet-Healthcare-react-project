@@ -3,8 +3,8 @@
 
 export const team = {
   seo: {
-    title: 'Our Team',
-    description: 'Since our founding in 2006, Comet Healthcare has remained committed to transforming every challenge into meaningful progress. Our professional team embodies hope, integrity, and innovation.',
+    title: 'Our Team: The People Behind the Plant',
+    description: 'Meet the leadership and team who make and test medicines at the Comet Healthcare plant in Machakos, Kenya.',
   },
   hero: {
     eyebrow: 'Our People',

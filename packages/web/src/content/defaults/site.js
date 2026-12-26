@@ -21,6 +21,18 @@ export const global = {
   },
 }
 
+// What search engines and social networks are told, beyond each page's own
+// "Google search result" words.
+export const search = {
+  // Codes that prove to Google Search Console and Bing Webmaster Tools that the website is yours.
+  google: '',
+  bing: '',
+  // Picture shown when a page is shared on WhatsApp, Facebook, LinkedIn or X. Empty: the logo picture.
+  image: '',
+  // The website's own address, only when it moves, for example to https://www.comethealthcares.com.
+  address: '',
+}
+
 // The website's colours: a name from lib/theme.js, or the id of one of the administrator's own profiles
 // (content/colours.js).
 export const look = { theme: 'red', profiles: [] }

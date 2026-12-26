@@ -3,7 +3,7 @@
 // tree, so the pages always have something safe to show.
 
 import { NEW_PROFILE } from './colours.js'
-import { global, look, menu, footer } from './defaults/site.js'
+import { global, look, menu, footer, search } from './defaults/site.js'
 import { home } from './defaults/home.js'
 import { products } from './defaults/products.js'
 import { about } from './defaults/about.js'
@@ -27,7 +27,7 @@ export const PAGE_KEYS = [
 ]
 
 export const DEFAULT_SITE_CONTENT = {
-  global, look, menu, footer, popups, account,
+  global, look, menu, footer, search, popups, account,
   home, products, about, purpose, mission, culture, science, services, team, experts, testimonials, book, contact, safety,
   // Which sections each page hides, and their order when it was changed.
   layout: Object.fromEntries(PAGE_KEYS.map((page) => [page, { hidden: [], order: [] }])),

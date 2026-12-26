@@ -3,8 +3,8 @@
 
 export const purpose = {
   seo: {
-    title: 'Our Purpose',
-    description: 'Comet Healthcare exists to restore hope and expand access to quality, affordable medicines across Kenya and East Africa — guided by integrity, excellence and human-centred service.',
+    title: 'Our Purpose: Access to Quality Medicines',
+    description: 'Comet Healthcare works to widen access to quality, affordable medicines in Kenya and East Africa, guided by integrity, excellence and service.',
   },
   hero: {
     eyebrow: 'Home · Our Purpose',
