@@ -389,7 +389,7 @@
 
 /* A drawing as a small picture in the website editor. */
 .thumb-art { width: 100%; }
-.thumb-art svg { max-height: 3rem; margin-inline: auto; }
+.thumb-art svg { max-height: 3rem; margin-inline: auto; stroke-width: 5; }
 
 /* Only inside the website editor's preview. */
 .edit-preview [data-edit] :is(h1, h2, h3, h4, p, li, a, button, img, blockquote, figcaption):hover {

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, CloudOff, Eye, LoaderCircle, Menu, PenLine, Redo2, Undo2 } from 'lucide-react'
 import Button from '../../../components/ui/Button.jsx'
 import Alert, { Spinner } from '../../../components/ui/Alert.jsx'
-import { contentProblems, getAt, setAt } from '../../../content/model.js'
+import { contentProblems, getAt, isObject, setAt } from '../../../content/model.js'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { useContent } from '../../../context/ContentContext.jsx'
 import { useToast } from '../../../context/ToastContext.jsx'
@@ -14,7 +14,7 @@ import { EditorContext } from './Fields.jsx'
 import PhotoLibrary from './PhotoLibrary.jsx'
 import PlaceEditor from './PlaceEditor.jsx'
 import Preview from './Preview.jsx'
-import { findPlace, findSection, locate, previewUrl } from './places.js'
+import { findPlace, findSection, itemTitle, locate, previewUrl } from './places.js'
 import SideMenu, { MenuDrawer } from './SideMenu.jsx'
 import { useSiteEditor } from './useSiteEditor.js'
 
@@ -105,7 +105,7 @@ export default function WebsiteEditor() {
 
   // The words or photo of the field in use are marked in the preview.
   const activeValue = active && content ? getAt(content, active) : ''
-  const field = useMemo(() => ({ field: active, value: typeof activeValue === 'string' ? activeValue : '', section: target }), [active, activeValue, target])
+  const field = useMemo(() => ({ field: active, value: typeof activeValue === 'string' ? activeValue : isObject(activeValue) ? String(itemTitle(activeValue) || '') : '', section: target }), [active, activeValue, target])
 
   // The editor wears the chosen colours at once.
   const { tryLook } = useContent()
@@ -151,7 +151,7 @@ export default function WebsiteEditor() {
   const groups = useMemo(() => (content ? listChanges(published, content) : []), [content, published])
   const count = groups.reduce((sum, group) => sum + group.items.length, 0)
   const changedPlaces = useMemo(() => new Set(groups.map((group) => group.place)), [groups])
-  const context = useMemo(() => ({ content, update, commit, focus, problems, onItem: setItem, tryTheme }), [content, update, commit, focus, problems])
+  const context = useMemo(() => ({ content, update, commit, focus, problems, onItem: setItem, onOpened: setActive, tryTheme }), [content, update, commit, focus, problems])
 
   if (!content) {
     return (
@@ -181,19 +181,19 @@ export default function WebsiteEditor() {
           <SaveState state={editor.saving} onRetry={save} />
           <button type="button" onClick={undo} disabled={!editor.canUndo} aria-label="Undo" title="Undo" className={tool}><Undo2 size={20} aria-hidden="true" /></button>
           <button type="button" onClick={redo} disabled={!editor.canRedo} aria-label="Redo" title="Redo" className={tool}><Redo2 size={20} aria-hidden="true" /></button>
-          <Button variant="onDeep" onClick={() => setDialog('publish')} disabled={!editor.unpublished} className="!px-3 sm:!px-5">
-            {editor.unpublished ? <>Publish <span className="max-sm:sr-only">{count === 1 ? '1 change' : `${count} changes`}</span></> : 'All published'}
-          </Button>
+          {editor.unpublished
+            ? <Button variant="onDeep" onClick={() => setDialog('publish')} className="!px-3 sm:!px-5">Publish <span className="max-sm:sr-only">{count === 1 ? '1 change' : `${count} changes`}</span></Button>
+            : <span className="inline-flex min-h-12 items-center border border-white/35 px-3 text-sm font-semibold text-white sm:px-5">All published</span>}
         </header>
 
         <div className="flex min-h-0 flex-1">
-          <aside className={`hidden w-60 shrink-0 overflow-y-auto border-r border-mist bg-white ${place ? 'xl:block' : 'lg:block'}`}>{menu}</aside>
+          <aside className={`relative hidden w-60 shrink-0 overflow-y-auto border-r border-mist bg-white ${place ? 'xl:block' : 'lg:block'}`}>{menu}</aside>
           {place ? (
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(22rem,26rem)_1fr]">
                 <div
                   onFocus={(event) => { const at = event.target.closest('[data-field]')?.dataset.field; if (at) setActive(at) }}
-                  className={`min-h-0 overflow-y-auto border-r border-mist bg-white lg:block ${pane === 'edit' ? '' : 'hidden'}`}
+                  className={`relative min-h-0 overflow-y-auto border-r border-mist bg-white lg:block ${pane === 'edit' ? '' : 'hidden'}`}
                 >
                   <PlaceEditor place={place} section={section} content={content} published={published} update={update} onOpenSection={(id) => open(place.id, id)} onBack={back} />
                 </div>
@@ -208,7 +208,7 @@ export default function WebsiteEditor() {
               </div>
             </div>
           ) : (
-            <div className="min-w-0 flex-1 overflow-y-auto">
+            <div className="relative min-w-0 flex-1 overflow-y-auto">
               <Dashboard content={content} groups={groups} firstName={user?.firstName} onOpen={open} onPath={openPath} onPublish={() => setDialog('publish')} />
             </div>
           )}
