@@ -183,7 +183,7 @@ export default function WebsiteEditor() {
           <button type="button" onClick={redo} disabled={!editor.canRedo} aria-label="Redo" title="Redo" className={tool}><Redo2 size={20} aria-hidden="true" /></button>
           {editor.unpublished
             ? <Button variant="onDeep" onClick={() => setDialog('publish')} className="!px-3 sm:!px-5">Publish <span className="max-sm:sr-only">{count === 1 ? '1 change' : `${count} changes`}</span></Button>
-            : <span className="inline-flex min-h-12 items-center border border-white/35 px-3 text-sm font-semibold text-white sm:px-5">All published</span>}
+            : <span className="inline-flex min-h-11 items-center border border-white/35 px-3 text-sm font-semibold text-white sm:px-5">All published</span>}
         </header>
 
         <div className="flex min-h-0 flex-1">

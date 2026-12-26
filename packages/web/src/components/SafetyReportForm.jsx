@@ -63,7 +63,7 @@ function Received({ words, result, phone, email, onAgain }) {
       <p className="text-2xl font-bold text-primary">{result.reference}</p>
       <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate">
         {words.body}
-        {result.emailed && words.emailed && <> {words.emailed} <strong className="break-all text-ink">{result.sentTo}</strong>.</>}
+        {result.emailed && words.emailed && <> {words.emailed} <strong className="wrap-anywhere text-ink">{result.sentTo}</strong>.</>}
       </p>
       {(urgent || !result.notified) && (
         <Alert type="warning" title={urgent ? 'Please contact us now as well' : 'Our email alert is delayed'} className="mx-auto mt-6 max-w-lg text-left">
