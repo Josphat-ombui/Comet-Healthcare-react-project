@@ -114,8 +114,8 @@ export const home = {
     eyebrow: 'What We Offer',
     title: 'One partner through the entire drug lifecycle',
     lead: 'From early formulation to packed product, our senior team works with you at every stage.',
-    image: '/images/gallery/DSC_3000.jpg',
-    imageAlt: 'Quality control laboratory at Comet Healthcare',
+    image: '/images/gallery/DSC_3004.jpg',
+    imageAlt: 'Analyst setting up a test in the Comet Healthcare laboratory',
     badge: 'Core capability',
     featureLink: { label: 'Explore this solution', to: '/services' },
     items: [

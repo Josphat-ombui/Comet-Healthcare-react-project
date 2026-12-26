@@ -1,7 +1,7 @@
 const q = new URLSearchParams(location.search)
 const box = document.getElementById('s')
 // w: page width, k: scale, o: first slice, p: page, t: theme
-let set = { p: q.get('p') || '/', t: q.get('t') || 'red', w: +(q.get('w') || 1440), k: +(q.get('k') || 0.5), o: 0 }
+let set = { p: q.get('p') || '/', t: q.get('t') || 'red', w: +(q.get('w') || 1440), k: +(q.get('k') || 0.5), o: +(q.get('o') || 0) }
 const PAGES = ['/', '/about', '/our-purpose', '/mission', '/culture', '/science', '/services', '/products', '/people', '/team', '/contact', '/book', '/safety', '/testimonials', '/login', '/register', '/people/dr-george-wafula']
 const THEMES = ['red', 'blue', 'logo', 'own']
 const SIZES = [[1440, 0.5], [390, 0.8], [320, 0.8], [820, 0.5], [1440, 0.33]]
@@ -29,11 +29,11 @@ function draw() {
 addEventListener('keydown', (e) => {
   const k = e.key
   const at = PAGES.indexOf(set.p)
-  if (k === 'n') set = { ...set, p: PAGES[(at + 1) % PAGES.length], o: 0 }
-  else if (k === 'b') set = { ...set, p: PAGES[(at + PAGES.length - 1) % PAGES.length], o: 0 }
+  if (k === 'n') set = { ...set, p: PAGES[(at + 1) % PAGES.length], o: +(q.get('o') || 0) }
+  else if (k === 'b') set = { ...set, p: PAGES[(at + PAGES.length - 1) % PAGES.length], o: +(q.get('o') || 0) }
   else if (k === 'm') { set.o += set.n }
-  else if (k === 't') set = { ...set, t: THEMES[(THEMES.indexOf(set.t) + 1) % 4], o: 0 }
-  else if (/[1-5]/.test(k)) set = { ...set, w: SIZES[k - 1][0], k: SIZES[k - 1][1], o: 0 }
+  else if (k === 't') set = { ...set, t: THEMES[(THEMES.indexOf(set.t) + 1) % 4], o: +(q.get('o') || 0) }
+  else if (/[1-5]/.test(k)) set = { ...set, w: SIZES[k - 1][0], k: SIZES[k - 1][1], o: +(q.get('o') || 0) }
   else return
   draw()
 })
