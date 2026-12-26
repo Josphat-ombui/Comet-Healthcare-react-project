@@ -6,7 +6,7 @@ import { Block, Figure, Head, Points, TextLink, wrap } from './ui/Layout.jsx'
  * Arrow keys, Home and End move between the names. An item has tabLabel, title, body, bullets,
  * proof, image and action.
  */
-export default function TabbedStory({ id, prefix, titleId, content, tone, label, art }) {
+export default function TabbedStory({ id, prefix, titleId, content, label }) {
   const { items } = content
   const [activeIndex, setActiveIndex] = useState(0)
   const tabRefs = useRef([])
@@ -29,9 +29,9 @@ export default function TabbedStory({ id, prefix, titleId, content, tone, label,
   }
 
   return (
-    <Block id={id} labelledBy={titleId} tone={tone}>
+    <Block id={id} labelledBy={titleId} tone={content.tone}>
       <div className={wrap}>
-        <Head id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} art={art} />
+        <Head id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} art={content.art} />
         <div className="mt-10 grid gap-x-8 gap-y-6 lg:mt-14 lg:grid-cols-12">
           <div role="tablist" aria-label={label || content.eyebrow} className="flex flex-col border-t border-ink/15 lg:col-span-4 lg:self-start">
             {items.map((item, i) => {

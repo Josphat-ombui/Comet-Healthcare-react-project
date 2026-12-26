@@ -6,10 +6,10 @@ export default function Impact({ content }) {
   const stars = Math.min(5, Math.round(Number(story.rating)) || 0)
 
   return (
-    <Block id="impact" labelledBy="impact-title" tone="deep">
+    <Block id="impact" labelledBy="impact-title" own="deep" tone={content.tone}>
       <div className={wrap}>
-        <Head id="impact-title" {...content} />
-        <ArtBand kind="cartons" className="mt-12 max-w-4xl lg:ml-[25%] lg:mt-16" />
+        <Head id="impact-title" {...content} art="" />
+        <ArtBand kind={content.art} className="mt-12 max-w-4xl lg:ml-[25%] lg:mt-16" />
         <Facts big items={content.stats} className="mt-12 sm:grid-cols-3 lg:mt-20" />
         {story.quote && (
           <figure className="mt-16 lg:mt-24 lg:grid lg:grid-cols-12 lg:gap-x-8">

@@ -9,6 +9,7 @@ import { Block, Columns, Head, wrap } from '../components/ui/Layout.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import { api } from '../lib/api.js'
 import { contactHref } from '../lib/site.js'
+import { usePreviewField } from '../lib/preview.js'
 import usePageMeta from '../lib/usePageMeta.js'
 
 /**
@@ -38,6 +39,7 @@ export default function Safety() {
   const { safety, global } = useContent().site
   const { hero, contact, what, form, next, privacy } = safety
   const open = useFormOpen()
+  const closed = usePreviewField('safety.form.closed')
   const phone = contact.phone || global.phone
   // Never point people to a mailbox that nobody has confirmed they read.
   const email = open ? contact.email : global.email
@@ -47,7 +49,7 @@ export default function Safety() {
   return (
     <PageSections page="safety">
       <Section id="hero">
-        <PageHero art="chlorpheniramine" content={hero}>
+        <PageHero content={hero}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
         </PageHero>
       </Section>
@@ -79,9 +81,9 @@ export default function Safety() {
       </Section>
 
       <Section id="what">
-        <Block labelledBy="what-title" tone="tint">
+        <Block labelledBy="what-title" tone={what.tone}>
           <div className={wrap}>
-            <Head id="what-title" eyebrow={what.eyebrow} title={what.title} art="blister" />
+            <Head id="what-title" eyebrow={what.eyebrow} title={what.title} art={what.art} />
             <Columns items={what.items} className="mt-10 md:grid-cols-3" />
           </div>
         </Block>
@@ -91,9 +93,9 @@ export default function Safety() {
         <section id="report" className="scroll-mt-24 py-16 lg:py-24" aria-label={form.title}>
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <div>
-              {open ? <SafetyReportForm content={form} phone={phone} email={email} /> : (
-                <Alert type="warning" title="The online form is not open yet">
-                  Please report by phone or email, using the details on this page.
+              {open && !closed ? <SafetyReportForm content={form} phone={phone} email={email} /> : (
+                <Alert type="warning" title={form.closed.title}>
+                  {form.closed.body}
                 </Alert>
               )}
             </div>
@@ -102,9 +104,9 @@ export default function Safety() {
       </Section>
 
       <Section id="next">
-        <Block labelledBy="next-title" tone="tint">
+        <Block labelledBy="next-title" tone={next.tone}>
           <div className={wrap}>
-            <Head id="next-title" eyebrow={next.eyebrow} title={next.title} art="record" />
+            <Head id="next-title" eyebrow={next.eyebrow} title={next.title} art={next.art} />
             <Columns numbered items={next.items} className="mt-10 md:grid-cols-3" />
             <div className="mt-12 flex flex-col items-start gap-x-8 gap-y-4 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-2xl leading-relaxed">{next.boardText}</p>
@@ -115,9 +117,9 @@ export default function Safety() {
       </Section>
 
       <Section id="privacy" fixed>
-        <Block id="privacy" labelledBy="privacy-title">
+        <Block id="privacy" labelledBy="privacy-title" tone={privacy.tone}>
           <div className={wrap}>
-            <Head id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} />
+            <Head id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} art={privacy.art} />
             <dl className="mt-10 divide-y divide-mist border-y border-mist lg:mt-14">
               {privacy.items.map((item, i) => (
                 <div key={i} className="grid gap-x-8 gap-y-1.5 py-5 md:grid-cols-12">

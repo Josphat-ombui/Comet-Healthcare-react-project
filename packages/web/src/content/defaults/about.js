@@ -13,6 +13,7 @@ export const about = {
     image: '/images/gallery/DSC_0481.jpg',
     imageAlt: 'Main entrance of the Comet Healthcare plant in Machakos',
     focus: 'center 60%',
+    art: 'ibuprofen',
   },
   story: {
     eyebrow: 'Our Story',
@@ -31,6 +32,8 @@ export const about = {
     ],
     image: '/images/pharma.jpg',
     imageAlt: 'Quality control team at work in the Comet Healthcare laboratory',
+    art: 'paddle',
+    tone: 'white',
   },
   journey: {
     eyebrow: 'Our Journey',
@@ -62,6 +65,8 @@ export const about = {
         desc: 'Celebrating two decades of making medicines in Kenya.',
       },
     ],
+    art: 'tablets',
+    tone: 'tint',
   },
   values: {
     eyebrow: 'What Guides Us',
@@ -89,6 +94,8 @@ export const about = {
         desc: 'Patient safety is our top priority. We check our work at every stage of production and keep improving how we do it.',
       },
     ],
+    art: 'control',
+    tone: 'white',
   },
   plant: {
     eyebrow: 'Inside the plant',
@@ -132,6 +139,8 @@ export const about = {
         desc: 'Finished cartons are palletised, checked and prepared for dispatch.',
       },
     ],
+    art: 'plan',
+    tone: 'tint',
   },
   credentials: {
     title: 'What makes us Comet',
@@ -154,5 +163,7 @@ export const about = {
     ],
     contactTitle: 'Contact and location',
     button: { label: 'Contact our team', to: '/contact' },
+    art: 'press',
+    tone: 'white',
   },
 }

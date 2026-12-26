@@ -13,6 +13,7 @@ export const science = {
     image: '/images/gallery/DSC_3000.jpg',
     imageAlt: 'Analysts running dissolution tests in the Comet Healthcare laboratory',
     focus: 'center 35%',
+    art: 'cetirizine',
   },
   approach: {
     title: 'Our Scientific Approach',
@@ -49,6 +50,8 @@ export const science = {
         desc: 'Looking for ways to use materials, water and energy more carefully as we grow.',
       },
     ],
+    art: 'glass',
+    tone: 'white',
   },
   feature: {
     image: '/images/gallery/DSC_3000.jpg',
@@ -79,6 +82,9 @@ export const science = {
         desc: 'A final review of the results before a release decision.',
       },
     ],
+    art: 'paddle',
+    art2: 'dissolution',
+    tone: 'deep',
   },
   journey: {
     eyebrow: 'In the laboratory',
@@ -122,5 +128,7 @@ export const science = {
         desc: 'Records are brought together and reviewed before a release decision is made.',
       },
     ],
+    art: 'trace',
+    tone: 'white',
   },
 }

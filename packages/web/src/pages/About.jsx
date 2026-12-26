@@ -18,18 +18,18 @@ export default function About() {
 
   return (
     <PageSections page="about">
-      <Section id="hero"><PageHero art="ibuprofen" content={hero} /></Section>
+      <Section id="hero"><PageHero content={hero} /></Section>
 
       <Section id="story">
-        <SplitStory id="story" art="paddle" content={story} ratio="aspect-[3/2]" side={<Facts items={story.stats} className="mt-10 grid-cols-2" />}>
+        <SplitStory id="story" content={story} ratio="aspect-[3/2]" side={<Facts items={story.stats} className="mt-10 grid-cols-2" />}>
           <TextLink cta={story.link} className="mt-8" />
         </SplitStory>
       </Section>
 
       <Section id="journey">
-        <Block id="journey" labelledBy="journey-title" tone="tint">
+        <Block id="journey" labelledBy="journey-title" tone={journey.tone}>
           <div className={wrap}>
-            <Head id="journey-title" eyebrow={journey.eyebrow} title={journey.title} art="tablets" />
+            <Head id="journey-title" eyebrow={journey.eyebrow} title={journey.title} art={journey.art} />
             <ol className="mt-10 lg:mt-14">
               {journey.items.map((m, i) => (
                 <li key={`${m.year}-${i}`}>
@@ -46,23 +46,23 @@ export default function About() {
       </Section>
 
       <Section id="values">
-        <Block id="values" labelledBy="values-title">
+        <Block id="values" labelledBy="values-title" tone={values.tone}>
           <div className={wrap}>
-            <Head id="values-title" eyebrow={values.eyebrow} title={values.title} link={values.link} art="control" />
+            <Head id="values-title" eyebrow={values.eyebrow} title={values.title} link={values.link} art={values.art} />
             <Rows items={values.items} className="mt-10 lg:mt-14" />
           </div>
         </Block>
       </Section>
 
-      <Section id="plant"><PhotoGrid id="plant" art="plan" content={about.plant} muted /></Section>
+      <Section id="plant"><PhotoGrid id="plant" content={about.plant} /></Section>
 
       <Section id="credentials">
-        <Block labelledBy="credentials-title">
+        <Block labelledBy="credentials-title" tone={credentials.tone}>
           <div className={`${wrap} grid gap-x-8 gap-y-14 lg:grid-cols-12`}>
             <div className="lg:col-span-7">
               <h2 id="credentials-title" className="text-2xl font-semibold sm:text-3xl">{credentials.title}</h2>
               <Rows narrow items={credentials.items} className="mt-6" />
-              <ArtBand kind="press" className="mt-12" />
+              <ArtBand kind={credentials.art} className="mt-12" />
             </div>
             <Reveal className="lg:col-span-4 lg:col-start-9">
               <h2 className="text-2xl font-semibold sm:text-3xl">{credentials.contactTitle}</h2>

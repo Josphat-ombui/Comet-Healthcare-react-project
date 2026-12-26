@@ -17,11 +17,11 @@ export default function Team() {
 
   return (
     <PageSections page="team">
-      <Section id="hero"><PageHero art="carbon" content={team.hero} /></Section>
-      <Section id="leaders"><PeopleSection id="our-leadership" content={team.leaders} people={groups.leaders} large art="lattice" /></Section>
-      <Section id="members"><PeopleSection id="our-team" content={team.members} people={groups.team} art="plan" /></Section>
-      <Section id="leadership"><PhotoPanel id="leadership" art="record" content={team.leadership} muted /></Section>
-      <Section id="floor"><PhotoGrid id="across-the-site" art="press" content={team.floor} /></Section>
+      <Section id="hero"><PageHero content={team.hero} /></Section>
+      <Section id="leaders"><PeopleSection id="our-leadership" content={team.leaders} people={groups.leaders} large /></Section>
+      <Section id="members"><PeopleSection id="our-team" content={team.members} people={groups.team} /></Section>
+      <Section id="leadership"><PhotoPanel id="leadership" content={team.leadership} /></Section>
+      <Section id="floor"><PhotoGrid id="across-the-site" content={team.floor} /></Section>
       <Section id="finalCta"><CTASection /></Section>
     </PageSections>
   )

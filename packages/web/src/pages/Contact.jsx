@@ -12,10 +12,10 @@ import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
 import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
-import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
+import { newSubmissionKey, offeredTopic, useRecipients } from '../lib/useRecipients.js'
 import { useContent } from '../context/ContentContext.jsx'
 import { contactHref, whatsappHref } from '../lib/site.js'
-import { ENQUIRY_TOPICS } from '../../../shared/src/enquiries.js'
+import { usePreviewField } from '../lib/preview.js'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 
@@ -27,7 +27,7 @@ function InquiryForm({ content, whatsapp, params }) {
   const [form, setForm] = useState(() => ({
     ...INITIAL,
     recipient: params.get('to') || '',
-    topic: ENQUIRY_TOPICS.find((topic) => topic.code === params.get('topic'))?.code || INITIAL.topic,
+    topic: offeredTopic(content.topics, params.get('topic')),
     subject: (params.get('subject') || '').slice(0, MAX_SUBJECT),
   }))
   const [fieldErrors, setFieldErrors] = useState({})
@@ -38,6 +38,10 @@ function InquiryForm({ content, whatsapp, params }) {
   const doneRef = useRef(null)
   const { topics, people } = useRecipients()
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const { fields } = content
+  const sample = usePreviewField('contact.details.done') && { reference: 'ENQ-EXAMPLE', email: 'visitor@example.com', emailed: true }
+  const sent = success || sample
 
   const named = people.find((person) => person.code === form.recipient)
 
@@ -64,19 +68,20 @@ function InquiryForm({ content, whatsapp, params }) {
     }
   }
 
-  if (success) {
+  if (sent) {
+    const { done } = content
     return (
       <div className="border-t-4 border-success bg-success-light p-6 text-center sm:p-10 lg:p-12">
         <CheckCircle2 size={44} className="mx-auto mb-5 animate-toast-in text-success" aria-hidden="true" />
-        <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">Message received</h2>
+        <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">{done.title}</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
-          Your message is kept confidential. We will reply to you directly within one business day.
-          {success.emailed && <> We sent a confirmation to <strong className="text-ink break-all">{success.email}</strong>.</>}
+          {done.body}
+          {sent.emailed && done.emailed && <> {done.emailed} <strong className="wrap-anywhere text-ink">{sent.email}</strong>.</>}
         </p>
-        <p className="mt-5 text-sm text-slate">Your reference</p>
-        <p className="font-heading text-xl font-bold text-primary">{success.reference}</p>
+        <p className="mt-5 text-sm text-slate">{done.reference}</p>
+        <p className="font-heading text-xl font-bold text-primary">{sent.reference}</p>
         <Button variant="outline" size="sm" className="mt-6" onClick={() => setSuccess(null)}>
-          Send another message
+          {done.again}
         </Button>
       </div>
     )
@@ -89,40 +94,40 @@ function InquiryForm({ content, whatsapp, params }) {
       <form className="space-y-5" onSubmit={submit} noValidate>
         {error && <Alert type="error">{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-5">
-          <Field label="Full name" htmlFor="c-name" error={fieldErrors.name} required>
-            <Input id="c-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder="Your name" autoComplete="name" />
+          <Field label={fields.name.label} htmlFor="c-name" error={fieldErrors.name} required>
+            <Input id="c-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder={fields.name.placeholder} autoComplete="name" />
           </Field>
-          <Field label="Company / organisation" htmlFor="c-company">
-            <Input id="c-company" value={form.company} onChange={setField('company')} placeholder="Optional" autoComplete="organization" />
-          </Field>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-5">
-          <Field label="Email address" htmlFor="c-email" error={fieldErrors.email} required>
-            <Input id="c-email" type="email" required invalid={!!fieldErrors.email} value={form.email} onChange={setField('email')} placeholder="you@example.com" autoComplete="email" />
-          </Field>
-          <Field label="Phone number" htmlFor="c-phone">
-            <Input id="c-phone" type="tel" value={form.phone} onChange={setField('phone')} placeholder="+254 7xx xxx xxx" autoComplete="tel" />
+          <Field label={fields.company.label} htmlFor="c-company">
+            <Input id="c-company" value={form.company} onChange={setField('company')} placeholder={fields.company.placeholder} autoComplete="organization" />
           </Field>
         </div>
         <div className="grid sm:grid-cols-2 gap-5">
-          <Field label="Topic" htmlFor="c-topic">
+          <Field label={fields.email.label} htmlFor="c-email" error={fieldErrors.email} required>
+            <Input id="c-email" type="email" required invalid={!!fieldErrors.email} value={form.email} onChange={setField('email')} placeholder={fields.email.placeholder} autoComplete="email" />
+          </Field>
+          <Field label={fields.phone.label} htmlFor="c-phone">
+            <Input id="c-phone" type="tel" value={form.phone} onChange={setField('phone')} placeholder={fields.phone.placeholder} autoComplete="tel" />
+          </Field>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-5">
+          <Field label={fields.topic.label} htmlFor="c-topic">
             <Select id="c-topic" value={form.topic} onChange={setField('topic')}>
               {topics.map((topic) => <option key={topic.code} value={topic.code}>{topic.label}</option>)}
             </Select>
           </Field>
-          <Field label="Send to" htmlFor="c-recipient">
+          <Field label={fields.recipient.label} htmlFor="c-recipient">
             <Select id="c-recipient" value={named ? form.recipient : ''} onChange={setField('recipient')} disabled={!people.length}>
-              <option value="">The person for this topic</option>
+              <option value="">{fields.recipient.placeholder}</option>
               {people.map((person) => <option key={person.code} value={person.code}>{recipientLabel(person)}</option>)}
             </Select>
           </Field>
         </div>
         <PrivacyNote />
-        <Field label="Subject" htmlFor="c-subject">
-          <Input id="c-subject" value={form.subject} onChange={setField('subject')} placeholder="What's this about?" />
+        <Field label={fields.subject.label} htmlFor="c-subject">
+          <Input id="c-subject" value={form.subject} onChange={setField('subject')} placeholder={fields.subject.placeholder} />
         </Field>
-        <Field label="Message" htmlFor="c-msg" error={fieldErrors.message} required>
-          <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="How can we help you? Be specific: it helps us give you a useful first answer." />
+        <Field label={fields.message.label} htmlFor="c-msg" error={fieldErrors.message} required>
+          <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder={fields.message.placeholder} />
         </Field>
         <SpamTrap value={form.website} onChange={setField('website')} />
         <Button type="submit" size="lg" loading={submitting} disabled={submitting} className="w-full sm:w-auto">
@@ -153,7 +158,7 @@ export default function Contact() {
 
   return (
     <PageSections page="contact">
-      <Section id="hero"><PageHero art="trimethoprim" content={hero} /></Section>
+      <Section id="hero"><PageHero content={hero} /></Section>
 
       <Section id="details" fixed>
         <Block>
@@ -191,7 +196,7 @@ export default function Contact() {
       <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="locations">
-        <Block labelledBy="locations-title" className="pb-16 pt-6 lg:pb-28">
+        <Block labelledBy="locations-title" tone={locations.tone} className="pb-16 pt-6 lg:pb-28">
           <div className={wrap}>
             <h2 id="locations-title" className="text-2xl font-semibold sm:text-3xl">{locations.title}</h2>
             <Columns items={locations.items} className="mt-6 md:grid-cols-3" />
@@ -200,16 +205,16 @@ export default function Contact() {
       </Section>
 
       <Section id="guide">
-        <Block labelledBy="guide-title" tone="tint">
+        <Block labelledBy="guide-title" tone={guide.tone}>
           <div className={wrap}>
-            <Head id="guide-title" eyebrow={guide.eyebrow} title={guide.title} art="record" />
+            <Head id="guide-title" eyebrow={guide.eyebrow} title={guide.title} art={guide.art} />
             <Rows items={guide.items} className="mt-10 lg:mt-14" />
           </div>
         </Block>
       </Section>
 
       <Section id="visit">
-      <PhotoPanel id="visit" art="plan" content={visit}>
+      <PhotoPanel id="visit" content={visit}>
         <p className="mt-5 text-lg font-semibold leading-snug">{global.address}</p>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}

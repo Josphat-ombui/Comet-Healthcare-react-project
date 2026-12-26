@@ -105,6 +105,8 @@ describe('website editor', () => {
         saved = { ...saved, published: saved.draft, version: 1, revision: saved.revision + 1 }
         return reply({ changes: saved.published, version: 1, revision: saved.revision })
       }
+      if (/^\/api\/providers\/[\w-]+$/.test(url)) return reply({ provider: {}, schedules: [{ dayOfWeek: 1, startTime: '08:30', endTime: '16:00' }, { dayOfWeek: 3, startTime: '08:30', endTime: '16:00' }] })
+      if (url === '/api/admin/stats' || url.startsWith('/api/admin/appointments')) return reply({ error: 'none' }, 500)
       throw new Error(`Unexpected fetch: ${url}`)
     }))
   })
@@ -131,12 +133,12 @@ describe('website editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Redo' }))
     expect(title).toHaveValue('Medicines for everyone')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Publish \d+ change/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish your changes?' })
     expect(within(dialog).getByText('Medicines for everyone')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Publish now' }))
     await waitFor(() => expect(saved.version).toBe(1))
-    expect(await screen.findByRole('button', { name: 'All published' })).toBeDisabled()
+    expect(await screen.findByText('All published')).toBeVisible()
   })
 
   it('makes, changes, chooses and deletes colour profiles', async () => {
@@ -163,7 +165,7 @@ describe('website editor', () => {
     expect(screen.getByLabelText('Highlight')).toHaveValue('#7ed957')
     click('All colour profiles')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Publish \d+ change/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish your changes?' })
     expect(within(dialog).getByText('Comet red')).toBeInTheDocument()
     expect(within(dialog).getAllByText('New colour profile')).toHaveLength(2)
@@ -180,7 +182,7 @@ describe('website editor', () => {
   it('blocks publishing until a problem is fixed', async () => {
     saved.draft = { global: { email: 'not-an-email' } }
     await openEditor()
-    fireEvent.click(await screen.findByRole('button', { name: 'Publish' }, { timeout: 30000 }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Publish \d+ change/ }, { timeout: 30000 }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish your changes?' })
     expect(within(dialog).getByRole('button', { name: 'Publish now' })).toBeDisabled()
     fireEvent.click(within(dialog).getByRole('button', { name: /Contact details › Email/ }))
@@ -235,5 +237,89 @@ describe('website editor', () => {
     await waitFor(() => expect(saved.draft.testimonials?.list.items[0].quote).toBe('Reliable supply.'), { timeout: 4000 })
     fireEvent.click(screen.getByRole('button', { name: 'Remove Reliable supply.' }))
     await waitFor(() => expect(saved.draft.testimonials).toBeUndefined(), { timeout: 4000 })
+  })
+
+  it('changes the words of a form, its drawing and its background', async () => {
+    await openEditor('?page=contact&section=details')
+    fireEvent.click(await screen.findByRole('button', { name: 'Questions on the form', expanded: false }, { timeout: 30000 }))
+    const name = within(screen.getByRole('group', { name: 'Question “Full name”' }))
+    fireEvent.change(name.getByLabelText('Question'), { target: { value: 'Your full name' } })
+    fireEvent.change(name.getByLabelText('Example inside the box'), { target: { value: 'Amina Odhiambo' } })
+    await waitFor(() => expect(saved.draft.contact?.details.fields).toEqual({ name: { label: 'Your full name', placeholder: 'Amina Odhiambo' } }), { timeout: 4000 })
+    cleanup()
+
+    await openEditor('?page=contact&section=guide')
+    fireEvent.click(await screen.findByRole('button', { name: /^Drawing/, expanded: false }, { timeout: 30000 }))
+    fireEvent.click(screen.getByRole('button', { name: 'DNA helix' }))
+    fireEvent.click(screen.getByRole('button', { name: D.contact.guide.tone === 'white' ? 'Soft tint' : 'White' }))
+    await waitFor(() => expect(saved.draft.contact?.guide).toEqual({ art: 'helix', tone: D.contact.guide.tone === 'white' ? 'tint' : 'white' }), { timeout: 4000 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put back what visitors see now' }))
+    await waitFor(() => expect(saved.draft.contact?.guide).toBeUndefined(), { timeout: 4000 })
+    expect(saved.draft.contact.details.fields.name.label).toBe('Your full name')
+  })
+
+  it('sets the days and hours when someone can be booked', async () => {
+    await openEditor('?page=people&section=profiles')
+    const [person] = D.experts.profiles.items
+    fireEvent.click(await screen.findByRole('button', { name: person.name, expanded: false }, { timeout: 30000 }))
+    expect(await screen.findByText('Now Mon, Wed, 08:30 to 16:00.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Change the hours' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sat', pressed: false }))
+    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '12:00' } })
+    await waitFor(() => expect(saved.draft.experts?.profiles.items[0]).toMatchObject({ bookingDays: '1,3,6', bookingFrom: '08:30', bookingUntil: '12:00' }), { timeout: 4000 })
+    fireEvent.click(screen.getByRole('button', { name: 'Leave the hours as they were' }))
+    await waitFor(() => expect(saved.draft.experts).toBeUndefined(), { timeout: 4000 })
+  })
+
+  it('wears the colours of the website, and new ones as soon as they are chosen', async () => {
+    saved.draft = { look: { theme: 'logo' } }
+    await openEditor('?page=look')
+    await screen.findByRole('button', { name: /^Logo red and yellow/, pressed: true }, { timeout: 30000 })
+    const { dataset } = document.documentElement
+    expect(dataset.theme).toBe('logo')
+    fireEvent.click(screen.getByRole('button', { name: /^Comet blue/, pressed: false }))
+    await waitFor(() => expect(dataset.theme).toBe('blue'))
+    fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }))
+    await waitFor(() => expect(dataset.theme).toBe(D.look.theme)) // Not published, so the rest keeps its colours.
+  })
+
+  it('goes from the menu to any part of the website', async () => {
+    await openEditor()
+    const menu = within(await screen.findByRole('navigation', { name: 'Parts of the website' }, { timeout: 30000 }))
+    for (const place of PLACES) expect(menu.getByRole('button', { name: place.label })).toBeInTheDocument()
+    fireEvent.click(menu.getByRole('button', { name: 'Sign-in pages' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Forgot password/ }))
+    expect(screen.getByLabelText('Message after sending')).toHaveValue(D.account.forgot.done)
+    fireEvent.click(screen.getByRole('button', { name: /Next part/ }))
+    expect(screen.getByRole('heading', { name: 'New password', level: 1 })).toBeInTheDocument()
+  })
+})
+
+describe('admin area', () => {
+  it('has its own menu, without the menu and footer of the website', async () => {
+    localStorage.setItem('comet.token', 'test')
+    vi.stubGlobal('fetch', vi.fn(async (input) => {
+      const url = String(input)
+      const reply = (data) => ({ ok: true, status: 200, json: async () => data })
+      if (url === '/api/auth/me') return reply({ user: { id: 'u1', firstName: 'Amina', role: 'ADMIN' } })
+      if (url === '/api/content/site') return reply({ changes: { look: { theme: 'red' } }, version: 1 })
+      if (url === '/api/admin/stats') return reply({ totals: { appointments: 4, users: 2, providers: 8 }, appointmentsByStatus: { SCHEDULED: 2 }, inquiriesByStatus: { NEW: 1 }, upcoming: [] })
+      if (url.startsWith('/api/admin/appointments')) return reply({ items: [{ id: 'a1', code: 'CMT-1', patientName: 'Client One', patientEmail: 'one@example.test', date: '2027-01-05', startTime: '09:00', endTime: '09:30', status: 'SCHEDULED' }] })
+      return { ok: false, status: 404, json: async () => ({ error: 'none' }) }
+    }))
+    render(<MemoryRouter initialEntries={['/portal/admin']}><App /></MemoryRouter>)
+    expect(await screen.findByRole('heading', { name: 'Hello Amina', level: 1 }, { timeout: 30000 })).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('red')
+    expect(screen.queryByRole('contentinfo')).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).toBeNull()
+    expect(screen.getByText('2 bookings to confirm')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Edit your website' })).toHaveAttribute('href', '/portal/admin/website')
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Admin sections' })).getByRole('button', { name: /^Bookings/ }))
+    expect(await screen.findByRole('heading', { name: 'Bookings', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('Client One')).toBeInTheDocument()
+    cleanup()
+    vi.unstubAllGlobals()
+    localStorage.clear()
   })
 })

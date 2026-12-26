@@ -5,10 +5,10 @@ import { wrap } from './ui/Layout.jsx'
 
 /**
  * Top of an inner page: a large title, the introduction and buttons beside each
- * other, then the photo across the whole window. `art` is the drawing above the introduction. A breadcrumb stands in place of the small name.
+ * other, then the photo across the whole window. The drawing stands above the introduction. A breadcrumb stands in place of the small name.
  */
-export default function PageHero({ content, children, breadcrumb, art }) {
-  const { eyebrow, title, lead, image, imageAlt, focus } = content
+export default function PageHero({ content, children, breadcrumb }) {
+  const { eyebrow, title, lead, image, imageAlt, focus, art } = content
   return (
     <section className="bg-white">
       <div className={`${wrap} pb-10 pt-6 sm:pt-8 lg:pb-14`}>
@@ -19,7 +19,7 @@ export default function PageHero({ content, children, breadcrumb, art }) {
         <div className="intro mt-8 grid items-end gap-x-8 gap-y-6 sm:mt-12 lg:mt-16 lg:grid-cols-12">
           <h1 className="text-[2.25rem] font-semibold leading-[1.04] sm:text-6xl lg:col-span-7 lg:text-[4.25rem]">{title}</h1>
           <div className="lg:col-span-5 lg:pb-1.5">
-            {art && <ScienceArt kind={art} named className="art-top" />}
+            <ScienceArt kind={art} named className="art-top" />
             {lead && <p className="text-lg leading-relaxed text-slate">{lead}</p>}
             {children && <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>}
           </div>

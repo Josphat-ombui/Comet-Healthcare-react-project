@@ -15,6 +15,9 @@ export const global = {
     facebook: 'https://www.facebook.com/comethealthcare',
     x: 'https://www.x.com/comethealthcare',
     linkedin: 'https://www.linkedin.com/comethealthcare',
+    instagram: '',
+    youtube: '',
+    tiktok: '',
   },
 }
 
@@ -23,6 +26,7 @@ export const global = {
 export const look = { theme: 'red', profiles: [] }
 
 export const menu = {
+  topBar: true,
   links: [
     { label: 'Home', to: '/' },
     { label: 'Purpose', to: '/our-purpose' },
@@ -72,4 +76,5 @@ export const footer = {
   safetyLink: { label: 'Report it here', to: '/safety' },
   rights: 'All rights reserved.',
   credentials: 'Made with care in Machakos, Kenya · Since 2006',
+  art: 'filling',
 }

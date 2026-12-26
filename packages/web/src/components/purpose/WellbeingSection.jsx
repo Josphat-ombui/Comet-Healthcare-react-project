@@ -3,7 +3,7 @@ import { ArtBand, Block, ColumnHead, Facts, Figure, Paragraphs, wrap } from '../
 
 export default function WellbeingSection({ content }) {
   return (
-    <Block id="wellbeing" labelledBy="purpose-wellbeing-title" tone="deep">
+    <Block id="wellbeing" labelledBy="purpose-wellbeing-title" own="deep" tone={content.tone}>
       <div className={wrap}>
         <div className="grid gap-x-8 gap-y-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-6">
@@ -13,7 +13,7 @@ export default function WellbeingSection({ content }) {
           </Reveal>
           <Figure src={content.image} caption={content.imageCaption} sizes="(min-width: 1024px) 600px, 100vw" className="lg:col-span-6" />
         </div>
-        <ArtBand kind="helix" className="mt-14 lg:mt-20" />
+        <ArtBand kind={content.art} className="mt-14 lg:mt-20" />
         <Facts big items={content.metrics} className="mt-12 sm:grid-cols-3" />
         <div className="soft mt-12 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-white/25 pt-5">
           <ul className="flex flex-wrap gap-x-6 gap-y-1">{content.badges.map((badge, i) => <li key={i}>{badge}</li>)}</ul>

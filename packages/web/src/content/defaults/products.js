@@ -14,6 +14,7 @@ export const products = {
     imageAlt: 'Packing team preparing medicine cartons at Comet Healthcare',
     focus: 'center 35%',
     primary: { label: 'Request the catalogue', to: '/contact' },
+    art: 'paracetamol',
   },
   range: {
     eyebrow: 'From our range',
@@ -31,6 +32,7 @@ export const products = {
         storage: 'Store in a dry place below 30°C, away from light',
         image: '/images/gallery/DSC_2897.jpg',
         alt: 'Pamol paracetamol 500 mg tablets, 10 by 10 pack',
+        art: '',
       },
       {
         name: 'Zorafen-200',
@@ -41,6 +43,7 @@ export const products = {
         storage: 'Store below 30°C, away from light',
         image: '/images/gallery/DSC_2923.jpg',
         alt: 'Zorafen-200 ibuprofen 200 mg tablets, 10 by 10 pack',
+        art: '',
       },
       {
         name: 'Rizexin',
@@ -51,6 +54,7 @@ export const products = {
         storage: 'Store below 30°C, away from light',
         image: '/images/gallery/DSC_2885.jpg',
         alt: 'Rizexin cetirizine hydrochloride oral solution, 60 ml pack',
+        art: '',
       },
       {
         name: 'Toramin',
@@ -61,6 +65,7 @@ export const products = {
         storage: 'Shake well before use',
         image: '/images/gallery/DSC_2888.jpg',
         alt: 'Toramin chlorpheniramine maleate syrup, 60 ml pack',
+        art: '',
       },
       {
         name: 'Comtrim',
@@ -71,6 +76,7 @@ export const products = {
         storage: 'Store in a dry place below 30°C',
         image: '/images/gallery/DSC_2901.jpg',
         alt: 'Comtrim paediatric co-trimoxazole oral suspension, 50 ml pack',
+        art: '',
       },
     ],
     more: {
@@ -78,6 +84,8 @@ export const products = {
       desc: 'Ask for the catalogue to see the full list, pack sizes and prices.',
       link: { label: 'Request the catalogue', to: '#catalogue' },
     },
+    art: 'blister',
+    tone: 'white',
   },
   gallery: {
     eyebrow: 'Product Showcase',
@@ -117,6 +125,9 @@ export const products = {
       { image: '/images/gallery/DSC_0481.jpg', alt: 'The Comet Healthcare plant' },
     ],
     note: 'Photos shown are representative of our manufacturing, quality and packaging operations. Request the catalogue below for the full product list and specifications.',
+    art: 'filling',
+    tone: 'tint',
+    hint: 'Choose a photo, or use the arrow keys to move through them.',
   },
   services: {
     eyebrow: 'Our Offerings',
@@ -143,6 +154,8 @@ export const products = {
         desc: 'Bespoke end-to-end CDMO support for your complete drug lifecycle.',
       },
     ],
+    art: 'stability',
+    tone: 'white',
   },
   catalogue: {
     eyebrow: 'Request a Catalogue',
@@ -150,5 +163,20 @@ export const products = {
     lead: 'Request our distributor catalogue and price list. Bulk ordering, county facility supply and NGO partnerships all start with the same conversation.',
     buttonLabel: 'Submit Request',
     note: 'Our team responds within one business day.',
+    art: 'cartons',
+    tone: 'deep',
+    fields: {
+      name: { label: 'Full name', placeholder: 'Jane Doe' },
+      company: { label: 'Company', placeholder: 'Acme Pharma Ltd' },
+      email: { label: 'Work email', placeholder: 'you@company.com' },
+      message: { label: 'Message', placeholder: 'e.g. We’d like the distributor price list and catalogue for our pharmacy chain.' },
+    },
+    done: {
+      title: 'Request received',
+      team: 'Our team',
+      body: 'will email you the catalogue and price list within one business day.',
+      reference: 'Reference',
+      again: 'Send another request',
+    },
   },
 }

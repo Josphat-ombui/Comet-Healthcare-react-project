@@ -41,7 +41,7 @@ export default function Hero({ content }) {
           <h1 id="home-hero-title" className="text-[2.375rem] font-semibold leading-[1.02] sm:text-6xl lg:col-span-9 lg:text-[4.25rem] xl:text-[4.75rem]">
             {content.title} <span className="text-primary">{content.highlight}</span>
           </h1>
-          <ScienceArt kind="paracetamol" className="hidden lg:col-span-3 lg:block" />
+          <ScienceArt kind={content.art} className="hidden lg:col-span-3 lg:block" />
         </div>
         <div className="mt-6 grid items-end gap-x-8 gap-y-6 lg:mt-8 lg:grid-cols-12">
           <p className="max-w-2xl text-lg leading-relaxed text-slate lg:col-span-7">{content.sub}</p>
@@ -94,7 +94,7 @@ export default function Hero({ content }) {
                 <ChevronRight size={21} aria-hidden="true" />
               </button>
             </div>
-            <p className="leading-snug"><span className="tabular-nums">{current + 1} of {count}</span><span aria-hidden="true">: {slides[current].alt}</span></p>
+            <p className="leading-snug"><span className="tabular-nums">{current + 1} / {count}</span><span aria-hidden="true">: {slides[current].alt}</span></p>
           </div>
         )}
         <div className="flex flex-wrap gap-x-8 gap-y-3 pb-2 lg:pb-0">

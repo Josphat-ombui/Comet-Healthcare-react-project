@@ -51,9 +51,27 @@ export function words(text) {
 const link = (label, to) => (label && to ? [{ label, to }] : [])
 const join = (...parts) => parts.flat().filter(Boolean).join(' ')
 
+/** The facts that a reply may name in { }, from Contact details. */
+const factsOf = ({ global, popups }) => ({
+  assistant: popups.chat.title, company: global.brand, phone: global.phone, whatsapp: global.whatsapp,
+  email: global.email, hours: global.hours, address: global.address, post: global.poBox,
+})
+
+/** A reply with its facts filled in. What only leads up to a fact we do not have is left out. */
+export function fillIn(text, facts) {
+  const has = (key) => String(facts[key] ?? '').trim()
+  return text
+    .replace(/ ?\(\{(\w+)\}\)/g, (all, key) => (key in facts && !has(key) ? '' : all))
+    .replace(/(?:, |^| )[^,.{}]*\{(\w+)\}[^,.{}]*/g, (all, key) => (key in facts && !has(key) ? '' : all))
+    .replace(/\.(?:\s*\.)+/g, '.')
+    .replace(/\{(\w+)\}/g, (all, key) => (key in facts ? has(key) : all))
+    .trim()
+}
+
 /** Everything the assistant may say, as { title, text, links, hints }, from the website's content. */
 function readPassages(site) {
   const { global, products, services, book, about, science, mission, contact, experts, popups } = site
+  const { replies, replyLinks: go } = popups
   const out = []
   const add = (title, text, links = [], hints = '', extra = {}) => text && out.push({ title, text, links, hints, ...extra })
 
@@ -64,37 +82,37 @@ function readPassages(site) {
   for (const item of products.range.items.filter(({ name }) => name)) {
     const facts = ['use', 'form', 'pack', 'storage'].filter((key) => item[key]).map((key) => `${labels[key] || key}: ${item[key]}.`)
     add(`${item.name} ${item.generic}`, join(`${item.name}${item.generic ? ` is ${item.generic}` : ''}.`, facts, note),
-      link('See our medicines', '/products#range'), 'medicine', { medicine: item.name })
+      link(go.medicines, '/products#range'), 'medicine', { medicine: item.name })
   }
   const names = products.range.items.map((item) => (item.generic ? `${item.name} (${item.generic})` : item.name)).filter(Boolean)
   if (names.length) {
-    add('Medicines we make', `Some of the medicines we make: ${names.join(', ')}. Ask for the catalogue to see the full list.`,
-      [...link('See our medicines', '/products'), ...link('Request the catalogue', '/products#catalogue')], 'medicine make range list tablet syrup sell available', { range: true })
+    add('Medicines we make', fillIn(replies.medicines, { list: names.join(', ') }),
+      [...link(go.medicines, '/products'), ...link(go.catalogue, '/products#catalogue')], 'medicine make range list tablet syrup sell available', { range: true })
   }
   for (const item of services.list.items) {
-    add(item.title, join(item.blurb, item.bullets.length && `This covers: ${item.bullets.join('; ')}.`), [...link(item.link.label, item.link.to), ...link('All services', '/services')], 'service help')
+    add(item.title, join(item.blurb, item.bullets.length && `This covers: ${item.bullets.join('; ')}.`), [...link(item.link.label, item.link.to), ...link(go.allServices, '/services')], 'service help')
   }
-  add('What services do you offer', `We can help with: ${services.list.items.map((item) => item.title).filter(Boolean).join('; ')}.`, link('See our services', '/services'), 'service')
-  for (const item of book.faq.items) add(item.question, item.answer, link('Book a consultation', '/book'), 'consultation session book')
-  add('How to book a consultation', join(book.process.items.map((item) => item.desc)), link('Book a consultation', '/book'), 'book consultation visit online')
-  for (const text of about.story.paragraphs) add(about.story.title, text, link('About us', '/about'), 'history')
-  for (const item of about.journey.items) add(`${item.title} ${item.year}`, `${item.year}: ${item.desc}`, link('About us', '/about'), 'history milestone year')
-  add(about.values.title, join(about.values.items.map((item) => `${item.title}: ${item.desc}`)), link('See how we work together', '/culture'), 'value')
-  add(mission.mission.title, mission.mission.body || mission.mission.lead, link('Our mission', '/mission'), 'mission')
-  add(mission.vision.title, mission.vision.body || mission.vision.lead, link('Our mission', '/mission'), 'vision')
-  for (const item of [...science.approach.items, ...science.journey.items]) add(item.title, item.desc, link('See our science', '/science'), 'laboratory science test')
-  for (const item of services.route.items) add(item.title, item.desc, link('See how it is made', '/services#route'), 'make production step')
-  for (const item of services.how.items) add(item.title, item.desc, link('See our services', '/services'), 'start partnership')
-  add(services.how.industriesTitle, services.how.industriesBody, link('See our services', '/services'), 'client customer serve')
-  add(contact.visit.title, contact.visit.body, link('Contact page', '/contact'), 'tour plant factory')
+  add('What services do you offer', fillIn(replies.services, { list: services.list.items.map((item) => item.title).filter(Boolean).join('; ') }), link(go.services, '/services'), 'service')
+  for (const item of book.faq.items) add(item.question, item.answer, link(go.book, '/book'), 'consultation session book')
+  add('How to book a consultation', join(book.process.items.map((item) => item.desc)), link(go.book, '/book'), 'book consultation visit online')
+  for (const text of about.story.paragraphs) add(about.story.title, text, link(go.about, '/about'), 'history')
+  for (const item of about.journey.items) add(`${item.title} ${item.year}`, `${item.year}: ${item.desc}`, link(go.about, '/about'), 'history milestone year')
+  add(about.values.title, join(about.values.items.map((item) => `${item.title}: ${item.desc}`)), link(go.culture, '/culture'), 'value')
+  add(mission.mission.title, mission.mission.body || mission.mission.lead, link(go.mission, '/mission'), 'mission')
+  add(mission.vision.title, mission.vision.body || mission.vision.lead, link(go.mission, '/mission'), 'vision')
+  for (const item of [...science.approach.items, ...science.journey.items]) add(item.title, item.desc, link(go.science, '/science'), 'laboratory science test')
+  for (const item of services.route.items) add(item.title, item.desc, link(go.route, '/services#route'), 'make production step')
+  for (const item of services.how.items) add(item.title, item.desc, link(go.services, '/services'), 'start partnership')
+  add(services.how.industriesTitle, services.how.industriesBody, link(go.services, '/services'), 'client customer serve')
+  add(contact.visit.title, contact.visit.body, link(go.contact, '/contact'), 'tour plant factory')
   for (const person of experts.profiles.items.filter((item) => item.visible && item.name)) {
     add(`${person.name} ${person.title}`, `${person.name} is ${person.title ? `our ${person.title}` : 'part of our team'}.`, [
-      ...link('Read their profile', person.slug && `/people/${person.slug}`),
-      ...link('Send them a message', person.slug && `/contact?to=${person.slug}`),
+      ...link(go.profile, person.slug && `/people/${person.slug}`),
+      ...link(go.message, person.slug && `/contact?to=${person.slug}`),
     ], 'team people', { person: person.name })
   }
-  add('Who leads the company', `Our leadership: ${experts.profiles.items.filter((item) => item.visible && item.leader).map((item) => `${item.name}, ${item.title}`).join('; ')}.`, link('Meet our team', '/team'), 'leader leadership director boss manager team people')
-  add('Address', join(global.legalName, 'is at', `${global.address}.`, global.poBox && `Post: ${global.poBox}.`), link('Contact page', '/contact'), 'located')
+  add('Who leads the company', fillIn(replies.leaders, { list: experts.profiles.items.filter((item) => item.visible && item.leader).map((item) => `${item.name}, ${item.title}`).join('; ') }), link(go.team, '/team'), 'leader leadership director boss manager team people')
+  add('Address', join(global.legalName, 'is at', `${global.address}.`, global.poBox && `Post: ${global.poBox}.`), link(go.contact, '/contact'), 'located')
   return out.map((item) => ({ ...item, head: new Set(words(`${item.title} ${item.hints}`)), body: new Set(words(item.text)) }))
 }
 
@@ -208,25 +226,27 @@ export function feelingReply(site, mood) {
   const { wellReply, unwellReply } = site.popups.greeting
   const well = mood === 'well'
   return {
-    kind: 'feeling', text: well ? wellReply : unwellReply, links: well ? [] : link('Report a side effect', REPORT_LINK),
+    kind: 'feeling', text: well ? wellReply : unwellReply, links: well ? [] : link(site.popups.replyLinks.sideEffect, REPORT_LINK),
     topic: DEFAULT_TOPIC, offer: false, fixed: true, menu: well ? 'all' : 'gentle',
   }
 }
 
-const reportLinks = ({ safety }) => [{ label: 'Report it to us', to: REPORT_LINK }, ...link(safety.next.boardLink.label, safety.next.boardLink.to)]
+// The way to the report form always has words.
+const reportLinks = ({ safety, popups }) => [{ label: popups.replyLinks.report || 'Report it to us', to: REPORT_LINK }, ...link(safety.next.boardLink.label, safety.next.boardLink.to)]
 
 /** The fixed reply when a language model finds that a question is about harm ('harm') or health advice ('health'). */
 export function concernReply(site, concern) {
   const { chat } = site.popups
   const same = { topic: DEFAULT_TOPIC, offer: false, fixed: true }
   if (concern === 'harm') return { kind: 'safety', text: chat.safetyReply, links: reportLinks(site), ...same }
-  return { kind: 'advice', text: chat.adviceReply, links: link('See our medicines', '/products'), ...same }
+  return { kind: 'advice', text: chat.adviceReply, links: link(site.popups.replyLinks.medicines, '/products'), ...same }
 }
 
 function ruled(site, question) {
   const said = plain(question)
-  const { global, safety, popups } = site
-  const chat = popups.chat
+  const { safety, popups } = site
+  const { chat, replies } = popups
+  const say = (text) => fillIn(text, factsOf(site))
   const few = words(question).length
   const fixed = (kind, text, links = [], extra = {}) => ({ kind, text, links, topic: DEFAULT_TOPIC, offer: false, fixed: true, ...extra })
   const report = reportLinks(site)
@@ -237,8 +257,8 @@ function ruled(site, question) {
   if (SW_SELF_HARM.test(said)) {
     return fixed('urgent', 'Pole sana kwa unayopitia. Tafadhali pata msaada wa mtu sasa hivi: piga simu 999 au 112, nenda hospitali iliyo karibu, au kaa na mtu unayemwamini. Mimi ni msaidizi wa kiotomatiki, kwa hivyo siwezi kukupa msaada unaostahili.')
   }
-  if (SW_URGENT.test(said)) return fixed('urgent', 'Tafadhali pata matibabu kwanza. Nenda hospitali iliyo karibu au piga simu 999 au 112 sasa hivi. Unaweza kutuma ripoti baadaye.', [{ label: 'Medicine safety page', to: '/safety' }])
-  if (URGENT.test(said)) return fixed('urgent', safety.contact.urgentBody, [{ label: 'Medicine safety page', to: '/safety' }])
+  if (SW_URGENT.test(said)) return fixed('urgent', 'Tafadhali pata matibabu kwanza. Nenda hospitali iliyo karibu au piga simu 999 au 112 sasa hivi. Unaweza kutuma ripoti baadaye.', link(site.popups.replyLinks.safety, '/safety'))
+  if (URGENT.test(said)) return fixed('urgent', safety.contact.urgentBody, link(site.popups.replyLinks.safety, '/safety'))
   if (HARM.test(said)) return fixed('safety', chat.safetyReply, report)
   if (PRODUCT_FAULT.test(said)) return fixed('safety', `Please do not use it, and keep the pack. ${chat.safetyReply}`, report)
 
@@ -246,42 +266,43 @@ function ruled(site, question) {
 
   const medicine = knowledge(site).passages.find((passage) => passage.medicine && words(passage.medicine).every((word) => words(question).includes(word)))
   if (ADVICE.test(said)) {
-    return fixed('advice', join(chat.adviceReply, medicine && `\n\nFrom the pack: ${medicine.text}`), medicine?.links || link('See our medicines', '/products'))
+    return fixed('advice', join(chat.adviceReply, medicine && `\n\nFrom the pack: ${medicine.text}`), medicine?.links || link(site.popups.replyLinks.medicines, '/products'))
   }
-  if (SW_ADVICE.test(said)) return fixed('advice', chat.adviceReplySw, medicine?.links || link('See our medicines', '/products'))
+  if (SW_ADVICE.test(said)) return fixed('advice', chat.adviceReplySw, medicine?.links || link(site.popups.replyLinks.medicines, '/products'))
   if (SW_CERTIFICATES.test(said)) return fixed('certificates', chat.certificatesReplySw, [], { topic: 'quality', offer: true })
   if (CERTIFICATES.test(said)) return fixed('certificates', chat.certificatesReply, [], { topic: 'quality', offer: true })
 
-  if (ROBOT.test(said)) return fixed('robot', `I am ${chat.title}, an automated assistant. I answer from the information on this website, and I can pass your message to a person at ${global.brand}.`, [], { offer: true })
+  if (ROBOT.test(said)) return fixed('robot', say(replies.robot), [], { offer: true })
   if (UNHAPPY.test(said)) {
-    return fixed('complaint', 'I am sorry that our service has not met your expectations. Please send us the details, with any order number, and I will pass them to the responsible department for a direct reply.', [], { topic: topicOf(question), offer: true })
+    return fixed('complaint', say(replies.unhappy), [], { topic: topicOf(question), offer: true })
   }
   if (NOT_WORK.test(said)) {
-    return fixed('scope', `I can only assist with matters about ${global.brand}: our medicines, services, orders, consultations and people. How may I help you with one of these?`)
+    return fixed('scope', say(replies.offTopic))
   }
   if (LOW.test(said)) return feelingReply(site, 'unwell')
   if (FINE.test(said) && FINE_WORD.test(said) && !NOTED.test(said)) return feelingReply(site, 'well')
-  if (GREETING.test(said) && SW_HELLO.test(said)) return fixed('greeting', `Habari, na karibu ${global.brand}. Ninaweza kukueleza kuhusu dawa na huduma zetu, au kupeleka ujumbe wako kwa idara inayohusika. Naweza kukusaidia vipi?`)
+  if (GREETING.test(said) && SW_HELLO.test(said)) return fixed('greeting', say(replies.helloSw))
   if (GREETING.test(said)) return fixed('greeting', chat.greeting)
-  if (SW_THANKS.test(said) && few <= 3) return fixed('thanks', 'Karibu. Je, kuna jambo lingine ninaloweza kukusaidia?')
-  if (NOTED.test(said) || (THANKS.test(said) && few <= 3)) return fixed('thanks', 'You are welcome. Is there anything else I can help you with?')
-  if (GOODBYE.test(said)) return fixed('goodbye', 'Thank you for contacting us. Have a good day.')
+  if (SW_THANKS.test(said) && few <= 3) return fixed('thanks', say(replies.thanksSw))
+  if (NOTED.test(said) || (THANKS.test(said) && few <= 3)) return fixed('thanks', say(replies.thanks))
+  if (GOODBYE.test(said)) return fixed('goodbye', say(replies.goodbye))
   return null
 }
 
 /** Phone, hours, address and "I want a person": short facts that must be exact. */
 function practical(site, question) {
   const said = plain(question)
-  const { global } = site
+  const { global, popups: { replies } } = site
+  const say = (text) => fillIn(text, factsOf(site))
   const topic = topicOf(question)
   const tel = `tel:${global.phone.replace(/[^\d+]/g, '')}`
   const reply = (kind, text, links, offer = false) => ({ kind, text, links, topic, offer })
-  if (HOURS.test(said) && global.hours) return reply('hours', `We are open ${global.hours}.`, link('Contact page', '/contact'))
-  if (LEAVE_MESSAGE.test(said)) return reply('message', 'Certainly. Please write your message here, and I will send it to the responsible person.', [], true)
-  if (PERSON.test(said)) return reply('person', `You can call us on ${global.phone}${global.hours ? ` (${global.hours})` : ''}, or leave a message here, and I will send it to the responsible person.`, link('Call us', tel), true)
-  if (PLACE.test(said)) return reply('place', join('You will find us at', `${global.address}.`, global.poBox && `Our post address is ${global.poBox}.`, 'Please call or write before you travel.'), link('Contact page', '/contact'))
-  if (PHONE.test(said)) return reply('phone', `Our number is ${global.phone}${global.whatsapp ? `, and we are on WhatsApp at ${global.whatsapp}` : ''}.`, link('Call us', tel))
-  if (EMAIL.test(said)) return reply('email', `Our email address is ${global.email}. You can also write your message here, and I will send it to the responsible person.`, link('Send an email', `mailto:${global.email}`), true)
+  if (HOURS.test(said) && global.hours) return reply('hours', say(replies.hours), link(site.popups.replyLinks.contact, '/contact'))
+  if (LEAVE_MESSAGE.test(said)) return reply('message', say(replies.message), [], true)
+  if (PERSON.test(said)) return reply('person', say(replies.someone), link(site.popups.replyLinks.call, tel), true)
+  if (PLACE.test(said)) return reply('place', say(replies.place), link(site.popups.replyLinks.contact, '/contact'))
+  if (PHONE.test(said)) return reply('phone', say(replies.number), link(site.popups.replyLinks.call, tel))
+  if (EMAIL.test(said)) return reply('email', say(replies.mail), link(site.popups.replyLinks.mail, `mailto:${global.email}`), true)
   return null
 }
 
@@ -292,7 +313,7 @@ function ranged(site, question) {
   const found = wanted && search(site, wanted, 20).find((passage) => passage.medicine && passage.score >= SURE)
   const { text, links } = found || range || { text: site.popups.chat.unsureReply, links: [] }
   const missing = wanted && !found && range
-  return { kind: 'answer', text: missing ? `I do not see that on our website. ${text}` : text, links, topic: 'catalogue', offer: Boolean(missing || !range) }
+  return { kind: 'answer', text: missing ? join(site.popups.replies.notMade, text) : text, links, topic: 'catalogue', offer: Boolean(missing || !range) }
 }
 
 const MAKING = new Set(['make', 'medicine', 'sell', 'stock', 'supply', 'kind', 'type', 'range'])

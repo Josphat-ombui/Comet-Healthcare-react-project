@@ -387,6 +387,10 @@
   main :is(p, h1, h2, h3, h4, li, figcaption, blockquote):empty { display: none; }
 }
 
+/* A drawing as a small picture in the website editor. */
+.thumb-art { width: 100%; }
+.thumb-art svg { max-height: 3rem; margin-inline: auto; stroke-width: 5; }
+
 /* Only inside the website editor's preview. */
 .edit-preview [data-edit] :is(h1, h2, h3, h4, p, li, a, button, img, blockquote, figcaption):hover {
   outline: 2px dashed var(--color-primary-strong);
@@ -394,6 +398,8 @@
   cursor: pointer;
 }
 .edit-preview [data-edit] > * { scroll-margin-top: 6rem; }
+/* The words or photo that belong to the field being edited. */
+.edit-current { outline: 3px solid var(--color-primary-strong) !important; outline-offset: 4px; }
 .edit-flash { animation: edit-flash 1.4s ease-out; }
 @keyframes edit-flash {
   0%, 60% { box-shadow: inset 0 0 0 4px var(--color-primary-strong); }

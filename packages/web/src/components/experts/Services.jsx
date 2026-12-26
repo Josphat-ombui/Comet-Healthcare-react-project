@@ -3,7 +3,7 @@ import { ArtBand, Block, ColumnHead, Figure, Points, TextLink, wrap } from '../u
 
 export default function Services({ content }) {
   return (
-    <Block labelledBy="expert-services-title">
+    <Block labelledBy="expert-services-title" tone={content.tone}>
       <div className={wrap}>
         <div className="grid gap-x-8 gap-y-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
@@ -13,7 +13,7 @@ export default function Services({ content }) {
           </Reveal>
           <Figure src={content.image} alt={content.imageAlt} caption={content.caption} sizes="(min-width: 1024px) 500px, 100vw" className="lg:col-span-5" />
         </div>
-        <ArtBand kind="stability" className="mt-14 max-w-4xl lg:ml-[25%] lg:mt-20" />
+        <ArtBand kind={content.art} className="mt-14 max-w-4xl lg:ml-[25%] lg:mt-20" />
         <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
           {content.items.map((service, i) => (
             <li key={i}>

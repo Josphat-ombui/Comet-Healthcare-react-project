@@ -14,6 +14,12 @@ export const testimonials = {
     imageAlt: 'Meeting in the Comet Healthcare boardroom',
     focus: 'center 40%',
     primary: { label: 'Start a conversation', to: '/book' },
+    art: 'ibuprofen',
   },
-  list: { items: [], emptyNote: 'Testimonials are on the way — check back soon.' },
+  list: {
+    items: [],
+    emptyNote: 'Testimonials are on the way — check back soon.',
+    art: 'record',
+    tone: 'white',
+  },
 }

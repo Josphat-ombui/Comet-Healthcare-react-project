@@ -79,3 +79,22 @@
   --color-primary-dark: var(--color-highlight-label);
   --color-slate: var(--color-highlight-text);
 }
+
+/* In the portal red also means deleting. In a red theme that button is an outline with its own
+   sign, so it never looks like the main button beside it. */
+[data-portal]:is([data-theme="logo"], [data-theme="red"], [data-own-colours]) .btn-danger {
+  background: #fff;
+  border: 2px solid var(--color-danger);
+  color: var(--color-danger);
+}
+[data-portal]:is([data-theme="logo"], [data-theme="red"], [data-own-colours]) .btn-danger::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1;
+}

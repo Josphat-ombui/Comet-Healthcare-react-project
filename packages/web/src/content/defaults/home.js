@@ -62,6 +62,7 @@ export const home = {
       { label: 'Browse the product portfolio', to: '/products' },
     ],
     badges: ['Since 2006', 'Made in Machakos', 'In-house laboratory', 'East Africa'],
+    art: 'paracetamol',
   },
   trust: {
     eyebrow: 'Comet at a glance',
@@ -79,6 +80,8 @@ export const home = {
     partnersLabel: 'Here for',
     partners: ['Hospitals', 'Retail pharmacy', 'Distributors', 'Manufacturers', 'Clinics'],
     link: { label: 'More about our company', to: '/about' },
+    art: 'plan',
+    tone: 'white',
   },
   next: {
     eyebrow: 'Your next step',
@@ -109,6 +112,8 @@ export const home = {
         to: '/people',
       },
     ],
+    art: 'schedule',
+    tone: 'brand',
   },
   valueProps: {
     eyebrow: 'What We Offer',
@@ -146,12 +151,16 @@ export const home = {
     ],
     primary: { label: 'View all services', to: '/services' },
     secondary: { label: 'Book a consultation', to: '/book' },
+    art: 'granulator',
+    tone: 'white',
   },
   range: {
     eyebrow: 'From our range',
     title: 'Medicines made by Comet',
     lead: 'A selection of the tablets and oral liquids we manufacture in Machakos for pharmacies, clinics and hospitals.',
     link: { label: 'See product details', to: '/products' },
+    art: 'blister',
+    tone: 'tint',
   },
   impact: {
     eyebrow: 'Our impact',
@@ -175,6 +184,8 @@ export const home = {
       { icon: 'trend', title: 'Clear guidance', desc: 'Straight answers from the people responsible' },
       { icon: 'earth', title: 'Regional reach', desc: 'Understanding East African markets' },
     ],
+    art: 'cartons',
+    tone: 'deep',
   },
   innovations: {
     eyebrow: 'Featured innovations',
@@ -212,6 +223,8 @@ export const home = {
     note: 'Bring your question to the people who run the lines and the lab.',
     primary: { label: 'Book a facility consult', to: '/book' },
     secondary: { label: 'View the portfolio', to: '/products' },
+    art: 'press',
+    tone: 'white',
   },
   plant: {
     eyebrow: 'Made in Machakos',
@@ -220,6 +233,8 @@ export const home = {
     image: '/images/gallery/DSC_3138.jpg',
     alt: 'Production corridor with sealed doors on both sides',
     link: { label: 'Take a look inside', to: '/about#plant' },
+    art: 'filling',
+    tone: 'white',
   },
   experts: {
     eyebrow: 'Our Leadership',
@@ -228,6 +243,8 @@ export const home = {
     lead: 'Senior pharmacists, scientists and managers — available for direct consultation.',
     link: { label: 'Meet the full team', to: '/people' },
     button: { label: 'Book a consultation', to: '/book' },
+    art: 'lattice',
+    tone: 'white',
   },
   whyUs: {
     eyebrow: 'Why Comet',
@@ -285,6 +302,8 @@ export const home = {
       ],
       note: 'A general comparison of ways of working, not of any particular company.',
     },
+    art: 'control',
+    tone: 'tint',
   },
   insights: {
     eyebrow: 'News & insights',
@@ -320,6 +339,8 @@ export const home = {
     note: "Have a regulatory or formulation question these articles don't cover?",
     primary: { label: 'Talk to our team', to: '/contact' },
     secondary: { label: 'Explore our science', to: '/science' },
+    art: 'trace',
+    tone: 'white',
   },
   finalCta: {
     badge: "Let's build what's next",
@@ -331,5 +352,7 @@ export const home = {
     secondary: { label: 'Send an Inquiry', to: '/contact' },
     tertiary: { label: 'Explore our services', to: '/services' },
     assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
+    art: 'tablets',
+    tone: 'brand',
   },
 }

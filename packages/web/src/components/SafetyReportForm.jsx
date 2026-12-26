@@ -5,6 +5,7 @@ import {
   isAdverseEvent, isProductComplaint,
 } from '../../../shared/src/safety.js'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import { usePreviewField } from '../lib/preview.js'
 import { contactHref } from '../lib/site.js'
 import { newSubmissionKey } from '../lib/useRecipients.js'
 import Alert from './ui/Alert.jsx'
@@ -50,19 +51,19 @@ function CallOrWrite({ phone, email }) {
   )
 }
 
-function Received({ result, phone, email, onAgain }) {
+function Received({ words, result, phone, email, onAgain }) {
   const headingRef = useRef(null)
   useEffect(() => headingRef.current?.focus(), [])
   const urgent = result.priority > PRIORITY.ROUTINE
   return (
     <div className="text-center">
       <CheckCircle2 size={44} className="mx-auto text-success" aria-hidden="true" />
-      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-semibold text-ink outline-none">Thank you. Your report is saved.</h2>
-      <p className="mt-5 text-sm text-slate">Your reference</p>
+      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-semibold text-ink outline-none">{words.title}</h2>
+      <p className="mt-5 text-sm text-slate">{words.reference}</p>
       <p className="text-2xl font-bold text-primary">{result.reference}</p>
       <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate">
-        Please write it down. It has gone to our medicine safety team only.
-        {result.emailed && <> We also sent the reference to <strong className="break-all text-ink">{result.sentTo}</strong>.</>}
+        {words.body}
+        {result.emailed && words.emailed && <> {words.emailed} <strong className="wrap-anywhere text-ink">{result.sentTo}</strong>.</>}
       </p>
       {(urgent || !result.notified) && (
         <Alert type="warning" title={urgent ? 'Please contact us now as well' : 'Our email alert is delayed'} className="mx-auto mt-6 max-w-lg text-left">
@@ -71,9 +72,9 @@ function Received({ result, phone, email, onAgain }) {
         </Alert>
       )}
       <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-slate">
-        Keep the medicine and its pack if you still have them. If someone is unwell, see a doctor now.
+        {words.keep}
       </p>
-      <Button variant="outline" size="sm" className="mt-6" onClick={onAgain}>Make another report</Button>
+      <Button variant="outline" size="sm" className="mt-6" onClick={onAgain}>{words.again}</Button>
     </div>
   )
 }
@@ -94,8 +95,11 @@ export default function SafetyReportForm({ content, phone, email }) {
   const choice = (key) => ({ id: `sr-${key}`, value: form[key], error: errors[key], onChange: (code) => change(key, code) })
   const field = (key) => ({ htmlFor: `sr-${key}`, error: errors[key] })
 
-  const event = isAdverseEvent(form.about)
-  const problem = isProductComplaint(form.about)
+  // While its words are edited, the whole form shows, without an answer to the first question.
+  const sample = usePreviewField('safety.form.done', 'safety.form')
+  const about = form.about || (sample && 'BOTH')
+  const event = isAdverseEvent(about)
+  const problem = isProductComplaint(about)
 
   // Take people to the first answer that needs attention.
   useEffect(() => {
@@ -125,7 +129,8 @@ export default function SafetyReportForm({ content, phone, email }) {
     }
   }
 
-  if (result) return <Received result={result} phone={phone} email={email} onAgain={() => setResult(null)} />
+  const sent = result || (sample === 'safety.form.done' && { reference: 'MSR-EXAMPLE', priority: PRIORITY.ROUTINE, notified: true, emailed: true, sentTo: 'visitor@example.com' })
+  if (sent) return <Received words={content.done} result={sent} phone={phone} email={email} onAgain={() => setResult(null)} />
 
   const wrong = Object.keys(errors).length
   return (
@@ -133,19 +138,19 @@ export default function SafetyReportForm({ content, phone, email }) {
       <h2 className="text-2xl font-semibold text-ink sm:text-3xl">{content.title}</h2>
       <p className="mt-2 leading-relaxed text-slate">{content.lead}</p>
       <form ref={formRef} onSubmit={submit} noValidate className="relative mt-8 space-y-8">
-        <Choices {...choice('about')} legend="What are you reporting?" required choices={REPORT_KINDS} />
+        <Choices {...choice('about')} legend={content.about.label} required choices={REPORT_KINDS} />
 
-        {form.about && (
+        {about && (
           <>
-            <Part title="The product" lead="The batch number and expiry date are printed on the pack, the blister or the bottle.">
-              <Field label="Product name" {...field('productName')} required>
+            <Part title={content.product.title} lead={content.product.lead}>
+              <Field label={content.product.name.label} {...field('productName')} required>
                 <Input {...bind('productName')} required autoComplete="off" />
               </Field>
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Batch number" {...field('batchNumber')}>
+                <Field label={content.product.batch.label} {...field('batchNumber')}>
                   <Input {...bind('batchNumber')} autoComplete="off" />
                 </Field>
-                <Field label="Expiry date" {...field('expiryDate')}>
+                <Field label={content.product.expiry.label} {...field('expiryDate')}>
                   <Input {...bind('expiryDate')} autoComplete="off" />
                 </Field>
               </div>
@@ -153,73 +158,73 @@ export default function SafetyReportForm({ content, phone, email }) {
 
             {event && (
               <>
-                <Part title="What happened">
-                  <Field label="Describe the side effect or harm" {...field('eventDescription')} required>
+                <Part title={content.event.title}>
+                  <Field label={content.event.description.label} {...field('eventDescription')} required>
                     <Textarea {...bind('eventDescription')} rows={5} required />
                   </Field>
                   <Choices
                     {...choice('seriousness')}
-                    legend="Did any of these happen?"
-                    hint="Choose all that apply."
+                    legend={content.event.seriousness.label}
+                    hint={content.event.seriousness.hint}
                     required
                     choices={SERIOUSNESS}
                     onChange={(code) => change('seriousness', toggleSeriousness(form.seriousness, code))}
                   />
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Field label="When did it start?" {...field('eventStarted')} hint="A rough date is fine.">
+                    <Field label={content.event.started.label} {...field('eventStarted')} hint={content.event.started.hint}>
                       <Input {...bind('eventStarted')} autoComplete="off" />
                     </Field>
-                    <Field label="How is the person now?" {...field('outcome')}>
+                    <Field label={content.event.outcome.label} {...field('outcome')}>
                       <Select {...bind('outcome')}>
-                        <option value="">Choose</option>
+                        <option value="">{content.chooseWord}</option>
                         {Object.entries(OUTCOMES).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                       </Select>
                     </Field>
                   </div>
                 </Part>
 
-                <Part title="How the medicine was used">
+                <Part title={content.use.title}>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Field label="Dose, and how often" {...field('dose')} hint="For example, 2 tablets three times a day.">
+                    <Field label={content.use.dose.label} {...field('dose')} hint={content.use.dose.hint}>
                       <Input {...bind('dose')} autoComplete="off" />
                     </Field>
-                    <Field label="What was it taken for?" {...field('reason')}>
+                    <Field label={content.use.reason.label} {...field('reason')}>
                       <Input {...bind('reason')} autoComplete="off" />
                     </Field>
-                    <Field label="First taken on" {...field('started')}>
+                    <Field label={content.use.first.label} {...field('started')}>
                       <Input {...bind('started')} autoComplete="off" />
                     </Field>
-                    <Field label="Last taken on" {...field('stopped')}>
+                    <Field label={content.use.last.label} {...field('stopped')}>
                       <Input {...bind('stopped')} autoComplete="off" />
                     </Field>
                   </div>
-                  <Field label="What was done about the medicine?" {...field('action')}>
+                  <Field label={content.use.action.label} {...field('action')}>
                     <Select {...bind('action')}>
-                      <option value="">Choose</option>
+                      <option value="">{content.chooseWord}</option>
                       {Object.entries(MEDICINE_ACTIONS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                     </Select>
                   </Field>
-                  <Field label="Other medicines taken at the same time" {...field('otherMedicines')} hint="Include herbal medicines and supplements. Write “none” if there were none.">
+                  <Field label={content.use.others.label} {...field('otherMedicines')} hint={content.use.others.hint}>
                     <Textarea {...bind('otherMedicines')} rows={2} />
                   </Field>
                 </Part>
 
-                <Part title="The person affected" lead="Give at least one of these if you can. Please do not write their full name.">
+                <Part title={content.affected.title} lead={content.affected.lead}>
                   <div className="grid gap-5 sm:grid-cols-3">
-                    <Field label="Initials" {...field('patientInitials')}>
+                    <Field label={content.affected.initials.label} {...field('patientInitials')}>
                       <Input {...bind('patientInitials')} autoComplete="off" maxLength={10} />
                     </Field>
-                    <Field label="Age" {...field('patientAge')}>
+                    <Field label={content.affected.age.label} {...field('patientAge')}>
                       <Input {...bind('patientAge')} autoComplete="off" />
                     </Field>
-                    <Field label="Sex" {...field('patientSex')}>
+                    <Field label={content.affected.sex.label} {...field('patientSex')}>
                       <Select {...bind('patientSex')}>
-                        <option value="">Choose</option>
+                        <option value="">{content.chooseWord}</option>
                         {Object.entries(SEXES).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                       </Select>
                     </Field>
                   </div>
-                  <Field label="Other illnesses, allergies, pregnancy or breastfeeding" {...field('medicalHistory')} hint="Only what may matter for this report.">
+                  <Field label={content.affected.history.label} {...field('medicalHistory')} hint={content.affected.history.hint}>
                     <Textarea {...bind('medicalHistory')} rows={2} />
                   </Field>
                 </Part>
@@ -227,44 +232,44 @@ export default function SafetyReportForm({ content, phone, email }) {
             )}
 
             {problem && (
-              <Part title="The problem with the product" lead="Please keep the product and its pack. We may ask to see them.">
-                <Choices {...choice('problemType')} legend="What kind of problem is it?" required choices={PROBLEM_TYPES} columns />
-                <Field label="Describe the problem" {...field('problemDescription')} required>
+              <Part title={content.problem.title} lead={content.problem.lead}>
+                <Choices {...choice('problemType')} legend={content.problem.kind.label} required choices={PROBLEM_TYPES} columns />
+                <Field label={content.problem.description.label} {...field('problemDescription')} required>
                   <Textarea {...bind('problemDescription')} rows={4} required />
                 </Field>
-                <Field label="Where did you get it?" {...field('boughtFrom')} hint="The pharmacy, hospital or shop, and the town.">
+                <Field label={content.problem.bought.label} {...field('boughtFrom')} hint={content.problem.bought.hint}>
                   <Input {...bind('boughtFrom')} autoComplete="off" />
                 </Field>
-                <Choices {...choice('sampleKept')} legend="Do you still have the product?" choices={YES_NO} columns />
+                <Choices {...choice('sampleKept')} legend={content.problem.sample.label} choices={YES_NO} columns />
               </Part>
             )}
 
-            <Part title="About you" lead="Give a phone number or an email address, whichever you prefer.">
+            <Part title={content.reporter.title} lead={content.reporter.lead}>
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="You are" {...field('role')} required>
+                <Field label={content.reporter.role.label} {...field('role')} required>
                   <Select {...bind('role')} required>
-                    <option value="">Choose</option>
+                    <option value="">{content.chooseWord}</option>
                     {Object.entries(REPORTER_ROLES).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                   </Select>
                 </Field>
-                <Field label="Your name" {...field('name')} required>
+                <Field label={content.reporter.name.label} {...field('name')} required>
                   <Input {...bind('name')} required autoComplete="name" />
                 </Field>
-                <Field label="Phone number" {...field('phone')}>
+                <Field label={content.reporter.phone.label} {...field('phone')}>
                   <Input {...bind('phone')} type="tel" autoComplete="tel" />
                 </Field>
-                <Field label="Email address" {...field('email')}>
+                <Field label={content.reporter.email.label} {...field('email')}>
                   <Input {...bind('email')} type="email" autoComplete="email" />
                 </Field>
               </div>
-              {HEALTH_WORKERS.includes(form.role) && (
-                <Field label="Hospital, clinic or pharmacy" {...field('organisation')}>
+              {(HEALTH_WORKERS.includes(form.role) || sample) && (
+                <Field label={content.reporter.place.label} {...field('organisation')}>
                   <Input {...bind('organisation')} autoComplete="organization" />
                 </Field>
               )}
             </Part>
 
-            <Part title="Your permission">
+            <Part title={content.permissionTitle}>
               <p className="flex items-start gap-2.5 border-l-4 border-azure bg-primary-50 px-4 py-3 text-sm leading-relaxed text-ink">
                 <Lock size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>

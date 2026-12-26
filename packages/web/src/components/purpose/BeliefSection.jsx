@@ -6,7 +6,6 @@ export default function BeliefSection({ content }) {
   return (
     <SplitStory
       id="belief"
-      art="paracetamol"
       titleId="purpose-belief-title"
       content={{ ...content, caption: badge }}
       side={(

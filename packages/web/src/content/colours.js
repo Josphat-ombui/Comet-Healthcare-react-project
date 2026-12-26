@@ -138,3 +138,15 @@ export function readableColour(profile, key) {
   }
   return fix
 }
+
+/** The profile with every colour that is hard to read put right, for pages where people work. */
+export function readableProfile(profile) {
+  let next = profile
+  // Putting one colour right can solve or show another, so look again a few times.
+  for (let round = 0; round < 4; round += 1) {
+    const wrong = Object.keys(hardToRead(next))
+    if (!wrong.length) break
+    for (const key of wrong) if (hardToRead(next)[key]) next = { ...next, [key]: readableColour(next, key) }
+  }
+  return next
+}

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Send, Trash2, X } from 'lucide-react'
 import { MAX_QUESTION } from '../../../../shared/src/assistant.js'
 import { useContent } from '../../context/ContentContext.jsx'
-import { dayGreeting } from '../../lib/greeting.js'
-import { IS_PREVIEW } from '../../lib/preview.js'
+import { helloLine } from '../../lib/greeting.js'
+import { IS_PREVIEW, usePreviewField } from '../../lib/preview.js'
 import { Link } from '../ui/SmartLink.jsx'
 import ChatMenu from './ChatMenu.jsx'
 import ChatMessageForm from './ChatMessageForm.jsx'
@@ -43,7 +43,9 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
   const { site } = useContent()
   const { turns, thinking, ask, add, clear } = useChat(site)
   const [question, setQuestion] = useState('')
-  const [writing, setWriting] = useState(null) // The topic of the message being written.
+  const [topicWritten, setWriting] = useState(null) // The topic of the message being written.
+  const formShown = usePreviewField('popups.chat.form', 'popups.chat.messageTitle', 'popups.chat.messagePrivacy')
+  const writing = topicWritten ?? (formShown ? 'general' : null)
   const dialog = useRef(null)
   const field = useRef(null)
   const title = useRef(null)
@@ -131,7 +133,7 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
             <ol ref={log} role="log" aria-label="Conversation" className="grid gap-4">
               {greeting.visible ? (
                 <>
-                  <Bubble turn={{ from: 'assistant', text: `${dayGreeting()}! ${greeting.hello}` }} />
+                  <Bubble turn={{ from: 'assistant', text: helloLine(greeting) }} />
                   {tip && <Bubble onLink={leaveForPage} turn={{ from: 'assistant', text: [tip.title, tip.body].filter(Boolean).join('\n'), links: tip.link.label ? [tip.link] : [] }} />}
                   {greeting.question && <Bubble turn={{ from: 'assistant', text: greeting.question }}>{!turns.length && menu('all')}</Bubble>}
                 </>

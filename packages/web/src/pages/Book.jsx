@@ -20,6 +20,7 @@ import ScienceArt from '../components/art/ScienceArt.jsx'
 import SplitStory from '../components/SplitStory.jsx'
 import { Block, ColumnHead, Columns, Head, Points, Rows, wrap } from '../components/ui/Layout.jsx'
 import { addDays, localIsoDay } from '../lib/dates.js'
+import { usePreviewField } from '../lib/preview.js'
 import usePageMeta from '../lib/usePageMeta.js'
 import { ROUTES } from '../lib/navigation.js'
 import { findExpertProfile, withProfile } from '../lib/experts.js'
@@ -32,6 +33,17 @@ import Photo from '../components/ui/Photo.jsx'
 const WINDOW_DAYS = 14
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const STEPS = { expert: 1, time: 2, details: 3, done: 4 }
+
+// Parts of the booking form that a visitor only reaches later, and the step they are on.
+const SAMPLE_STEPS = {
+  'book.wizard.done': STEPS.done,
+  'book.wizard.fields': STEPS.details,
+  'book.wizard.types': STEPS.details,
+  'book.wizard.signedIn': STEPS.details,
+  'book.wizard.backLabel': STEPS.details,
+  'book.wizard.confirmLabel': STEPS.details,
+  'book.wizard.times': STEPS.time,
+}
 
 function fmtDay(iso) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -47,6 +59,7 @@ export default function Book() {
   const { site } = useContent()
   const content = site.book
   const { hero, wizard, trust, faq } = content
+  const { fields, times, done } = wizard
   usePageMeta(content.seo)
 
   // ---- data ----
@@ -56,9 +69,14 @@ export default function Book() {
   const [dates] = useState(() => Array.from({ length: WINDOW_DAYS }, (_, i) => addDays(localIsoDay(), i)))
 
   // ---- flow state ----
-  const [step, setStep] = useState(slug ? STEPS.time : STEPS.expert)
-  const [selectedDate, setSelectedDate] = useState(null)
-  const [selectedSlot, setSelectedSlot] = useState(null)
+  const [reached, setStep] = useState(slug ? STEPS.time : STEPS.expert)
+  // The website editor shows the step whose words are being changed.
+  const sample = SAMPLE_STEPS[usePreviewField(...Object.keys(SAMPLE_STEPS))]
+  const step = sample || reached
+  const [chosenDate, setSelectedDate] = useState(null)
+  const [chosenSlot, setSelectedSlot] = useState(null)
+  const selectedDate = chosenDate || (sample ? dates[1] : null)
+  const selectedSlot = chosenSlot || (sample > STEPS.time ? { start: '10:00', end: '10:30' } : null)
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
@@ -77,7 +95,7 @@ export default function Book() {
   })
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const activeProvider = useMemo(() => withProfile(provider, site), [provider, site])
+  const activeProvider = useMemo(() => withProfile(provider || (sample ? visibleExperts[0] : null), site), [provider, sample, visibleExperts, site])
   const filteredExperts = useMemo(() => {
     const term = query.trim().toLowerCase()
     if (!term) return visibleExperts
@@ -219,7 +237,7 @@ export default function Book() {
         company: form.company,
         notes: form.notes,
       })
-      push(`Consultation booked — reference ${appointment.code}`, 'success')
+      push(`${done.title} — ${appointment.code}`, 'success')
       setBookingRef(appointment.code)
       setConfirmationEmailed(Boolean(emailed))
       setStep(STEPS.done)
@@ -239,22 +257,22 @@ export default function Book() {
       <section className="flex min-h-[60vh] items-center justify-center bg-cream py-24">
         <div className="mx-auto w-full max-w-lg px-4 text-center">
           <CalendarCheck2 size={48} className="mx-auto mb-6 animate-toast-in text-success" aria-hidden="true" />
-          <h1 className="mb-3 font-heading text-3xl font-bold text-ink">Consultation booked</h1>
+          <h1 className="mb-3 font-heading text-3xl font-bold text-ink">{done.title}</h1>
           <p className="leading-relaxed text-slate mb-2">
-            {confirmationEmailed && (
-              <>We've sent a confirmation to <strong className="text-ink">{form.patientEmail}</strong>. </>
+            {(confirmationEmailed || sample) && done.emailed && (
+              <>{done.emailed} <strong className="text-ink">{form.patientEmail || 'visitor@example.com'}</strong>. </>
             )}
-            Keep this reference: <strong className="text-primary">{bookingRef ?? 'CMT-…'}</strong>
+            {done.reference} <strong className="text-primary">{bookingRef ?? 'CMT-…'}</strong>
           </p>
           <div className="card mt-6 space-y-1.5 p-5 text-left text-sm">
-            <div className="flex justify-between"><span className="text-slate">With</span><span className="font-semibold text-ink">{activeProvider?.name}</span></div>
-            <div className="flex justify-between"><span className="text-slate">Date</span><span className="font-semibold text-ink">{selectedDate}</span></div>
-            <div className="flex justify-between"><span className="text-slate">Time</span><span className="font-semibold text-ink">{selectedSlot?.start} – {selectedSlot?.end}</span></div>
-            <div className="flex justify-between"><span className="text-slate">Type</span><span className="font-semibold text-ink">{form.type}</span></div>
+            <div className="flex justify-between"><span className="text-slate">{done.with}</span><span className="font-semibold text-ink">{activeProvider?.name}</span></div>
+            <div className="flex justify-between"><span className="text-slate">{done.date}</span><span className="font-semibold text-ink">{selectedDate}</span></div>
+            <div className="flex justify-between"><span className="text-slate">{done.time}</span><span className="font-semibold text-ink">{selectedSlot?.start} – {selectedSlot?.end}</span></div>
+            <div className="flex justify-between"><span className="text-slate">{done.type}</span><span className="font-semibold text-ink">{form.type}</span></div>
           </div>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            {user && <Button to="/portal">Manage in your portal</Button>}
-            <Button to={ROUTES.experts} variant="outline">Book another</Button>
+            {user && <Button to="/portal">{done.portal}</Button>}
+            <Button to={ROUTES.experts} variant="outline">{done.again}</Button>
           </div>
         </div>
       </section>
@@ -293,7 +311,7 @@ export default function Book() {
             <span className="text-xs">{label.month}</span>
             {avail !== undefined && (
               <span className={`text-xs font-semibold ${disabled ? 'text-slate/40' : selected ? 'text-white/80' : 'text-primary'}`}>
-                {avail} {avail === 1 ? 'slot' : 'slots'}
+                {avail} {avail === 1 ? times.slot : times.slots}
               </span>
             )}
           </button>
@@ -305,7 +323,7 @@ export default function Book() {
   return (
     <PageSections page="book">
       <Section id="hero">
-        <PageHero art="schedule" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
@@ -325,9 +343,9 @@ export default function Book() {
       </Section>
 
       <Section id="topics">
-        <Block id="topics" labelledBy="book-topics-title" data-steps="">
+        <Block id="topics" labelledBy="book-topics-title" tone={content.topics.tone} data-steps="">
           <div className={wrap}>
-            <Head id="book-topics-title" eyebrow={content.topics.eyebrow} title={content.topics.title} lead={content.topics.lead} art="glass" />
+            <Head id="book-topics-title" eyebrow={content.topics.eyebrow} title={content.topics.title} lead={content.topics.lead} art={content.topics.art} />
             <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
               {content.topics.items.map((topic, i) => (
                 <li key={`${topic.title}-${i}`}>
@@ -356,9 +374,9 @@ export default function Book() {
 
           <nav className="mb-8 flex flex-wrap items-center gap-2" aria-label="Booking progress">
             {[
-              { n: STEPS.expert, label: 'Person' },
-              { n: STEPS.time, label: 'Time' },
-              { n: STEPS.details, label: 'Your details' },
+              { n: STEPS.expert, label: wizard.steps.who },
+              { n: STEPS.time, label: wizard.steps.time },
+              { n: STEPS.details, label: wizard.steps.details },
             ].map((item, i) => (
               <span key={item.n} className="flex items-center gap-2">
                 {i > 0 && <ChevronRight size={14} className="text-mist" aria-hidden="true" />}
@@ -377,7 +395,7 @@ export default function Book() {
 
           {(serverError || offline) && (
             <div className="mb-6">
-              <Alert type="error">{serverError || 'Live availability is temporarily unavailable. Profiles are shown below.'}</Alert>
+              <Alert type="error">{serverError || wizard.search.offline}</Alert>
             </div>
           )}
 
@@ -393,7 +411,7 @@ export default function Book() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by name, role or discipline"
+                  placeholder={wizard.search.placeholder}
                   aria-label="Search people"
                   className="input !pl-10"
                 />
@@ -401,7 +419,7 @@ export default function Book() {
 
               {filteredExperts.length === 0 ? (
                 <p className="border border-mist bg-cream/60 p-5 text-sm text-slate">
-                  Nobody matches that search. Try a broader term or contact us for a recommendation.
+                  {wizard.search.none}
                 </p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -456,27 +474,27 @@ export default function Book() {
                     <p className="mt-1 text-xs font-semibold text-primary">{activeProvider.specialty}</p>
                   </div>
                   <button type="button" onClick={goBack} className="tap shrink-0 text-sm font-semibold text-primary hover:text-primary-light">
-                    Change
+                    {times.change}
                   </button>
                 </div>
 
                 <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                  <CalendarDays size={16} className="text-primary" aria-hidden="true" /> Pick a date
+                  <CalendarDays size={16} className="text-primary" aria-hidden="true" /> {times.pick}
                 </p>
                 {dateStrip}
-                <p className="mt-3 text-xs text-slate">All times shown in East Africa Time (EAT). Availability refreshes automatically after each booking.</p>
+                <p className="mt-3 text-xs text-slate">{times.zone}</p>
               </div>
 
               {selectedDate && (
                 <div className="card p-4 min-[24rem]:p-6 sm:p-8">
                   <div className="mb-4 flex items-center justify-between gap-4">
                     <h3 className="font-heading text-lg font-semibold text-ink">
-                      Times on {fmtDay(selectedDate).weekday}, {fmtDay(selectedDate).month} {selectedDate.slice(8)}
+                      {times.heading} {fmtDay(selectedDate).weekday}, {fmtDay(selectedDate).month} {selectedDate.slice(8)}
                     </h3>
-                    <span className="text-xs text-slate" role="status">{availableSlots.length} available</span>
+                    <span className="text-xs text-slate" role="status">{availableSlots.length} {times.available}</span>
                   </div>
                   {availableSlots.length === 0 ? (
-                    <p className="text-sm text-slate">No more availability that day — try another date in the strip.</p>
+                    <p className="text-sm text-slate">{times.none}</p>
                   ) : (
                     <div className="grid grid-cols-3 gap-2 max-[18rem]:grid-cols-2 sm:grid-cols-4 lg:grid-cols-5">
                       {availableSlots.map((slot) => {
@@ -499,9 +517,9 @@ export default function Book() {
               )}
 
               <div className="flex justify-between">
-                <Button variant="ghost" onClick={goBack}><ChevronLeft size={15} aria-hidden="true" /> Back</Button>
+                <Button variant="ghost" onClick={goBack}><ChevronLeft size={15} aria-hidden="true" /> {times.back}</Button>
                 <Button disabled={!selectedSlot} onClick={() => setStep(STEPS.details)}>
-                  Continue <ChevronRight size={15} aria-hidden="true" />
+                  {times.next} <ChevronRight size={15} aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -521,33 +539,33 @@ export default function Book() {
               {user && (
                 <p className="flex items-center gap-1.5 text-xs text-slate">
                   <CheckCircle2 size={13} className="text-success" aria-hidden="true" />
-                  Signed in as {user.email} — this booking will appear in your portal.
+                  {user.email} — {wizard.signedIn}
                 </p>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name" htmlFor="bk-name" error={fieldErrors.patientName} required>
-                  <Input id="bk-name" required invalid={!!fieldErrors.patientName} value={form.patientName} onChange={setField('patientName')} placeholder="Jane Doe" autoComplete="name" />
+                <Field label={fields.name.label} htmlFor="bk-name" error={fieldErrors.patientName} required>
+                  <Input id="bk-name" required invalid={!!fieldErrors.patientName} value={form.patientName} onChange={setField('patientName')} placeholder={fields.name.placeholder} autoComplete="name" />
                 </Field>
-                <Field label="Work email" htmlFor="bk-email" error={fieldErrors.patientEmail} required>
-                  <Input id="bk-email" type="email" required invalid={!!fieldErrors.patientEmail} value={form.patientEmail} onChange={setField('patientEmail')} placeholder="you@company.com" autoComplete="email" />
+                <Field label={fields.email.label} htmlFor="bk-email" error={fieldErrors.patientEmail} required>
+                  <Input id="bk-email" type="email" required invalid={!!fieldErrors.patientEmail} value={form.patientEmail} onChange={setField('patientEmail')} placeholder={fields.email.placeholder} autoComplete="email" />
                 </Field>
-                <Field label="Phone" htmlFor="bk-phone" hint="Optional, but recommended for urgent scheduling.">
-                  <Input id="bk-phone" type="tel" value={form.patientPhone} onChange={setField('patientPhone')} placeholder="+254 7xx xxx xxx" autoComplete="tel" />
+                <Field label={fields.phone.label} htmlFor="bk-phone" hint={fields.phone.hint}>
+                  <Input id="bk-phone" type="tel" value={form.patientPhone} onChange={setField('patientPhone')} placeholder={fields.phone.placeholder} autoComplete="tel" />
                 </Field>
-                <Field label="Company / organisation" htmlFor="bk-company">
-                  <Input id="bk-company" value={form.company} onChange={setField('company')} placeholder="Acme Pharma Ltd" />
+                <Field label={fields.company.label} htmlFor="bk-company">
+                  <Input id="bk-company" value={form.company} onChange={setField('company')} placeholder={fields.company.placeholder} />
                 </Field>
               </div>
 
-              <Field label="Consultation type" htmlFor="bk-type">
+              <Field label={fields.type.label} htmlFor="bk-type">
                 <Select id="bk-type" value={form.type} onChange={setField('type')}>
                   {wizard.types.map((type) => <option key={type} value={type}>{type}</option>)}
                 </Select>
               </Field>
 
-              <Field label="What would you like to cover?" htmlFor="bk-notes">
-                <Textarea id="bk-notes" rows={4} value={form.notes} onChange={setField('notes')} placeholder="Brief context helps us prepare — product, stage, geography, timelines…" />
+              <Field label={fields.notes.label} htmlFor="bk-notes">
+                <Textarea id="bk-notes" rows={4} value={form.notes} onChange={setField('notes')} placeholder={fields.notes.placeholder} />
               </Field>
 
               <PrivacyNote />
@@ -556,10 +574,10 @@ export default function Book() {
 
               <div className="flex flex-col-reverse justify-between gap-3 pt-2 sm:flex-row">
                 <Button type="button" variant="ghost" onClick={goBack} disabled={submitting}>
-                  <ChevronLeft size={15} aria-hidden="true" /> Back to times
+                  <ChevronLeft size={15} aria-hidden="true" /> {wizard.backLabel}
                 </Button>
                 <Button type="submit" size="lg" loading={submitting}>
-                  Confirm booking <CalendarCheck2 size={17} aria-hidden="true" />
+                  {wizard.confirmLabel} <CalendarCheck2 size={17} aria-hidden="true" />
                 </Button>
               </div>
             </form>
@@ -574,28 +592,28 @@ export default function Book() {
       </Section>
 
       <Section id="process">
-        <Block id="how-it-works" labelledBy="book-process-title">
+        <Block id="how-it-works" labelledBy="book-process-title" tone={content.process.tone}>
           <div className={wrap}>
-            <Head id="book-process-title" {...content.process} art="plan" />
+            <Head id="book-process-title" {...content.process} />
             <Columns numbered items={content.process.items} className="mt-10 md:grid-cols-3 lg:mt-14" />
           </div>
         </Block>
       </Section>
 
       <Section id="trust">
-        <SplitStory id="book-trust" titleId="book-trust-title" content={{ ...trust, lead: '', paragraphs: [trust.lead] }} tone="tint" reverse art="paddle">
+        <SplitStory id="book-trust" titleId="book-trust-title" content={{ ...trust, lead: '', paragraphs: [trust.lead] }} reverse>
           <Rows narrow items={trust.points} className="mt-8" />
         </SplitStory>
       </Section>
 
       <Section id="faq">
-        <Block labelledBy="book-faq-title">
+        <Block labelledBy="book-faq-title" tone={faq.tone}>
           <div className={`${wrap} grid gap-x-8 gap-y-16 lg:grid-cols-12`}>
             <Reveal className="lg:col-span-5">
               <ColumnHead id="book-expect-title" eyebrow={faq.expectEyebrow} title={faq.expectTitle} />
               <Points items={faq.expectPoints} className="mt-8" />
               <Button cta={faq.button} size="lg" className="mt-8">{faq.button.label}</Button>
-              <ScienceArt kind="record" className="mt-12 w-40 sm:w-48" />
+              <ScienceArt kind={faq.art} className="mt-12 w-40 sm:w-48" />
             </Reveal>
             <div className="lg:col-span-6 lg:col-start-7">
               <ColumnHead id="book-faq-title" eyebrow={faq.eyebrow} title={faq.title} />
@@ -616,9 +634,10 @@ export default function Book() {
       </Section>
 
       <Section id="cta">
-        <Block labelledBy="book-cta-title" tone="brand" className="py-14 lg:py-20">
+        <Block labelledBy="book-cta-title" own="brand" tone={content.cta.tone} className="py-14 lg:py-20">
           <Reveal className={`${wrap} flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end`}>
             <div>
+              <ScienceArt kind={content.cta.art} className="mb-8 w-56 sm:w-72" />
               <h2 id="book-cta-title" className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{content.cta.title}</h2>
               <p className="soft mt-3 max-w-2xl text-lg leading-relaxed">{content.cta.body}</p>
             </div>

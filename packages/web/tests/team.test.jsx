@@ -70,6 +70,7 @@ describe('wording', () => {
     const leaves = contentLeaves(DEFAULT_SITE_CONTENT).filter(([, value]) => typeof value === 'string')
     expect(leaves.filter(([, value]) => /\b(?:expert|specialist)s?\b/i.test(value))).toEqual([])
     const publicAddresses = ['global.email', 'safety.contact.email']
-    expect(leaves.filter(([path, value]) => /@/.test(value) && !publicAddresses.includes(path))).toEqual([])
+    // An example inside a box, like you@company.com, is nobody's address.
+    expect(leaves.filter(([path, value]) => /@/.test(value) && !publicAddresses.includes(path) && !path.endsWith('.placeholder'))).toEqual([])
   })
 })

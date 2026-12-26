@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, MessageCircle, Phone, X } from 'lucide-react'
-import { dayGreeting } from '../../lib/greeting.js'
+import { helloLine } from '../../lib/greeting.js'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { pickEntry } from '../../lib/prompts.js'
 import { contactHref } from '../../lib/site.js'
@@ -61,7 +61,7 @@ export default function GreetingCard({ content, name, tip, entry, callLabel, pho
         </button>
       </div>
       <div className="p-4 low:px-4 low:py-2">
-        <h2 id="greeting-title" className="text-lg font-semibold leading-snug text-ink low:text-base">{dayGreeting()}! {content.hello}</h2>
+        <h2 id="greeting-title" className="text-lg font-semibold leading-snug text-ink low:text-base">{helloLine(content)}</h2>
         {tip && (
           <div className="mt-3 border-l-4 border-azure bg-ice px-3 pt-2 text-sm leading-relaxed text-ink low:hidden">
             {tip.title && <p className="font-semibold text-primary">{tip.title}</p>}

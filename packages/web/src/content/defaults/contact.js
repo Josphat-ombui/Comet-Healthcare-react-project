@@ -1,3 +1,5 @@
+import { ENQUIRY_TOPICS } from '../../../../shared/src/enquiries.js'
+
 // Original wording and photos of the contact page. Edits made in the website editor are stored
 // in the database and win over these values.
 
@@ -13,6 +15,7 @@ export const contact = {
     image: '/images/gallery/DSC_3219.jpg',
     imageAlt: 'Comet Healthcare colleague answering enquiries at a desk',
     focus: 'center 40%',
+    art: 'trimethoprim',
   },
   details: {
     visitTitle: 'Visit Us',
@@ -30,6 +33,26 @@ export const contact = {
     talkWhatsapp: 'WhatsApp us',
     talkOr: 'or',
     talkBook: { label: 'book a consultation', to: '/book' },
+    // The words of the form. Each question goes to the person who holds it under Inboxes, so the
+    // topics themselves are fixed; a topic without words is not offered.
+    fields: {
+      name: { label: 'Full name', placeholder: 'Your name' },
+      company: { label: 'Company / organisation', placeholder: 'Optional' },
+      email: { label: 'Email address', placeholder: 'you@example.com' },
+      phone: { label: 'Phone number', placeholder: '+254 7xx xxx xxx' },
+      topic: { label: 'Topic' },
+      recipient: { label: 'Send to', placeholder: 'The person for this topic' },
+      subject: { label: 'Subject', placeholder: 'What’s this about?' },
+      message: { label: 'Message', placeholder: 'How can we help you? Be specific: it helps us give you a useful first answer.' },
+    },
+    topics: Object.fromEntries(ENQUIRY_TOPICS.map(({ code, label }) => [code, label])),
+    done: {
+      title: 'Message received',
+      body: 'Your message is kept confidential. We will reply to you directly within one business day.',
+      emailed: 'We sent a confirmation to',
+      reference: 'Your reference',
+      again: 'Send another message',
+    },
   },
   locations: {
     title: 'Locations',
@@ -46,6 +69,7 @@ export const contact = {
         desc: 'Mon–Fri 8:00am–5:00pm · Sat 8:30am–3:00pm',
       },
     ],
+    tone: 'white',
   },
   guide: {
     eyebrow: 'Get a faster answer',
@@ -67,6 +91,8 @@ export const contact = {
         desc: 'The product, your target country and any deadline or query you are working to.',
       },
     ],
+    art: 'record',
+    tone: 'tint',
   },
   visit: {
     eyebrow: 'Find us',
@@ -75,5 +101,7 @@ export const contact = {
     image: '/images/gallery/DSC_3205.jpg',
     alt: 'Path across the lawn to the Comet Healthcare building',
     mapLabel: 'Open in Google Maps',
+    art: 'plan',
+    tone: 'white',
   },
 }

@@ -13,16 +13,21 @@ export const team = {
     image: '/images/gallery/DSC_3351.jpg',
     imageAlt: "Comet Healthcare's leadership team outside the Machakos plant",
     focus: 'center 25%',
+    art: 'carbon',
   },
   leaders: {
     eyebrow: 'Meet the people behind Comet',
     title: 'Our Leadership',
     lead: 'Our success is built on the experience, integrity and passion of our leadership team. Choose a person to read more about them.',
+    art: 'lattice',
+    tone: 'white',
   },
   members: {
     eyebrow: 'Every department',
     title: 'Our Team',
     lead: 'We foster an open-minded work environment that celebrates diversity, encourages collaboration, and empowers bold thinking across every department.',
+    art: 'plan',
+    tone: 'white',
   },
   leadership: {
     eyebrow: 'Leadership',
@@ -31,6 +36,8 @@ export const team = {
     image: '/images/gallery/DSC_3360.jpg',
     alt: 'Comet Healthcare managers meeting around the boardroom table',
     link: { label: 'Speak to our team', to: '/people' },
+    art: 'record',
+    tone: 'tint',
   },
   floor: {
     eyebrow: 'Across the site',
@@ -74,5 +81,7 @@ export const team = {
         desc: 'Handle enquiries, orders and paperwork.',
       },
     ],
+    art: 'press',
+    tone: 'white',
   },
 }

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Monitor, Smartphone } from 'lucide-react'
+import { Monitor, Smartphone, Tablet } from 'lucide-react'
 import { diffContent } from '../../../content/model.js'
 
-const SIZES = { desktop: 1280, phone: 390 }
+const SIZES = { desktop: 1280, tablet: 820, phone: 390 }
 
 /**
  * The real website with the unpublished changes. `show` is { url, section }:
- * the page and block to bring into view. Clicks are reported to `onPick`.
+ * the page and block to bring into view. `field` is { field, value, section }:
+ * the field in use, whose words or photo are marked. Clicks are reported to `onPick`.
  */
-export default function Preview({ content, show, onPick, onPage }) {
+export default function Preview({ content, show, field, name, onPick, onPage }) {
   const frame = useRef(null)
   const pane = useRef(null)
   const [ready, setReady] = useState(0)
@@ -47,6 +48,8 @@ export default function Preview({ content, show, onPick, onPage }) {
   const visible = size.width > 0
   useEffect(() => { if (ready && visible) send({ type: 'comet:show', ...show }) }, [ready, visible, show, device, send])
 
+  useEffect(() => { if (ready && visible) send({ type: 'comet:field', ...field }) }, [ready, visible, field, changes, device, send])
+
   // On a phone the preview already has the right width.
   const narrow = visible && size.width < 600
   const width = narrow ? size.width : SIZES[device]
@@ -55,11 +58,11 @@ export default function Preview({ content, show, onPick, onPage }) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-stone-soft">
       <div className="hidden items-center justify-between gap-4 border-b border-mist bg-white px-4 py-2 sm:flex">
-        <p className="text-sm text-slate">Click any words or photo to change them.</p>
-        <div className="flex border border-mist" role="group" aria-label="Preview size">
-          {[['desktop', 'Computer', Monitor], ['phone', 'Phone', Smartphone]].map(([id, label, Glyph]) => (
+        <p className="min-w-0 truncate text-sm text-slate"><span className="font-semibold text-ink">{name}</span> <span className="max-xl:hidden">Click any words or photo to change them.</span></p>
+        <div className="flex shrink-0 border border-mist" role="group" aria-label="Preview size">
+          {[['desktop', 'Computer', Monitor], ['tablet', 'Tablet', Tablet], ['phone', 'Phone', Smartphone]].map(([id, label, Glyph]) => (
             <button key={id} type="button" aria-pressed={device === id} onClick={() => setDevice(id)} className={`inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold ${device === id ? 'bg-primary text-white' : 'text-slate hover:text-primary'}`}>
-              <Glyph size={16} aria-hidden="true" /> {label}
+              <Glyph size={16} aria-hidden="true" /> <span className="max-xl:sr-only">{label}</span>
             </button>
           ))}
         </div>

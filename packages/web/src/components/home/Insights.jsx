@@ -5,10 +5,10 @@ import { Link } from '../ui/SmartLink.jsx'
 /** Articles as a reading list. */
 export default function Insights({ content }) {
   return (
-    <Block id="insights" labelledBy="insights-title">
+    <Block id="insights" labelledBy="insights-title" tone={content.tone}>
       <div className={wrap}>
-        <Head id="insights-title" {...content} />
-        <ArtBand kind="trace" className="mt-10 lg:mt-14" />
+        <Head id="insights-title" {...content} art="" />
+        <ArtBand kind={content.art} className="mt-10 lg:mt-14" />
         <ul className="mt-8 divide-y divide-mist border-y border-mist">
           {content.items.map((article, i) => (
             <li key={i}>

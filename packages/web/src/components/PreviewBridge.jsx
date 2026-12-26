@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { setPreviewField } from '../lib/preview.js'
 
 const send = (message) => window.parent.postMessage(message, window.location.origin)
 
@@ -8,6 +9,21 @@ function photoAt(event) {
   if (event.target.closest('img')) return event.target.closest('img')
   if (event.target.closest('p, h1, h2, h3, h4, li, a, button, span, figcaption, blockquote')) return null
   return document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.tagName === 'IMG') || null
+}
+
+const squash = (text) => text.replace(/\s+/g, ' ').trim()
+
+/** What shows `value` in the section: words, the example in a box, or a photo. */
+function findShown(value, section) {
+  if (!value) return null
+  const wanted = squash(value)
+  const holder = (section && document.querySelector(`[data-edit="${CSS.escape(section)}"]`)) || document.body
+  const parts = [...holder.querySelectorAll('*')].filter((element) => !element.closest('svg'))
+  const picture = parts.find((element) => (element.tagName === 'IMG' ? element.getAttribute('src')?.split('?')[0] : element.placeholder) === value)
+  if (picture) return picture
+  let same = parts.find((element) => squash(element.textContent) === wanted)
+  while (same?.firstElementChild && squash(same.firstElementChild.textContent) === wanted) same = same.firstElementChild
+  return same || (wanted.length > 3 && parts.find((element) => !element.childElementCount && squash(element.textContent).includes(wanted))) || null
 }
 
 /**
@@ -19,8 +35,30 @@ export default function PreviewBridge() {
   const { pathname } = useLocation()
 
   useEffect(() => {
+    let current = null
+    let looking
+    /** Marks the words or photo of the field that is open in the editor. */
+    const mark = ({ field, value, section }, tries = 0) => {
+      clearTimeout(looking)
+      current?.classList.remove('edit-current')
+      current = findShown(value, section)
+      if (!current) {
+        // Words of a later step only appear once the page knows that they are edited.
+        if (field && value && tries < 10) looking = setTimeout(() => mark({ field, value, section }, tries + 1), 60)
+        return
+      }
+      current.classList.add('edit-current')
+      const { top, bottom } = current.getBoundingClientRect()
+      if (top < 80 || bottom > window.innerHeight - 20) current.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+
     const onMessage = (event) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return
+      if (event.data?.type === 'comet:field') {
+        setPreviewField(event.data.field)
+        mark(event.data)
+        return
+      }
       if (event.data?.type !== 'comet:show') return
       const { url, section, still } = event.data
       if (url !== window.location.pathname) navigate(url)
@@ -75,6 +113,7 @@ export default function PreviewBridge() {
     document.addEventListener('submit', onSubmit, true)
     document.documentElement.classList.add('edit-preview')
     return () => {
+      clearTimeout(looking)
       window.removeEventListener('message', onMessage)
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('submit', onSubmit, true)

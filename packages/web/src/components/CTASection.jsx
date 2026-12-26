@@ -5,5 +5,5 @@ import ClosingBand from './ClosingBand.jsx'
 // on the Home page.
 export default function CTASection() {
   const { badge, title, highlight, lead, ...rest } = useContent().site.home.finalCta
-  return <ClosingBand {...rest} titleId="cta-title" eyebrow={badge} title={`${title} ${highlight}`} body={lead} art="tablets" />
+  return <ClosingBand {...rest} titleId="cta-title" eyebrow={badge} title={`${title} ${highlight}`} body={lead} />
 }
