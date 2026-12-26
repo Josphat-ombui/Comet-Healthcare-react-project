@@ -1,6 +1,7 @@
 import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import SceneArt from '../SceneArt.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 import Photo from '../ui/Photo.jsx'
 
@@ -29,7 +30,7 @@ export default function Innovations({ content }) {
             <StaggerItem key={i} from="photo">
               <Link
                 to={item.to}
-                className="lift lift-line group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
+                className="lift lift-line group relative block h-full overflow-hidden rounded-2xl border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[4/3.1] overflow-hidden">
                   <Photo
@@ -40,11 +41,11 @@ export default function Innovations({ content }) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/70 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" aria-hidden="true" />
                   {item.category && (
-                    <span className="absolute left-5 top-5 bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
+                    <span className="absolute left-5 top-5 rounded-full bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
                       {item.category}
                     </span>
                   )}
-                  <span className="absolute right-5 top-5 flex h-10 w-10 translate-y-2 items-center justify-center bg-white text-primary opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <span className="absolute right-5 top-5 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-primary opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
                 </div>
@@ -61,8 +62,9 @@ export default function Innovations({ content }) {
           ))}
         </Stagger>
 
-        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-8 md:flex-row md:items-center lg:gap-8 lg:items-center lg:justify-between">
+          <SceneArt scene="calendar" className="-my-3 hidden w-36 shrink-0 sm:block" />
+          <div className="flex-1">
             <span className="eyebrow-line">{content.noteEyebrow}</span>
             <p className="mt-3 max-w-xl font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
               {content.note}

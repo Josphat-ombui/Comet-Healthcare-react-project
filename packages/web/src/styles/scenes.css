@@ -1,0 +1,72 @@
+/* ==========================================================================
+   The illustrated scenes (components/SceneArt.jsx). Colours are the tokens of
+   the chosen colour profile; only skin, leaves and tree trunks have their own.
+   Scenes build themselves once. After that they follow the visitor's own
+   scrolling, so nothing keeps moving beside text that someone is reading.
+   ========================================================================== */
+
+@layer components {
+  .scene { @apply pointer-events-none select-none; }
+  .scene svg { @apply block h-auto w-full overflow-visible; }
+  .scene-fill { @apply overflow-hidden; }
+  .scene-fill svg { @apply h-full overflow-hidden; }
+
+  .s-deep { fill: var(--color-primary-deeper); }
+  .s-main { fill: var(--color-primary); }
+  .s-bright { fill: color-mix(in oklab, var(--color-primary-strong) 72%, white); }
+  .s-mid { fill: var(--color-primary-200); }
+  .s-soft { fill: var(--color-primary-100); }
+  .s-pale { fill: color-mix(in oklab, var(--color-primary-100) 62%, white); }
+  .s-warm { fill: var(--color-warm); }
+  .s-white { fill: #fff; }
+  .s-navy { fill: var(--color-navy); }
+  .s-ink { fill: var(--color-ink); }
+  .s-leaf { fill: #4FA36B; }
+  .s-leaf-dark { fill: #2F7F52; }
+
+  .s-line, .s-line-deep { stroke: var(--color-primary-deeper); }
+  .s-line-main { stroke: var(--color-primary); }
+  .s-line-bright { stroke: color-mix(in oklab, var(--color-primary-strong) 72%, white); }
+  .s-line-mid { stroke: var(--color-primary-200); }
+  .s-line-soft { stroke: var(--color-primary-100); }
+  .s-line-warm { stroke: var(--color-warm); }
+  .s-line-leaf { stroke: #23633F; }
+  .s-edge { stroke: color-mix(in srgb, var(--color-primary-deeper) 22%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-stroke { stroke-dasharray: 1; transition: stroke-dashoffset 0.9s var(--ease-out-strong) calc(0.2s + var(--i, 0) * 60ms); }
+  .scene-pop {
+    transform-box: fill-box;
+    transform-origin: 50% 90%;
+    transition: opacity 0.35s ease-out, scale 0.9s var(--ease-spring);
+    transition-delay: calc(0.1s + var(--i, 0) * 60ms);
+  }
+  html:not(.edit-preview) .scene:not([data-shown]) .scene-stroke { stroke-dashoffset: 1; }
+  html:not(.edit-preview) .scene:not([data-shown]) .scene-pop { opacity: 0; scale: 0.6; }
+
+  /* One short act once the scene stands: the letter rises, the plane arrives. */
+  html:not(.edit-preview) .scene[data-shown] .scene-lift { animation: scene-lift 1.1s var(--ease-spring) 0.35s backwards; }
+  html:not(.edit-preview) .scene[data-shown] .scene-fly { animation: scene-fly 1.3s var(--ease-out-strong) 0.5s backwards; }
+  html:not(.edit-preview) .scene[data-shown] .scene-look { animation: scene-look 2s var(--ease-out-strong) 0.8s backwards; }
+
+  /* Tied to scrolling, where the browser can do it by itself. */
+  @supports (animation-timeline: view()) {
+    .scene-drift, .scene-rise, .scene-convey, .scene-sun { animation: scene-drift linear both; animation-timeline: view(); }
+    .scene-rise { animation-name: scene-rise; }
+    .scene-convey { animation-name: scene-convey; }
+    .scene-sun { animation-name: scene-sun; }
+    html:not(.edit-preview) .scene[data-shown] .scene-drive { animation: scene-drive linear both; animation-timeline: view(); }
+  }
+}
+
+@keyframes scene-lift { from { translate: 0 34px; } }
+@keyframes scene-fly { from { translate: -90px 46px; rotate: -14deg; opacity: 0; } }
+@keyframes scene-look { 0% { translate: -70px -46px; } 45% { translate: -18px -60px; } }
+@keyframes scene-drift { from { translate: 0 16px; } to { translate: 0 -16px; } }
+@keyframes scene-rise { from { translate: 0 12px; } to { translate: 0 -22px; } }
+@keyframes scene-convey { from { translate: -34px 0; } to { translate: 40px 0; } }
+@keyframes scene-drive { from { translate: -26px 0; } to { translate: 30px 0; } }
+@keyframes scene-sun { from { translate: 0 46px; } to { translate: 0 -18px; } }
+
+@media print { .scene { display: none; } }

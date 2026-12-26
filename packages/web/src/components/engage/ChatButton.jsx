@@ -21,7 +21,7 @@ export default function ChatButton({ label, open, onOpen, aside }) {
       <div ref={top} className="pointer-events-none absolute left-0 top-0 h-60 w-px" aria-hidden="true" />
       <div className={`fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5 ${open ? 'invisible' : away ? 'max-sm:hidden' : 'max-sm:animate-pop'}`}>
         {/* Three soft rings, then it stays still. */}
-        <span className="absolute inset-0 bg-primary opacity-0 motion-safe:animate-ring" aria-hidden="true" />
+        <span className="absolute inset-0 rounded-full bg-primary opacity-0 motion-safe:animate-ring" aria-hidden="true" />
         <button ref={button} type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={onOpen} className="btn btn-primary relative h-14 min-w-14 px-4 shadow-pop">
           <MessagesSquare size={22} aria-hidden="true" />
           <span className="hidden sm:inline">{label}</span>

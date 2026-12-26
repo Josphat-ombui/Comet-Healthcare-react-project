@@ -11,7 +11,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
     <section id={id} className={`relative isolate overflow-clip scroll-mt-36 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
       {art && <ScienceArt kind={art} at="bottom-right" />}
       <div className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
-        <Reveal from="photo" className={`overflow-hidden lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
+        <Reveal from="photo" className={`depth overflow-hidden sm:rounded-3xl lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
           <Photo
             src={content.image}
             alt={content.alt}
@@ -19,7 +19,7 @@ export default function PhotoPanel({ content, id, reverse = false, muted = false
             className="aspect-[3/2] w-full object-cover"
           />
         </Reveal>
-        <Reveal delay={0.12} from={reverse ? 'left' : 'right'} className={`relative z-10 mx-4 -mt-10 bg-primary-deeper p-7 text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
+        <Reveal delay={0.12} from={reverse ? 'left' : 'right'} className={`relative z-10 mx-4 -mt-10 rounded-3xl bg-primary-deeper glow-deep p-7 shadow-pop text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
           reverse ? 'lg:col-span-6 lg:col-start-1' : 'lg:col-span-6 lg:col-start-7'
         }`}
         >

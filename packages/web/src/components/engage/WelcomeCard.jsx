@@ -33,14 +33,14 @@ export default function WelcomeCard({ content, entry, onClose }) {
       aria-labelledby="welcome-title"
       data-edit={IS_PREVIEW ? 'popups.welcome' : undefined}
       data-leaving={leaving || undefined}
-      className={`fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)]  overflow-y-auto overscroll-contain border-t-4 border-primary bg-white shadow-pop sm:w-96 low:bottom-3 low:left-3 low:right-auto ${comes.side === 'bottom-left' ? 'sm:bottom-5 sm:right-auto sm:left-5' : 'sm:bottom-24 sm:left-auto sm:right-5'}`}
+      className={`fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)]  overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-pop sm:w-96 low:bottom-3 low:left-3 low:right-auto ${comes.side === 'bottom-left' ? 'sm:bottom-5 sm:right-auto sm:left-5' : 'sm:bottom-24 sm:left-auto sm:right-5'}`}
     >
       {content.image && (
         <div className="hidden h-32 overflow-hidden bg-primary-100 sm:block low:hidden">
           <Photo src={content.image} sizes="384px" className="h-full w-full object-cover motion-safe:animate-settle" />
         </div>
       )}
-      <button type="button" onClick={leave} aria-label="Close" className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center bg-white text-slate transition-colors hover:bg-primary-50 hover:text-primary">
+      <button type="button" onClick={leave} aria-label="Close" className="absolute right-2 top-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-slate transition-colors hover:bg-primary-50 hover:text-primary">
         <X size={20} aria-hidden="true" />
       </button>
       <div className="p-4 sm:p-5 low:py-3">

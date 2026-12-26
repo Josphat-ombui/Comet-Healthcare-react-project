@@ -20,7 +20,7 @@ export default function Mission() {
   return (
     <PageSections page="mission" nav>
       <Section id="hero">
-        <PageHero art="sulfamethoxazole" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
+        <PageHero scene="comet" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
           <Button cta={hero.primary} size="lg">
             <CalendarDays size={17} aria-hidden="true" /> {hero.primary.label}
           </Button>

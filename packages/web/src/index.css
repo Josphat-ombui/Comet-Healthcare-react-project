@@ -3,12 +3,14 @@
 @import "tailwindcss" source("../src");
 @import "./styles/motion.css";
 @import "./styles/science.css";
+@import "./styles/scenes.css";
+@import "./styles/friendly.css";
 @import "./styles/themes.css";
 
 /* ==========================================================================
    Comet Healthcare — design tokens ("Comet Blue")
-   Flat, square blocks in navy, blue and pale blue on white. Large plant
-   photography is overlapped by solid panels. Change the palette here; other
+   Soft, rounded blocks in navy, blue and pale blue on white. Large plant
+   photography is overlapped by solid panels, with small illustrated scenes. Change the palette here; other
    themes, such as the logo colours, are in styles/themes.css.
    Headings: Manrope (modern geometric). Body: Inter (high legibility).
    ========================================================================== */
@@ -41,6 +43,9 @@
   --color-on-deep: #FFFFFF;
   --color-on-deep-hover: #D7E7FF;
 
+  /* A warm spark inside the illustrated scenes, never behind words */
+  --color-warm: #FFC24B;
+
   /* Accent blues (kept as aliases so existing pages stay consistent) */
   --color-secondary: #0052CC;
   --color-secondary-light: #007BFF;
@@ -68,17 +73,17 @@
   --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Shape: flat, square blocks */
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
+  /* Shape: soft corners, like a tablet */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
   /* Elevation: just enough to lift a panel off a photo */
-  --shadow-card: 0 1px 3px rgba(4, 28, 68, 0.1), 0 6px 20px -12px rgba(4, 28, 68, 0.2);
-  --shadow-card-hover: 0 2px 6px rgba(4, 28, 68, 0.12), 0 14px 30px -14px rgba(4, 28, 68, 0.3);
+  --shadow-card: 0 1px 2px rgba(4, 28, 68, 0.06), 0 10px 28px -16px rgba(4, 28, 68, 0.22);
+  --shadow-card-hover: 0 2px 6px rgba(4, 28, 68, 0.08), 0 24px 44px -20px rgba(4, 28, 68, 0.34);
   --shadow-soft: 0 1px 2px rgba(4, 28, 68, 0.06);
   --shadow-pop: 0 14px 36px -12px rgba(4, 28, 68, 0.35);
   --shadow-glow: 0 0 0 0 transparent;
@@ -159,11 +164,11 @@
   /* ---------- Buttons ---------- */
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 text-center text-sm font-semibold
-      transition-colors duration-200 select-none cursor-pointer
+      rounded-full transition-[background-color,color,border-color,box-shadow,scale] duration-200 select-none cursor-pointer
       disabled:cursor-not-allowed disabled:opacity-55 disabled:pointer-events-none;
   }
   .btn-primary {
-    @apply bg-primary text-white hover:bg-primary-deeper;
+    @apply bg-primary text-white shadow-md shadow-primary/20 inset-shadow-2xs inset-shadow-white/25 hover:bg-primary-deeper hover:shadow-lg hover:shadow-primary/25;
   }
   .btn-secondary {
     @apply border border-primary/20 bg-white text-primary hover:bg-primary-50;
@@ -190,7 +195,7 @@
 
   /* ---------- Forms ---------- */
   .label {
-    @apply block text-[0.8125rem] font-semibold text-ink mb-1.5;
+    @apply block text-[0.8125rem] font-semibold text-ink mb-1.5 transition-colors duration-200;
   }
   .field-hint {
     @apply text-xs text-slate mt-1.5;
@@ -199,8 +204,8 @@
     @apply text-xs font-medium text-danger mt-1.5 flex items-center gap-1;
   }
   .input, .select, .textarea {
-    @apply w-full bg-white border border-mist rounded-xl px-4 py-3 text-base text-ink
-      placeholder:text-slate transition-all duration-200;
+    @apply w-full bg-white border border-slate/40 rounded-xl px-4 py-3 text-base text-ink inset-shadow-2xs
+      placeholder:text-slate transition-[border-color,box-shadow,background-color] duration-200 hover:border-primary/60;
   }
   .input:focus, .select:focus, .textarea:focus {
     @apply outline-none border-primary ring-4 ring-primary/15;
@@ -208,6 +213,8 @@
   .input-invalid, .select-invalid, .textarea-invalid {
     @apply border-danger/60 focus:border-danger focus:ring-danger/15;
   }
+  /* Grows with the message, where the browser can do it by itself. */
+  .textarea { @apply field-sizing-content min-h-32 max-h-96 resize-y; }
   .select {
     @apply appearance-none pr-9 bg-no-repeat bg-[right_1.1rem_center] cursor-pointer;
     background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14' viewBox='0 0 24 24' fill='none' stroke='%2355617B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -219,7 +226,7 @@
   }
   .card-hover { @apply hover:shadow-card-hover; }
   .chip {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold;
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
   }
 
   /* ---------- Tables ---------- */
@@ -276,7 +283,8 @@
   .eyebrow-line { @apply inline-flex items-center text-sm font-semibold text-primary; }
   .bg-blue-field { background-color: var(--color-ice); }
   .bg-blue-deep { background-color: var(--color-primary-deeper); }
-  .glass, .glass-deep { @apply border border-white/25 bg-white/10; }
+  .glass, .glass-deep { @apply border border-white/25 bg-white/10 inset-shadow-2xs inset-shadow-white/20; }
+  span.glass, a.glass { @apply rounded-full; }
   .glass-light { @apply border border-mist bg-white; }
 
   /* Photo cards: a swipeable row on phones, a grid from 640px up. */
@@ -314,7 +322,7 @@
     mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
   }
   .skeleton {
-    @apply relative overflow-hidden bg-cream-dark;
+    @apply relative overflow-hidden rounded-xl bg-cream-dark;
   }
   .skeleton::after {
     content: "";

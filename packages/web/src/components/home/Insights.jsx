@@ -1,6 +1,7 @@
 import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight, ArrowUpRight, Clock3 } from 'lucide-react'
+import SceneArt from '../SceneArt.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 import Photo from '../ui/Photo.jsx'
 
@@ -29,7 +30,7 @@ export default function Insights({ content }) {
             <StaggerItem key={i} from="photo">
               <Link
                 to={article.to}
-                className="lift lift-line group flex h-full flex-col overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover"
+                className="lift lift-line group flex h-full flex-col overflow-hidden rounded-2xl border border-mist/80 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Photo
@@ -39,7 +40,7 @@ export default function Insights({ content }) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/45 to-transparent" aria-hidden="true" />
                   {article.category && (
-                    <span className="absolute left-5 top-5 bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
+                    <span className="absolute left-5 top-5 rounded-full bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
                       {article.category}
                     </span>
                   )}
@@ -64,8 +65,9 @@ export default function Insights({ content }) {
           ))}
         </Stagger>
 
-        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-8 md:flex-row md:items-center lg:gap-8 lg:items-center lg:justify-between">
+          <SceneArt scene="letter" className="-my-3 hidden w-36 shrink-0 sm:block" />
+          <div className="flex-1">
             <span className="eyebrow-line">{content.noteEyebrow}</span>
             <p className="mt-3 max-w-xl font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
               {content.note}

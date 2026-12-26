@@ -2,7 +2,7 @@ import { AlertCircle } from 'lucide-react'
 
 export function Field({ label, htmlFor, hint, error, required, children, className = '' }) {
   return (
-    <div className={className}>
+    <div className={`field ${className}`}>
       {label && (
         <label htmlFor={htmlFor} className="label">
           {label}

@@ -7,6 +7,8 @@
 
 @theme {
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Goes a touch too far and settles, like a tablet dropped on a tray. */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --animate-rise: rise 0.7s var(--ease-out-strong) backwards;
   --animate-pop: pop 0.25s var(--ease-out-strong) backwards;
   --animate-fade: fade 0.25s ease-out backwards;
@@ -39,18 +41,24 @@
 @keyframes show-counter { from, to { visibility: visible; } }
 
 @layer components {
-  /* Cards rise a little under the mouse; a line draws along their top edge. */
+  /* Cards rise a little under the mouse; a short bar grows along their top edge
+     and a soft light follows the mouse (--mx and --my come from lib/spotlight.js). */
   .lift-line { position: relative; }
   .lift-line::before {
     content: "";
-    @apply pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] origin-left bg-primary-strong opacity-0;
+    @apply pointer-events-none absolute inset-x-8 top-0 z-10 h-1 rounded-b-full bg-primary-strong opacity-0;
     scale: 0 1;
+  }
+  .lift-line::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0;
+    background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--color-primary-strong) 11%, transparent), transparent 70%);
   }
 
   /* A short line in front of small headings. */
   .eyebrow:not(:empty)::before, .eyebrow-line:not(:empty)::before {
     content: "";
-    @apply h-0.5 w-6 shrink-0 origin-left bg-current;
+    @apply h-1 w-6 shrink-0 origin-left rounded-full bg-current;
   }
   .eyebrow-line { @apply gap-2; }
 
@@ -70,7 +78,7 @@
   /* The line under a menu link. */
   .menu-link::after {
     content: "";
-    @apply absolute inset-x-0 bottom-0 h-1 origin-left bg-primary;
+    @apply absolute inset-x-3 bottom-3 h-1 rounded-full bg-primary;
     scale: 0 1;
   }
   .menu-link[aria-current]::after, .menu-link.text-primary::after { scale: 1 1; }
@@ -79,7 +87,7 @@
   .line-draw { @apply relative; }
   .line-draw::before, .line-draw::after {
     content: "";
-    @apply absolute inset-x-0 top-0 h-1 bg-primary-100;
+    @apply absolute inset-x-0 top-0 h-1.5 rounded-full bg-primary-100;
   }
   .line-draw::after { @apply origin-left bg-primary; }
 
@@ -169,14 +177,16 @@
 
   /* ---------- Under the mouse ---------- */
   .menu-link::after { transition: scale 0.3s var(--ease-out-strong); }
-  .lift { transition: translate 0.3s var(--ease-out-strong), box-shadow 0.3s, background-color 0.3s, border-color 0.3s; }
-  .lift-line::before { transition: scale 0.45s var(--ease-out-strong), opacity 0.2s; }
-  .icon-tile { transition: transform 0.35s var(--ease-out-strong), background-color 0.3s, color 0.3s; }
+  .lift { transition: translate 0.45s var(--ease-spring), box-shadow 0.3s, background-color 0.3s, border-color 0.3s; }
+  .lift-line::before { transition: scale 0.45s var(--ease-spring), opacity 0.2s; }
+  .lift-line::after { transition: opacity 0.35s; }
+  .icon-tile { transition: transform 0.6s var(--ease-spring), background-color 0.3s, color 0.3s; }
   @media (hover: hover) {
-    .lift:hover { translate: 0 -5px; }
+    .lift:hover { translate: 0 -6px; }
+    .lift-line:hover::after { opacity: 1; }
     .menu-link:hover::after { scale: 1 1; }
     .lift-line:hover::before { opacity: 1; scale: 1 1; }
-    :is(.lift, .group):hover .icon-tile { transform: scale(1.1) rotate(-6deg); }
+    :is(.lift, .group):hover .icon-tile { transform: scale(1.12) rotate(-8deg); }
     .btn-primary:hover::after, .sheen:hover::after { animation: sheen 0.9s ease-out; }
     .btn > svg:last-child:not(:first-child) { transition: translate 0.25s var(--ease-out-strong); }
     .btn:hover > svg:last-child:not(:first-child) { translate: 3px 0; }
@@ -203,7 +213,7 @@
 
   @supports (animation-timeline: scroll()) {
     .scroll-progress {
-      @apply pointer-events-none absolute inset-x-0 -bottom-px block h-[3px] origin-left bg-primary-strong;
+      @apply pointer-events-none absolute inset-x-0 -bottom-px block h-[3px] origin-left rounded-r-full bg-linear-to-r/oklch from-primary to-primary-strong;
       animation: fill linear both;
       animation-timeline: scroll(root);
     }

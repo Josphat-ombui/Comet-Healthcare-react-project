@@ -8,6 +8,24 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### A friendlier look, with drawings and new movement
+
+**Added**
+
+- Eleven illustrated scenes drawn for Comet (laboratory, medicines, letter, calendar, report, talk, care, comet, lock,
+  the filling line and the hills around Machakos) in `components/SceneArt.jsx`. They use the colours of the chosen
+  profile, so a new profile recolours them. They hold no words, seals or certificates.
+- Forms answer while someone fills them in: the label of the open field changes colour, a complete answer gets a tick,
+  long messages grow their box, and "sent" is a tick that draws itself.
+- Cards rise with a soft light under the mouse, photos move a little slower than the page, and a new page fades in.
+
+**Changed**
+
+- Soft corners, round buttons and calmer shadows on every page. Change them in `index.css` (`--radius-*`, `--shadow-*`).
+- Borders of form fields are darker, so the boxes are easier to see.
+
+Visitors who asked their device for less motion see every page finished and still.
+
 ### Your own colour profiles
 
 **Added**

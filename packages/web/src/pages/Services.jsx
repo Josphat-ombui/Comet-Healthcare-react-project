@@ -1,5 +1,6 @@
 import ScienceArt from '../components/ScienceArt.jsx'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import SceneArt from '../components/SceneArt.jsx'
 import PageHero from '../components/PageHero.jsx'
 import PhotoGrid from '../components/PhotoGrid.jsx'
 import Photo from '../components/ui/Photo.jsx'
@@ -22,7 +23,7 @@ export default function Services() {
   return (
     <PageSections page="services">
       <Section id="hero">
-        <PageHero art="glass" content={hero}>
+        <PageHero scene="laboratory" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>
@@ -76,8 +77,9 @@ export default function Services() {
       <section className="relative isolate overflow-clip pb-20">
         <ScienceArt kind="carbon" at="bottom-left" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-6 shadow-card sm:p-10 lg:p-14">
-            <div className="relative">
+          <Reveal from="zoom" className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice glow p-6 shadow-card sm:p-10 lg:p-14">
+            <SceneArt scene="calendar" className="mx-auto mb-4 w-56 md:absolute md:right-8 md:top-1/2 md:mb-0 md:w-64 md:-translate-y-1/2 lg:right-14 lg:w-80" />
+            <div className="relative md:pr-72 lg:pr-96">
               <SectionHeading
                 eyebrow={brief.eyebrow}
                 title={brief.title}
@@ -114,7 +116,7 @@ export default function Services() {
               </StaggerItem>
             ))}
           </Stagger>
-          <Reveal className="mt-12 grid gap-8 bg-ice p-6 sm:p-10 md:grid-cols-2">
+          <Reveal className="mt-12 grid gap-8 rounded-3xl bg-ice glow p-6 sm:p-10 md:grid-cols-2">
             <div>
               <h3 className="text-xl font-semibold text-ink">{how.relyTitle}</h3>
               <ul className="mt-4 space-y-3 text-slate">

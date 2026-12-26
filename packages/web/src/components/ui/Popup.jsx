@@ -22,11 +22,11 @@ export default function Popup({ onClose, labelledBy, className = '', children })
       aria-labelledby={labelledBy}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && close()}
-      className={`m-auto max-h-[88dvh] w-[calc(100%-2rem)] animate-pop overflow-y-auto overscroll-contain bg-white p-0 text-ink shadow-pop backdrop:animate-fade backdrop:bg-primary-deeper/60 ${className}`}
+      className={`m-auto max-h-[88dvh] w-[calc(100%-2rem)] animate-pop overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 text-ink shadow-pop backdrop:animate-fade backdrop:bg-primary-deeper/60 backdrop:backdrop-blur-xs ${className}`}
     >
       <div className="relative">
         {children}
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-0 top-0 z-10 flex h-11 w-11 cursor-pointer items-center justify-center bg-primary-deeper text-white transition-colors hover:bg-primary">
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary-deeper text-white transition-colors hover:bg-primary">
           <X size={20} aria-hidden="true" />
         </button>
       </div>

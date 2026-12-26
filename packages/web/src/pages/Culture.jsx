@@ -21,7 +21,7 @@ export default function Culture() {
   return (
     <PageSections page="culture" nav>
       <Section id="hero">
-        <PageHero art="carbon" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
+        <PageHero scene="care" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
           <Button cta={hero.primary} size="lg">
             <Users size={17} aria-hidden="true" /> {hero.primary.label}
           </Button>

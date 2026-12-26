@@ -20,7 +20,7 @@ export default function People({ people, large = false, quotes = {}, className =
       <Stagger from="hex" className={`people ${large ? 'people-large' : ''} ${large && people.length % 3 ? 'people-pairs' : ''} ${className}`} stagger={0.08}>
         {people.map((item) => (
           <StaggerItem key={item.slug} className="grid">
-            <article data-edit={editable(item)} className="lift lift-line group relative flex flex-col overflow-hidden border border-mist bg-white transition-shadow duration-300 focus-within:shadow-card-hover hover:shadow-card-hover">
+            <article data-edit={editable(item)} className="lift lift-line group relative flex flex-col overflow-hidden rounded-2xl border border-mist bg-white transition-shadow duration-300 focus-within:shadow-card-hover hover:shadow-card-hover">
               <div className={`${large ? 'aspect-[3/2]' : 'aspect-square'} overflow-hidden bg-primary-50`}>
                 <Photo src={item.image} alt="" sizes={large ? '(min-width: 640px) 560px, 100vw' : '(min-width: 640px) 400px, 50vw'} style={{ objectPosition: item.focus }} className="h-full w-full object-cover transition-transform duration-700 ease-out-strong group-hover:scale-105" />
               </div>

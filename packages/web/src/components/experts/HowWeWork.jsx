@@ -25,7 +25,7 @@ export default function HowWeWork({ content }) {
           <div className="space-y-4 lg:col-span-4">
             {content.photos.map((photo, i) => (
               <Reveal key={i} delay={i * 0.1}>
-                <div className={`group relative overflow-hidden bg-primary-50 shadow-card ${i === 0 ? 'h-64 sm:h-72' : 'h-48 sm:h-52'}`}>
+                <div className={`group relative overflow-hidden rounded-3xl bg-primary-50 shadow-card ${i === 0 ? 'h-64 sm:h-72' : 'h-48 sm:h-52'}`}>
                   <Photo
                     src={photo.image}
                     alt={photo.alt}
@@ -47,7 +47,6 @@ export default function HowWeWork({ content }) {
             {content.items.map((item, i) => (
               <StaggerItem key={i}>
                 <div className="lift lift-line group relative h-full overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-5 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover sm:p-6">
-                  <div className="absolute inset-x-0 top-0 h-[3px] bg-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
                   <div className="flex items-start gap-4">
                     <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                       <Icon name={item.icon} size={20} aria-hidden="true" />

@@ -2,13 +2,15 @@ import ScienceArt from '../ScienceArt.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowUpRight } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
+import SceneArt from '../SceneArt.jsx'
+import { sceneFor } from '../../lib/scenes.js'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 
 // The three card colours repeat when more cards are added.
 const THEME_ORDER = ['deep', 'light', 'plain']
 
 const THEMES = {
-  deep: 'bg-blue-deep text-white border-primary-deeper',
+  deep: 'bg-blue-deep glow-deep text-white border-primary-deeper',
   light: 'bg-highlight text-ink border-primary/15 shadow-card',
   plain: 'bg-white text-ink border-mist shadow-card',
 }
@@ -39,7 +41,7 @@ export default function QuickLinks({ content }) {
             <StaggerItem key={i} className="h-full">
               <Link
                 to={to}
-                className={`lift lift-line group relative flex h-full flex-col overflow-hidden border p-6 transition-all duration-300 hover:shadow-card-hover sm:p-7 ${THEMES[theme]}`}
+                className={`lift lift-line group relative flex h-full flex-col overflow-hidden rounded-3xl border p-6 transition-all duration-300 hover:shadow-card-hover sm:p-7 ${THEMES[theme]}`}
               >
                 <span className="relative flex items-start justify-between gap-4">
                   <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${
@@ -62,11 +64,14 @@ export default function QuickLinks({ content }) {
                 }`}>
                   {desc}
                 </span>
-                <span className={`relative mt-6 inline-flex items-center gap-2 text-sm font-bold ${
+                <span className={`relative mt-4 flex items-end justify-between gap-2 text-sm font-bold ${
                   theme === 'deep' ? 'text-white' : 'text-primary'
                 }`}>
-                  {content.linkLabel}
-                  <ArrowUpRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <span className="inline-flex items-center gap-2 pb-1">
+                    {content.linkLabel}
+                    <ArrowUpRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                  <SceneArt scene={sceneFor(to)} className="-mb-2 -mr-1 w-36 shrink-0 transition-transform duration-500 ease-spring group-hover:scale-108 sm:w-40 md:w-28 lg:w-40" />
                 </span>
               </Link>
             </StaggerItem>

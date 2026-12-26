@@ -51,7 +51,7 @@ export default function GreetingCard({ content, name, tip, entry, callLabel, pho
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setHeld(false)}
-      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] overflow-y-auto overscroll-contain bg-white shadow-pop sm:left-auto sm:bottom-24 sm:right-5 sm:max-h-[calc(100dvh-var(--nav-h)-7.5rem)] sm:w-[23rem] low:bottom-3 low:left-3 low:right-auto low:max-h-[calc(100dvh-var(--nav-h)-1.5rem)] low:w-[min(30rem,60vw)]"
+      className="fixed inset-x-3 bottom-3 z-40 max-h-[calc(100dvh-var(--nav-h)-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-pop sm:left-auto sm:bottom-24 sm:right-5 sm:max-h-[calc(100dvh-var(--nav-h)-7.5rem)] sm:w-[23rem] low:bottom-3 low:left-3 low:right-auto low:max-h-[calc(100dvh-var(--nav-h)-1.5rem)] low:w-[min(30rem,60vw)]"
     >
       <div className="sticky top-0 z-10 flex items-center gap-3 bg-primary-deeper py-1 low:py-0 pl-4 pr-1 text-white">
         <Ring size={28} className="text-azure motion-safe:animate-pop" />
@@ -63,7 +63,7 @@ export default function GreetingCard({ content, name, tip, entry, callLabel, pho
       <div className="p-4 low:px-4 low:py-2">
         <h2 id="greeting-title" className="text-lg font-semibold leading-snug text-ink low:text-base">{dayGreeting()}! {content.hello}</h2>
         {tip && (
-          <div className="mt-3 border-l-4 border-azure bg-ice px-3 pt-2 text-sm leading-relaxed text-ink low:hidden">
+          <div className="note-bar mt-3 bg-ice px-4 pt-2 text-sm leading-relaxed text-ink low:hidden">
             {tip.title && <p className="font-semibold text-primary">{tip.title}</p>}
             <p>{tip.body}</p>
             <Link cta={tip.link} onClick={leave} className={`${textLink} gap-1.5`}>{tip.link.label} <ArrowRight size={15} aria-hidden="true" /></Link>

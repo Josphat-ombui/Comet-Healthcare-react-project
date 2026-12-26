@@ -34,9 +34,9 @@ export default function ProductRange({ content, items, link, id = 'range', compa
         <Stagger from="tilt" as="ul" stagger={0.07} aria-labelledby={titleId} className={`photo-row mt-10 ${compact ? 'photo-row-5' : ''}`}>
           {items.map((item, i) => (
             <StaggerItem as="li" key={i} className="flex">
-              <div className="lift lift-line group relative flex w-full flex-col border border-mist bg-white hover:shadow-card-hover">
-              <div className={`flex items-center justify-center bg-white p-5 ${compact ? 'h-52' : 'h-64'}`}>
-                <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 70vw" className="max-h-full w-auto max-w-full object-contain transition-transform duration-500 ease-out-strong group-hover:scale-105" />
+              <div className="lift lift-line group relative flex w-full flex-col overflow-hidden rounded-2xl border border-mist bg-white hover:border-primary/25 hover:shadow-card-hover">
+              <div className={`flex items-center justify-center bg-radial from-white from-35% to-primary-50 p-5 ${compact ? 'h-52' : 'h-64'}`}>
+                <Photo src={item.image} alt={item.alt} sizes="(min-width: 640px) 320px, 70vw" className="max-h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out-strong group-hover:scale-108 group-hover:-rotate-2" />
               </div>
               <div className="flex-1 border-t border-mist p-5">
                 <h3 className="text-lg font-semibold text-ink">{item.name}</h3>
@@ -64,7 +64,7 @@ export default function ProductRange({ content, items, link, id = 'range', compa
             </StaggerItem>
           ))}
           {!compact && content.more.title && (
-            <StaggerItem as="li" className="flex flex-col justify-center bg-primary-deeper p-7 text-white">
+            <StaggerItem as="li" className="flex flex-col justify-center rounded-2xl bg-primary-deeper glow-deep p-7 text-white">
               <h3 className="text-2xl font-semibold">{content.more.title}</h3>
               <p className="mt-3 leading-relaxed text-white/85">{content.more.desc}</p>
               <Link cta={content.more.link} className="btn btn-md mt-6 self-start btn-on-deep">

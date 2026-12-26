@@ -6,7 +6,7 @@ export default function IconButton({ icon: Icon, label, active = false, danger =
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:pointer-events-none disabled:opacity-55 ${
+      className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-55 ${
         danger ? 'text-danger hover:bg-danger-light' : `hover:bg-primary-50 hover:text-primary ${active ? 'text-primary' : 'text-slate'}`
       } ${className}`}
       {...rest}

@@ -6,6 +6,7 @@ import { ROUTES } from '../lib/navigation.js'
 import { IS_PREVIEW } from '../lib/preview.js'
 import { FacebookIcon, XIcon, LinkedInIcon } from './SocialIcons'
 import Logo from './Logo.jsx'
+import SceneArt from './SceneArt.jsx'
 import { Stagger, StaggerItem } from './home/motion.jsx'
 
 const socials = [
@@ -18,9 +19,7 @@ export default function Footer() {
   const { global, footer } = useContent().site
   return (
     <footer data-edit={IS_PREVIEW ? 'footer' : undefined} className="relative isolate overflow-hidden bg-ice text-ink">
-      {/* Light ambient field */}
-
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 pb-6 pt-16 sm:px-6 lg:px-8 lg:pb-8 lg:pt-24">
         <Stagger className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
           <StaggerItem className="col-span-2 md:col-span-1 lg:col-span-4">
@@ -38,7 +37,7 @@ export default function Footer() {
                   aria-label={`Follow ${global.brand} on ${label}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary transition-all duration-200 hover:bg-primary hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/10 bg-white text-primary shadow-soft transition-all duration-300 hover:-translate-y-1 hover:bg-primary hover:text-white"
                 >
                   {node}
                 </a>
@@ -97,13 +96,13 @@ export default function Footer() {
 
             <Link
               cta={footer.button}
-              className="group mt-6 inline-flex items-center gap-2 border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white"
             >
               {footer.button.label}
               <ArrowUpRight size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
 
-            <div className="mt-8 border-l-4 border-primary pl-4 text-sm">
+            <div className="note-bar mt-8 bg-white px-5 py-3 text-sm shadow-soft">
               <h2 className="font-bold text-ink">{footer.safetyTitle}</h2>
               <Link cta={footer.safetyLink} className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 lg:pointer-fine:min-h-9">
                 {footer.safetyLink.label}
@@ -121,6 +120,8 @@ export default function Footer() {
           </p>
         </div>
       </div>
+      {/* The hills around Machakos close every page. */}
+      <SceneArt scene="hills" fill className="scene-fill h-32 sm:h-40 lg:h-52" />
     </footer>
   )
 }

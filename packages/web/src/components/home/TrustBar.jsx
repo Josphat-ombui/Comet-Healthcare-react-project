@@ -1,6 +1,7 @@
 import { Link } from '../ui/SmartLink.jsx'
 import { ArrowRight } from 'lucide-react'
 import { Icon } from '../../lib/icons.jsx'
+import SceneArt from '../SceneArt.jsx'
 import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 
 export default function TrustBar({ content }) {
@@ -13,6 +14,9 @@ export default function TrustBar({ content }) {
             {content.lead}
           </p>
         </Reveal>
+
+        {/* From the mixing tank to the pharmacy. A phone shows the middle of the line. */}
+        <SceneArt scene="line" fill className="scene-fill mx-auto mb-8 h-36 max-w-5xl sm:aspect-5/1 sm:h-auto" />
 
         <Stagger from="flip" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" stagger={0.08}>
           {content.items.map((item, i) => (
@@ -29,10 +33,10 @@ export default function TrustBar({ content }) {
         </Stagger>
 
         <Reveal delay={0.2} className="mt-10 flex flex-col items-center gap-5 border-t border-mist/80 pt-8 lg:flex-row lg:justify-between">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 lg:justify-start">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2.5 lg:justify-start">
             <span className="text-xs font-bold text-slate">{content.partnersLabel}</span>
             {content.partners.map((name, i) => (
-              <span key={i} className="font-heading text-sm font-semibold text-slate transition-colors hover:text-primary">
+              <span key={i} className="font-heading text-sm font-semibold text-slate rounded-full bg-cream px-3.5 py-1.5 inset-ring inset-ring-mist transition-colors hover:text-primary">
                 {name}
               </span>
             ))}

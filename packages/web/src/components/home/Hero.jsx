@@ -5,12 +5,13 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck } from 
 import Button from '../ui/Button.jsx'
 import Photo from '../ui/Photo.jsx'
 import { gallerySlide } from '../../lib/media.js'
+import SceneArt from '../SceneArt.jsx'
 import { Stagger, StaggerItem } from './motion.jsx'
 
 // The bar over the photo (--animate-turn) runs for the same time.
 const SLIDE_TIME = 6500
 
-const controlClass = 'flex h-11 w-11 items-center justify-center bg-white text-primary transition-colors hover:bg-primary hover:text-white'
+const controlClass = 'flex h-11 w-11 items-center justify-center rounded-full bg-white/92 text-primary shadow-card backdrop-blur-sm transition-colors hover:bg-primary hover:text-white'
 
 export default function Hero({ content }) {
   const reduce = useReducedMotion()
@@ -39,7 +40,7 @@ export default function Hero({ content }) {
     <section className="bg-white" aria-labelledby="home-hero-title">
       {/* Slideshow: only the current slide and its neighbour are mounted, so a
           phone never downloads the whole set up front. */}
-      <div className="relative h-[46svh] min-h-72 overflow-hidden low:min-h-52 bg-primary-deeper sm:h-[56svh] lg:h-[72svh] lg:max-h-[46rem]">
+      <div className="relative h-[46svh] min-h-72 overflow-hidden low:min-h-52 bg-primary-deeper sm:h-[56svh] lg:h-[72svh] lg:max-h-[46rem] lg:rounded-b-[3rem]">
         {slides.map((slide, i) => {
           const active = i === current
           if (!active && i !== (current + 1) % count && i !== (current - 1 + count) % count) return null
@@ -61,7 +62,7 @@ export default function Hero({ content }) {
         })}
 
         {count > 1 && (
-          <div className="absolute right-0 top-0 z-10 flex divide-x divide-mist">
+          <div className="absolute right-4 top-4 z-10 flex gap-2 sm:right-6 sm:top-6">
             <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={controlClass}>
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
@@ -82,9 +83,11 @@ export default function Hero({ content }) {
 
       {/* Panel overlapping the lower edge of the photo */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="-mt-16 grid sm:-mt-24 lg:-mt-52 lg:grid-cols-12">
-          <div className="intro bg-primary-deeper p-6 text-white sm:p-10 lg:col-span-8 lg:p-14">
-            <p className="text-sm font-semibold text-azure">{content.badge}</p>
+        <div className="-mt-16 grid gap-4 sm:-mt-24 lg:-mt-52 lg:grid-cols-12 lg:gap-5">
+          <div className="relative rounded-3xl bg-primary-deeper glow-deep p-6 text-white shadow-pop sm:p-10 lg:col-span-8 lg:p-14">
+            <SceneArt scene="comet" className="absolute -right-3 -top-14 w-28 sm:-right-6 sm:-top-20 sm:w-44 lg:-top-24 lg:w-56" />
+            <div className="intro relative">
+            <p className="pr-20 text-sm font-semibold text-azure sm:pr-32">{content.badge}</p>
             <h1 id="home-hero-title" className="mt-4 text-3xl font-medium leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               {content.title} {content.highlight}
             </h1>
@@ -97,9 +100,10 @@ export default function Hero({ content }) {
                 {content.secondary.label}
               </Button>
             </div>
+            </div>
           </div>
 
-          <div className="flex flex-col bg-highlight lg:col-span-4 lg:mt-24">
+          <div className="flex flex-col overflow-hidden rounded-3xl bg-highlight shadow-card lg:col-span-4 lg:mt-24">
             <Photo
               src={content.image}
               alt={content.imageAlt}

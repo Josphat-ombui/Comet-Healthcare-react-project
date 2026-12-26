@@ -21,7 +21,7 @@ export default function Choices({ id, legend, hint, error, required, choices, va
           return (
             <label
               key={code}
-              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-sm text-ink transition-colors focus-within:ring-4 focus-within:ring-primary/15 ${
+              className={`choice flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-sm text-ink transition-colors focus-within:ring-4 focus-within:ring-primary/15 ${
                 checked ? 'border-primary bg-primary-50 font-semibold' : error ? 'border-danger/60 bg-white' : 'border-mist bg-white hover:border-primary/40'
               }`}
             >

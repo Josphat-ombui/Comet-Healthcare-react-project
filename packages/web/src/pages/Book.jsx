@@ -11,6 +11,7 @@ import { api, fieldErrorsFrom } from '../lib/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { useContent } from '../context/ContentContext.jsx'
+import DoneMark from '../components/ui/DoneMark.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Field, Input, Select, Textarea } from '../components/ui/Field.jsx'
@@ -237,9 +238,7 @@ export default function Book() {
     return (
       <section className="flex min-h-[60vh] items-center justify-center bg-cream py-24">
         <div className="mx-auto w-full max-w-lg px-4 text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 animate-toast-in items-center justify-center rounded-full bg-success-light">
-            <CalendarCheck2 size={38} className="text-success" aria-hidden="true" />
-          </div>
+          <DoneMark className="mb-8" />
           <h1 className="mb-3 font-heading text-3xl font-bold text-ink">Consultation booked</h1>
           <p className="leading-relaxed text-slate mb-2">
             {confirmationEmailed && (
@@ -306,7 +305,7 @@ export default function Book() {
   return (
     <PageSections page="book">
       <Section id="hero">
-        <PageHero art="tablets" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero scene="calendar" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
@@ -397,7 +396,7 @@ export default function Book() {
             ].map((item, i) => (
               <span key={item.n} className="flex items-center gap-2">
                 {i > 0 && <ChevronRight size={14} className="text-mist" aria-hidden="true" />}
-                <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 ${
+                <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 transition-colors duration-300 ${
                   step >= item.n ? 'bg-primary text-white' : 'border border-mist bg-white text-slate'
                 }`}>
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${step >= item.n ? 'bg-white/20' : 'bg-cream text-slate'}`}>

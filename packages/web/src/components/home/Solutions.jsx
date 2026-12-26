@@ -29,16 +29,16 @@ export default function Solutions({ content }) {
         <Stagger className="mt-14 grid gap-5 lg:grid-cols-12" stagger={0.1}>
           {/* Featured solution */}
           <StaggerItem className="lg:col-span-7">
-            <div className="group flex h-full flex-col bg-primary-deeper">
+            <div className="group flex h-full flex-col overflow-hidden rounded-3xl bg-primary-deeper glow-deep shadow-card">
               <div className="relative min-h-64 flex-1 overflow-hidden sm:min-h-80">
                 <Photo
                   src={content.image}
                   alt={content.imageAlt}
                   sizes="(min-width: 1024px) 700px, 100vw"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover mask-b-from-80% transition-transform duration-[1200ms] ease-out-strong group-hover:scale-105"
                 />
                 {content.badge && (
-                  <span className="absolute left-0 top-0 inline-flex items-center gap-2 bg-primary-deeper px-4 py-2 text-xs font-bold text-white">
+                  <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-primary-deeper px-4 py-2 text-xs font-bold text-white">
                     <FlaskConical size={15} className="text-azure" aria-hidden="true" />
                     {content.badge}
                   </span>
@@ -93,7 +93,7 @@ export default function Solutions({ content }) {
           <span className="hidden h-5 w-px bg-mist sm:block" aria-hidden="true" />
           <Link
             cta={content.secondary}
-            className="group inline-flex items-center gap-2 border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-300 hover:border-primary hover:bg-primary-50"
+            className="group inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white min-h-11 px-5 py-2.5 text-sm font-bold text-primary transition-all duration-300 hover:border-primary hover:bg-primary-50"
           >
             {content.secondary.label}
             <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

@@ -24,7 +24,7 @@ export default function ServiceSection({ content }) {
         <Stagger from="tilt" className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.08}>
           {content.items.map((item, i) => (
             <StaggerItem key={i}>
-              <article className="lift lift-line group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
+              <article className="lift lift-line group relative flex h-full flex-col overflow-hidden rounded-2xl border border-mist/90 bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
                 <div className="flex items-start justify-between gap-3">
                   <span className="icon-tile flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white">
                     <Icon name={item.icon} size={21} aria-hidden="true" />

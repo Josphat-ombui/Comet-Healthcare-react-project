@@ -30,6 +30,8 @@
   --color-on-deep: #FFF101;
   --color-on-deep-hover: #FFFFFF;
 
+  --color-warm: #FFDF2B;
+
   --color-secondary: #CC1218;
   --color-secondary-light: #EE1D23;
   --color-secondary-dark: #A30E14;
@@ -43,8 +45,8 @@
   --color-dark-light: #5E070B;
   --color-accent: #FDE8E9;
 
-  --shadow-card: 0 1px 3px rgb(66 10 14 / 0.1), 0 6px 20px -12px rgb(66 10 14 / 0.2);
-  --shadow-card-hover: 0 2px 6px rgb(66 10 14 / 0.12), 0 14px 30px -14px rgb(66 10 14 / 0.3);
+  --shadow-card: 0 1px 2px rgb(66 10 14 / 0.06), 0 10px 28px -16px rgb(66 10 14 / 0.22);
+  --shadow-card-hover: 0 2px 6px rgb(66 10 14 / 0.08), 0 24px 44px -20px rgb(66 10 14 / 0.34);
   --shadow-soft: 0 1px 2px rgb(66 10 14 / 0.06);
   --shadow-pop: 0 14px 36px -12px rgb(66 10 14 / 0.35);
   --shadow-deep: 0 14px 36px -16px rgb(66 10 14 / 0.35);
@@ -70,6 +72,9 @@
 [data-theme="logo"] .bg-primary-deeper img.opacity-20 {
   opacity: 0.1;
 }
+
+/* The spark in the scenes is the highlight colour of the set. */
+[data-own-colours] { --color-warm: var(--color-azure); }
 
 /* Sets made in the website editor can have any highlight colour, so words on it are chosen to be
    readable (see profileTokens in content/colours.js). */

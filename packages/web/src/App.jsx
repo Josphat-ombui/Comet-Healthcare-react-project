@@ -1,14 +1,14 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { ContentProvider } from './context/ContentContext.jsx'
-import { Spinner } from './components/ui/Alert.jsx'
 import { ROUTES } from './lib/navigation.js'
 import { IS_PREVIEW } from './lib/preview.js'
+import { followMouse } from './lib/spotlight.js'
 import { SiteTheme } from './lib/theme.js'
 
 // Code-split every route so the shell stays light (Lighthouse friendly).
@@ -69,14 +69,26 @@ function FormerExpertsPage() {
 
 function Fallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Spinner label="Loading…" />
+    <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-4 text-sm text-slate">
+      <span className="capsule-loader" aria-hidden="true" />
+      Loading…
     </div>
   )
 }
 
 export default function App() {
-  const editing = useLocation().pathname === EDITOR_PATH
+  const { pathname } = useLocation()
+  const editing = pathname === EDITOR_PATH
+  const main = useRef(null)
+
+  useEffect(followMouse, [])
+
+  // A new page fades in. The page itself stays mounted, so nothing typed is lost.
+  useEffect(() => {
+    if (IS_PREVIEW || !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return
+    main.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })
+  }, [pathname])
+
   return (
     <AuthProvider>
       <ToastProvider>
@@ -93,7 +105,7 @@ export default function App() {
             {/* In dev, Vite proxies /api to the Express server on :4000 (see vite.config.js). */}
             {!editing && <Navbar />}
             {IS_PREVIEW && <Suspense fallback={null}><PreviewBridge /></Suspense>}
-            <main id="main-content" className="flex-1">
+            <main ref={main} id="main-content" className="flex-1">
               <Suspense fallback={<Fallback />}>
                 <Routes>
                   <Route path="/" element={<Home />} />

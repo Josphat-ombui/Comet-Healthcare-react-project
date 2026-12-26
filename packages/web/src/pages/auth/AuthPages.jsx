@@ -7,14 +7,16 @@ import { Field, Input } from '../../components/ui/Field.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Alert from '../../components/ui/Alert.jsx'
 import Logo from '../../components/Logo.jsx'
+import SceneArt from '../../components/SceneArt.jsx'
 
 function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <section className="py-16 lg:py-24 bg-cream min-h-[70vh] flex items-center justify-center">
+    <section className="py-12 lg:py-20 bg-cream glow min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-md mx-auto px-4">
-        <div className="card p-5 min-[22rem]:p-8">
-          <div className="mb-6">
-            <Logo markClassName="h-16" />
+        <div className="card rounded-3xl p-5 shadow-card-hover min-[22rem]:p-8">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <Logo markClassName="h-14 sm:h-16" wordsClassName="max-[26rem]:hidden" />
+            <SceneArt scene="lock" className="-my-2 w-28 shrink-0 max-[20rem]:hidden" />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink mb-1.5">{title}</h1>
           <p className="text-sm text-slate mb-6">{subtitle}</p>

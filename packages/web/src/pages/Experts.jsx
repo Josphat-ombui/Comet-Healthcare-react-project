@@ -43,7 +43,7 @@ export default function Experts() {
   return (
     <PageSections page="experts">
       <Section id="hero">
-        <PageHero art="chlorpheniramine" content={hero}>
+        <PageHero scene="talk" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>

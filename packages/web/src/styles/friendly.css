@@ -1,0 +1,86 @@
+/* ==========================================================================
+   The friendlier look of 2026: forms that answer, menus that ease in, photos
+   with some depth and the mark that says something was sent.
+   Only transform, translate, scale, opacity and stroke move.
+   ========================================================================== */
+
+@utility glow {
+  /* A soft light in the corner of a panel, in the colours of the profile. */
+  background-image:
+    radial-gradient(60rem 30rem at 110% -20%, color-mix(in oklab, var(--color-primary-200) 55%, transparent), transparent 65%),
+    radial-gradient(44rem 26rem at -12% 120%, color-mix(in oklab, var(--color-warm) 15%, transparent), transparent 65%);
+}
+@utility glow-deep {
+  background-image:
+    radial-gradient(46rem 26rem at 105% -10%, color-mix(in oklab, var(--color-primary-strong) 42%, transparent), transparent 62%),
+    radial-gradient(34rem 22rem at -10% 115%, color-mix(in oklab, var(--color-navy) 60%, transparent), transparent 65%);
+}
+
+@layer components {
+  /* ---------- Forms ---------- */
+  /* The label of the field someone is in takes the main colour. */
+  .field:focus-within > .label { @apply text-primary; }
+
+  /* A small tick beside the label once an answer is complete. */
+  .field > .label::after {
+    content: "";
+    @apply ml-1.5 inline-block size-3.5 bg-success align-[-0.125em] opacity-0;
+    scale: 0.4;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5.5 5.5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .field:has(:is(input, textarea):user-valid:not(:placeholder-shown, [aria-invalid="true"], [type="password"])) > .label::after { opacity: 1; scale: 1; }
+
+  /* The chosen answer of a question stands out with more than its colour. */
+  .choice:has(:checked) { @apply shadow-md shadow-primary/10 inset-ring-1 inset-ring-primary; }
+
+  /* ---------- The bar in front of a note ---------- */
+  .note-bar { @apply relative overflow-hidden rounded-2xl; }
+  .note-bar::before { content: ""; @apply absolute inset-y-3 left-0 w-1.5 rounded-r-full bg-primary; }
+
+  /* ---------- "Sent" ---------- */
+  .done-mark { @apply relative mx-auto grid size-24 place-items-center rounded-full bg-success-light text-success; }
+  .done-mark svg { @apply size-12; }
+  .done-bit { @apply absolute left-1/2 top-1/2 h-2.5 w-6 rounded-full; translate: calc(-50% + var(--x)) calc(-50% + var(--y)); rotate: var(--r); }
+
+  /* ---------- Waiting for a page ---------- */
+  .capsule-loader { @apply relative block h-7 w-16 overflow-hidden rounded-full bg-primary-100 inset-ring-2 inset-ring-primary/20; }
+  .capsule-loader::before { content: ""; @apply absolute inset-y-0 left-0 w-1/2 rounded-full bg-primary; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field > .label::after { transition: opacity 0.2s, scale 0.5s var(--ease-spring); }
+  .field-error { animation: field-error 0.4s var(--ease-out-strong); }
+  .choice { transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, translate 0.35s var(--ease-spring); }
+  .choice:has(:checked) :is([type="radio"], [type="checkbox"]) { animation: tick-in 0.45s var(--ease-spring); }
+  @media (hover: hover) { .choice:hover { translate: 0 -2px; } }
+
+  .btn[aria-busy="true"]::after { animation: sheen 1.2s ease-in-out infinite; }
+
+  .done-ring { stroke-dasharray: 1; animation: draw 0.7s var(--ease-out-strong) backwards; }
+  .done-tick { stroke-dasharray: 1; animation: draw 0.45s var(--ease-out-strong) 0.5s backwards; }
+  .done-mark { animation: tick-in 0.7s var(--ease-spring); }
+  .done-bit { animation: burst 0.9s var(--ease-out-strong) 0.45s backwards; }
+
+  .capsule-loader::before { animation: capsule 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+
+  /* A photo moves a little slower than the page. Its frame hides the edges. */
+  @supports (animation-timeline: view()) {
+    .depth img { animation: depth linear both; animation-timeline: view(); }
+    html:not(.edit-preview) .depth[data-reveal="photo"][data-shown] img { scale: 1.12; }
+  }
+
+  /* Rows of cards on a phone: the ones at the edges step back. */
+  @media (width < 40rem) {
+    @supports (animation-timeline: view(inline)) {
+      .photo-row > [data-shown] > * { animation: row-focus linear both; animation-timeline: view(inline); }
+    }
+  }
+}
+
+@keyframes field-error { from { opacity: 0; translate: 0 -6px; } }
+@keyframes tick-in { from { scale: 0.6; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes burst { from { opacity: 0; translate: -50% -50%; rotate: 0deg; } }
+@keyframes capsule { to { translate: 100% 0; } }
+@keyframes depth { from { translate: 0 -4%; } to { translate: 0 4%; } }
+@keyframes row-focus { 0%, 100% { opacity: 0.55; scale: 0.94; } 25%, 75% { opacity: 1; scale: 1; } }

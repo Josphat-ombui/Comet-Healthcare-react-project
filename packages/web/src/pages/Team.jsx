@@ -38,7 +38,7 @@ export default function Team() {
 
   return (
     <PageSections page="team">
-      <Section id="hero"><PageHero art="carbon" content={team.hero} /></Section>
+      <Section id="hero"><PageHero scene="talk" content={team.hero} /></Section>
 
       <Section id="leaders"><PeopleSection id="our-leadership" art="helix" content={team.leaders} people={groups.leaders} large /></Section>
       <Section id="members"><PeopleSection id="our-team" art="lattice" content={team.members} people={groups.team} muted /></Section>

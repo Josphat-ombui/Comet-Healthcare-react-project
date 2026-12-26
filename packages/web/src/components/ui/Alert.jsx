@@ -13,7 +13,7 @@ export default function Alert({ type = 'info', title, children, className = '' }
     <div
       role={type === 'error' ? 'alert' : 'status'}
       aria-label={label}
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${cls} border-current/20 ${className}`}
+      className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 motion-safe:animate-fade-in-up text-sm ${cls} border-current/20 ${className}`}
     >
       <Icon size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0">

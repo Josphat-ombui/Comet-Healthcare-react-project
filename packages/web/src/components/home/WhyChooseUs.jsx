@@ -51,9 +51,9 @@ export default function WhyChooseUs({ content }) {
           {/* Comparison card */}
           <Reveal delay={0.15} from="right">
             <div className="relative">
-              <div className="relative overflow-hidden border border-mist bg-white shadow-card-hover">
+              <div className="relative overflow-hidden rounded-3xl border border-mist bg-white shadow-card-hover">
                 {/* Header */}
-                <div className="relative overflow-hidden border-b border-primary/20 bg-blue-deep px-6 py-7 sm:px-8">
+                <div className="relative overflow-hidden border-b border-primary/20 bg-blue-deep glow-deep px-6 py-7 sm:px-8">
                   <div className="relative">
                     <span className="text-xs font-bold text-azure">{compare.eyebrow}</span>
                     <h3 className="mt-2 font-heading text-2xl font-semibold text-white">{compare.title}</h3>
@@ -69,7 +69,7 @@ export default function WhyChooseUs({ content }) {
                     <span>{compare.otherLabel}</span>
                   </div>
                   {compare.rows.map((row, i) => (
-                    <div key={i} className="grid grid-cols-2 items-start gap-x-3 gap-y-2 border-b border-mist/70 py-4 text-sm last:border-0 sm:grid-cols-[1fr_1.15fr_1fr] sm:px-3">
+                    <div key={i} className="grid grid-cols-2 items-start gap-x-3 gap-y-2 border-b border-mist/70 py-4 text-sm transition-colors last:border-0 hover:bg-primary-50/60 sm:rounded-xl sm:grid-cols-[1fr_1.15fr_1fr] sm:px-3">
                       <span className="col-span-2 font-bold leading-snug text-ink sm:col-span-1">{row.feature}</span>
                       <span className="flex items-start gap-1.5 font-semibold leading-snug text-primary">
                         <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0" aria-hidden="true" />

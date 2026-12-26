@@ -21,7 +21,7 @@ export default function Purpose() {
   return (
     <PageSections page="purpose" nav>
       <Section id="hero">
-        <PageHero art="lattice" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero scene="care" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">
             <CalendarDays size={17} aria-hidden="true" /> {hero.primary.label}
           </Button>

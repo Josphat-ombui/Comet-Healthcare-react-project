@@ -51,7 +51,7 @@ export default function Safety() {
   return (
     <PageSections page="safety">
       <Section id="hero">
-        <PageHero content={hero}>
+        <PageHero scene="report" content={hero}>
           <Button cta={hero.primary} size="lg">{hero.primary.label} <ArrowRight size={16} aria-hidden="true" /></Button>
         </PageHero>
       </Section>
@@ -59,13 +59,13 @@ export default function Safety() {
       <Section id="contact" fixed>
         <section className="py-12 lg:py-16" aria-labelledby="safety-contact-title">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="border-l-4 border-danger bg-danger-light p-6 sm:p-8">
+            <div className="note-bar bg-danger-light p-6 before:bg-danger sm:rounded-3xl sm:p-8">
               <h2 className="flex items-center gap-3 text-xl font-semibold text-ink">
                 <TriangleAlert size={24} className="shrink-0 text-danger" aria-hidden="true" /> {contact.urgentTitle}
               </h2>
               <p className="mt-3 leading-relaxed text-ink">{contact.urgentBody}</p>
             </div>
-            <div className="border border-mist bg-white p-6 sm:p-8">
+            <div className="rounded-3xl border border-mist bg-white p-6 shadow-card sm:p-8">
               <h2 id="safety-contact-title" className="text-xl font-semibold text-ink">{contact.title}</h2>
               <p className="mt-1 text-slate">{contact.lead}</p>
               <ul className="mt-5 space-y-4">
@@ -88,7 +88,7 @@ export default function Safety() {
             <SectionHeading id="what-title" eyebrow={what.eyebrow} title={what.title} />
             <ul className="mt-10 grid gap-6 md:grid-cols-3">
               {what.items.map((item, i) => (
-                <li key={i} className="border-t-4 border-primary bg-white p-6 sm:p-7">
+                <li key={i} className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
                   <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
                   <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
@@ -119,14 +119,14 @@ export default function Safety() {
             <SectionHeading id="next-title" eyebrow={next.eyebrow} title={next.title} />
             <ol className="mt-10 grid gap-6 md:grid-cols-3">
               {next.items.map((item, i) => (
-                <li key={i} className="bg-white p-6 sm:p-7">
+                <li key={i} className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
                   <span className="text-3xl font-semibold text-primary" aria-hidden="true">{i + 1}</span>
                   <h3 className="mt-3 text-lg font-semibold text-ink">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
                 </li>
               ))}
             </ol>
-            <div className="mt-8 flex flex-col gap-4 border-l-4 border-primary bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="note-bar mt-8 flex flex-col gap-4 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="leading-relaxed text-ink">{next.boardText}</p>
               <Button cta={next.boardLink} variant="outline" className="shrink-0">{next.boardLink.label} <ExternalLink size={15} aria-hidden="true" /></Button>
             </div>

@@ -27,7 +27,7 @@ export default function CultureMatters({ content }) {
                   imgClassName="h-full w-full object-cover"
                 />
               </div>
-              <p className="absolute bottom-3 left-3 bg-primary px-4 py-2 text-xs font-bold text-white">{content.badge}</p>
+              <p className="absolute bottom-3 left-3 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white">{content.badge}</p>
             </div>
           </Reveal>
 

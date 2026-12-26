@@ -1,6 +1,7 @@
 import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import DoneMark from '../components/ui/DoneMark.jsx'
 import PageHero from '../components/PageHero.jsx'
 import SectionReveal from '../components/SectionReveal.jsx'
 import ProductRange from '../components/ProductRange.jsx'
@@ -56,7 +57,7 @@ function CatalogRequest({ content }) {
   if (done) {
     return (
       <div className="rounded-2xl border border-primary/10 bg-white p-8 text-center shadow-card">
-        <CheckCircle2 size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
+        <DoneMark className="mb-7 mt-3" />
         <h3 ref={doneRef} tabIndex={-1} className="text-xl font-bold font-heading text-ink mb-2 outline-none">Request received</h3>
         <p className="text-slate text-sm leading-relaxed">
           {done.recipient ? <strong className="text-ink">{recipientLabel(done.recipient)}</strong> : 'Our team'} will email you the catalogue and price list within one business day.
@@ -107,7 +108,7 @@ export default function Products() {
   return (
     <PageSections page="products">
       <Section id="hero">
-        <PageHero art="paracetamol" content={hero}>
+        <PageHero scene="medicines" content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
           </Button>

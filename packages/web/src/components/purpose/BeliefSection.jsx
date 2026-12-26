@@ -41,7 +41,7 @@ export default function BeliefSection({ content }) {
 
           <div className="lg:col-span-5">
             <Reveal delay={0.12} from="right">
-              <div className="group relative overflow-hidden bg-primary-50 shadow-card">
+              <div className="group relative overflow-hidden rounded-3xl bg-primary-50 shadow-card">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <SmartImage
                     src={content.image}

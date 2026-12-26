@@ -22,7 +22,7 @@ export default function About() {
 
   return (
     <PageSections page="about">
-      <Section id="hero"><PageHero art="ibuprofen" content={hero} /></Section>
+      <Section id="hero"><PageHero scene="medicines" content={hero} /></Section>
 
       <Section id="story">
       <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-28">
@@ -148,7 +148,7 @@ export default function About() {
           </Reveal>
           <Reveal from="right" delay={0.1}>
             <h2 className="text-2xl font-semibold text-ink sm:text-3xl">{credentials.contactTitle}</h2>
-            <address className="mt-6 space-y-3 border-l-4 border-primary bg-ice p-6 not-italic leading-relaxed text-slate sm:p-8">
+            <address className="note-bar mt-6 space-y-3 bg-ice p-6 not-italic leading-relaxed text-slate sm:p-8">
               <p className="text-lg font-semibold text-ink">{global.legalName}</p>
               <p>{global.address}</p>
               <p>{global.poBox}</p>

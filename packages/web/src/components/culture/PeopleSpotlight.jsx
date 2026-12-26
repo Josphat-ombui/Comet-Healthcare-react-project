@@ -29,7 +29,7 @@ export default function PeopleSpotlight({ content }) {
           <div className="mt-10 flex justify-center">
             <Link
               cta={content.link}
-              className="group inline-flex items-center gap-2 bg-primary px-7 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:bg-primary-strong"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:bg-primary-strong"
             >
               {content.link.label}
               <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />

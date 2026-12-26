@@ -17,7 +17,7 @@ export default function Science() {
 
   return (
     <PageSections page="science">
-      <Section id="hero"><PageHero art="cetirizine" content={hero} /></Section>
+      <Section id="hero"><PageHero scene="laboratory" content={hero} /></Section>
 
       <Section id="approach">
       <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-28">

@@ -56,14 +56,14 @@ function AboutMenu({ link, pages, active, pathname }) {
         <ChevronDown size={16} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      <ul id="about-menu" hidden={!open} className="absolute left-0 top-full w-72 animate-pop bg-primary-deeper py-3 shadow-pop">
+      <ul id="about-menu" hidden={!open} className="absolute left-0 top-full w-80 animate-pop rounded-3xl rounded-tl-lg bg-primary-deeper glow-deep p-2.5 shadow-pop">
         {pages.map((child, i) => (
           <li key={i}>
             <Link
               to={child.to}
               onClick={() => setOpen(false)}
               aria-current={pathname === child.to ? 'page' : undefined}
-              className={`block border-l-4 px-5 py-3 text-white transition-colors hover:bg-white/10 ${pathname === child.to ? 'border-azure' : 'border-transparent'}`}
+              className={`block rounded-2xl px-4 py-3 text-white transition-[background-color,padding] duration-300 hover:bg-white/12 hover:pl-5 ${pathname === child.to ? 'bg-white/12 inset-ring inset-ring-azure/60' : ''}`}
             >
               <span className="block text-[0.9375rem] font-semibold">{child.label}</span>
               <span className="mt-0.5 block text-sm text-white/75">{child.desc}</span>
@@ -130,7 +130,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <nav className="sticky top-0 z-50 border-b border-mist bg-white" aria-label="Main navigation">
+      <nav className="sticky top-0 z-50 border-b border-mist/70 bg-white/92 backdrop-blur-lg backdrop-saturate-150" aria-label="Main navigation">
         <div className="mx-auto flex h-(--nav-h) max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex min-h-11 shrink-0 items-center" aria-label={`${global.brand} home`}>
             <Logo markClassName="h-[min(3rem,13.5vw)] lg:h-[3.75rem] low:h-10" wordsClassName="max-[19rem]:hidden" />
@@ -154,7 +154,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {user ? (
               <Link to={portalPath} className="hidden min-h-11 items-center gap-2.5 px-2 text-sm font-semibold text-ink hover:text-primary lg:flex" aria-label="Open your portal">
-                <span className="flex h-8 w-8 items-center justify-center bg-primary text-xs font-bold text-white">{initials(user.firstName)}</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{initials(user.firstName)}</span>
                 <span className="max-w-24 truncate">{user.firstName}</span>
               </Link>
             ) : (
@@ -171,7 +171,7 @@ export default function Navbar() {
               ref={toggleRef}
               type="button"
               onClick={() => setIsOpen((v) => !v)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center text-ink hover:bg-primary-50 xl:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-primary-50 xl:hidden"
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
               aria-label={isOpen ? 'Close menu' : 'Open menu'}
@@ -182,7 +182,7 @@ export default function Navbar() {
         </div>
 
         {isOpen && (
-          <div id="mobile-menu" className="animate-fade-in-up absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto overscroll-contain border-t border-mist bg-white shadow-pop xl:hidden">
+          <div id="mobile-menu" className="animate-fade-in-up absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto overscroll-contain rounded-b-3xl border-t border-mist bg-white shadow-pop xl:hidden">
             <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
               <ul className="gap-x-10 sm:columns-2">
                 {links.map((link, i) => {
@@ -198,7 +198,7 @@ export default function Navbar() {
                         {link.label}
                       </Link>
                       {isAboutMenu(link) && (
-                        <ul className="mb-3 grid gap-x-6 border-l-4 border-primary-100 pl-4 sm:grid-cols-2">
+                        <ul className="mb-3 grid gap-x-6 border-l-2 border-primary-200 pl-4 sm:grid-cols-2">
                           {menu.aboutLinks.map((child, c) => (
                             <li key={c}>
                               <Link

@@ -97,7 +97,7 @@ export default function PrinciplesSection({ content }) {
               role="tabpanel"
               aria-labelledby={`purpose-tab-${i}`}
               tabIndex={0}
-              className="animate-fade-in-up mt-6 grid overflow-hidden border border-primary/10 bg-white shadow-card lg:grid-cols-2"
+              className="animate-fade-in-up mt-6 grid overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-card lg:grid-cols-2"
             >
               <div className="relative min-h-64 overflow-hidden lg:min-h-[24rem]">
                 <SmartImage
@@ -108,7 +108,7 @@ export default function PrinciplesSection({ content }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/60 via-transparent to-transparent" aria-hidden="true" />
                 {item.kicker && (
-                  <span className="absolute bottom-5 left-5 border border-white/60 bg-white px-4 py-2 text-xs font-bold text-primary shadow-card">
+                  <span className="absolute bottom-5 left-5 rounded-full border border-white/60 bg-white px-4 py-2 text-xs font-bold text-primary shadow-card">
                     {item.kicker}
                   </span>
                 )}

@@ -30,7 +30,7 @@ export default function Testimonials() {
   return (
     <PageSections page="testimonials">
       <Section id="hero">
-        <PageHero art="ibuprofen" content={hero}>
+        <PageHero scene="talk" content={hero}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
         </PageHero>
       </Section>

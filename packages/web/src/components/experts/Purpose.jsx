@@ -18,7 +18,7 @@ export default function Purpose({ content }) {
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <Reveal delay={0.08}>
-            <article className="group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden border border-primary/10 bg-white shadow-card">
+            <article className="group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-card">
               <Photo
                 src={left.image}
                 alt={left.imageAlt}
@@ -41,7 +41,7 @@ export default function Purpose({ content }) {
           </Reveal>
 
           <Reveal delay={0.16} from="right">
-            <article className="flex h-full flex-col overflow-hidden border border-mist bg-white shadow-card">
+            <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-mist bg-white shadow-card">
               <div className="relative h-48 overflow-hidden sm:h-56">
                 <Photo
                   src={right.image}
@@ -51,7 +51,7 @@ export default function Purpose({ content }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-white/85 to-transparent" aria-hidden="true" />
                 {right.badge && (
-                  <span className="absolute bottom-4 left-5 inline-flex items-center gap-2 bg-white px-3.5 py-1.5 text-xs font-bold text-primary shadow-card">
+                  <span className="absolute bottom-4 left-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-primary shadow-card">
                     <Target size={14} aria-hidden="true" /> {right.badge}
                   </span>
                 )}

@@ -24,7 +24,7 @@ export default function PhotoGrid({ content, id, numbered = false, muted = false
         >
           {content.items.map((item, i) => (
             <StaggerItem as="li" key={i} className="flex">
-              <div className="lift group flex w-full flex-col bg-white shadow-card hover:shadow-card-hover">
+              <div className="lift lift-line group flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-card inset-ring inset-ring-mist/70 hover:shadow-card-hover">
               <div className="aspect-[3/2] overflow-hidden bg-cream-dark">
                 <Photo
                   src={item.image}
@@ -33,9 +33,9 @@ export default function PhotoGrid({ content, id, numbered = false, muted = false
                   className="h-full w-full object-cover transition-transform duration-700 ease-out-strong group-hover:scale-105"
                 />
               </div>
-              <div className="flex-1 border-t-4 border-primary p-5 sm:p-6">
-                <h3 className="flex gap-3 text-lg font-semibold text-ink">
-                  {numbered && <span className="text-primary">{i + 1}</span>}
+              <div className="flex-1 p-5 sm:p-6">
+                <h3 className="flex items-center gap-3 text-lg font-semibold text-ink">
+                  {numbered && <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-base text-primary">{i + 1}</span>}
                   {item.title}
                 </h3>
                 <p className="mt-2 text-[0.9375rem] leading-relaxed text-slate">{item.desc}</p>

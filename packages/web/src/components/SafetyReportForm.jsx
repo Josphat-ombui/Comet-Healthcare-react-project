@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, CheckCircle2, Lock, Send } from 'lucide-react'
+import { AlertCircle, Lock, Send } from 'lucide-react'
 import {
   MEDICINE_ACTIONS, OUTCOMES, PRIORITY, PROBLEM_TYPES, REPORTER_ROLES, REPORT_KINDS, SERIOUSNESS, SEXES,
   isAdverseEvent, isProductComplaint,
@@ -8,6 +8,7 @@ import { api, fieldErrorsFrom } from '../lib/api.js'
 import { contactHref } from '../lib/site.js'
 import { newSubmissionKey } from '../lib/useRecipients.js'
 import Alert from './ui/Alert.jsx'
+import DoneMark from './ui/DoneMark.jsx'
 import Button from './ui/Button.jsx'
 import Choices from './ui/Choices.jsx'
 import { Field, Input, Select, Textarea } from './ui/Field.jsx'
@@ -56,8 +57,8 @@ function Received({ result, phone, email, onAgain }) {
   const urgent = result.priority > PRIORITY.ROUTINE
   return (
     <div className="text-center">
-      <CheckCircle2 size={44} className="mx-auto text-success" aria-hidden="true" />
-      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-semibold text-ink outline-none">Thank you. Your report is saved.</h2>
+      <DoneMark />
+      <h2 ref={headingRef} tabIndex={-1} className="mt-7 text-2xl font-semibold text-ink outline-none">Thank you. Your report is saved.</h2>
       <p className="mt-5 text-sm text-slate">Your reference</p>
       <p className="text-2xl font-bold text-primary">{result.reference}</p>
       <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate">
@@ -265,7 +266,7 @@ export default function SafetyReportForm({ content, phone, email }) {
             </Part>
 
             <Part title="Your permission">
-              <p className="flex items-start gap-2.5 border-l-4 border-azure bg-primary-50 px-4 py-3 text-sm leading-relaxed text-ink">
+              <p className="note-bar flex items-start gap-2.5 bg-primary-50 px-5 py-3 text-sm leading-relaxed text-ink">
                 <Lock size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   Health information is sensitive. We use it only for medicine safety, and may share it with the Pharmacy and

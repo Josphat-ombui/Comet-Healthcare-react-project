@@ -1,4 +1,5 @@
 import ScienceArt from './ScienceArt.jsx'
+import SceneArt from './SceneArt.jsx'
 import { Link } from './ui/SmartLink.jsx'
 import { ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react'
 import { useContent } from '../context/ContentContext.jsx'
@@ -12,10 +13,11 @@ export default function CTASection() {
   const cta = site.home.finalCta
 
   return (
-    <section className="overflow-clip relative isolate bg-primary-deeper dots text-white" aria-labelledby="cta-title">
+    <section className="overflow-clip relative isolate bg-primary-deeper glow-deep dots text-white" aria-labelledby="cta-title">
       <ScienceArt kind="lattice" at="top-left" dark quiet />
       <div className="lg:grid lg:min-h-[30rem] lg:grid-cols-2">
-        <Reveal from="photo" className="relative h-56 overflow-hidden sm:h-80 lg:order-2 lg:h-auto">
+        <div className="relative lg:order-2">
+        <Reveal from="photo" className="depth relative h-56 overflow-hidden rounded-b-[2.5rem] sm:h-80 lg:h-full lg:rounded-b-none lg:rounded-l-[4rem]">
           <Photo
             src={cta.image}
             alt=""
@@ -23,6 +25,8 @@ export default function CTASection() {
             className="absolute inset-0 h-full w-full object-cover"
           />
         </Reveal>
+        <SceneArt scene="comet" className="absolute -bottom-8 right-4 w-36 sm:w-44 lg:-left-24 lg:bottom-10 lg:right-auto lg:w-56" />
+        </div>
         <Reveal from="left" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:mr-0 lg:max-w-[40rem] lg:self-center lg:px-8 lg:pr-16">
           {cta.badge && <p className="text-sm font-semibold text-azure">{cta.badge}</p>}
           <h2 id="cta-title" className="mt-3 text-3xl font-semibold leading-tight text-balance sm:text-4xl">

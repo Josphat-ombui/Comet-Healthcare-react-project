@@ -1,7 +1,9 @@
 import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Phone, Mail, MapPin, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
+import { Phone, Mail, MapPin, Clock, MessageCircle, Send } from 'lucide-react'
+import DoneMark from '../components/ui/DoneMark.jsx'
+import SceneArt from '../components/SceneArt.jsx'
 import PageHero from '../components/PageHero.jsx'
 import PhotoPanel from '../components/PhotoPanel.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -71,9 +73,7 @@ function InquiryForm({ content, whatsapp, params }) {
   if (success) {
     return (
       <div className="bg-white rounded-2xl shadow-card border border-mist p-6 sm:p-10 lg:p-12 text-center">
-        <div className="w-16 h-16 mx-auto bg-success-light rounded-full flex items-center justify-center mb-5 animate-toast-in">
-          <CheckCircle2 size={32} className="text-success" aria-hidden="true" />
-        </div>
+        <DoneMark className="mb-8 mt-4" />
         <h2 ref={doneRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink mb-2 outline-none">Message received</h2>
         <p className="text-slate leading-relaxed max-w-md mx-auto">
           Your message is kept confidential. We will reply to you directly within one business day.
@@ -89,9 +89,14 @@ function InquiryForm({ content, whatsapp, params }) {
   }
 
   return (
-    <div className="bg-white relative rounded-2xl shadow-card border border-mist p-6 sm:p-8 lg:p-10">
-      <h2 className="font-heading text-2xl font-bold text-ink mb-2">{content.formTitle}</h2>
-      <p className="text-slate text-sm mb-8">{content.formLead}</p>
+    <div className="bg-white relative rounded-3xl shadow-card-hover border border-mist p-6 sm:p-8 lg:p-10">
+      <div className="mb-7 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-heading text-2xl font-bold text-ink mb-2">{content.formTitle}</h2>
+          <p className="text-slate text-sm">{content.formLead}</p>
+        </div>
+        <SceneArt scene="letter" className="mx-auto w-44 shrink-0 sm:mx-0 sm:w-48" />
+      </div>
       <form className="space-y-5" onSubmit={submit} noValidate>
         {error && <Alert type="error">{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-5">
@@ -159,7 +164,7 @@ export default function Contact() {
 
   return (
     <PageSections page="contact">
-      <Section id="hero"><PageHero art="paracetamol" content={hero} /></Section>
+      <Section id="hero"><PageHero scene="talk" content={hero} /></Section>
 
       <Section id="details" fixed>
       <section className="relative isolate overflow-clip py-16 lg:py-20">
@@ -199,7 +204,7 @@ export default function Contact() {
                     href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 bg-primary text-white px-5 py-2.5 text-sm font-semibold transition-all duration-200"
+                    className="btn btn-primary btn-md"
                   >
                     <MessageCircle size={16} aria-hidden="true" /> {details.whatsappLabel}
                   </a>
@@ -249,7 +254,7 @@ export default function Contact() {
           <Reveal><SectionHeading id="guide-title" eyebrow={guide.eyebrow} title={guide.title} /></Reveal>
           <Stagger from="flip" as="ul" className="mt-10 grid gap-6 md:grid-cols-3">
             {guide.items.map((item, i) => (
-              <StaggerItem as="li" key={i} className="line-draw bg-white p-6 sm:p-7">
+              <StaggerItem as="li" key={i} className="line-draw overflow-hidden rounded-2xl bg-white p-6 shadow-card sm:p-7">
                 <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
                 <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
@@ -263,7 +268,7 @@ export default function Contact() {
 
       <Section id="visit">
       <PhotoPanel id="visit" art="glass" content={visit}>
-        <p className="mt-5 border-l-4 border-azure pl-4 leading-relaxed">{global.address}</p>
+        <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 leading-relaxed inset-ring inset-ring-white/20">{global.address}</p>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${global.brand}, ${global.address}`)}`}
           target="_blank"

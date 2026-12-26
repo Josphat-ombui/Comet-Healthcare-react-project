@@ -39,7 +39,7 @@ export default function ProductSlider({ items, browseTitle = [] }) {
     <div className="grid lg:grid-cols-12 gap-6 items-start" role="region" aria-label="Product photo gallery">
       {/* Main preview */}
       <div className="min-w-0 lg:col-span-7">
-        <div className="border border-mist bg-white">
+        <div className="overflow-hidden rounded-3xl border border-mist bg-white shadow-card">
           <div className="aspect-[3/2]">
             <Photo
               src={current.image}
@@ -70,10 +70,10 @@ export default function ProductSlider({ items, browseTitle = [] }) {
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-ink font-heading">{browseTitle}</h3>
           <div className="flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={() => scrollThumbs(-1)} aria-label="Scroll thumbs back" className="w-11 h-11 border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
+            <button type="button" onClick={() => scrollThumbs(-1)} aria-label="Scroll thumbs back" className="w-11 h-11 rounded-full border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
               <ChevronLeft size={15} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => scrollThumbs(1)} aria-label="Scroll thumbs forward" className="w-11 h-11 border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
+            <button type="button" onClick={() => scrollThumbs(1)} aria-label="Scroll thumbs forward" className="w-11 h-11 rounded-full border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
               <ChevronRight size={15} aria-hidden="true" />
             </button>
           </div>
