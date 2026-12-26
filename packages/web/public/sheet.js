@@ -18,7 +18,7 @@ function draw() {
     f.src = `${set.p}?theme=${set.t}`
     f.onload = () => {
       const d = f.contentDocument
-      const css = d.createElement('style'); css.textContent = '.fixed{display:none!important}html{overflow:hidden}'; d.head.append(css)
+      const css = d.createElement('style'); css.textContent = '.fixed{display:none!important}html{overflow:hidden}*{scrollbar-width:none!important}' + (set.w < 640 ? '[class*="h-\\[52svh\\]"]{height:439px!important}' : ''); d.head.append(css)
       const fit = () => { const h = d.querySelector('footer')?.getBoundingClientRect().bottom; if (h) { f.height = Math.ceil(h); f.style.top = `${-(set.o + i) * innerHeight}px` } }
       for (const t of [900, 1800, 3000]) setTimeout(fit, t)
     }
