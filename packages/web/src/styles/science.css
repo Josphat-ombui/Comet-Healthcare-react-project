@@ -26,6 +26,7 @@
   .art-band { @apply overflow-hidden; max-width: none; }
   .art-band svg { min-width: 36rem; }
   .art:is([data-art="helix"], [data-art="press"], [data-art="filling"], [data-art="compress"], [data-art="fill"], [data-art="label"]) svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .art[data-art="cartons"] svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%); }
 
   /* Above the introduction of a page. */
   .art-top { @apply mb-7 lg:mb-10; }
