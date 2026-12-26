@@ -27,7 +27,7 @@ export function themeFor(look, pathname) {
   return { base: profile ? baseOf(profile) : 'blue', profile }
 }
 
-const OWN = { id: 'own', name: 'Own', base: 'blue', primary: '#0F6B4F', accent: '#F2B705', ink: '#12302A', ground: '#F1F7F3' }
+const OWN = { id: 'own', name: 'Own', base: 'blue', main: '#0F6B4F', accent: '#F2B705', dark: '#12302A', bright: '', tint: '', page: '#F1F7F3', line: '', ink: '#12302A', slate: '' }
 
 /** Colours the whole document, so popups outside the page follow too. */
 export function SiteTheme() {
