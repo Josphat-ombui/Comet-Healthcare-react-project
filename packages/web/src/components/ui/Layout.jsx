@@ -1,7 +1,7 @@
 // The building blocks of every public page: a wide grid, plain headings, thin rules instead of
 // boxes, and photographs with their caption underneath. Sections differ by what they hold.
 import { ArrowRight } from 'lucide-react'
-import ScienceArt from '../art/ScienceArt.jsx'
+import ScienceArt, { isLong } from '../art/ScienceArt.jsx'
 import { Reveal } from '../home/motion.jsx'
 import Photo from './Photo.jsx'
 import { Link } from './SmartLink.jsx'
@@ -45,12 +45,13 @@ export function Head({ id, eyebrow, title, highlight, lead, link, art, className
     <Reveal className={`grid gap-x-8 gap-y-4 border-t border-current/20 pt-5 lg:grid-cols-12 ${className}`}>
       <div className="flex items-start justify-between gap-6 lg:col-span-3 lg:flex-col lg:pr-6 lg:pt-2">
         <p className="soft text-[0.9375rem] font-medium">{eyebrow}</p>
-        {art && <ScienceArt kind={art} className="art-margin" />}
+        {art && !isLong(art) && <ScienceArt kind={art} className="art-margin" />}
       </div>
       <div className="lg:col-span-9">
         <h2 id={id} className={`max-w-4xl ${h2Class}`}>{title}{highlight ? ` ${highlight}` : ''}</h2>
         {lead && <p className="soft mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">{lead}</p>}
         <TextLink cta={link} className="mt-6" />
+        {isLong(art) && <ScienceArt kind={art} band className="mt-10" />}
         {children}
       </div>
     </Reveal>

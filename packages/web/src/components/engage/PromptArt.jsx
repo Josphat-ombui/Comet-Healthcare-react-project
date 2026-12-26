@@ -11,12 +11,11 @@ const hexagon = (x, y, r) => `M${range(6).map((i) => {
   return `${round(x + r * Math.cos(a))} ${round(y + r * Math.sin(a))}`
 }).join('L')}Z`
 
-/** A two-coloured capsule lying down, with its middle at 0, 0. */
-const Capsule = ({ w = 48, h = 22, left = 'var(--hi)', right = 'var(--tint)' }) => (
+/** An oblong tablet lying down, scored across, with its middle at 0, 0. Comet makes no capsules. */
+const Oblong = ({ w = 48, h = 22, fill = 'var(--hi)', score = 'var(--deep)' }) => (
   <>
-    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill={right} />
-    <path d={`M0 ${-h / 2}H${-w / 2 + h / 2}A${h / 2} ${h / 2} 0 0 0 ${-w / 2 + h / 2} ${h / 2}H0Z`} fill={left} />
-    <path d={`M${-w / 2 + h / 2} ${-h / 4}H${w / 2 - h / 2}`} stroke="#fff" strokeOpacity="0.65" strokeWidth={h / 9} strokeLinecap="round" />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill={fill} />
+    <path d={`M0 ${-h / 3}V${h / 3}`} stroke={score} strokeOpacity="0.55" strokeWidth={h / 9} strokeLinecap="round" />
   </>
 )
 
@@ -76,7 +75,7 @@ const calendar = [308, 126, () => (
     {range(28).map((i) => {
       const [x, y] = [(i % 7) * 44 + 22, Math.floor(i / 7) * 31 + 16]
       return i === 17 ? null : i % 5 === 2
-        ? <g key={i} transform={`translate(${x} ${y})`} className="pa-pop" style={turn(i / 3)}><Capsule w={32} h={16} left="var(--b)" right="var(--hi)" /></g>
+        ? <g key={i} transform={`translate(${x} ${y})`} className="pa-pop" style={turn(i / 3)}><Oblong w={32} h={16} fill="var(--b)" /></g>
         : <g key={i} className="pa-pop" style={turn(i / 3)}><circle cx={x} cy={y} r="10" fill="var(--b)" fillOpacity="0.16" /><path d={`M${x - 5} ${y}h10`} stroke="var(--b)" strokeOpacity="0.4" strokeWidth="1.5" /></g>
     })}
     <g transform="translate(154 78)">
@@ -110,14 +109,14 @@ const blister = [116, 250, () => range(10).map((i) => (
   <g key={i} transform={`translate(${(i % 2) * 58 + 29} ${Math.floor(i / 2) * 50 + 25})`}>
     <rect x="-25" y="-19" width="50" height="38" rx="19" fill="var(--a)" fillOpacity="0.28" />
     <rect x="-25" y="-19" width="50" height="38" rx="19" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.5" />
-    <g transform="rotate(-18)"><g className={i === 5 ? 'pa-pill-out' : 'pa-pop'} style={turn(i)}><Capsule w={38} h={18} left={i % 3 ? 'var(--b)' : 'var(--c)'} right="#fff" /></g></g>
+    <g transform="rotate(-18)"><g className={i === 5 ? 'pa-pill-out' : 'pa-pop'} style={turn(i)}><Oblong w={38} h={18} fill={i % 3 ? 'var(--b)' : 'var(--c)'} /></g></g>
     <path d="M-15 -9Q-9 -15 0 -15" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
   </g>
 ))]
 
 const bubble = [190, 64, () => (
   <>
-    {range(3).map((i) => <g key={i} transform={`translate(${i * 46 + 26} 40) rotate(-38)`}><g className="pa-hop" style={turn(i)}><Capsule w={40} h={19} /></g></g>)}
+    {range(3).map((i) => <g key={i} transform={`translate(${i * 46 + 26} 40) rotate(-38)`}><g className="pa-hop" style={turn(i)}><Oblong w={40} h={19} /></g></g>)}
     {[[158, 18, 9], [178, 40, 6], [140, 8, 4]].map(([x, y, r], i) => (
       <path key={i} d={`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`} fill="var(--hi)" className="pa-twinkle" style={turn(i)} />
     ))}
@@ -145,7 +144,7 @@ const scan = [150, 190, () => (
     <path d="M30 48L44 34H128L114 48Z" fill="var(--hi)" fillOpacity="0.55" />
     <path d="M114 48L128 34V142L114 156Z" fill="var(--hi)" fillOpacity="0.3" />
     <rect x="30" y="48" width="84" height="108" fill="var(--tint)" />
-    <g transform="translate(58 72)"><Capsule w={40} h={17} left="var(--c)" right="#fff" /></g>
+    <g transform="translate(58 72)"><Oblong w={40} h={17} fill="var(--c)" /></g>
     <path d="M40 92h50M40 101h34" stroke="var(--c)" strokeOpacity="0.45" strokeWidth="4" strokeLinecap="round" />
     <path d={[0, 5, 8, 14, 18, 25, 28, 34, 40, 43, 50, 55, 60].map((x) => `M${x + 41} 114V144`).join('')} stroke="var(--deep)" strokeWidth="2.6" />
     <g className="pa-laser"><path d="M14 95H136" stroke="var(--hi)" strokeWidth="3" strokeLinecap="round" /><rect x="14" y="75" width="122" height="20" fill="var(--hi)" fillOpacity="0.18" /></g>
@@ -164,7 +163,7 @@ const route = [400, 132, () => (
       <rect x="112" y="58" width="84" height="44" rx="3" fill="var(--tint)" />
       <path d="M200 70H222L238 86V102H200Z" fill="var(--hi)" />
       <path d="M206 75H219L229 86H206Z" fill="var(--deep)" />
-      <g transform="translate(154 80) rotate(-24)"><Capsule w={42} h={18} left="var(--b)" right="var(--hi)" /></g>
+      <g transform="translate(154 80) rotate(-24)"><Oblong w={42} h={18} fill="var(--b)" /></g>
       {[134, 216].map((x) => <g key={x} transform={`translate(${x} 104)`}><g className="pa-spin"><circle r="10" fill="var(--deep)" stroke="var(--tint)" strokeWidth="3.5" /><path d="M-5 0H5M0 -5V5" stroke="var(--tint)" strokeWidth="2" /></g></g>)}
     </g>
   </>
@@ -229,7 +228,7 @@ const hive = [122, 320, () => CELLS.map(([x, y], i) => (
 ))]
 
 const heart = [180, 142, () => (
-  // Two capsules that lean together.
+  // Two oblong tablets that lean together.
   <g className="pa-beat">
     <g transform="translate(66 68) rotate(45)">
       <g className="pa-join-left">
@@ -240,7 +239,6 @@ const heart = [180, 142, () => (
     <g transform="translate(114 68) rotate(-45)">
       <g className="pa-join-right">
         <rect x="-61" y="-32" width="122" height="64" rx="32" fill="#fff" />
-        <path d="M2 -32H-29A32 32 0 0 0 -29 32H2Z" fill="color-mix(in srgb, var(--hi) 72%, var(--c))" />
         <path d="M18 -18H36" stroke="var(--hi)" strokeWidth="7" strokeLinecap="round" />
       </g>
     </g>
@@ -262,7 +260,7 @@ const flask = [400, 190, () => (
 )]
 
 const bottle = [280, 66, () => [[34, 40, -20], [84, 46, 14], [138, 38, -8], [192, 46, 24], [244, 40, -16]].map(([x, y, lean], i) => (
-  <g key={x} transform={`translate(${x} ${y}) rotate(${lean})`}><g className="pa-drop" style={turn(i)}>{i % 2 ? <><circle r="17" fill="var(--tint)" /><path d="M-10 0h20" stroke="var(--b)" strokeWidth="3" strokeLinecap="round" /></> : <Capsule w={50} h={23} right="#fff" />}</g></g>
+  <g key={x} transform={`translate(${x} ${y}) rotate(${lean})`}><g className="pa-drop" style={turn(i)}>{i % 2 ? <><circle r="17" fill="var(--tint)" /><path d="M-10 0h20" stroke="var(--b)" strokeWidth="3" strokeLinecap="round" /></> : <Oblong w={50} h={23} />}</g></g>
 ))]
 
 const press = [140, 290, () => (
@@ -294,7 +292,7 @@ const helix = [96, 356, () => range(RUNGS).map((i) => {
 
 const parcel = [150, 140, () => (
   <>
-    <g className="pa-lift-out"><g transform="translate(75 40) rotate(-28)"><Capsule w={62} h={28} left="var(--b)" right="var(--hi)" /></g></g>
+    <g className="pa-lift-out"><g transform="translate(75 40) rotate(-28)"><Oblong w={62} h={28} fill="var(--b)" /></g></g>
     <path d="M20 62L75 82V136L20 114Z" fill="var(--b)" /><path d="M130 62L75 82V136L130 114Z" fill="var(--c)" />
     <path d="M20 62L75 82L58 98L4 76Z" fill="var(--c)" className="pa-flap-left" /><path d="M130 62L75 82L92 98L146 76Z" fill="var(--b)" className="pa-flap-right" />
     <path d="M92 108l24 -10M92 118l16 -6" stroke="var(--hi)" strokeWidth="4" strokeLinecap="round" />

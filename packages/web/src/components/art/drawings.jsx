@@ -111,17 +111,17 @@ export function Glass() {
   )
 }
 
-const PILLS = [[70, 74, -32, 'capsule'], [186, 52, 0, 'tablet'], [270, 120, 28, 'capsule'], [122, 168, 0, 'tablet'], [226, 200, -18, 'capsule'], [52, 214, 0, 'small']]
+const PILLS = [[70, 74, -32, 'oblong'], [186, 52, 0, 'tablet'], [270, 120, 28, 'oblong'], [122, 168, 0, 'tablet'], [226, 200, -18, 'oblong'], [52, 214, 0, 'small']]
 export function Tablets() {
   return PILLS.map(([x, y, turn, shape], i) => (
     <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
       <g className="art-pop" style={order(i * 5)}>
         <g className="art-rock" style={order(i)}>
-          {shape === 'capsule' ? (
+          {shape === 'oblong' ? (
             <>
-              <path d="M0 -19H-29A19 19 0 0 0 -29 19H0Z" className="art-tint" />
+              <rect x="-48" y="-19" width="96" height="38" rx="19" className="art-tint" />
               <rect x="-48" y="-19" width="96" height="38" rx="19" />
-              <path d="M0 -19V19M14 -10H28" />
+              <path d="M0 -13V13" />
             </>
           ) : (
             <>

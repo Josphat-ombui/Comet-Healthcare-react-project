@@ -4,9 +4,8 @@ import SplitStory from '../components/SplitStory.jsx'
 import CTASection from '../components/CTASection.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import { Reveal } from '../components/home/motion.jsx'
-import ScienceArt from '../components/art/ScienceArt.jsx'
 import Button from '../components/ui/Button.jsx'
-import { Block, Facts, Head, Rows, TextLink, wrap } from '../components/ui/Layout.jsx'
+import { ArtBand, Block, Facts, Head, Rows, TextLink, wrap } from '../components/ui/Layout.jsx'
 import { useContent } from '../context/ContentContext.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 import { contactHref } from '../lib/site.js'
@@ -63,6 +62,7 @@ export default function About() {
             <div className="lg:col-span-7">
               <h2 id="credentials-title" className="text-2xl font-semibold sm:text-3xl">{credentials.title}</h2>
               <Rows narrow items={credentials.items} className="mt-6" />
+              <ArtBand kind="press" className="mt-12" />
             </div>
             <Reveal className="lg:col-span-4 lg:col-start-9">
               <h2 className="text-2xl font-semibold sm:text-3xl">{credentials.contactTitle}</h2>
@@ -75,7 +75,6 @@ export default function About() {
                 <p className="text-base">{global.hours}</p>
               </address>
               <Button cta={credentials.button} size="lg" className="mt-7">{credentials.button.label}</Button>
-              <ScienceArt kind="filling" className="mt-10" />
             </Reveal>
           </div>
         </Block>

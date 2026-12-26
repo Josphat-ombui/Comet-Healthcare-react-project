@@ -43,7 +43,7 @@ export const DESIGNS = {
   molecule: { name: 'Glowing molecule', colours: 'midnight' },
   thermometer: { name: 'Thermometer', colours: 'sunset' },
   hive: { name: 'Carbon rings', colours: 'honey' },
-  heart: { name: 'Capsule heart', colours: 'rose' },
+  heart: { name: 'Two tablets', colours: 'rose' },
   flask: { name: 'Filling flask', colours: 'lime' },
   bottle: { name: 'Medicine bottle', colours: 'amber' },
   press: { name: 'Tablet press', colours: 'steel' },
