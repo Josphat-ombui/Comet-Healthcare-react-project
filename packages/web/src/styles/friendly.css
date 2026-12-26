@@ -18,6 +18,8 @@
 
 @layer components {
   /* ---------- Forms ---------- */
+  /* A field that gets the focus never hides its label under the menu bar. */
+  .field :is(input, select, textarea) { scroll-margin-block: 9rem 2rem; }
   /* The label of the field someone is in takes the main colour. */
   .field:focus-within > .label { @apply text-primary; }
 

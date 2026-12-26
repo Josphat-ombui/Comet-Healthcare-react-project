@@ -85,7 +85,7 @@ export default function Hero({ content }) {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="-mt-16 grid gap-4 sm:-mt-24 lg:-mt-52 lg:grid-cols-12 lg:gap-5">
           <div className="relative rounded-3xl bg-primary-deeper glow-deep p-6 text-white shadow-pop sm:p-10 lg:col-span-8 lg:p-14">
-            <SceneArt scene="comet" className="absolute -right-3 -top-14 w-28 sm:-right-6 sm:-top-20 sm:w-44 lg:-top-24 lg:w-56" />
+            <SceneArt dark scene="comet" className="absolute -right-3 -top-14 w-28 sm:-right-6 sm:-top-20 sm:w-44 lg:-top-24 lg:w-56" />
             <div className="intro relative">
             <p className="pr-20 text-sm font-semibold text-azure sm:pr-32">{content.badge}</p>
             <h1 id="home-hero-title" className="mt-4 text-3xl font-medium leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl">

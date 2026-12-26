@@ -23,6 +23,8 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 - Soft corners, round buttons and calmer shadows on every page. Change them in `index.css` (`--radius-*`, `--shadow-*`).
 - Borders of form fields are darker, so the boxes are easier to see.
+- When a form refuses an answer, the message stands beside the button and the visitor lands on the first field to fix
+  (Contact, Products, Book and the chat). Before, the message could be above the part of the form on screen.
 
 Visitors who asked their device for less motion see every page finished and still.
 

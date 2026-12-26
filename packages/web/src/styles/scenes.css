@@ -32,6 +32,14 @@
   .s-line-warm { stroke: var(--color-warm); }
   .s-line-leaf { stroke: #23633F; }
   .s-edge { stroke: color-mix(in srgb, var(--color-primary-deeper) 22%, transparent); }
+
+  /* On a deep panel: no pale cloud behind, and the main colour turns light. */
+  .scene-dark .s-pale { display: none; }
+  .scene-dark .s-main { fill: var(--color-azure); }
+  .scene-dark .s-bright { fill: #fff; }
+  .scene-dark .s-line-main { stroke: rgb(255 255 255 / 0.6); }
+  .scene-dark .s-line-bright { stroke: #fff; }
+  .scene-dark .s-line-soft { stroke: rgb(255 255 255 / 0.22); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -17,6 +17,7 @@ import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
 import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import useFirstError from '../lib/useFirstError.js'
 import { newSubmissionKey, useRecipients } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import { useContent } from '../context/ContentContext.jsx'
@@ -42,6 +43,7 @@ function InquiryForm({ content, whatsapp, params }) {
   const [submitting, setSubmitting] = useState(false)
   const submissionKey = useRef(newSubmissionKey())
   const doneRef = useRef(null)
+  const formRef = useFirstError(fieldErrors)
   const { topics, people } = useRecipients()
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -97,8 +99,7 @@ function InquiryForm({ content, whatsapp, params }) {
         </div>
         <SceneArt scene="letter" className="mx-auto w-44 shrink-0 sm:mx-0 sm:w-48" />
       </div>
-      <form className="space-y-5" onSubmit={submit} noValidate>
-        {error && <Alert type="error">{error}</Alert>}
+      <form ref={formRef} className="space-y-5" onSubmit={submit} noValidate>
         <div className="grid sm:grid-cols-2 gap-5">
           <Field label="Full name" htmlFor="c-name" error={fieldErrors.name} required>
             <Input id="c-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder="Your name" autoComplete="name" />
@@ -136,6 +137,7 @@ function InquiryForm({ content, whatsapp, params }) {
           <Textarea id="c-msg" rows={5} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="How can we help you? Be specific: it helps us give you a useful first answer." />
         </Field>
         <SpamTrap value={form.website} onChange={setField('website')} />
+        {error && <Alert type="error">{error}</Alert>}
         <Button type="submit" size="md" loading={submitting} disabled={submitting}>
           {content.sendLabel} <Send size={16} aria-hidden="true" />
         </Button>

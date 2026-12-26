@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { Link } from '../components/ui/SmartLink.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import useFirstError from '../lib/useFirstError.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { useContent } from '../context/ContentContext.jsx'
@@ -62,6 +63,7 @@ export default function Book() {
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  const formRef = useFirstError(fieldErrors)
   const [bookingRef, setBookingRef] = useState(null)
   const [confirmationEmailed, setConfirmationEmailed] = useState(false)
   const [slotsVersion, setSlotsVersion] = useState(0)
@@ -543,7 +545,7 @@ export default function Book() {
 
           {/* STEP 3 — details */}
           {step === STEPS.details && activeProvider && selectedSlot && (
-            <form onSubmit={submitBooking} className="card space-y-5 p-4 min-[24rem]:p-6 sm:p-8" noValidate>
+            <form ref={formRef} onSubmit={submitBooking} className="card space-y-5 p-4 min-[24rem]:p-6 sm:p-8" noValidate>
               <Alert type="info">
                 <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" /><strong>{selectedDate}</strong></span>

@@ -1,3 +1,4 @@
+import SceneArt from './SceneArt.jsx'
 import ScienceArt from './ScienceArt.jsx'
 import { Link } from './ui/SmartLink.jsx'
 import { useCallback, useState } from 'react'
@@ -65,6 +66,7 @@ export default function ProductRange({ content, items, link, id = 'range', compa
           ))}
           {!compact && content.more.title && (
             <StaggerItem as="li" className="flex flex-col justify-center rounded-2xl bg-primary-deeper glow-deep p-7 text-white">
+              <SceneArt dark scene="medicines" className="mx-auto mb-7 w-full max-w-64" />
               <h3 className="text-2xl font-semibold">{content.more.title}</h3>
               <p className="mt-3 leading-relaxed text-white/85">{content.more.desc}</p>
               <Link cta={content.more.link} className="btn btn-md mt-6 self-start btn-on-deep">

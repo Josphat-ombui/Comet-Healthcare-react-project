@@ -1,3 +1,4 @@
+import SceneArt from '../components/SceneArt.jsx'
 import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
@@ -14,6 +15,7 @@ import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
 import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
+import useFirstError from '../lib/useFirstError.js'
 import { newSubmissionKey } from '../lib/useRecipients.js'
 import { Icon } from '../lib/icons.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
@@ -25,6 +27,7 @@ const EMPTY_REQUEST = { name: '', company: '', email: '', message: '', website: 
 function CatalogRequest({ content }) {
   const [form, setForm] = useState(EMPTY_REQUEST)
   const [fieldErrors, setFieldErrors] = useState({})
+  const formRef = useFirstError(fieldErrors)
   const [error, setError] = useState('')
   const [done, setDone] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -71,8 +74,7 @@ function CatalogRequest({ content }) {
   }
 
   return (
-    <form className="relative rounded-2xl border border-primary/10 bg-white p-5 shadow-card space-y-4 sm:p-8" onSubmit={submit} noValidate>
-      {error && <Alert type="error">{error}</Alert>}
+    <form ref={formRef} className="relative rounded-2xl border border-primary/10 bg-white p-5 shadow-card space-y-4 sm:p-8" onSubmit={submit} noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
           <Input id="cat-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder="Jane Doe" />
@@ -89,6 +91,7 @@ function CatalogRequest({ content }) {
       </Field>
       <PrivacyNote />
       <SpamTrap value={form.website} onChange={setField('website')} />
+      {error && <Alert type="error">{error}</Alert>}
       <Button type="submit" variant="primary" block size="md" loading={submitting} disabled={submitting}>
         {content.buttonLabel} <ArrowRight size={16} aria-hidden="true" />
       </Button>
@@ -159,8 +162,8 @@ export default function Products() {
           </SectionReveal>
           <div className="grid sm:grid-cols-2 gap-6">
             {services.items.map((s, i) => (
-              <SectionReveal key={`${s.title}-${i}`} delay={i * 100}>
-                <div className="lift lift-line card card-hover p-8 max-[16rem]:p-4">
+              <SectionReveal key={`${s.title}-${i}`} delay={i * 100} className="h-full">
+                <div className="lift lift-line card card-hover h-full p-8 max-[16rem]:p-4">
                   <div className="flex max-[16rem]:flex-wrap items-center gap-4 mb-5">
                     <div className="icon-tile w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shrink-0">
                       <Icon name={s.icon} size={26} className="text-primary" aria-hidden="true" />
@@ -192,6 +195,7 @@ export default function Products() {
                   <p className="leading-relaxed text-slate">
                     {catalogue.lead}
                   </p>
+                  <SceneArt scene="letter" className="mx-auto w-56 pt-4 sm:w-72 lg:w-88 lg:pt-8" />
                 </div>
                 <CatalogRequest content={catalogue} />
               </div>

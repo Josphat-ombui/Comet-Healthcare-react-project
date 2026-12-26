@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { chatMessage, isSafetyMatter } from '../../../../shared/src/assistant.js'
 import { api, fieldErrorsFrom } from '../../lib/api.js'
+import useFirstError from '../../lib/useFirstError.js'
 import { newSubmissionKey, useRecipients } from '../../lib/useRecipients.js'
 import PrivacyNote, { recipientLabel } from '../PrivacyNote.jsx'
 import SpamTrap from '../SpamTrap.jsx'
@@ -21,6 +22,7 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
     website: '',
   }))
   const [fieldErrors, setFieldErrors] = useState({})
+  const formRef = useFirstError(fieldErrors)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [warned, setWarned] = useState(false)
@@ -66,7 +68,7 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-4">
+    <form ref={formRef} onSubmit={submit} noValidate className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-4">
       <h3 ref={title} tabIndex={-1} className="text-lg font-semibold text-ink outline-none">{content.messageTitle}</h3>
       <div className="mt-4 grid gap-4">
         <Field label="Department" htmlFor="chat-topic">

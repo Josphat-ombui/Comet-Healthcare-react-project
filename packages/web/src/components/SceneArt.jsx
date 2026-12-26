@@ -469,13 +469,13 @@ export const SCENES = {
   hills: [Hills, 1440, 220],
 }
 
-/** `scene` is a name above. Set the size with `className`. `fill` crops a wide drawing to its box. */
-export default function SceneArt({ scene, className = '', fill = false }) {
+/** `scene` is a name above. Set the size with `className`. `fill` crops a wide drawing to its box, `dark` is for a deep panel. */
+export default function SceneArt({ scene, className = '', fill = false, dark = false }) {
   const ref = useRef(null)
   useEffect(() => revealWhenSeen(ref.current), [])
   const [Drawing, width, height] = SCENES[scene]
   return (
-    <div ref={ref} aria-hidden="true" data-scene={scene} className={`scene ${className}`}>
+    <div ref={ref} aria-hidden="true" data-scene={scene} className={`scene ${dark ? 'scene-dark' : ''} ${className}`}>
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={fill ? 'xMidYMax slice' : undefined} focusable="false">
         <Drawing />
       </svg>

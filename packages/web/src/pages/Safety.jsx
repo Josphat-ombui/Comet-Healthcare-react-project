@@ -3,6 +3,7 @@ import { ArrowRight, Clock, ExternalLink, Mail, Phone, TriangleAlert } from 'luc
 import PageHero from '../components/PageHero.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import SafetyReportForm from '../components/SafetyReportForm.jsx'
+import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -85,16 +86,18 @@ export default function Safety() {
       <Section id="what">
         <section className="bg-ice py-16 lg:py-20" aria-labelledby="what-title">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="what-title" eyebrow={what.eyebrow} title={what.title} />
-            <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            <Reveal><SectionHeading id="what-title" eyebrow={what.eyebrow} title={what.title} /></Reveal>
+            <Stagger as="ul" from="tilt" className="mt-10 grid gap-6 md:grid-cols-3">
               {what.items.map((item, i) => (
-                <li key={i} className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
+                <StaggerItem as="li" key={i} className="grid">
+                  <div className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
                   <Icon name={item.icon} size={26} className="text-primary" aria-hidden="true" />
                   <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-                </li>
+                  </div>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
           </div>
         </section>
       </Section>
@@ -116,16 +119,18 @@ export default function Safety() {
       <Section id="next">
         <section className="bg-ice py-16 lg:py-20" aria-labelledby="next-title">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="next-title" eyebrow={next.eyebrow} title={next.title} />
-            <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            <Reveal><SectionHeading id="next-title" eyebrow={next.eyebrow} title={next.title} /></Reveal>
+            <Stagger as="ol" from="flip" className="mt-10 grid gap-6 md:grid-cols-3">
               {next.items.map((item, i) => (
-                <li key={i} className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
+                <StaggerItem as="li" key={i} className="grid">
+                  <div className="lift lift-line rounded-2xl bg-white p-6 shadow-card sm:p-7">
                   <span className="text-3xl font-semibold text-primary" aria-hidden="true">{i + 1}</span>
                   <h3 className="mt-3 text-lg font-semibold text-ink">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-slate">{item.desc}</p>
-                </li>
+                  </div>
+                </StaggerItem>
               ))}
-            </ol>
+            </Stagger>
             <div className="note-bar mt-8 flex flex-col gap-4 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="leading-relaxed text-ink">{next.boardText}</p>
               <Button cta={next.boardLink} variant="outline" className="shrink-0">{next.boardLink.label} <ExternalLink size={15} aria-hidden="true" /></Button>
@@ -137,15 +142,15 @@ export default function Safety() {
       <Section id="privacy" fixed>
         <section id="privacy" className="scroll-mt-24 py-16 lg:py-20" aria-labelledby="privacy-title">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} />
-            <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+            <Reveal><SectionHeading id="privacy-title" eyebrow={privacy.eyebrow} title={privacy.title} /></Reveal>
+            <Stagger as="dl" className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
               {privacy.items.map((item, i) => (
-                <div key={i}>
+                <StaggerItem key={i}>
                   <dt className="text-lg font-semibold text-ink">{item.title}</dt>
                   <dd className="mt-1.5 leading-relaxed text-slate">{item.desc}</dd>
-                </div>
+                </StaggerItem>
               ))}
-            </dl>
+            </Stagger>
           </div>
         </section>
       </Section>

@@ -25,9 +25,9 @@ export default function CTASection() {
             className="absolute inset-0 h-full w-full object-cover"
           />
         </Reveal>
-        <SceneArt scene="comet" className="absolute -bottom-8 right-4 w-36 sm:w-44 lg:-left-24 lg:bottom-10 lg:right-auto lg:w-56" />
         </div>
-        <Reveal from="left" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:mr-0 lg:max-w-[40rem] lg:self-center lg:px-8 lg:pr-16">
+        <Reveal from="left" className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:mr-0 lg:max-w-[40rem] lg:self-center lg:px-8 lg:pr-16">
+          <SceneArt dark scene="comet" className="absolute -top-1 right-2 w-28 sm:right-6 sm:w-40 lg:-right-2 lg:top-0 lg:w-52" />
           {cta.badge && <p className="text-sm font-semibold text-azure">{cta.badge}</p>}
           <h2 id="cta-title" className="mt-3 text-3xl font-semibold leading-tight text-balance sm:text-4xl">
             {cta.title} {cta.highlight}
