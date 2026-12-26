@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useReducedMotion } from '../../lib/useReducedMotion.js'
 import { gallerySlide } from '../../lib/media.js'
+import ScienceArt from '../art/ScienceArt.jsx'
 import Button from '../ui/Button.jsx'
 import { TextLink, wrap } from '../ui/Layout.jsx'
 import Photo from '../ui/Photo.jsx'
@@ -36,9 +37,12 @@ export default function Hero({ content }) {
     <section className="bg-white" aria-labelledby="home-hero-title">
       <div className={`${wrap} intro pb-8 pt-8 sm:pt-12 lg:pb-12 lg:pt-14`}>
         <p className="font-medium text-slate">{content.badge}</p>
-        <h1 id="home-hero-title" className="mt-4 text-[2.375rem] font-semibold leading-[1.02] sm:text-6xl lg:mt-5 lg:text-[5rem]">
-          {content.title} <span className="text-primary">{content.highlight}</span>
-        </h1>
+        <div className="mt-4 grid items-center gap-x-8 lg:mt-5 lg:grid-cols-12">
+          <h1 id="home-hero-title" className="text-[2.375rem] font-semibold leading-[1.02] sm:text-6xl lg:col-span-9 lg:text-[4.25rem] xl:text-[4.75rem]">
+            {content.title} <span className="text-primary">{content.highlight}</span>
+          </h1>
+          <ScienceArt kind="paracetamol" className="hidden lg:col-span-3 lg:block" />
+        </div>
         <div className="mt-6 grid items-end gap-x-8 gap-y-6 lg:mt-8 lg:grid-cols-12">
           <p className="max-w-2xl text-lg leading-relaxed text-slate lg:col-span-7">{content.sub}</p>
           <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">

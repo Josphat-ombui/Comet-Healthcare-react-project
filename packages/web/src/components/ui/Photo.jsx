@@ -12,6 +12,7 @@ export default function Photo({ src, alt = '', sizes = '100vw', eager = false, c
     <picture className="contents">
       {id && (
         <source
+          className="hidden" // A visible source would take a grid cell of its own.
           type="image/webp"
           srcSet={`/images/gallery/${id}-640.webp 640w, /images/gallery/${id}-1080.webp 1080w`}
           sizes={sizes}
