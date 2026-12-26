@@ -27,15 +27,10 @@ export function themeFor(look, pathname) {
   return { base: profile ? baseOf(profile) : 'blue', profile }
 }
 
-const OWN = { id: 'own', name: 'Own', base: 'blue', main: '#0F6B4F', accent: '#F2B705', dark: '#12302A', bright: '', tint: '', page: '#F1F7F3', line: '', ink: '#12302A', slate: '' }
-
 /** Colours the whole document, so popups outside the page follow too. */
 export function SiteTheme() {
   const { look } = useContent().site
-  const asked = new URLSearchParams(window.location.search).get('theme')
-  if (asked) sessionStorage.setItem('t', asked)
-  const t = sessionStorage.getItem('t') || look.theme
-  const { base, profile } = themeFor({ ...look, theme: t, profiles: [OWN] }, useLocation().pathname)
+  const { base, profile } = themeFor(look, useLocation().pathname)
   useLayoutEffect(() => {
     const root = document.documentElement
     const tokens = profile ? profileTokens(profile) : {}
