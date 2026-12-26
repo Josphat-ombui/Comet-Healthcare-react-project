@@ -127,7 +127,7 @@ export default function ChatPanel({ content, greeting, tip, contact, onClose }) 
         <ChatMessageForm content={content} topic={writing} questions={turns.filter((turn) => turn.from === 'visitor' && !turn.small).map((turn) => turn.text)} onReport={leaveForPage} onDone={finishMessage} />
       ) : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
             <ol ref={log} role="log" aria-label="Conversation" className="grid gap-4">
               {greeting.visible ? (
                 <>
