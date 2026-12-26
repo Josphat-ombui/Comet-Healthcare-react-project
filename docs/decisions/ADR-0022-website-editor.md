@@ -28,4 +28,21 @@ could not store photos on the hosted site. Only free services may be used.
 
 - A published change can take about 15 seconds, and one extra page load, to reach every visitor.
 - Photos share the free database's 1 GB. Beyond the 400 MB cap they need object storage.
-- Form labels, the sign-in and portal screens and specialists' hours are still set in code.
+- What stays in code, on purpose: the answers of the safety report and its health notice and permission
+  sentences (`packages/shared/src/safety.js` sorts and times reports by them), chat replies about danger to
+  life, the rule for passwords, messages from the server, and the words inside the portal.
+
+## Update, 2026-12-26
+
+- Everything else a visitor reads is content now: form labels, thank-you messages, everyday chat replies, the
+  sign-in pages, and the drawing and background of each section. `tests/editable.test.jsx` opens every page and
+  fails when it finds words that the editor cannot change.
+- A section names its drawing (`art`) and background (`tone`) from `packages/web/src/lib/drawings.js`. An entry
+  of a list with an empty `art` finds a drawing by its name, as before.
+- Booking hours are three fields of a person. Empty means that the booking system keeps the hours it has, so
+  content saved earlier changes nothing. New hours replace `ProviderSchedule` rows when they are published;
+  bookings already made stay. Going back to an earlier version does not bring back earlier hours.
+- The editor tells the preview which field is in use (`comet:field`), so the preview marks it and shows steps
+  that visitors reach later, such as a thank-you.
+- The portal wears the website's theme. A profile's colours that are hard to read are put right there first
+  (`readableProfile`), and the editor wears a newly chosen set before it is published.

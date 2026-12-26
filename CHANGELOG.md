@@ -8,6 +8,23 @@ The format follows a phase-gate model: each enterprise phase ends with passing t
 
 ## [Unreleased]
 
+### Everything on the website can be edited
+
+**Added**
+
+- Website editor: the words of every form, what people read after sending one, the search and filters, everyday
+  replies of the chat, the sign-in pages, the drawing and background of each section, the bar above the menu, and
+  links to Instagram, YouTube and TikTok.
+- People: choose the days and hours when someone can be booked.
+- The catalogue request and "Our team" can be hidden. "Put back what visitors see now" undoes one section.
+
+**Changed**
+
+- The editor and the admin area have one menu that stays in place. The preview marks the words or photo that are
+  being changed, shows later steps of a form, and has a tablet size.
+- The portal follows the colours of the website, also your own colour profiles.
+- No database migration is needed. Content that was saved before keeps showing as it was.
+
 ### Your own colour profiles
 
 **Added**
