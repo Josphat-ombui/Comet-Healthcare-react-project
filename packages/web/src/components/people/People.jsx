@@ -14,7 +14,7 @@ const editable = (person) => (IS_PREVIEW ? `profile.${person.slug}` : undefined)
 export default function People({ people, large = false, quotes = {}, className = '' }) {
   const [open, setOpen] = useState(null)
   const person = people.find((item) => item.slug === open)
-  const columns = large ? (people.length % 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3') : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+  const columns = large ? (people.length % 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3') : `grid-cols-2 md:grid-cols-3 ${people.length % 3 || people.length % 4 === 0 ? 'lg:grid-cols-4' : ''}`
 
   return (
     <>
@@ -22,7 +22,7 @@ export default function People({ people, large = false, quotes = {}, className =
         {people.map((item) => (
           <article key={item.slug} data-edit={editable(item)} className="group relative">
             <Reveal from="photo" className={`overflow-hidden bg-ice-dark ${large ? 'aspect-[3/2]' : 'aspect-[4/5]'}`}>
-              <Photo src={item.image} alt="" sizes={large ? '(min-width: 640px) 600px, 100vw' : '(min-width: 1024px) 300px, 50vw'} style={{ objectPosition: item.focus }} className="h-full w-full object-cover" />
+              <Photo src={item.image} alt="" sizes={large ? '(min-width: 640px) 600px, 100vw' : '(min-width: 1024px) 400px, 50vw'} style={{ objectPosition: item.focus }} className="h-full w-full object-cover" />
             </Reveal>
             <h3 className={`mt-4 font-semibold leading-snug ${large ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}>
               {/* The button covers the whole portrait. */}
