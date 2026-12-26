@@ -1,10 +1,11 @@
 // Colour profiles: sets of colours an administrator makes in the website editor. Each starts from a
 // built-in set and keeps only the colours that were changed. Used by the browser and the API.
 
-/** Same values as index.css (blue) and styles/themes.css (logo), checked by tests. */
+/** Same values as index.css (blue), styles/themes.css (logo) and styles/theme-red.css (red), checked by tests. */
 export const BASES = {
   blue: { main: '#0052CC', bright: '#007BFF', dark: '#002B66', accent: '#6FD3FF', highlight: '#D7E7FF', tint: '#EAF2FF', page: '#F3F8FF', line: '#DDE7F5', ink: '#0B1B33', slate: '#52627E' },
   logo: { main: '#CC1218', bright: '#EE1D23', dark: '#A30E14', accent: '#FFF101', highlight: '#FFF101', tint: '#FEF1F1', page: '#FFF9EC', line: '#F1E0DC', ink: '#2A1012', slate: '#6B5355' },
+  red: { main: '#C0142B', bright: '#DB1F39', dark: '#231C1E', accent: '#FFD65C', highlight: '#F8E9E9', tint: '#FBF1F1', page: '#F6F4F3', line: '#E2DCDA', ink: '#1F181A', slate: '#5E5457' },
 }
 
 /** The colours of a profile, in the order the editor shows them. */

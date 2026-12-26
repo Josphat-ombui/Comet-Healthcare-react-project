@@ -1,69 +1,18 @@
-import ScienceArt from '../ScienceArt.jsx'
-import { Icon } from '../../lib/icons.jsx'
-import { SmartImage } from '../ui/SmartImage.jsx'
-import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
+import SplitStory from '../SplitStory.jsx'
+import { Figure, Rows } from '../ui/Layout.jsx'
 
 export default function CultureMatters({ content }) {
   return (
-    <section id="culture" className="overflow-clip relative isolate scroll-mt-36 bg-cream py-16 sm:py-20 lg:py-28" aria-labelledby="culture-matters-title">
-      <ScienceArt kind="helix" at="top-left" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal from="left" className="order-2 lg:order-1">
-            <div className="relative grid grid-cols-5 gap-3">
-              <div className="col-span-3 overflow-hidden bg-white/70 shadow-card">
-                <SmartImage
-                  src={content.image}
-                  alt={content.imageAlt}
-                  className="h-64 sm:h-80"
-                  imgClassName="h-full w-full object-cover"
-                />
-              </div>
-              <div className="col-span-2 mt-12 overflow-hidden bg-white/70 shadow-card">
-                <SmartImage
-                  src={content.secondaryImage}
-                  alt={content.secondaryImageAlt}
-                  className="h-48 sm:h-60"
-                  imgClassName="h-full w-full object-cover"
-                />
-              </div>
-              <p className="absolute bottom-3 left-3 bg-primary px-4 py-2 text-xs font-bold text-white">{content.badge}</p>
-            </div>
-          </Reveal>
-
-          <div className="order-1 lg:order-2">
-            <Reveal>
-              <span className="eyebrow">{content.eyebrow}</span>
-              <h2 id="culture-matters-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.14] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
-                {content.title}
-              </h2>
-              <p className="mt-5 text-lg font-semibold leading-relaxed text-primary-deeper">{content.lead}</p>
-            </Reveal>
-
-            <Reveal delay={0.08}>
-              <div className="mt-6 space-y-4">
-                {content.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-[0.9375rem] leading-relaxed text-slate">{paragraph}</p>
-                ))}
-              </div>
-            </Reveal>
-
-            <Stagger from="wipe" className="mt-8 space-y-3" delay={0.16} stagger={0.08}>
-              {content.commitments.map((item, i) => (
-                <StaggerItem key={i} className="flex items-start gap-3 rounded-2xl border border-primary/10 bg-white p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
-                    <Icon name={item.icon} size={18} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{item.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate">{item.desc}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-        </div>
-      </div>
-    </section>
+    <SplitStory
+      id="culture"
+      art="record"
+      titleId="culture-matters-title"
+      content={content}
+      tone="tint"
+      reverse
+      side={<Figure src={content.secondaryImage} alt={content.secondaryImageAlt} caption={content.badge} sizes="(min-width: 1024px) 420px, 70vw" className="mt-4 w-3/4 sm:mt-8" />}
+    >
+      <Rows narrow items={content.commitments} className="mt-10" />
+    </SplitStory>
   )
 }

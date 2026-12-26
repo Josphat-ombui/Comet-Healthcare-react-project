@@ -1,76 +1,70 @@
 /* ==========================================================================
-   The laboratory drawings at the edges of sections (components/ScienceArt.jsx).
-   They draw themselves once, then only follow the visitor's own scrolling, so
-   nothing keeps moving beside text that someone is reading.
+   The laboratory drawings (components/art). They draw themselves once, then keep
+   a slow movement of their own, but only while they are on the screen and only
+   for visitors who have not asked their device for less motion.
+   Every colour comes from the theme through --art-ink.
    ========================================================================== */
 
 @layer components {
   .art {
-    /* Pixels per unit of the drawing, so line weights match between drawings. */
-    --art-scale: 0.62;
-    @apply pointer-events-none absolute -z-10 text-primary/20 select-none;
-    width: calc(var(--art-w) * var(--art-scale) * 1px);
+    --art-ink: var(--color-primary);
+    --art-line: color-mix(in srgb, var(--art-ink) 46%, transparent);
+    /* The background behind the drawing, for shapes that cover what is behind them. */
+    --art-paper: #fff;
+    @apply pointer-events-none select-none;
+    color: var(--art-line);
+    /* No larger than one pixel for each unit, so lines keep the same weight between drawings. */
+    max-width: calc(var(--art-w) * 1px);
   }
+  .bg-ice .art { --art-paper: var(--color-ice); }
+  .on-dark .art { --art-ink: #fff; --art-line: rgb(255 255 255 / 0.5); }
+  .bg-primary-deeper .art { --art-ink: var(--color-azure); --art-line: color-mix(in srgb, var(--color-azure) 50%, transparent); --art-paper: var(--color-primary-deeper); }
+  .bg-primary .art { --art-paper: var(--color-primary); }
   .art svg { @apply block h-auto w-full overflow-visible; }
-  .art-dark { @apply text-azure/25; }
 
-  .art-quiet svg { @apply opacity-50; }
+  /* Across the whole width of the page. */
+  .art-band { @apply overflow-hidden; max-width: none; }
+  .art-band svg { min-width: 36rem; }
+  .art[data-art="helix"] svg, .art:is([data-art="press"], [data-art="filling"]) svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 
-  .art-top-right { @apply -right-10 top-3; }
-  .art-top-left { @apply -left-10 top-3; }
-  .art-bottom-right { @apply -bottom-4 -right-10; }
-  .art-bottom-left { @apply -bottom-4 -left-10; }
-  /* Under the title panel of a page, with the name beside it. */
-  .art-hero { @apply static mx-auto -mt-5 flex w-fit max-w-full items-center gap-5 px-4 pb-9 text-primary/55; }
-  .art-hero svg { width: min(calc(var(--art-w) * 0.55px), 13rem); max-height: 9rem; min-width: 0; flex: 0 1 auto; }
-  .art-hero .art-name { @apply mt-0 shrink-0; }
-  .art-hero .art-name span { @apply ml-0 block; }
-  /* In the flow of a card, under the details of a medicine. */
-  .art-card { @apply static mt-5 max-w-full text-primary/70; --art-scale: 0.6; }
-  .art[data-art="helix"] { --art-scale: 0.5; }
-  .art[data-art="helix"]:is(.art-top-right, .art-bottom-right) { @apply -right-10; }
-  .art[data-art="helix"]:is(.art-top-left, .art-bottom-left) { @apply -left-10; }
+  /* Above the introduction of a page. */
+  .art-top { @apply mb-7 lg:mb-10; }
+  .art-top svg { @apply w-auto; max-height: 9rem; max-width: 100%; }
+  @media (width >= 64rem) { .art-top svg { max-height: 13rem; } }
 
-  @media (width >= 64rem) {
-    .art:not(.art-card) { --art-scale: 1; }
-    .art:not(.art-card, .art-dark) { @apply text-primary/30; }
-    .art-dark { @apply text-azure/35; }
-    .art-top-right { @apply right-4 top-8; }
-    .art-top-left { @apply left-4 top-8; }
-    .art-bottom-right { @apply bottom-4 right-4; }
-    .art-bottom-left { @apply bottom-4 left-4; }
-    .art[data-art="helix"] { --art-scale: 1; }
-    .art[data-art="lattice"]:is(.art-top-right, .art-bottom-right) { @apply -right-6 -top-6; }
-    /* Beside the title panel of a page. */
-    .art-hero {
-      @apply absolute mx-0 mt-0 block p-0 text-primary/55;
-      bottom: 3rem;
-      left: calc(max(50% - 40rem, 0px) + 56rem + 3.5rem);
-      width: min(calc(var(--art-w) * 1px), max(50% - 40rem, 0px) + 18rem);
-      max-width: calc(100% - max(50% - 40rem, 0px) - 61rem);
-    }
-    .art-hero svg { @apply max-h-34 w-full; }
-    /* The pages with these drawings have a taller panel. */
-    .art-hero:is([data-art="lattice"], [data-art="glass"], [data-art="tablets"], [data-art="chlorpheniramine"]) svg { @apply max-h-52; }
-    .art-hero .art-name { @apply mt-3; }
-    .art-hero .art-name span { @apply ml-1 inline; }
-  }
+  /* In the margin beside a heading. On a phone it stands at the right of the section's name. */
+  .art-margin { width: min(9.5rem, 44vw); flex: 0 1 auto; }
+  .art-margin svg { max-height: 7.5rem; }
+  @media (width >= 40rem) { .art-margin { width: 12rem; } }
+  @media (width >= 64rem) { .art-margin { width: 100%; } .art-margin svg { max-height: 13rem; width: auto; max-width: 100%; } }
 
   .art-fill { @apply fill-current stroke-none; }
-  .art-tint { fill: color-mix(in srgb, currentcolor 28%, transparent); @apply stroke-none; }
-  .art-ball { fill: color-mix(in srgb, currentcolor 35%, transparent); }
-  .art-atom { @apply fill-current stroke-none font-heading text-[16px] font-semibold; }
+  .art-tint { fill: color-mix(in srgb, var(--art-ink) 13%, transparent); @apply stroke-none; }
+  .art-ball { fill: color-mix(in srgb, var(--art-ink) 17%, var(--art-paper)); }
+  .art-solid, .art-body { fill: var(--art-paper); }
+  .art-body:not(.art-ball) { fill: none; }
+  .art-mask { fill: var(--art-paper); @apply stroke-none; }
+  .art-atom { @apply stroke-none font-heading text-[16px] font-semibold; fill: color-mix(in srgb, var(--art-ink) 75%, transparent); }
   .art-small { @apply text-[13px]; }
-  .art-name { @apply mt-3 text-sm font-semibold text-primary; }
-  .art-name span { @apply ml-1 font-normal text-slate; }
+  .art-label { @apply stroke-none font-body text-[13px] font-medium; fill: color-mix(in srgb, var(--art-ink) 65%, transparent); }
+  .art-name { @apply mt-3 text-[0.9375rem] font-semibold; color: var(--art-ink); }
+  .art-name span { @apply ml-1 font-normal opacity-75; }
 
-  /* Icons sit in a carbon ring. */
-  .icon-tile { clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+  /* These belong to the movement, and are not there without it. */
+  .art-read, .art-glow, .art-mark { stroke: var(--art-ink); opacity: 0; }
+  .art-pour, .art-room, .art-batch, .art-air, .art-rise-away { opacity: 0; }
+  .art-room { fill: color-mix(in srgb, var(--art-ink) 20%, transparent); }
+  .art-batch { color: var(--art-ink); }
+  .art-fillup, .art-dissolve, .art-tumble, .art-float, .art-cap { transform-box: fill-box; transform-origin: bottom; }
+  .art-mark { fill: var(--art-ink); transform-box: fill-box; transform-origin: center; }
+  .art-swing, .art-rock, .art-roll, .art-place, .art-bubble { transform-box: fill-box; transform-origin: center; }
+  .art-swing { transform-box: view-box; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .art-line { stroke-dasharray: 1; transition: stroke-dashoffset 0.5s ease-out calc(0.15s + var(--i, 0) * 45ms); }
-  .art-long { transition-duration: 2.4s; }
+  /* ---------- Drawn once ---------- */
+  .art-line { stroke-dasharray: 1; transition: stroke-dashoffset 0.6s ease-out calc(0.15s + var(--i, 0) * 45ms); }
+  .art-long { transition-duration: 2.6s; }
   .art-pop {
     transform-box: fill-box;
     transform-origin: center;
@@ -78,22 +72,73 @@
     transition-delay: calc(0.35s + var(--i, 0) * 45ms);
   }
   html:not(.edit-preview) .art:not([data-shown]) .art-line { stroke-dashoffset: 1; }
-  html:not(.edit-preview) .art:not([data-shown]) .art-pop { opacity: 0; scale: 0.3; }
+  html:not(.edit-preview) .art:not([data-shown]) .art-pop { opacity: 0; scale: 0.6; }
 
-  /* Tied to scrolling, where the browser can do it by itself. */
-  @supports (animation-timeline: view()) {
-    .art:not(.art-hero, .art-card) svg, .art-slide, .art-rise, .art-turn { animation: art-float linear both; animation-timeline: view(); }
-    .art-slide { animation-name: art-slide; }
-    .art-rise { animation-name: art-rise; }
-    .art-turn { animation-name: art-turn; }
-    .art[data-art="lattice"] svg { animation-name: art-tilt; }
+  /* ---------- Then slowly on, while it can be seen ---------- */
+  .art { --round: 9s; }
+  .art[data-live] {
+    & .art-read { opacity: 1; stroke-width: 3; stroke-dasharray: 0.07 1; animation: art-read var(--round) linear 2.8s infinite both; }
+    & .art-mark { animation: art-mark var(--round) ease-out calc(2.8s + var(--at) * var(--round) * 0.93) infinite both; }
+    & .art-glow { stroke-width: 3; animation: art-glow 6s ease-in-out calc(2.4s + var(--at) * 2.2s) infinite both; }
+    & .art-ring { animation: art-ring 7.8s ease-in-out calc(1.2s + var(--at) * 7.8s) infinite both; }
+    & .art-swing { animation: art-swing 3.6s ease-in-out calc(var(--i) * -0.6s) infinite alternate; }
+    & .art-turn-helix { animation: art-slide 14s linear infinite; }
+    & .art-rock { animation: art-rock 9s ease-in-out calc(var(--i) * -2.3s) infinite alternate; }
+    & .art-bubble { animation: art-bubble 5s ease-in calc(var(--at) * 5s) infinite both; }
+    & .art-step { animation: art-step 1.9s linear infinite; }
+    & .art-roll { animation: art-roll 5.8s linear infinite; }
+    & .art-roll-back { animation-direction: reverse; }
+    & .art-fast { animation-duration: 1.3s; }
+    & .art-impeller { animation: art-impeller 2.4s linear calc(var(--at, 0) * -2.4s) infinite; }
+    & .art-tumble { animation: art-tumble 2.4s ease-in-out calc(var(--at) * -2.4s) infinite alternate; }
+    & .art-air { animation: art-air 1.8s ease-out calc(var(--at) * -1.8s) infinite; }
+    & .art-float { animation: art-float 2.6s ease-in-out calc(var(--at) * -5.2s) infinite alternate; }
+    /* One stop of the filling line: move on, fill and cap, rest. All parts share these three seconds. */
+    & .art-advance { animation: art-advance 3.2s ease-in-out infinite; }
+    & .art-pour { animation: art-pour 3.2s linear infinite; }
+    & .art-fillup { animation: art-fillup 3.2s linear infinite; }
+    & .art-appear { animation: art-appear 3.2s linear infinite; }
+    & .art-cap { animation: art-cap 3.2s ease-in-out infinite; }
+    & .art-dissolve { animation: art-dissolve 12s linear infinite; }
+    & .art-rise-away { animation: art-rise-away 4s ease-out calc(var(--at) * -4s) infinite; }
+    & .art-write { stroke-dasharray: 1; animation: art-write 14s ease-out calc(0.6s + var(--at) * 7s) infinite both; }
+    & .art-tick { stroke: var(--art-ink); animation-delay: calc(1.5s + var(--at) * 7s); }
+    & .art-convey { animation: art-convey 5s linear infinite; }
+    & .art-stack { animation: art-place 18s var(--ease-out-strong) calc(0.6s + var(--at) * 10s) infinite both; }
+    & .art-batch { animation: art-batch 14s linear 1.5s infinite both; }
+    & .art-room { animation: art-room 14s ease-in-out calc(1.5s + (var(--at) - 0.07) * 14s) infinite both; }
+    & .art-slot { animation: art-slot 10s ease-in-out calc(var(--at) * 10s) infinite both; }
+    & .art-place { animation: art-place 12s var(--ease-out-strong) calc(0.8s + var(--at) * 5s) infinite both; }
   }
 }
 
-@keyframes art-float { from { translate: 0 36px; } to { translate: 0 -36px; } }
-@keyframes art-tilt { from { rotate: -7deg; } to { rotate: 7deg; } }
-@keyframes art-slide { from { translate: 0 0; } to { translate: 0 -110px; } }
-@keyframes art-rise { from { translate: 0 14px; } to { translate: 0 -26px; } }
-@keyframes art-turn { from { rotate: -28deg; } to { rotate: 28deg; } }
+@keyframes art-read { 0% { stroke-dashoffset: 0.07; } 93%, 100% { stroke-dashoffset: -1; } }
+@keyframes art-mark { 0% { opacity: 0.95; scale: 1.7; } 22%, 100% { opacity: 0; scale: 1; } }
+@keyframes art-glow { 0%, 34%, 100% { opacity: 0; } 14% { opacity: 0.95; } }
+@keyframes art-ring { 0%, 40%, 100% { opacity: 0.35; } 18% { opacity: 1.6; } }
+@keyframes art-swing { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes art-slide { to { translate: var(--turn) 0; } }
+@keyframes art-rock { from { rotate: -14deg; } to { rotate: 22deg; } }
+@keyframes art-bubble { 0% { opacity: 0; translate: 0 6px; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -44px; } }
+@keyframes art-step { to { translate: var(--dx) var(--dy); } }
+@keyframes art-roll { to { rotate: 360deg; } }
+@keyframes art-place { 0% { opacity: 0; translate: 0 -26px; } 6%, 88% { opacity: 1; translate: 0 0; } 94%, 100% { opacity: 0; translate: 0 0; } }
+
+@keyframes art-impeller { 0%, 100% { scale: 1 1; } 25%, 75% { scale: 0.08 1; } 50% { scale: -1 1; } }
+@keyframes art-tumble { to { translate: var(--dx) -26px; } }
+@keyframes art-air { 0% { opacity: 0; translate: 0 6px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 0 -10px; } }
+@keyframes art-float { to { translate: var(--dx) var(--dy); } }
+@keyframes art-advance { 0% { translate: 0 0; } 34%, 100% { translate: var(--dx) 0; } }
+@keyframes art-pour { 0%, 38% { opacity: 0; } 42%, 88% { opacity: 0.9; } 92%, 100% { opacity: 0; } }
+@keyframes art-fillup { 0%, 42% { scale: 1 0; } 90%, 100% { scale: 1 1; } }
+@keyframes art-appear { 0%, 54% { opacity: 0; } 62%, 100% { opacity: 1; } }
+@keyframes art-cap { 0%, 36% { translate: 0 0; } 52%, 66% { translate: 0 8px; } 82%, 100% { translate: 0 0; } }
+@keyframes art-dissolve { 0% { scale: 1; opacity: 1; } 80%, 92% { scale: 0.15; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+@keyframes art-rise-away { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+@keyframes art-write { 0% { stroke-dashoffset: 1; } 8%, 88% { stroke-dashoffset: 0; opacity: 1; } 94%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes art-convey { to { translate: var(--dx) 0; } }
+@keyframes art-batch { 0% { opacity: 0; } 4%, 95% { opacity: 1; } 100% { opacity: 0; translate: 722px 0; } }
+@keyframes art-room { 0%, 26%, 100% { opacity: 0; } 9%, 15% { opacity: 1; } }
+@keyframes art-slot { 0%, 30%, 100% { opacity: 0.35; } 6%, 22% { opacity: 1; } }
 
 @media print { .art { display: none; } }

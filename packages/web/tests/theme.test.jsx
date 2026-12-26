@@ -12,10 +12,11 @@ const css = (file) => fs.readFileSync(path.resolve(import.meta.dirname, '../src'
 const tokens = (text) => Object.fromEntries([...text.matchAll(/(--color-[\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(([, name, value]) => [name, value]))
 const blue = tokens(css('index.css'))
 const logo = { ...blue, ...tokens(css('styles/themes.css')) }
+const red = { ...blue, ...tokens(css('styles/theme-red.css')) }
 
 describe('website colours', () => {
   it('keeps words readable in every theme', () => {
-    for (const [name, theme] of Object.entries({ blue, logo })) {
+    for (const [name, theme] of Object.entries({ blue, logo, red })) {
       const c = (token) => theme[`--color-${token}`]
       const pairs = [
         ['#FFFFFF', c('primary')], ['#FFFFFF', c('primary-deeper')], [c('azure'), c('primary-deeper')],
@@ -26,8 +27,8 @@ describe('website colours', () => {
     }
   })
 
-  it('leaves no blue behind in the logo theme', () => {
-    const own = tokens(css('styles/themes.css'))
+  it.each(['styles/themes.css', 'styles/theme-red.css'])('leaves no blue behind in %s', (file) => {
+    const own = tokens(css(file))
     const shared = /success|danger|warning/
     expect(Object.keys(blue).filter((token) => !shared.test(token) && !own[token])).toEqual([])
   })
@@ -48,7 +49,7 @@ describe('colour profiles', () => {
   const LEADS = { main: 'primary', bright: 'primary-strong', dark: 'primary-deeper', accent: 'azure', highlight: 'highlight', tint: 'primary-50', page: 'ice', line: 'mist', ink: 'ink', slate: 'slate' }
 
   it('starts from the same colours as the built-in sets', () => {
-    for (const [name, theme] of Object.entries({ blue, logo })) {
+    for (const [name, theme] of Object.entries({ blue, logo, red })) {
       expect(BASES[name]).toEqual(Object.fromEntries(Object.entries(LEADS).map(([key, token]) => [key, theme[`--color-${token}`]])))
       const copy = profileTokens(own({ base: name }))
       expect(Object.keys(copy).filter((token) => !token.startsWith('highlight-'))).toEqual([])
@@ -89,7 +90,7 @@ describe('colour profiles', () => {
   })
 
   it('picks a main colour that needs no further fixing', () => {
-    for (const base of ['blue', 'logo']) for (const main of ['#39B86B', '#FFD400', '#FF8A00', '#40E0D0', '#FF69B4']) {
+    for (const base of ['blue', 'logo', 'red']) for (const main of ['#39B86B', '#FFD400', '#FF8A00', '#40E0D0', '#FF69B4']) {
       const profile = own({ base, main })
       expect(hardToRead({ ...profile, main: readableColour(profile, 'main') }), `${base} ${main}`).toEqual({})
     }
@@ -114,7 +115,7 @@ describe('chosen colours', () => {
     localStorage.clear()
   })
 
-  it.each([[{}, 'logo'], [{ look: { theme: 'blue' } }, 'blue']])('%j shows the %s theme', async (changes, theme) => {
+  it.each([[{}, 'red'], [{ look: { theme: 'logo' } }, 'logo'], [{ look: { theme: 'blue' } }, 'blue']])('%j shows the %s theme', async (changes, theme) => {
     vi.stubGlobal('fetch', vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('/content/site') ? { changes } : {}) })))
     render(<MemoryRouter initialEntries={['/contact']}><App /></MemoryRouter>)
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe(theme))

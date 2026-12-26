@@ -1,84 +1,51 @@
-import ScienceArt from '../ScienceArt.jsx'
+import Button from '../ui/Button.jsx'
+import { ArtBand, Block, Figure, Head, TextLink, wrap } from '../ui/Layout.jsx'
 import { Link } from '../ui/SmartLink.jsx'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { Reveal, Stagger, StaggerItem } from './motion.jsx'
-import Photo from '../ui/Photo.jsx'
 
-export default function Innovations({ content }) {
+function Story({ item, label, first }) {
   return (
-    <section id="innovations" className="isolate overflow-clip relative bg-cream py-16 sm:py-24 lg:py-32" aria-labelledby="innovations-title">
-      <ScienceArt kind="cetirizine" quiet />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <Reveal className="max-w-2xl">
-            <span className="eyebrow">{content.eyebrow}</span>
-            <h2 id="innovations-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.9rem] text-balance">
-              {content.title} <span className="text-gradient">{content.highlight}</span>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="shrink-0">
-            <Link cta={content.link} className="tap group inline-flex shrink-0 items-center gap-2 text-sm font-bold text-primary hover:text-primary-strong">
-              {content.link.label}
-              <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </Reveal>
+    <Link to={item.to} className="group block">
+      <Figure
+        src={item.image}
+        alt={item.alt}
+        ratio={first ? 'aspect-[3/2] lg:aspect-auto lg:h-[35.5rem]' : 'aspect-[3/2] lg:aspect-auto lg:h-60'}
+        sizes={first ? '(min-width: 1024px) 800px, 100vw' : '(min-width: 1024px) 420px, 100vw'}
+      />
+      <p className="soft mt-4 text-[0.9375rem]">{item.category}</p>
+      <h3 className={`mt-1 font-semibold leading-tight decoration-2 underline-offset-4 group-hover:text-primary group-hover:underline ${first ? 'text-2xl lg:text-3xl' : 'text-xl'}`}>{item.title}</h3>
+      <p className="soft mt-2 max-w-xl leading-relaxed">{item.desc}</p>
+      <span className="sr-only">{label}</span>
+    </Link>
+  )
+}
+
+/** One large photo story, with the others beside it. */
+export default function Innovations({ content }) {
+  const [first, ...rest] = content.items
+  return (
+    <Block id="innovations" labelledBy="innovations-title">
+      <div className={wrap}>
+        <Head id="innovations-title" {...content} />
+        <ArtBand kind="press" className="mt-12 lg:mt-16" />
+        <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-14 lg:grid-cols-12">
+          {first && <div className="lg:col-span-8"><Story item={first} label={content.linkLabel} first /></div>}
+          <div className="grid content-start gap-x-8 gap-y-10 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+            {rest.map((item, i) => <Story key={i} item={item} label={content.linkLabel} />)}
+          </div>
         </div>
-
-        <Stagger from="hex" className="photo-row photo-row-3 mt-10 lg:mt-14" stagger={0.11}>
-          {content.items.map((item, i) => (
-            <StaggerItem key={i} from="photo">
-              <Link
-                to={item.to}
-                className="lift lift-line group relative block h-full overflow-hidden border border-mist/80 bg-white shadow-card transition-all duration-500 hover:shadow-card-hover"
-              >
-                <div className="relative aspect-[4/3.1] overflow-hidden">
-                  <Photo
-                    src={item.image}
-                    alt={item.alt}
-                    sizes="(min-width: 1024px) 400px, 82vw"
-                    className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary-deeper/70 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" aria-hidden="true" />
-                  {item.category && (
-                    <span className="absolute left-5 top-5 bg-primary-deeper px-3.5 py-1.5 text-xs font-bold text-white">
-                      {item.category}
-                    </span>
-                  )}
-                  <span className="absolute right-5 top-5 flex h-10 w-10 translate-y-2 items-center justify-center bg-white text-primary opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                    <ArrowUpRight size={18} aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="p-6 sm:p-7">
-                  <h3 className="font-heading text-lg font-semibold text-ink sm:text-xl">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate">{item.desc}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary">
-                    {content.linkLabel}
-                    <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
-
-        <Reveal delay={0.2} className="mt-12 flex flex-col gap-5 border border-primary/15 bg-white p-6 shadow-card sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="eyebrow-line">{content.noteEyebrow}</span>
-            <p className="mt-3 max-w-xl font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
-              {content.note}
-            </p>
+        {content.note && (
+          <div className="mt-14 flex flex-col gap-x-8 gap-y-6 border-t border-mist pt-6 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="soft text-[0.9375rem]">{content.noteEyebrow}</p>
+              <p className="mt-1 max-w-xl text-xl font-semibold leading-snug">{content.note}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+              <Button cta={content.primary} size="lg">{content.primary.label}</Button>
+              <TextLink cta={content.secondary} />
+            </div>
           </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link cta={content.primary} className="btn btn-primary btn-md group">
-              {content.primary.label}
-              <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-            <Link cta={content.secondary} className="btn btn-outline btn-md">
-              {content.secondary.label}
-            </Link>
-          </div>
-        </Reveal>
+        )}
       </div>
-    </section>
+    </Block>
   )
 }

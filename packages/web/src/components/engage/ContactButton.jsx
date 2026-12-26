@@ -66,8 +66,6 @@ export default function ContactButton({ content, aside }) {
         </div>
       )}
       <span className="relative block">
-        {/* Three soft rings, then it stays still. */}
-        <span className="absolute inset-0 bg-primary opacity-0 motion-safe:animate-ring" aria-hidden="true" />
         <button
           ref={button}
           type="button"

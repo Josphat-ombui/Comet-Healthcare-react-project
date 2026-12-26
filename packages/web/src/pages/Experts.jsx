@@ -1,12 +1,10 @@
-import ScienceArt from '../components/ScienceArt.jsx'
 import { useMemo, useState } from 'react'
-import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
-import { Reveal } from '../components/home/motion.jsx'
 import People from '../components/people/People.jsx'
 import { Select, Input } from '../components/ui/Field.jsx'
 import Button from '../components/ui/Button.jsx'
-import { ArrowRight } from 'lucide-react'
+import { Block, Head, wrap } from '../components/ui/Layout.jsx'
 import Story from '../components/experts/Story.jsx'
 import Purpose from '../components/experts/Purpose.jsx'
 import HowWeWork from '../components/experts/HowWeWork.jsx'
@@ -43,9 +41,9 @@ export default function Experts() {
   return (
     <PageSections page="experts">
       <Section id="hero">
-        <PageHero art="chlorpheniramine" content={hero}>
+        <PageHero art="lattice" content={hero}>
           <Button cta={hero.primary} size="lg">
-            {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
+            {hero.primary.label}
           </Button>
         </PageHero>
       </Section>
@@ -58,26 +56,15 @@ export default function Experts() {
       <Section id="leadership"><Leadership content={content.leadership} /></Section>
 
       <Section id="directory" fixed>
-      <section id="our-team" className="relative isolate overflow-clip scroll-mt-24 bg-cream py-16 lg:py-20">
-        <ScienceArt kind="ibuprofen" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="mb-10 max-w-2xl">
-            <span className="eyebrow">{content.directory.eyebrow}</span>
-            <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
-              {content.directory.title}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate sm:text-[0.9375rem]">
-              {content.directory.lead}
-            </p>
-          </Reveal>
+      <Block id="our-team" labelledBy="our-team-title" tone="tint">
+        <div className={wrap}>
+          <Head id="our-team-title" eyebrow={content.directory.eyebrow} title={content.directory.title} lead={content.directory.lead} art="carbon" />
 
           {/* Filter bar */}
-          <div className="card p-4 sm:p-5 mb-10 relative z-10">
+          <div className="my-10 border-y border-ink/15 py-6">
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
               <label className="sm:col-span-2 lg:col-span-2">
-                <span className="label">
-                  <Search size={13} className="inline mr-1 text-primary" aria-hidden="true" /> Search
-                </span>
+                <span className="label">Search</span>
                 <Input
                   type="search"
                   placeholder="Name, specialty, keyword…"
@@ -87,9 +74,7 @@ export default function Experts() {
                 />
               </label>
               <label>
-                <span className="label">
-                  <SlidersHorizontal size={13} className="inline mr-1 text-primary" aria-hidden="true" /> Specialty
-                </span>
+                <span className="label">Specialty</span>
                 <Select value={specialty} onChange={(e) => setSpecialty(e.target.value)} aria-label="Filter by specialty">
                   <option value="">All specialties</option>
                   {optionsFrom(everyone, 'specialty').map((s) => (
@@ -98,9 +83,7 @@ export default function Experts() {
                 </Select>
               </label>
               <label>
-                <span className="label">
-                  <MapPin size={13} className="inline mr-1 text-primary" aria-hidden="true" /> Location
-                </span>
+                <span className="label">Location</span>
                 <Select value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Filter by location">
                   <option value="">All locations</option>
                   {optionsFrom(everyone, 'location').map((l) => (
@@ -136,8 +119,7 @@ export default function Experts() {
             <p className="text-center text-slate py-12">Nobody matches those filters yet.</p>
           )}
         </div>
-      </section>
-
+      </Block>
       </Section>
 
       <Section id="cta"><ExpertCTA content={content.cta} /></Section>

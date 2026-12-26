@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from '../ui/SmartLink.jsx'
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useReducedMotion } from '../../lib/useReducedMotion.js'
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck } from 'lucide-react'
-import Button from '../ui/Button.jsx'
-import Photo from '../ui/Photo.jsx'
 import { gallerySlide } from '../../lib/media.js'
-import { Stagger, StaggerItem } from './motion.jsx'
+import Button from '../ui/Button.jsx'
+import { TextLink, wrap } from '../ui/Layout.jsx'
+import Photo from '../ui/Photo.jsx'
 
-// The bar over the photo (--animate-turn) runs for the same time.
 const SLIDE_TIME = 6500
-
-const controlClass = 'flex h-11 w-11 items-center justify-center bg-white text-primary transition-colors hover:bg-primary hover:text-white'
+const controlClass = 'flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-colors hover:text-primary'
 
 export default function Hero({ content }) {
   const reduce = useReducedMotion()
@@ -37,94 +34,74 @@ export default function Hero({ content }) {
 
   return (
     <section className="bg-white" aria-labelledby="home-hero-title">
-      {/* Slideshow: only the current slide and its neighbour are mounted, so a
-          phone never downloads the whole set up front. */}
-      <div className="relative h-[46svh] min-h-72 overflow-hidden low:min-h-52 bg-primary-deeper sm:h-[56svh] lg:h-[72svh] lg:max-h-[46rem]">
-        {slides.map((slide, i) => {
-          const active = i === current
-          if (!active && i !== (current + 1) % count && i !== (current - 1 + count) % count) return null
-          return (
-            <img
-              key={`${slide.id}-${i}`}
-              src={slide.src}
-              srcSet={slide.srcSet || undefined}
-              sizes={slide.sizes}
-              alt={active ? slide.alt : ''}
-              aria-hidden={!active}
-              loading={active ? 'eager' : 'lazy'}
-              fetchPriority={active ? 'high' : 'low'}
-              decoding="async"
-              style={{ objectPosition: slide.position }}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${active ? 'opacity-100 motion-safe:animate-drift' : 'opacity-0'} ${paused ? '[animation-play-state:paused]' : ''}`}
-            />
-          )
-        })}
-
-        {count > 1 && (
-          <div className="absolute right-0 top-0 z-10 flex divide-x divide-mist">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={controlClass}>
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            {!reduce && (
-              <button type="button" onClick={() => setPaused((v) => !v)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} className={controlClass}>
-                {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
-              </button>
-            )}
-            <button type="button" onClick={() => go(1)} aria-label="Next photo" className={controlClass}>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {playing && (
-          <div key={current} className="absolute inset-x-0 top-0 h-1 origin-left animate-turn bg-azure" aria-hidden="true" />
-        )}
-      </div>
-
-      {/* Panel overlapping the lower edge of the photo */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="-mt-16 grid sm:-mt-24 lg:-mt-52 lg:grid-cols-12">
-          <div className="intro bg-primary-deeper p-6 text-white sm:p-10 lg:col-span-8 lg:p-14">
-            <p className="text-sm font-semibold text-azure">{content.badge}</p>
-            <h1 id="home-hero-title" className="mt-4 text-3xl font-medium leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              {content.title} {content.highlight}
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{content.sub}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link cta={content.primary} className="sheen btn btn-lg btn-on-deep">
-                {content.primary.label} <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Button cta={content.secondary} variant="outlineLight" size="lg">
-                {content.secondary.label}
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex flex-col bg-highlight lg:col-span-4 lg:mt-24">
-            <Photo
-              src={content.image}
-              alt={content.imageAlt}
-              sizes="(min-width: 1024px) 420px, 100vw"
-              className="hidden min-h-0 w-full flex-1 basis-0 object-cover lg:block"
-            />
-            <div className="flex flex-col gap-1 p-5 sm:flex-row sm:gap-8 sm:px-10 lg:flex-col lg:gap-1 lg:p-7">
-              {content.links.map((link, i) => (
-                <Link key={i} cta={link} className="group inline-flex min-h-11 items-center justify-between gap-3 text-[0.9375rem] font-semibold text-primary-deeper hover:text-primary">
-                  {link.label}
-                  <ArrowRight size={17} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
-                </Link>
-              ))}
-            </div>
+      <div className={`${wrap} intro pb-8 pt-8 sm:pt-12 lg:pb-12 lg:pt-14`}>
+        <p className="font-medium text-slate">{content.badge}</p>
+        <h1 id="home-hero-title" className="mt-4 text-[2.375rem] font-semibold leading-[1.02] sm:text-6xl lg:mt-5 lg:text-[5rem]">
+          {content.title} <span className="text-primary">{content.highlight}</span>
+        </h1>
+        <div className="mt-6 grid items-end gap-x-8 gap-y-6 lg:mt-8 lg:grid-cols-12">
+          <p className="max-w-2xl text-lg leading-relaxed text-slate lg:col-span-7">{content.sub}</p>
+          <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+            <Button cta={content.primary} size="lg">{content.primary.label}</Button>
+            <Button cta={content.secondary} variant="outline" size="lg">{content.secondary.label}</Button>
           </div>
         </div>
-
-        <Stagger as="ul" className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-mist py-7 sm:flex sm:flex-wrap sm:gap-x-10">
-          {content.badges.map((label, i) => (
-            <StaggerItem as="li" key={`${label}-${i}`} className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <ShieldCheck size={18} className="shrink-0 text-primary" aria-hidden="true" /> <span>{label}</span>
-            </StaggerItem>
-          ))}
-        </Stagger>
       </div>
+
+      <div className="grid gap-1.5 lg:grid-cols-[2fr_1fr]">
+        {/* Only the current photo and its neighbours are mounted, so a phone never downloads the whole set. */}
+        <div className="relative h-[52svh] min-h-64 overflow-hidden bg-ice-dark sm:h-[60svh] lg:h-[min(44rem,74svh)] low:h-[86svh]">
+          {slides.map((slide, i) => {
+            const active = i === current
+            if (!active && i !== (current + 1) % count && i !== (current - 1 + count) % count) return null
+            return (
+              <img
+                key={`${slide.id}-${i}`}
+                src={slide.src}
+                srcSet={slide.srcSet || undefined}
+                sizes={slide.sizes}
+                alt={active ? slide.alt : ''}
+                aria-hidden={!active}
+                loading={active ? 'eager' : 'lazy'}
+                fetchPriority={active ? 'high' : 'low'}
+                decoding="async"
+                style={{ objectPosition: slide.position }}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${active ? 'opacity-100' : 'opacity-0'}`}
+              />
+            )
+          })}
+        </div>
+        <Photo src={content.image} alt={content.imageAlt} sizes="(min-width: 1024px) 33vw, 100vw" className="hidden h-[min(44rem,74svh)] w-full object-cover lg:block" />
+      </div>
+
+      <div className={`${wrap} flex flex-col gap-x-8 gap-y-3 border-b border-mist py-3 lg:flex-row lg:items-center lg:justify-between`}>
+        {count > 1 && (
+          <div className="flex items-center gap-4 text-[0.9375rem] text-slate">
+            <div className="-ml-3 flex shrink-0">
+              <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={controlClass}>
+                <ChevronLeft size={21} aria-hidden="true" />
+              </button>
+              {!reduce && (
+                <button type="button" onClick={() => setPaused((v) => !v)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} className={controlClass}>
+                  {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
+                </button>
+              )}
+              <button type="button" onClick={() => go(1)} aria-label="Next photo" className={controlClass}>
+                <ChevronRight size={21} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="leading-snug"><span className="tabular-nums">{current + 1} of {count}</span><span aria-hidden="true">: {slides[current].alt}</span></p>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-x-8 gap-y-3 pb-2 lg:pb-0">
+          {content.links.map((link, i) => <TextLink key={i} cta={link} />)}
+        </div>
+      </div>
+      {content.badges.length > 0 && (
+        <ul className={`${wrap} flex flex-wrap gap-x-8 gap-y-1 py-4 text-[0.9375rem] text-slate`}>
+          {content.badges.map((label, i) => <li key={`${label}-${i}`}>{label}</li>)}
+        </ul>
+      )}
     </section>
   )
 }

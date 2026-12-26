@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { useContent } from '../../context/ContentContext.jsx'
 import Popup from '../ui/Popup.jsx'
 import Photo from '../ui/Photo.jsx'
-import ScienceArt from '../ScienceArt.jsx'
+import ScienceArt from '../art/ScienceArt.jsx'
 import { moleculeIn } from '../../lib/molecules.js'
 import { Link } from '../ui/SmartLink.jsx'
 
@@ -29,7 +29,7 @@ export default function MedicineDetails({ item, onClose }) {
               </div>
             ))}
           </dl>
-          {molecule && <ScienceArt kind={molecule} at="card" named />}
+          {molecule && <ScienceArt kind={molecule} named className="mt-6 w-3/5" />}
           <div>
             {note && <p className="mt-4 text-xs leading-relaxed text-slate">{note}</p>}
             <div className="mt-5 flex flex-col gap-3">

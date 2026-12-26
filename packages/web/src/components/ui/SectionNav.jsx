@@ -40,17 +40,15 @@ export default function SectionNav({ sections = [] }) {
       aria-label="On this page"
       className="sticky top-(--nav-h) z-30 border-b border-mist/80 bg-white low:static"
     >
-      <div ref={strip} className="scrollbar-none relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1 sm:px-6 lg:justify-center-safe lg:px-8">
+      <div ref={strip} className="scrollbar-none relative mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6 lg:gap-8 lg:px-8">
         {sections.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
             onClick={() => setActive(section.id)}
             aria-current={active === section.id ? 'location' : undefined}
-            className={`flex min-h-11 shrink-0 items-center px-3.5 text-xs font-semibold transition-all duration-200 sm:text-[0.8125rem] ${
-              active === section.id
-                ? 'bg-primary text-white '
-                : 'text-slate hover:bg-primary-50 hover:text-primary'
+            className={`flex min-h-12 shrink-0 items-center border-b-2 pt-0.5 text-[0.9375rem] font-medium transition-colors ${
+              active === section.id ? 'border-primary text-ink' : 'border-transparent text-slate hover:text-ink'
             }`}
           >
             {section.label}

@@ -6,21 +6,22 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { Field, Input } from '../../components/ui/Field.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Alert from '../../components/ui/Alert.jsx'
+import ScienceArt from '../../components/art/ScienceArt.jsx'
 import Logo from '../../components/Logo.jsx'
 
 function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <section className="py-16 lg:py-24 bg-cream min-h-[70vh] flex items-center justify-center">
-      <div className="w-full max-w-md mx-auto px-4">
-        <div className="card p-5 min-[22rem]:p-8">
-          <div className="mb-6">
-            <Logo markClassName="h-16" />
-          </div>
-          <h1 className="font-heading text-2xl font-bold text-ink mb-1.5">{title}</h1>
-          <p className="text-sm text-slate mb-6">{subtitle}</p>
-          {children}
-        </div>
-        {footer && <p className="text-center text-sm text-slate mt-6">{footer}</p>}
+    <section className="bg-white lg:grid lg:min-h-[calc(100svh-var(--nav-h))] lg:grid-cols-2">
+      <div className="mx-auto w-full max-w-md self-center px-4 py-12 lg:py-20">
+        <Logo markClassName="h-14" />
+        <h1 className="mt-8 text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <p className="soft mb-8 mt-3 leading-relaxed">{subtitle}</p>
+        {children}
+        {footer && <p className="soft mt-6 text-sm">{footer}</p>}
+      </div>
+      <div className="hidden flex-col items-center justify-center bg-ice p-12 lg:flex">
+        <ScienceArt kind="plan" className="w-full" />
+        <ScienceArt kind="filling" className="mt-14 w-full" />
       </div>
     </section>
   )

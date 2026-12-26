@@ -39,8 +39,8 @@ export default function ProductSlider({ items, browseTitle = [] }) {
     <div className="grid lg:grid-cols-12 gap-6 items-start" role="region" aria-label="Product photo gallery">
       {/* Main preview */}
       <div className="min-w-0 lg:col-span-7">
-        <div className="border border-mist bg-white">
-          <div className="aspect-[3/2]">
+        <div>
+          <div className="aspect-[3/2] bg-white">
             <Photo
               src={current.image}
               alt={current.alt || ''}
@@ -48,16 +48,16 @@ export default function ProductSlider({ items, browseTitle = [] }) {
               className="h-full w-full object-contain"
             />
           </div>
-          <div className="flex items-stretch justify-between bg-primary-deeper text-white">
-            <p className="min-w-0 self-center px-4 py-3 text-sm font-semibold sm:px-5 sm:text-base" aria-live="polite">
+          <div className="flex items-stretch justify-between border-b border-ink/15">
+            <p className="min-w-0 self-center py-3 font-semibold sm:text-lg" aria-live="polite">
               {current.alt}
-              <span className="ml-3 font-normal text-white/75">{(active % count) + 1} / {count}</span>
+              <span className="ml-3 font-normal tabular-nums text-slate">{(active % count) + 1} / {count}</span>
             </p>
             <div className="flex shrink-0">
-              <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="flex w-12 cursor-pointer items-center justify-center transition-colors hover:bg-white/15">
+              <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="flex w-12 cursor-pointer items-center justify-center transition-colors hover:text-primary">
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label="Next photo" className="flex w-12 cursor-pointer items-center justify-center transition-colors hover:bg-white/15">
+              <button type="button" onClick={() => go(1)} aria-label="Next photo" className="flex w-12 cursor-pointer items-center justify-center transition-colors hover:text-primary">
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
             </div>
@@ -68,7 +68,7 @@ export default function ProductSlider({ items, browseTitle = [] }) {
       {/* Thumbnail filmstrip */}
       <div className="min-w-0 lg:col-span-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-ink font-heading">{browseTitle}</h3>
+          <h3 className="text-lg font-semibold">{browseTitle}</h3>
           <div className="flex items-center gap-2 lg:hidden">
             <button type="button" onClick={() => scrollThumbs(-1)} aria-label="Scroll thumbs back" className="w-11 h-11 border border-mist flex items-center justify-center text-slate hover:border-primary hover:text-primary transition-colors cursor-pointer">
               <ChevronLeft size={15} aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function ProductSlider({ items, browseTitle = [] }) {
         </div>
         <div
           ref={stripRef}
-          className="scrollbar-none flex snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:max-h-[25rem] lg:grid-cols-4 lg:overflow-y-auto"
+          className="scrollbar-none flex snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:max-h-[27rem] lg:grid-cols-4 lg:overflow-y-auto"
           role="group"
           aria-label="Thumbnails"
         >
@@ -91,8 +91,8 @@ export default function ProductSlider({ items, browseTitle = [] }) {
               aria-label={t.alt || `Photo ${i + 1}`}
               aria-pressed={i === active}
               onClick={() => setActive(i)}
-              className={`snap-start shrink-0 w-24 h-20 lg:w-auto rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                i === active ? 'border-primary scale-[1.02]' : 'border-transparent hover:border-primary/40'
+              className={`snap-start shrink-0 w-24 h-20 lg:w-auto overflow-hidden outline-3 -outline-offset-3 transition-all cursor-pointer ${
+                i === active ? 'outline-primary' : 'outline-transparent hover:outline-primary/50'
               }`}
             >
               <Photo src={t.image} sizes="140px" className="h-full w-full object-cover" />

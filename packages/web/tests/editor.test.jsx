@@ -151,7 +151,7 @@ describe('website editor', () => {
     click('Make Main colour readable')
     expect(screen.queryByText(/White words on this colour are hard to read/)).toBeNull()
     click('Reset Main colour')
-    const only = { base: 'logo', name: 'Summer', main: '', accent: '#7ED957' }
+    const only = { base: 'red', name: 'Summer', main: '', accent: '#7ED957' }
     await waitFor(() => expect(saved.draft.look).toEqual({ profiles: [expect.objectContaining(only)] }), { timeout: 4000 })
 
     // Only the preview follows until it is chosen.
@@ -165,14 +165,14 @@ describe('website editor', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish your changes?' })
-    expect(within(dialog).getByText('Logo red and yellow')).toBeInTheDocument()
+    expect(within(dialog).getByText('Comet red')).toBeInTheDocument()
     expect(within(dialog).getAllByText('New colour profile')).toHaveLength(2)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Publish now' }))
     await waitFor(() => expect(saved.version).toBe(1))
     expect(saved.published.look.theme).toBe(saved.published.look.profiles[0].id)
 
     click('Delete Summer')
-    expect(screen.getByRole('button', { name: /^Logo red and yellow/, pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Comet red/, pressed: true })).toBeInTheDocument()
     click('Undo')
     expect(screen.getByRole('button', { name: /^Summer(?! copy)/, pressed: true })).toBeInTheDocument()
   })

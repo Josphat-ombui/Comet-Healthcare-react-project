@@ -1,12 +1,12 @@
-import ScienceArt from '../components/ScienceArt.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, ArrowRight } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
-import SectionReveal from '../components/SectionReveal.jsx'
 import ProductRange from '../components/ProductRange.jsx'
 import ProductSlider from '../components/ProductSlider.jsx'
 import CTASection from '../components/CTASection.jsx'
+import ScienceArt from '../components/art/ScienceArt.jsx'
 import Button from '../components/ui/Button.jsx'
+import { Block, ColumnHead, Head, Rows, wrap } from '../components/ui/Layout.jsx'
 import { Field, Input, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import PrivacyNote, { recipientLabel } from '../components/PrivacyNote.jsx'
@@ -14,7 +14,6 @@ import SafetyBanner from '../components/SafetyBanner.jsx'
 import SpamTrap from '../components/SpamTrap.jsx'
 import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey } from '../lib/useRecipients.js'
-import { Icon } from '../lib/icons.jsx'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
 import { useContent } from '../context/ContentContext.jsx'
@@ -55,7 +54,7 @@ function CatalogRequest({ content }) {
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-primary/10 bg-white p-8 text-center shadow-card">
+      <div className="bg-white p-8 text-center text-ink">
         <CheckCircle2 size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
         <h3 ref={doneRef} tabIndex={-1} className="text-xl font-bold font-heading text-ink mb-2 outline-none">Request received</h3>
         <p className="text-slate text-sm leading-relaxed">
@@ -70,7 +69,7 @@ function CatalogRequest({ content }) {
   }
 
   return (
-    <form className="relative rounded-2xl border border-primary/10 bg-white p-5 shadow-card space-y-4 sm:p-8" onSubmit={submit} noValidate>
+    <form className="relative space-y-4 bg-white p-5 text-ink sm:p-8" onSubmit={submit} noValidate>
       {error && <Alert type="error">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
@@ -88,8 +87,8 @@ function CatalogRequest({ content }) {
       </Field>
       <PrivacyNote />
       <SpamTrap value={form.website} onChange={setField('website')} />
-      <Button type="submit" variant="primary" block size="md" loading={submitting} disabled={submitting}>
-        {content.buttonLabel} <ArrowRight size={16} aria-hidden="true" />
+      <Button type="submit" variant="primary" block size="lg" loading={submitting} disabled={submitting}>
+        {content.buttonLabel}
       </Button>
       <p className="text-slate text-xs text-center">
         {content.note}
@@ -109,96 +108,45 @@ export default function Products() {
       <Section id="hero">
         <PageHero art="paracetamol" content={hero}>
           <Button cta={hero.primary} size="lg">
-            {hero.primary.label} <ArrowRight size={16} aria-hidden="true" />
+            {hero.primary.label}
           </Button>
         </PageHero>
       </Section>
 
-      <Section id="range"><ProductRange art="chlorpheniramine" content={products.range} items={products.range.items} /></Section>
+      <Section id="range"><ProductRange content={products.range} items={products.range.items} art="blister" /></Section>
 
       <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="gallery">
-      <section className="relative isolate overflow-clip bg-ice py-16 sm:py-20 lg:py-24">
-        <ScienceArt kind="tablets" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal>
-            <div className="text-center mb-12">
-              <span className="eyebrow">{gallery.eyebrow}</span>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-ink mt-3">
-                {gallery.title}
-              </h2>
-              {gallery.lead && <p className="text-slate mt-4 max-w-2xl mx-auto">{gallery.lead}</p>}
-            </div>
-          </SectionReveal>
-
-          <SectionReveal>
+        <Block labelledBy="gallery-title" tone="tint">
+          <div className={wrap}>
+            <Head id="gallery-title" eyebrow={gallery.eyebrow} title={gallery.title} lead={gallery.lead} art="filling" className="mb-10 lg:mb-14" />
             <ProductSlider items={gallery.items} browseTitle={gallery.browseTitle} />
-          </SectionReveal>
-
-          <p className="text-center text-xs text-slate mt-8">
-            {gallery.note}
-          </p>
-        </div>
-      </section>
-
+            <p className="soft mt-6 max-w-3xl text-[0.9375rem] leading-relaxed">{gallery.note}</p>
+          </div>
+        </Block>
       </Section>
 
       <Section id="services">
-      <section className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24">
-        <ScienceArt kind="glass" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal>
-            <div className="text-center mb-14">
-              <span className="eyebrow">{services.eyebrow}</span>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-ink mt-3">
-                {services.title}
-              </h2>
-            </div>
-          </SectionReveal>
-          <div className="grid sm:grid-cols-2 gap-6">
-            {services.items.map((s, i) => (
-              <SectionReveal key={`${s.title}-${i}`} delay={i * 100}>
-                <div className="lift lift-line card card-hover p-8 max-[16rem]:p-4">
-                  <div className="flex max-[16rem]:flex-wrap items-center gap-4 mb-5">
-                    <div className="icon-tile w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shrink-0">
-                      <Icon name={s.icon} size={26} className="text-primary" aria-hidden="true" />
-                    </div>
-                    <h3 className="text-lg font-bold text-ink font-heading">{s.title}</h3>
-                  </div>
-                  <p className="text-slate text-sm leading-relaxed">{s.desc}</p>
-                </div>
-              </SectionReveal>
-            ))}
+        <Block labelledBy="more-title">
+          <div className={wrap}>
+            <Head id="more-title" eyebrow={services.eyebrow} title={services.title} art="stability" />
+            <Rows items={services.items} className="mt-10 lg:mt-14" />
           </div>
-        </div>
-      </section>
-
+        </Block>
       </Section>
 
       <Section id="catalogue" fixed>
-      <section id="catalogue" className="relative isolate overflow-clip py-16 sm:py-20 lg:py-24 scroll-mt-24">
-        <ScienceArt kind="trimethoprim" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal>
-            <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-ice p-5 sm:p-10 shadow-card lg:p-14">
-              <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className="text-primary text-sm font-semibold">{catalogue.eyebrow}</span>
-                  </div>
-                  <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink md:text-4xl">{catalogue.title}</h2>
-                  <p className="leading-relaxed text-slate">
-                    {catalogue.lead}
-                  </p>
-                </div>
-                <CatalogRequest content={catalogue} />
-              </div>
+        <Block id="catalogue" labelledBy="catalogue-title" tone="deep">
+          <div className={`${wrap} grid gap-x-8 gap-y-10 lg:grid-cols-12`}>
+            <div className="lg:col-span-5">
+              <ColumnHead id="catalogue-title" eyebrow={catalogue.eyebrow} title={catalogue.title} />
+              <p className="soft mt-5 max-w-md text-lg leading-relaxed">{catalogue.lead}</p>
+              <ScienceArt kind="cartons" className="mt-10" />
             </div>
-          </SectionReveal>
-        </div>
-      </section>
-
+            <div className="lg:col-span-6 lg:col-start-7"><CatalogRequest content={catalogue} /></div>
+          </div>
+        </Block>
       </Section>
 
       <Section id="finalCta"><CTASection /></Section>

@@ -1,51 +1,13 @@
-import ScienceArt from '../ScienceArt.jsx'
-import { Link } from '../ui/SmartLink.jsx'
-import { ArrowRight } from 'lucide-react'
-import { Icon } from '../../lib/icons.jsx'
-import { Reveal, Stagger, StaggerItem } from '../home/motion.jsx'
+import { Block, Head, Rows, TextLink, wrap } from '../ui/Layout.jsx'
 
 export default function ServiceSection({ content }) {
+  const items = content.items.map((item) => ({ title: item.title, desc: item.body, children: <TextLink cta={item.link} className="mt-4 text-ink" /> }))
   return (
-    <section id="service" className="relative isolate overflow-clip scroll-mt-36 bg-white py-16 sm:py-20 lg:py-28" aria-labelledby="purpose-service-title">
-      <ScienceArt kind="tablets" at="bottom-right" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal className="max-w-2xl">
-            <span className="eyebrow">{content.eyebrow}</span>
-            <h2 id="purpose-service-title" className="mt-4 font-heading text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.7rem] text-balance">
-              {content.title}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="max-w-xl lg:text-right">
-            <p className="text-sm leading-relaxed text-slate sm:text-[0.9375rem]">{content.lead}</p>
-          </Reveal>
-        </div>
-
-        <Stagger from="tilt" className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.08}>
-          {content.items.map((item, i) => (
-            <StaggerItem key={i}>
-              <article className="lift lift-line group relative flex h-full flex-col overflow-hidden border border-mist/90 bg-cream/60 p-6 transition-all duration-300 hover:border-primary/25 hover:bg-white hover:shadow-card-hover">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="icon-tile flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white">
-                    <Icon name={item.icon} size={21} aria-hidden="true" />
-                  </span>
-                </div>
-                <h3 className="mt-5 font-heading text-lg font-semibold leading-snug text-ink sm:text-xl">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate sm:text-sm">{item.body}</p>
-                <Link
-                  cta={item.link}
-                  className="tap group/link mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-primary transition-colors hover:text-primary-strong"
-                >
-                  {item.link.label}
-                  <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-300 group-hover/link:translate-x-1" />
-                </Link>
-              </article>
-            </StaggerItem>
-          ))}
-        </Stagger>
+    <Block id="service" labelledBy="purpose-service-title">
+      <div className={wrap}>
+        <Head id="purpose-service-title" {...content} art="cartons" />
+        <Rows items={items} className="mt-10 lg:mt-14" />
       </div>
-    </section>
+    </Block>
   )
 }

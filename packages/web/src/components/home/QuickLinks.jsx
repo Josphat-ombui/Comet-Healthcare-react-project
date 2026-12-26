@@ -1,79 +1,34 @@
-import ScienceArt from '../ScienceArt.jsx'
+import { ArrowRight } from 'lucide-react'
+import ScienceArt from '../art/ScienceArt.jsx'
+import { Block, ColumnHead, wrap } from '../ui/Layout.jsx'
 import { Link } from '../ui/SmartLink.jsx'
-import { ArrowUpRight } from 'lucide-react'
-import { Icon } from '../../lib/icons.jsx'
-import { Reveal, Stagger, StaggerItem } from './motion.jsx'
 
-// The three card colours repeat when more cards are added.
-const THEME_ORDER = ['deep', 'light', 'plain']
-
-const THEMES = {
-  deep: 'bg-blue-deep text-white border-primary-deeper',
-  light: 'bg-highlight text-ink border-primary/15 shadow-card',
-  plain: 'bg-white text-ink border-mist shadow-card',
-}
-
+/** Where to go next: the few things most visitors come for, as large lines to press. */
 export default function QuickLinks({ content }) {
   return (
-    <section id="next-steps" className="isolate overflow-clip relative border-b border-mist/80 bg-white py-16 lg:py-20" aria-labelledby="next-steps-title">
-      <ScienceArt kind="lattice" at="bottom-left" />
-      <div className="absolute inset-0 bg-blue-field opacity-70" aria-hidden="true" />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-9 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="eyebrow-line">{content.eyebrow}</span>
-            <h2 id="next-steps-title" className="mt-4 font-heading text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
-              {content.title} <span className="text-gradient-blue">{content.highlight}</span>
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-slate sm:text-right">
-            {content.lead}
-          </p>
-        </Reveal>
-
-        <Stagger from="flip" className="grid gap-5 md:grid-cols-3" stagger={0.1}>
-          {content.items.map(({ icon, eyebrow, title, desc, to }, i) => {
-            const theme = THEME_ORDER[i % THEME_ORDER.length]
-            return (
-            <StaggerItem key={i} className="h-full">
-              <Link
-                to={to}
-                className={`lift lift-line group relative flex h-full flex-col overflow-hidden border p-6 transition-all duration-300 hover:shadow-card-hover sm:p-7 ${THEMES[theme]}`}
-              >
-                <span className="relative flex items-start justify-between gap-4">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${
-                    theme === 'deep' ? 'bg-white/15 text-white ring-1 ring-white/25' : 'bg-primary-50 text-primary'
-                  }`}>
-                    <Icon name={icon} size={22} aria-hidden="true" />
-                  </span>
-                  <span className={`font-heading text-xs font-bold ${
-                    theme === 'deep' ? 'text-white/90' : 'text-primary-dark'
-                  }`}>
-                    {eyebrow}
-                  </span>
+    <Block id="next-steps" labelledBy="next-steps-title" tone="brand">
+      <div className={`${wrap} grid gap-x-8 gap-y-10 lg:grid-cols-12`}>
+        <div className="lg:col-span-5">
+          <ColumnHead id="next-steps-title" eyebrow={content.eyebrow} title={content.title} highlight={content.highlight} />
+          <p className="soft mt-5 max-w-md text-lg leading-relaxed">{content.lead}</p>
+          <ScienceArt kind="schedule" className="mt-10 w-40 sm:w-56" />
+        </div>
+        <ul className="divide-y divide-white/35 border-y border-white/35 lg:col-span-7">
+          {content.items.map(({ eyebrow, title, desc, to }, i) => (
+            <li key={i}>
+              <Link to={to} className="row-link group flex items-center justify-between gap-6 py-6 lg:py-8">
+                <span>
+                  <span className="soft block text-[0.9375rem]">{eyebrow}</span>
+                  <span className="mt-1 block font-heading text-2xl font-semibold leading-tight tracking-tight decoration-2 underline-offset-[0.25em] group-hover:underline sm:text-3xl">{title}</span>
+                  <span className="soft mt-2 block leading-relaxed">{desc}</span>
                 </span>
-
-                <span className="relative mt-7 block font-heading text-xl font-semibold tracking-tight sm:text-2xl">
-                  {title}
-                </span>
-                <span className={`relative mt-2 block flex-1 text-sm leading-relaxed ${
-                  theme === 'deep' ? 'text-white/75' : 'text-slate'
-                }`}>
-                  {desc}
-                </span>
-                <span className={`relative mt-6 inline-flex items-center gap-2 text-sm font-bold ${
-                  theme === 'deep' ? 'text-white' : 'text-primary'
-                }`}>
-                  {content.linkLabel}
-                  <ArrowUpRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
+                <span className="sr-only">{content.linkLabel}</span>
+                <ArrowRight size={30} aria-hidden="true" className="shrink-0" />
               </Link>
-            </StaggerItem>
-            )
-          })}
-        </Stagger>
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+    </Block>
   )
 }

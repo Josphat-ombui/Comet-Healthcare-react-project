@@ -4,13 +4,13 @@
 @import "./styles/motion.css";
 @import "./styles/science.css";
 @import "./styles/themes.css";
+@import "./styles/theme-red.css";
 
 /* ==========================================================================
    Comet Healthcare — design tokens ("Comet Blue")
-   Flat, square blocks in navy, blue and pale blue on white. Large plant
-   photography is overlapped by solid panels. Change the palette here; other
-   themes, such as the logo colours, are in styles/themes.css.
-   Headings: Manrope (modern geometric). Body: Inter (high legibility).
+   Large plant photography, plain words on a clear grid and thin rules instead
+   of boxes. Change the palette here; the other themes are in styles/themes.css
+   and styles/theme-red.css. One typeface: Archivo, made for headlines and tables.
    ========================================================================== */
 
 @theme {
@@ -65,8 +65,8 @@
   --color-warning-light: #FDF1E0;
 
   /* Typography */
-  --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
   /* Shape: flat, square blocks */
   --radius-sm: 0;
@@ -127,7 +127,8 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   ::selection {
@@ -163,7 +164,7 @@
       disabled:cursor-not-allowed disabled:opacity-55 disabled:pointer-events-none;
   }
   .btn-primary {
-    @apply bg-primary text-white hover:bg-primary-deeper;
+    @apply bg-primary text-white hover:bg-primary-dark;
   }
   .btn-secondary {
     @apply border border-primary/20 bg-white text-primary hover:bg-primary-50;
@@ -264,16 +265,36 @@
     content: "";
     @apply absolute left-1/2 top-1/2 h-full min-h-11 w-full min-w-11 -translate-1/2;
   }
+  /* Softer words, on white and on dark sections alike. */
+  .soft { @apply text-slate; }
+  .on-dark .soft { color: rgb(255 255 255 / 0.84); }
+  .on-dark ::selection { background-color: #fff; color: var(--color-ink); }
+
+  .text-link {
+    @apply inline-flex items-center gap-2 font-semibold underline decoration-primary decoration-2 underline-offset-[0.4em]
+      transition-colors hover:text-primary;
+  }
+  .on-dark .text-link { @apply text-white decoration-white/60 hover:text-white hover:decoration-white; }
+
+  /* A whole line that leads somewhere. */
+  .row-link { @apply transition-colors; }
+  .row-link > svg { @apply text-primary; }
+  .row-link:hover :is(h3, h4) { @apply text-primary; }
+  .on-dark .row-link > svg { @apply text-current; }
+  .on-dark .row-link:hover :is(h3, h4) { @apply text-white underline decoration-2 underline-offset-[0.3em]; }
+
+  .points { @apply divide-y divide-current/15 border-y border-current/15; }
+  .points > li { @apply py-3 leading-snug; }
+
   .link-underline {
     @apply text-primary font-semibold hover:text-primary-deeper hover:underline underline-offset-4 inline-flex items-center gap-1.5 transition-colors;
   }
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-sm font-semibold text-primary;
+    @apply inline-block text-[0.9375rem] font-medium text-slate;
   }
   /* ---------- Surfaces ---------- */
   .text-gradient, .text-gradient-blue { color: var(--color-primary); }
   .text-gradient-light { color: var(--color-azure); }
-  .eyebrow-line { @apply inline-flex items-center text-sm font-semibold text-primary; }
   .bg-blue-field { background-color: var(--color-ice); }
   .bg-blue-deep { background-color: var(--color-primary-deeper); }
   .glass, .glass-deep { @apply border border-white/25 bg-white/10; }
@@ -286,22 +307,21 @@
     scroll-padding-inline: 1rem;
   }
   .photo-row > * { @apply w-[82%] shrink-0 snap-start sm:w-auto; }
-  .photo-row-3 { @apply md:grid-cols-3; }
-  .photo-row-4 { @apply lg:grid-cols-4; }
-  /* Five cards do not divide well on a tablet, so there the row stays swipeable. */
-  .photo-row-5 { @apply sm:-mx-6 sm:flex sm:gap-4 sm:overflow-x-auto sm:px-6 sm:pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0; }
-  .photo-row-5 > * { @apply w-[62%] sm:w-[31%] lg:w-auto; }
 
-  /* People cards: two on a phone, and a short last row stays centred. */
-  .people {
-    @apply flex flex-wrap justify-center gap-4 sm:gap-6;
-    --per-row: 2;
-    --gap: 1rem;
+  /* Photos of different widths, so a group reads as a page and not as a set of cards. */
+  @media (width >= 64rem) {
+    .photo-mix { @apply grid-cols-12 gap-x-8 gap-y-14; }
+    .photo-mix > * { @apply col-span-5; }
+    .photo-mix > :is(:nth-child(4n + 1), :nth-child(4n)) { @apply col-span-7; }
+    .photo-mix-odd > :nth-child(1) { @apply col-span-6; }
+    .photo-mix-odd > :is(:nth-child(2), :nth-child(3)) { @apply col-span-3; }
+    .photo-mix-odd > :nth-child(4n) { @apply col-span-7; }
+    .photo-mix-odd > :nth-child(4n + 5) { @apply col-span-5; }
   }
-  .people > * { width: calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row)); }
-  @media (min-width: 40rem) { .people { --gap: 1.5rem; --per-row: 3; } }
-  @media (max-width: 39.99rem) { .people-large { --per-row: 1; } }
-  @media (min-width: 40rem) { .people-pairs { --per-row: 2; } }
+
+  /* The packs stand together on one shelf; on phones it slides sideways. */
+  .shelf { @apply -mx-4 flex snap-x gap-0 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0; scroll-padding-inline: 1rem; }
+  .shelf > * { @apply w-[58%] shrink-0 snap-start sm:w-[32%] lg:w-auto; }
 
   .bg-stone {
     background-color: var(--color-stone);

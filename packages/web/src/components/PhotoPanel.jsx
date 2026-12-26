@@ -1,48 +1,50 @@
-import ScienceArt from './ScienceArt.jsx'
-import { Link } from './ui/SmartLink.jsx'
-import { ArrowRight, Check } from 'lucide-react'
-import Photo from './ui/Photo.jsx'
+import ScienceArt from './art/ScienceArt.jsx'
 import { Reveal } from './home/motion.jsx'
+import Photo from './ui/Photo.jsx'
+import { ArtBand, Block, ColumnHead, Points, TextLink, wrap } from './ui/Layout.jsx'
 
-/** A large photo with a solid text panel overlapping its edge. */
-export default function PhotoPanel({ content, id, reverse = false, muted = false, art, children }) {
+/**
+ * A photo that runs to the edge of the window, with words beside it. `wide` gives the photo the
+ * whole width and puts the words underneath.
+ */
+export default function PhotoPanel({ content, id, reverse = false, muted = false, wide = false, art, children }) {
   const titleId = `${id}-title`
-  return (
-    <section id={id} className={`relative isolate overflow-clip scroll-mt-36 py-16 lg:py-24 ${muted ? 'bg-ice' : 'bg-white'}`} aria-labelledby={titleId}>
-      {art && <ScienceArt kind={art} at="bottom-right" />}
-      <div className="mx-auto max-w-7xl sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:px-8">
-        <Reveal from="photo" className={`overflow-hidden lg:row-start-1 ${reverse ? 'lg:col-span-8 lg:col-start-5' : 'lg:col-span-8 lg:col-start-1'}`}>
-          <Photo
-            src={content.image}
-            alt={content.alt}
-            sizes="(min-width: 1280px) 820px, 100vw"
-            className="aspect-[3/2] w-full object-cover"
-          />
+  const words = (
+    <>
+      <p className="soft text-lg leading-relaxed">{content.body}</p>
+      <Points items={content.points} className="mt-6" />
+      {children}
+      <TextLink cta={content.link} className="mt-7" />
+    </>
+  )
+
+  if (wide) {
+    return (
+      <Block id={id} labelledBy={titleId} tone={muted ? 'tint' : 'white'} className="">
+        <Reveal from="photo" className="h-72 overflow-hidden bg-ice-dark sm:h-[28rem] lg:h-[min(46rem,82svh)] low:h-[80svh]">
+          <Photo src={content.image} alt={content.alt} className="h-full w-full object-cover" />
         </Reveal>
-        <Reveal delay={0.12} from={reverse ? 'left' : 'right'} className={`relative z-10 mx-4 -mt-10 bg-primary-deeper p-7 text-white sm:mx-8 sm:-mt-16 sm:p-10 lg:row-start-1 lg:mx-0 lg:mt-0 lg:p-12 ${
-          reverse ? 'lg:col-span-6 lg:col-start-1' : 'lg:col-span-6 lg:col-start-7'
-        }`}
-        >
-          {content.eyebrow && <p className="text-sm font-semibold text-azure">{content.eyebrow}</p>}
-          <h2 id={titleId} className="mt-2 text-2xl font-semibold leading-snug text-balance sm:text-3xl">{content.title}</h2>
-          <p className="mt-4 leading-relaxed text-white/85">{content.body}</p>
-          {content.points?.length > 0 && (
-            <ul className="mt-5 space-y-3">
-              {content.points.map((point, i) => (
-                <li key={i} className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-white/90">
-                  <Check size={18} className="mt-0.5 shrink-0 text-azure" aria-hidden="true" /> {point}
-                </li>
-              ))}
-            </ul>
-          )}
-          {children}
-          {content.link && (
-            <Link cta={content.link} className="sheen btn btn-md mt-7 btn-on-deep">
-              {content.link.label} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          )}
+        <div className={`${wrap} grid gap-x-8 gap-y-5 py-10 sm:py-14 lg:grid-cols-12 lg:py-16`}>
+          <Reveal className="lg:col-span-7"><ColumnHead id={titleId} eyebrow={content.eyebrow} title={content.title} /></Reveal>
+          <Reveal className="lg:col-span-5 lg:pt-8">{words}</Reveal>
+        </div>
+        {art && <div className={wrap}><ArtBand kind={art} className="pb-14 lg:pb-20" /></div>}
+      </Block>
+    )
+  }
+
+  return (
+    <Block id={id} labelledBy={titleId} tone={muted ? 'tint' : 'white'} className="">
+      <div className="lg:grid lg:min-h-[36rem] lg:grid-cols-2">
+        <Reveal from="photo" className={`aspect-[3/2] overflow-hidden bg-ice-dark lg:aspect-auto ${reverse ? 'lg:order-2' : ''}`}>
+          <Photo src={content.image} alt={content.alt} sizes="(min-width: 1024px) 50vw, 100vw" className="h-full w-full object-cover" />
+        </Reveal>
+        <Reveal className={`w-full self-center px-4 py-12 sm:px-6 sm:py-16 lg:max-w-[40rem] lg:py-20 ${reverse ? 'lg:justify-self-end lg:pl-8 lg:pr-16 xl:pr-24' : 'lg:pl-16 lg:pr-8 xl:pl-24'}`}>
+          <ColumnHead id={titleId} eyebrow={content.eyebrow} title={content.title} className="mb-5" />
+          {words}
+          {art && <ScienceArt kind={art} className="mt-10 w-3/4" />}
         </Reveal>
       </div>
-    </section>
+    </Block>
   )
 }

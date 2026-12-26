@@ -1,8 +1,7 @@
-import ScienceArt from '../components/ScienceArt.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  ArrowRight, CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
+  CalendarCheck2, CalendarDays, CheckCircle2, ChevronLeft,
   ChevronRight, Clock, MapPin, Search, Star, UserCircle2,
   Plus,
 } from 'lucide-react'
@@ -16,8 +15,10 @@ import Button from '../components/ui/Button.jsx'
 import { Field, Input, Select, Textarea } from '../components/ui/Field.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import PrivacyNote from '../components/PrivacyNote.jsx'
-import { Icon } from '../lib/icons.jsx'
-import { Reveal, Stagger, StaggerItem } from '../components/home/motion.jsx'
+import { Reveal } from '../components/home/motion.jsx'
+import ScienceArt from '../components/art/ScienceArt.jsx'
+import SplitStory from '../components/SplitStory.jsx'
+import { Block, ColumnHead, Columns, Head, Points, Rows, wrap } from '../components/ui/Layout.jsx'
 import { addDays, localIsoDay } from '../lib/dates.js'
 import usePageMeta from '../lib/usePageMeta.js'
 import { ROUTES } from '../lib/navigation.js'
@@ -237,9 +238,7 @@ export default function Book() {
     return (
       <section className="flex min-h-[60vh] items-center justify-center bg-cream py-24">
         <div className="mx-auto w-full max-w-lg px-4 text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 animate-toast-in items-center justify-center rounded-full bg-success-light">
-            <CalendarCheck2 size={38} className="text-success" aria-hidden="true" />
-          </div>
+          <CalendarCheck2 size={48} className="mx-auto mb-6 animate-toast-in text-success" aria-hidden="true" />
           <h1 className="mb-3 font-heading text-3xl font-bold text-ink">Consultation booked</h1>
           <p className="leading-relaxed text-slate mb-2">
             {confirmationEmailed && (
@@ -281,7 +280,7 @@ export default function Book() {
               setSelectedDate(date)
               setSelectedSlot(null)
             }}
-            className={`flex w-16 shrink-0 flex-col items-center justify-center rounded-xl border py-2.5 transition-all duration-200 ${
+            className={`flex w-16 shrink-0 flex-col items-center justify-center border py-2.5 transition-colors ${
               disabled
                 ? 'cursor-not-allowed border-mist/60 bg-cream/70 text-slate/40'
                 : selected
@@ -306,90 +305,56 @@ export default function Book() {
   return (
     <PageSections page="book">
       <Section id="hero">
-        <PageHero art="tablets" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero art="schedule" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
       </Section>
 
       <Section id="assurances">
-      <section className="border-b border-mist bg-white py-8" aria-label="Booking assurances">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 min-[18rem]:grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {content.assurances.items.map((item, i) => (
-            <Reveal key={i} delay={i * 0.06} className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
-                <Icon name={item.icon} size={19} aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block font-heading text-lg font-semibold text-ink">{item.value}</span>
-                <span className="block text-xs leading-snug text-slate">{item.label}</span>
-              </span>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
+        <section className="bg-white pt-10 lg:pt-14" aria-label="Booking assurances">
+          <dl className={`${wrap} grid grid-cols-1 gap-x-8 gap-y-6 min-[18rem]:grid-cols-2 lg:grid-cols-4`}>
+            {content.assurances.items.map((item, i) => (
+              <div key={i} className="flex flex-col border-t border-ink/20 pt-3">
+                <dt className="soft order-2 mt-1 text-[0.9375rem] leading-snug">{item.label}</dt>
+                <dd className="order-1 font-heading text-2xl font-semibold sm:text-3xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </Section>
 
       <Section id="topics">
-      <section id="topics" data-steps="" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-topics-title">
-        <ScienceArt kind="tablets" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-3xl">
-            <span className="eyebrow">{content.topics.eyebrow}</span>
-            <h2 id="book-topics-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {content.topics.title}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate">
-              {content.topics.lead}
-            </p>
-          </Reveal>
-
-          <Stagger from="tilt" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {content.topics.items.map((topic, i) => (
-                <StaggerItem key={`${topic.title}-${i}`}>
-                  <button
-                    type="button"
-                    onClick={() => selectTopic(topic)}
-                    className="lift lift-line card card-hover group h-full w-full overflow-hidden text-left"
-                    aria-label={`Book a consultation about ${topic.title}`}
-                  >
-                    <div className="relative h-28 overflow-hidden">
-                        <Photo src={topic.image} sizes="(min-width: 1024px) 400px, 100vw" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary">
-                        <Icon name={topic.icon} size={19} aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <h3 className="font-heading text-base font-bold text-ink">{topic.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate">{topic.desc}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
-                        {content.topics.linkLabel} <ArrowRight size={13} aria-hidden="true" />
-                      </span>
-                    </div>
+        <Block id="topics" labelledBy="book-topics-title" data-steps="">
+          <div className={wrap}>
+            <Head id="book-topics-title" eyebrow={content.topics.eyebrow} title={content.topics.title} lead={content.topics.lead} art="glass" />
+            <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+              {content.topics.items.map((topic, i) => (
+                <li key={`${topic.title}-${i}`}>
+                  <button type="button" onClick={() => selectTopic(topic)} className="group block w-full cursor-pointer text-left" aria-label={`Book a consultation about ${topic.title}`}>
+                    <Reveal from="photo" className="aspect-[2/1] overflow-hidden bg-ice-dark sm:aspect-[3/2]">
+                      <Photo src={topic.image} sizes="(min-width: 1024px) 400px, 100vw" className="h-full w-full object-cover" />
+                    </Reveal>
+                    <h3 className="mt-4 text-xl font-semibold group-hover:text-primary">{topic.title}</h3>
+                    <p className="soft mt-1.5 leading-relaxed">{topic.desc}</p>
+                    <span className="mt-3 inline-block font-semibold underline decoration-primary decoration-2 underline-offset-4">{content.topics.linkLabel}</span>
                   </button>
-                </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Block>
       </Section>
 
       <Section id="wizard" fixed>
-      <section id="people" data-steps="" className="scroll-mt-32 bg-white py-16 lg:py-24" aria-labelledby="book-wizard-title">
+      <section id="people" data-steps="" className="scroll-mt-24 bg-ice py-16 lg:py-28" aria-labelledby="book-wizard-title">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8 max-w-2xl">
-            <span className="eyebrow">{wizard.eyebrow}</span>
-            <h2 id="book-wizard-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {wizard.title}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate">
-              {wizard.lead}
-            </p>
+            <ColumnHead id="book-wizard-title" eyebrow={wizard.eyebrow} title={wizard.title} />
+            <p className="soft mt-4 text-lg leading-relaxed">{wizard.lead}</p>
           </Reveal>
 
-          <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm" aria-label="Booking progress">
+          <nav className="mb-8 flex flex-wrap items-center gap-2" aria-label="Booking progress">
             {[
               { n: STEPS.expert, label: 'Person' },
               { n: STEPS.time, label: 'Time' },
@@ -397,10 +362,10 @@ export default function Book() {
             ].map((item, i) => (
               <span key={item.n} className="flex items-center gap-2">
                 {i > 0 && <ChevronRight size={14} className="text-mist" aria-hidden="true" />}
-                <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 ${
+                <span className={`inline-flex items-center gap-2.5 px-4 py-2 ${
                   step >= item.n ? 'bg-primary text-white' : 'border border-mist bg-white text-slate'
                 }`}>
-                  <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${step >= item.n ? 'bg-white/20' : 'bg-cream text-slate'}`}>
+                  <span className="font-semibold tabular-nums">
                     {item.n}
                   </span>
                   {/* On a narrow phone only the current step is written out. */}
@@ -435,7 +400,7 @@ export default function Book() {
               </div>
 
               {filteredExperts.length === 0 ? (
-                <p className="rounded-xl border border-mist bg-cream/60 p-5 text-sm text-slate">
+                <p className="border border-mist bg-cream/60 p-5 text-sm text-slate">
                   Nobody matches that search. Try a broader term or contact us for a recommendation.
                 </p>
               ) : (
@@ -448,13 +413,13 @@ export default function Book() {
                         type="button"
                         onClick={() => selectProvider(expert)}
                         aria-pressed={active}
-                        className={`flex items-center gap-3 rounded-xl border p-3 text-left sm:p-4 transition-all duration-200 ${
+                        className={`flex items-center gap-3 border p-3 text-left sm:p-4 transition-colors ${
                           active
                             ? 'border-primary bg-primary-50 ring-2 ring-primary/20'
                             : 'cursor-pointer border-mist bg-white hover:border-primary hover:shadow-card'
                         }`}
                       >
-                        <img src={thumbnail(expert.image)} alt={`Portrait of ${expert.name}`} className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+                        <img src={thumbnail(expert.image)} alt={`Portrait of ${expert.name}`} className="h-14 w-14 shrink-0 object-cover" loading="lazy" />
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-semibold leading-snug text-ink">{expert.name}</span>
                           <span className="block text-xs leading-snug text-slate">{expert.title}</span>
@@ -484,7 +449,7 @@ export default function Book() {
             <div className="space-y-6">
               <div className="card p-4 min-[24rem]:p-6 sm:p-8">
                 <div className="mb-6 flex items-start gap-4">
-                  <img src={thumbnail(activeProvider.image)} alt={`Portrait of ${activeProvider.name}`} className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
+                  <img src={thumbnail(activeProvider.image)} alt={`Portrait of ${activeProvider.name}`} className="h-16 w-16 object-cover" loading="lazy" />
                   <div className="min-w-0 flex-1">
                     <h3 className="font-heading text-xl font-bold text-ink">{activeProvider.name}</h3>
                     <p className="text-sm text-slate">{activeProvider.title}</p>
@@ -609,129 +574,60 @@ export default function Book() {
       </Section>
 
       <Section id="process">
-      <section id="how-it-works" className="relative isolate overflow-clip scroll-mt-32 bg-cream py-16 lg:py-24" aria-labelledby="book-process-title">
-        <ScienceArt kind="glass" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-3xl">
-            <span className="eyebrow">{content.process.eyebrow}</span>
-            <h2 id="book-process-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {content.process.title}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate">
-              {content.process.lead}
-            </p>
-          </Reveal>
-
-          <Stagger from="tilt" className="mt-10 grid gap-5 md:grid-cols-3">
-            {content.process.items.map((item, i) => (
-              <StaggerItem key={i}>
-                <div className="card h-full p-6">
-                  <span className="font-heading text-4xl font-semibold text-primary">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className="mt-3 font-heading text-lg font-bold text-ink">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate">{item.desc}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
+        <Block id="how-it-works" labelledBy="book-process-title">
+          <div className={wrap}>
+            <Head id="book-process-title" {...content.process} art="record" />
+            <Columns numbered items={content.process.items} className="mt-10 md:grid-cols-3 lg:mt-14" />
+          </div>
+        </Block>
       </Section>
 
       <Section id="trust">
-      <section className="relative isolate overflow-clip bg-white py-16 lg:py-24" aria-labelledby="book-trust-title">
-        <ScienceArt kind="paracetamol" at="bottom-left" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-3xl bg-white/70 shadow-card">
-              <Photo src={trust.image} alt={trust.imageAlt} sizes="(min-width: 1024px) 600px, 100vw" className="h-80 w-full rounded-2xl object-cover" />
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <span className="eyebrow">{trust.eyebrow}</span>
-            <h2 id="book-trust-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {trust.title}
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate">{trust.lead}</p>
-            <div className="mt-8 space-y-5">
-              {trust.points.map((point, i) => (
-                <div key={`${point.title}-${i}`} className="flex gap-4">
-                  <span className="icon-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
-                    <Icon name={point.icon} size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-heading text-base font-bold text-ink">{point.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate">{point.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+        <SplitStory id="book-trust" titleId="book-trust-title" content={{ ...trust, lead: '', paragraphs: [trust.lead] }} tone="tint" reverse art="paddle">
+          <Rows narrow items={trust.points} className="mt-8" />
+        </SplitStory>
       </Section>
 
       <Section id="faq">
-      <section className="relative isolate overflow-clip bg-cream py-16 lg:py-24" aria-labelledby="book-expect-title">
-        <ScienceArt kind="helix" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <Reveal>
-            <span className="eyebrow">{faq.expectEyebrow}</span>
-            <h2 id="book-expect-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {faq.expectTitle}
-            </h2>
-            <ul className="mt-8 space-y-4">
-              {faq.expectPoints.map((point, i) => (
-                <li key={`${point}-${i}`} className="flex gap-3 text-sm leading-relaxed text-slate">
-                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8">
-              <Button cta={faq.button} size="lg">{faq.button.label} <CalendarDays size={16} aria-hidden="true" /></Button>
+        <Block labelledBy="book-faq-title">
+          <div className={`${wrap} grid gap-x-8 gap-y-16 lg:grid-cols-12`}>
+            <Reveal className="lg:col-span-5">
+              <ColumnHead id="book-expect-title" eyebrow={faq.expectEyebrow} title={faq.expectTitle} />
+              <Points items={faq.expectPoints} className="mt-8" />
+              <Button cta={faq.button} size="lg" className="mt-8">{faq.button.label}</Button>
+              <ScienceArt kind="dissolution" className="mt-12" />
+            </Reveal>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <ColumnHead id="book-faq-title" eyebrow={faq.eyebrow} title={faq.title} />
+              <div className="mt-8 divide-y divide-mist border-y border-mist">
+                {faq.items.map((item, i) => (
+                  <details key={i} className="answer group">
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold leading-snug hover:text-primary [&::-webkit-details-marker]:hidden">
+                      {item.question}
+                      <Plus size={22} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-open:rotate-45" />
+                    </summary>
+                    <p className="soft max-w-xl pb-6 leading-relaxed">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <span className="eyebrow">{faq.eyebrow}</span>
-            <h2 id="book-faq-title" className="mt-4 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {faq.title}
-            </h2>
-            <div className="mt-8 space-y-3">
-              {faq.items.map((item, i) => (
-                <details key={i} className="answer group rounded-xl border border-mist bg-white px-4 open:border-primary/30">
-                  <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus size={18} aria-hidden="true" className="shrink-0 text-primary transition-transform duration-300 group-open:rotate-45" />
-                  </summary>
-                  <p className="pb-4 text-sm leading-relaxed text-slate">{item.answer}</p>
-                </details>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+          </div>
+        </Block>
       </Section>
 
       <Section id="cta">
-      <section className="relative isolate overflow-clip bg-primary-deeper py-14 text-white" aria-labelledby="book-cta-title">
-        <ScienceArt kind="lattice" dark />
-        <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-          <div>
-            <h2 id="book-cta-title" className="font-heading text-2xl font-semibold sm:text-3xl">{content.cta.title}</h2>
-            <p className="mt-2 max-w-2xl text-sm text-white/80">
-              {content.cta.body}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button cta={content.cta.primary} variant="outlineLight" size="lg">{content.cta.primary.label}</Button>
-            <Button cta={content.cta.secondary} variant="outlineLight" size="lg">{content.cta.secondary.label}</Button>
-          </div>
-        </Reveal>
-      </section>
+        <Block labelledBy="book-cta-title" tone="brand" className="py-14 lg:py-20">
+          <Reveal className={`${wrap} flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end`}>
+            <div>
+              <h2 id="book-cta-title" className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{content.cta.title}</h2>
+              <p className="soft mt-3 max-w-2xl text-lg leading-relaxed">{content.cta.body}</p>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Button cta={content.cta.primary} variant="onDeep" size="lg">{content.cta.primary.label}</Button>
+              <Button cta={content.cta.secondary} variant="outlineLight" size="lg">{content.cta.secondary.label}</Button>
+            </div>
+          </Reveal>
+        </Block>
       </Section>
     </PageSections>
   )

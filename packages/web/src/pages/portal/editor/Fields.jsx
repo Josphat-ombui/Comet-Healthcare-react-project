@@ -458,7 +458,8 @@ export function Field({ path }) {
     )
   }
   if (PHOTO_KEYS.has(key)) return <PhotoField path={path} label={label} />
-  if (key === 'icon') return <IconField path={path} label={label} />
+  // Only the pop-ups and the contact button still show icons.
+  if (key === 'icon') return path.startsWith('popups.') ? <IconField path={path} label={label} /> : null
   if (key === 'specialist' || key === 'person') return <PersonField path={path} label={label} />
   if (key === 'to') return <LinkTarget path={path} />
   return <TextField path={path} label={label} />
