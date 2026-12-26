@@ -67,7 +67,7 @@ export default function QuickLinks({ content }) {
                 <span className={`relative mt-4 flex items-end justify-between gap-2 text-sm font-bold ${
                   theme === 'deep' ? 'text-white' : 'text-primary'
                 }`}>
-                  <span className="inline-flex items-center gap-2 pb-1">
+                  <span className="inline-flex items-center gap-2 pb-1 whitespace-nowrap">
                     {content.linkLabel}
                     <ArrowUpRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
