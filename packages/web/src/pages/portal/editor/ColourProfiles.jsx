@@ -15,6 +15,21 @@ const newName = (name, profiles) => {
   return next
 }
 
+/** Whether the pop-up cards wear the website's colours too. */
+function CardsFollow({ on, onChange }) {
+  return (
+    <div className="mt-6 border-t border-mist pt-4">
+      <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">
+        <span className="text-sm font-semibold text-ink">Pop-up cards wear these colours too</span>
+        <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 transition-colors ${on ? 'bg-primary' : 'bg-slate/50'}`}>
+          <span className={`absolute top-1 h-5 w-5 bg-white transition-all ${on ? 'left-6' : 'left-1'}`} />
+        </span>
+      </button>
+      <p className="field-hint">{on ? 'Every pop-up card takes the colours chosen above. Switch off to give each card its own colours again.' : 'Each card keeps the colours chosen for it under Popups.'}</p>
+    </div>
+  )
+}
+
 /** One set in the list. Pressing it puts it on the website, once published. */
 function SetCard({ name, desc, swatches, chosen, warning, onChoose, children }) {
   return (
@@ -178,7 +193,7 @@ export default function ColourProfiles({ editor: { content, update, focus, probl
   }
   const remove = (profile) => {
     const inUse = profile.id === theme
-    update('look', { theme: inUse ? baseOf(profile) : theme, profiles: profiles.filter((item) => item !== profile) })
+    update('look', { ...look, theme: inUse ? baseOf(profile) : theme, profiles: profiles.filter((item) => item !== profile) })
     push(`“${profile.name}” deleted${inUse ? `, and ${THEMES[baseOf(profile)].name} chosen instead` : ''}. Press Undo to get it back.`, 'info')
   }
 
@@ -204,6 +219,7 @@ export default function ColourProfiles({ editor: { content, update, focus, probl
           </SetCard>
         ))}
       </ul>
+      <CardsFollow on={look.cardsFollow !== false} onChange={(on) => update('look.cardsFollow', on)} />
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { ICONS } from '../../../lib/icons.jsx'
 import { thumbnail } from '../../../lib/media.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { DESIGNS, PALETTES, promptLook } from '../../../lib/prompts.js'
+import { cardColours } from '../../../lib/theme.js'
 import BookingHours from './BookingHours.jsx'
 import ColourProfiles from './ColourProfiles.jsx'
 import { DrawingPicker, TonePicker } from './LookFields.jsx'
@@ -363,7 +364,7 @@ function ColoursField({ path, label, choices }) {
           )
         })}
       </div>
-      <p className="field-hint">{choices[value] || choices['']}</p>
+      <p className="field-hint">{content.look?.cardsFollow === false ? (choices[value] || choices['']) : `Not shown while the cards wear the website’s colours (Colours, at the bottom). Kept for when you switch that off.`}</p>
     </div>
   )
 }
@@ -416,7 +417,7 @@ function ItemCard({ path, name, open, onToggle, tools, place }) {
   const item = getAt(content, path)
   const photo = itemPhoto(item)
   const Glyph = !('image' in item) && ICONS[item.icon]
-  const look = fieldChoices(`${path}.design`) && promptLook(item)
+  const look = fieldChoices(`${path}.design`) && promptLook(item, cardColours(content.look))
   return (
     <li className={`border bg-white ${open ? 'border-primary shadow-card' : 'border-mist'}`}>
       <div className="flex items-center">

@@ -35,7 +35,8 @@ export const search = {
 
 // The website's colours: a name from lib/theme.js, or the id of one of the administrator's own profiles
 // (content/colours.js).
-export const look = { theme: 'red', profiles: [] }
+// cardsFollow: the pop-up cards wear the website's colours too, instead of each card's own.
+export const look = { theme: 'red', cardsFollow: true, profiles: [] }
 
 export const menu = {
   topBar: true,

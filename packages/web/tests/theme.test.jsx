@@ -6,17 +6,19 @@ import path from 'node:path'
 import App from '../src/App.jsx'
 import { BASES, COLOURS, contrast, hardToRead, NEW_PROFILE, profileTokens, readableColour } from '../src/content/colours.js'
 import { contentProblems, resolveContent } from '../src/content/model.js'
-import { THEMES, themeFor } from '../src/lib/theme.js'
+import { cardColours, readableCard, THEMES, themeFor } from '../src/lib/theme.js'
+import { THEME_PALETTES } from '../src/lib/prompts.js'
 
 const css = (file) => fs.readFileSync(path.resolve(import.meta.dirname, '../src', file), 'utf8')
 const tokens = (text) => Object.fromEntries([...text.matchAll(/(--color-[\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(([, name, value]) => [name, value]))
 const blue = tokens(css('index.css'))
 const logo = { ...blue, ...tokens(css('styles/themes.css')) }
 const red = { ...blue, ...tokens(css('styles/theme-red.css')) }
+const corden = { ...blue, ...tokens(css('styles/theme-corden.css')) }
 
 describe('website colours', () => {
   it('keeps words readable in every theme', () => {
-    for (const [name, theme] of Object.entries({ blue, logo, red })) {
+    for (const [name, theme] of Object.entries({ blue, logo, red, corden })) {
       const c = (token) => theme[`--color-${token}`]
       const pairs = [
         ['#FFFFFF', c('primary')], ['#FFFFFF', c('primary-deeper')], [c('azure'), c('primary-deeper')],
@@ -27,7 +29,7 @@ describe('website colours', () => {
     }
   })
 
-  it.each(['styles/themes.css', 'styles/theme-red.css'])('leaves no blue behind in %s', (file) => {
+  it.each(['styles/themes.css', 'styles/theme-red.css', 'styles/theme-corden.css'])('leaves no blue behind in %s', (file) => {
     const own = tokens(css(file))
     const shared = /success|danger|warning/
     expect(Object.keys(blue).filter((token) => !shared.test(token) && !own[token])).toEqual([])
@@ -50,7 +52,7 @@ describe('colour profiles', () => {
   const LEADS = { main: 'primary', bright: 'primary-strong', dark: 'primary-deeper', accent: 'azure', highlight: 'highlight', tint: 'primary-50', page: 'ice', line: 'mist', ink: 'ink', slate: 'slate' }
 
   it('starts from the same colours as the built-in sets', () => {
-    for (const [name, theme] of Object.entries({ blue, logo, red })) {
+    for (const [name, theme] of Object.entries({ blue, logo, red, corden })) {
       expect(BASES[name]).toEqual(Object.fromEntries(Object.entries(LEADS).map(([key, token]) => [key, theme[`--color-${token}`]])))
       const copy = profileTokens(own({ base: name }))
       expect(Object.keys(copy).filter((token) => !token.startsWith('highlight-'))).toEqual([])
@@ -131,5 +133,35 @@ describe('chosen colours', () => {
     expect(root.hasAttribute('data-own-colours')).toBe(true)
     unmount()
     expect(root.style.getPropertyValue('--color-primary')).toBe('')
+  })
+})
+
+describe('CordenPharma colours', () => {
+  it('uses only the colours of cordenpharma.com and their tints', () => {
+    const allowed = new Set(['#293E84', '#009DE0', '#A6C236', '#E7F6FD', '#FFFFFF', '#D2E8F6', '#B0E0F5', '#80CFF0'])
+    for (const [token, colour] of Object.entries(tokens(css('styles/theme-corden.css')))) expect(allowed.has(colour.toUpperCase()), `${token} ${colour}`).toBe(true)
+    expect(THEMES.corden.swatches).toEqual(['#293E84', '#009DE0', '#A6C236'])
+  })
+})
+
+describe('pop-up cards and the website colours', () => {
+  it('have a readable set for every built-in theme', () => {
+    expect(Object.keys(THEME_PALETTES).sort()).toEqual(Object.keys(THEMES).sort())
+    for (const [name, palette] of Object.entries(THEME_PALETTES)) expect(readableCard(palette), name).toBe(true)
+  })
+
+  it('follow the website unless that is switched off', () => {
+    expect(cardColours({ theme: 'corden', profiles: [] })).toBe(THEME_PALETTES.corden)
+    expect(cardColours({ theme: 'red', cardsFollow: true, profiles: [] })).toBe(THEME_PALETTES.red)
+    expect(cardColours({ theme: 'corden', cardsFollow: false, profiles: [] })).toBeNull()
+    expect(cardColours({ theme: 'gone', profiles: [] })).toBe(THEME_PALETTES.blue)
+  })
+
+  it('wear own colours only when their words stay readable', () => {
+    const fine = { ...NEW_PROFILE, id: 'own-1', name: 'Mine', base: 'corden', main: '#1E6B3A', dark: '#123D24' }
+    const palette = cardColours({ theme: 'own-1', profiles: [fine] })
+    expect(palette).toMatchObject({ a: '#123D24', b: '#1E6B3A', hi: '#A6C236' })
+    const pale = { ...fine, dark: '#CEE0F4' }
+    expect(cardColours({ theme: 'own-1', profiles: [pale] })).toBe(THEME_PALETTES.corden)
   })
 })

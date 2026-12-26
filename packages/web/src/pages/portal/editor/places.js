@@ -113,7 +113,7 @@ export const SHARED = [
     help: 'Each page’s name and text in Google are under that page, in “Google search result”. Here: paste the code that Google Search Console or Bing Webmaster Tools gives you when you add the website (choose the “HTML tag” way), publish, then press Verify there. The picture is what people see when a page is shared on WhatsApp, Facebook, LinkedIn or X. Change the website address only after a new domain works, or search engines lose the pages.',
   }),
   single('look', 'Colours', 'The colours of the whole website', ROUTES.home, {
-    help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. This dashboard follows too. Photos and pop-up cards keep their own colours.',
+    help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. This dashboard, the chat, the welcome card and the contact button follow too, and so do the pop-up cards unless you switch that off below. Photos keep their own colours.',
   }),
   single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
   single('footer', 'Footer', 'Links and words at the bottom of every page', ROUTES.home),
@@ -395,6 +395,7 @@ const BY_PATH = {
   'account.reset.done': 'Message after saving',
   'look.theme': 'Colours of the website',
   'look.profiles': 'Your own colours',
+  'look.cardsFollow': 'Pop-up cards wear these colours too',
   'popups.prompts.visible': 'Show pop-up cards',
   'popups.prompts.firstAfter': 'First card comes after about',
   'popups.prompts.everyFrom': 'Shortest pause between two cards',

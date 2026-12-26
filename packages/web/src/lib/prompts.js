@@ -28,6 +28,14 @@ export const PALETTES = {
   lagoon: { name: 'Lagoon and sand', a: '#004B57', b: '#00707A', c: '#0A7C6C', hi: '#FFE2A6', tint: '#FFF9EE', deep: '#003A44' },
 }
 
+/** The cards' colours while they follow the website's colours, one set for each built-in theme. */
+export const THEME_PALETTES = {
+  blue: { ...PALETTES.comet, name: 'Comet blue' },
+  logo: { name: 'Logo red and yellow', a: '#A30E14', b: '#CC1218', c: '#A30E14', hi: '#FFF101', tint: '#FFF9EC', deep: '#5E070B' },
+  red: { name: 'Comet red', a: '#231C1E', b: '#C0142B', c: '#9C0F22', hi: '#FFD65C', tint: '#F6F4F3', deep: '#231C1E' },
+  corden: { name: 'CordenPharma colours', a: '#293E84', b: '#293E84', c: '#293E84', hi: '#A6C236', tint: '#E7F6FD', deep: '#293E84' },
+}
+
 export const DESIGNS = {
   pulse: { name: 'Heartbeat monitor', colours: 'ruby' },
   line: { name: 'Filling line', colours: 'comet' },
@@ -69,11 +77,14 @@ const named = (choices) => Object.keys(choices).filter(Boolean)
 export const between = (from, to) => from + Math.random() * (to - from)
 export const oneOf = (list) => list[Math.floor(Math.random() * list.length)]
 
-/** The colours and design of a card. Unknown names fall back, so a card always shows. */
-export function promptLook(item) {
+/**
+ * The colours and design of a card. Unknown names fall back, so a card always shows. With `website`
+ * (the website's own set, see cardColours in lib/theme.js) every card wears those colours instead.
+ */
+export function promptLook(item, website = null) {
   const design = Object.hasOwn(DESIGNS, item.design) ? item.design : 'pulse'
   const colours = Object.hasOwn(PALETTES, item.colours) ? item.colours : DESIGNS[design].colours
-  return { design, palette: PALETTES[colours] }
+  return { design, palette: website || PALETTES[colours] }
 }
 
 /** Every side in a random order, with the chosen one, if any, first. */

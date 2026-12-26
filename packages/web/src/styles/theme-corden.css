@@ -1,0 +1,66 @@
+/* ==========================================================================
+   "CordenPharma colours": the colours of cordenpharma.com, read from that site on 26 Dec 2026.
+   Navy #293E84 for words, buttons and dark bands, cyan #009DE0 for small bright details, lime
+   green #A6C236 for the main buttons and for drawings on navy, ice blue #E7F6FD for pale panels,
+   and white. Only the colours are theirs; the design stays Comet's. It replaces the same tokens
+   as the other themes (index.css, themes.css, theme-red.css).
+   ========================================================================== */
+[data-theme="corden"] {
+  --color-primary: #293E84;
+  --color-primary-strong: #009DE0;
+  --color-primary-light: #009DE0;
+  --color-primary-dark: #293E84;
+  --color-primary-deeper: #293E84;
+  --color-primary-50: #E7F6FD;
+  --color-primary-100: #D2E8F6;
+  --color-primary-200: #B0E0F5;
+  --color-primary-300: #80CFF0;
+
+  --color-ice: #E7F6FD;
+  --color-ice-dark: #D2E8F6;
+  --color-sky: #009DE0;
+  --color-azure: #A6C236;
+  --color-periwinkle: #80CFF0;
+  --color-navy: #293E84;
+  --color-navy-soft: #293E84;
+  --color-stone: #E7F6FD;
+  --color-stone-soft: #D2E8F6;
+  --color-highlight: #E7F6FD;
+  --color-on-deep: #A6C236;
+  --color-on-deep-hover: #FFFFFF;
+
+  --color-secondary: #293E84;
+  --color-secondary-light: #009DE0;
+  --color-secondary-dark: #293E84;
+
+  --color-ink: #293E84;
+  --color-slate: #293E84;
+  --color-mist: #D2E8F6;
+  --color-cream: #E7F6FD;
+  --color-cream-dark: #D2E8F6;
+  --color-dark: #293E84;
+  --color-dark-light: #293E84;
+  --color-accent: #E7F6FD;
+
+  --shadow-card: 0 1px 3px rgb(41 62 132 / 0.08), 0 6px 20px -12px rgb(41 62 132 / 0.18);
+  --shadow-card-hover: 0 2px 6px rgb(41 62 132 / 0.1), 0 14px 30px -14px rgb(41 62 132 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(41 62 132 / 0.06);
+  --shadow-pop: 0 14px 36px -12px rgb(41 62 132 / 0.35);
+  --shadow-deep: 0 14px 36px -16px rgb(41 62 132 / 0.35);
+}
+
+@layer components {
+  /* Their main buttons are lime green. Navy words on it (4.9 to 1) instead of their white ones
+     (2 to 1), which are hard to read. Under the mouse it turns navy, as their buttons do. */
+  [data-theme="corden"] .btn-primary { background-color: #A6C236; color: #293E84; }
+  [data-theme="corden"] .btn-primary:hover { background-color: #293E84; color: #FFFFFF; }
+
+  /* Their small headings above a title are cyan. On a dark panel they stay white. */
+  [data-theme="corden"] .kicker { color: #009DE0; }
+  [data-theme="corden"] .on-dark .kicker { color: rgb(255 255 255 / 0.84); }
+
+  /* Their drawings are cyan on white and green on navy. */
+  [data-theme="corden"] .art { --art-ink: #009DE0; }
+  [data-theme="corden"] .bg-primary-deeper .art { --art-ink: var(--color-azure); }
+  [data-theme="corden"] .on-dark .art { --art-ink: #fff; }
+}

@@ -45,7 +45,7 @@ export function Head({ id, eyebrow, title, highlight, lead, link, art, className
   return (
     <Reveal className={`grid gap-x-8 gap-y-4 border-t border-current/20 pt-5 lg:grid-cols-12 ${className}`}>
       <div className="flex items-start justify-between gap-6 lg:col-span-3 lg:flex-col lg:pr-6 lg:pt-2">
-        <p className="soft text-[0.9375rem] font-medium">{eyebrow}</p>
+        <p className="kicker soft text-[0.9375rem] font-medium">{eyebrow}</p>
         {hasDrawing(art) && !isLong(art) && <ScienceArt kind={art} className="art-margin" />}
       </div>
       <div className="lg:col-span-9">
@@ -63,7 +63,7 @@ export function Head({ id, eyebrow, title, highlight, lead, link, art, className
 export function ColumnHead({ id, eyebrow, title, highlight, lead, as: Tag = 'h2', className = '' }) {
   return (
     <div className={className}>
-      {eyebrow && <p className="soft mb-3 text-[0.9375rem] font-medium">{eyebrow}</p>}
+      {eyebrow && <p className="kicker soft mb-3 text-[0.9375rem] font-medium">{eyebrow}</p>}
       <Tag id={id} className={h2Class}>{title}{highlight ? ` ${highlight}` : ''}</Tag>
       {lead && <p className="mt-5 text-lg leading-relaxed sm:text-xl">{lead}</p>}
     </div>

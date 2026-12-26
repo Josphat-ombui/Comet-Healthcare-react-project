@@ -3,6 +3,8 @@ import { ArrowRight, MessageCircle, Phone, X } from 'lucide-react'
 import { IS_PREVIEW } from '../../lib/preview.js'
 import { pickEntry, promptLook, sidesToTry } from '../../lib/prompts.js'
 import { contactHref } from '../../lib/site.js'
+import { cardColours } from '../../lib/theme.js'
+import { useContent } from '../../context/ContentContext.jsx'
 import { Link } from '../ui/SmartLink.jsx'
 import { coversForm } from './busy.js'
 import PromptArt from './PromptArt.jsx'
@@ -22,7 +24,8 @@ export default function PromptCard({ item, index, entry, stay, stopLabel, callLa
   const [comes] = useState(() => ({ entry: pickEntry(entry), sides: sidesToTry(item.side) }))
   const [tried, setTried] = useState(0)
   const popup = useRef(null)
-  const { design, palette } = promptLook(item)
+  const { look } = useContent()
+  const { design, palette } = promptLook(item, cardColours(look))
   const leave = () => setLeaving(() => onClose)
 
   // Before it is painted: try the next side, or come back later.

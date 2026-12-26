@@ -5,7 +5,7 @@ import Engage from '../src/components/engage/Engage.jsx'
 import { ContentProvider } from '../src/context/ContentContext.jsx'
 import { DEFAULT_SITE_CONTENT } from '../src/content/index.js'
 import { contentProblems, unsupportedClaims } from '../src/content/model.js'
-import { DESIGNS, PALETTES, PROMPT_CHOICES, pickEntry, promptLook, promptTiming, sidesToTry } from '../src/lib/prompts.js'
+import { DESIGNS, PALETTES, PROMPT_CHOICES, THEME_PALETTES, pickEntry, promptLook, promptTiming, sidesToTry } from '../src/lib/prompts.js'
 import { PAGES } from '../src/pages/portal/editor/places.js'
 import { ENQUIRY_TOPICS } from '../../shared/src/enquiries.js'
 
@@ -109,6 +109,13 @@ describe('showing the cards', () => {
     }
     return came
   }
+
+  it('wear the colours of the website', () => {
+    show()
+    for (let second = 0; second < 120 && !card(); second += 1) wait(1000)
+    expect(card().style.getPropertyValue('--b')).toBe(THEME_PALETTES[DEFAULT_SITE_CONTENT.look.theme].b)
+    expect(card().style.getPropertyValue('--hi')).toBe(THEME_PALETTES[DEFAULT_SITE_CONTENT.look.theme].hi)
+  })
 
   it('come one at a time, leave by themselves and keep a changing distance', () => {
     show()

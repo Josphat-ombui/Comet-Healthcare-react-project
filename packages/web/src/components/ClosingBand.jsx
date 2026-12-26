@@ -13,7 +13,7 @@ export default function ClosingBand({ id, titleId, eyebrow, title, body, image, 
           <Photo src={image} sizes="(min-width: 1024px) 42vw, 100vw" className="h-full w-full object-cover" />
         </Reveal>
         <div className="w-full px-4 py-12 sm:px-6 sm:py-16 lg:col-span-7 lg:self-center lg:py-20 lg:pl-[max(2rem,calc(50cqw-38rem))] lg:pr-16">
-          {eyebrow && <p className="soft mb-4 font-medium">{eyebrow}</p>}
+          {eyebrow && <p className="kicker soft mb-4 font-medium">{eyebrow}</p>}
           <ScienceArt kind={art} className="mb-8 w-56 sm:w-72" />
           <h2 id={titleId} className={h2Class}>{title}</h2>
           <p className="soft mt-5 max-w-xl text-lg leading-relaxed">{body}</p>
