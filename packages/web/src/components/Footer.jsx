@@ -113,9 +113,9 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-primary/10 pt-6 text-xs text-slate lg:flex-row lg:items-center lg:justify-between">
           <p>© {new Date().getFullYear()} {global.legalName}. {footer.rights}</p>
-          <p className="flex flex-wrap items-center gap-4">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="font-semibold text-primary">{footer.credentials}</span>
-            <span className="h-3 w-px bg-primary/15" aria-hidden="true" />
+            <span className="hidden h-3 w-px sm:block bg-primary/15" aria-hidden="true" />
             <span>{global.poBox}</span>
           </p>
         </div>
