@@ -6,12 +6,12 @@ import { Link } from '../ui/SmartLink.jsx'
 /** Where to go next: the few things most visitors come for, as large lines to press. */
 export default function QuickLinks({ content }) {
   return (
-    <Block id="next-steps" labelledBy="next-steps-title" tone="brand">
+    <Block id="next-steps" labelledBy="next-steps-title" own="brand" tone={content.tone}>
       <div className={`${wrap} grid gap-x-8 gap-y-10 lg:grid-cols-12`}>
         <div className="lg:col-span-5">
           <ColumnHead id="next-steps-title" eyebrow={content.eyebrow} title={content.title} highlight={content.highlight} />
           <p className="soft mt-5 max-w-md text-lg leading-relaxed">{content.lead}</p>
-          <ScienceArt kind="schedule" className="mt-10 w-40 sm:w-56" />
+          <ScienceArt kind={content.art} className="mt-10 w-40 sm:w-56" />
         </div>
         <ul className="divide-y divide-white/35 border-y border-white/35 lg:col-span-7">
           {content.items.map(({ eyebrow, title, desc, to }, i) => (

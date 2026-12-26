@@ -31,19 +31,24 @@ export const DRAWINGS = {
   label: [Filling, 288, 184, 414],
 }
 
+/** False for a section without a drawing. */
+export const hasDrawing = (kind) => Object.hasOwn(DRAWINGS, kind) || Object.hasOwn(molecules, kind)
+
 /** Long drawings, such as a line of machines or a chart, need the width of a text column to be read. */
-export const isLong = (kind) => Boolean(DRAWINGS[kind]) && DRAWINGS[kind][1] > 2.3 * DRAWINGS[kind][2]
+export const isLong = (kind) => Object.hasOwn(DRAWINGS, kind) && DRAWINGS[kind][1] > 2.3 * DRAWINGS[kind][2]
 
 /**
  * A drawing, by its name above or a medicine in lib/molecules.js. It takes the size of its place and
  * the colours of the theme, stands in the flow of the page so it never lies under words, and is
  * hidden from screen readers. `band` lets a wide one run on past the edge of a phone instead of
- * shrinking; `named` writes the medicine and its formula under a molecule.
+ * shrinking; without a known name there is no drawing; `named` writes the medicine and its formula under a molecule.
  */
 export default function ScienceArt({ kind, className = '', band = false, named = false }) {
   const ref = useRef(null)
-  useEffect(() => watchOnScreen(ref.current), [])
-  const molecule = molecules[kind]
+  const known = hasDrawing(kind)
+  useEffect(() => (known ? watchOnScreen(ref.current) : undefined), [known])
+  if (!known) return null
+  const molecule = Object.hasOwn(molecules, kind) ? molecules[kind] : null
   const [Drawing, width, height, from = 0] = molecule ? [Molecule, ...molecule.size] : DRAWINGS[kind]
   return (
     <div ref={ref} aria-hidden="true" data-art={kind} className={`art ${band ? 'art-band' : ''} ${className}`} style={{ '--art-w': width, '--art-h': height }}>

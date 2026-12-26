@@ -3,7 +3,7 @@ import { useContent } from '../context/ContentContext.jsx'
 import { contactHref } from '../lib/site.js'
 import { ROUTES } from '../lib/navigation.js'
 import { IS_PREVIEW } from '../lib/preview.js'
-import { FacebookIcon, XIcon, LinkedInIcon } from './SocialIcons'
+import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons'
 import Logo from './Logo.jsx'
 import ScienceArt from './art/ScienceArt.jsx'
 import { TextLink, wrap } from './ui/Layout.jsx'
@@ -12,6 +12,9 @@ const socials = [
   { key: 'facebook', label: 'Facebook', node: <FacebookIcon size={16} /> },
   { key: 'x', label: 'X (Twitter)', node: <XIcon size={16} /> },
   { key: 'linkedin', label: 'LinkedIn', node: <LinkedInIcon size={16} /> },
+  { key: 'instagram', label: 'Instagram', node: <InstagramIcon size={16} /> },
+  { key: 'youtube', label: 'YouTube', node: <YouTubeIcon size={16} /> },
+  { key: 'tiktok', label: 'TikTok', node: <TikTokIcon size={16} /> },
 ]
 
 function LinkList({ title, links }) {
@@ -66,7 +69,7 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <ScienceArt kind="filling" band className="mt-14" />
+        <ScienceArt kind={footer.art} band className="mt-14" />
         <div className="soft flex flex-col gap-x-8 gap-y-2 pt-6 text-sm lg:flex-row lg:justify-between">
           <p>© {new Date().getFullYear()} {global.legalName}. {footer.rights}</p>
           <p>{footer.credentials}</p>

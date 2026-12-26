@@ -33,12 +33,13 @@ describe('website colours', () => {
     expect(Object.keys(blue).filter((token) => !shared.test(token) && !own[token])).toEqual([])
   })
 
-  it('falls back to blue, and keeps the portal blue', () => {
+  it('falls back to blue, and dresses the portal like the website', () => {
     const profile = { ...NEW_PROFILE, id: 'own-1', base: 'logo' }
     const at = (theme, url) => themeFor({ theme, profiles: [profile] }, url)
     expect(at('logo', '/products')).toEqual({ base: 'logo', profile: null })
     expect(at('own-1', '/products')).toEqual({ base: 'logo', profile })
-    for (const theme of ['logo', 'own-1']) expect(at(theme, '/portal/admin')).toEqual({ base: 'blue', profile: null })
+    expect(at('logo', '/portal/admin')).toEqual({ base: 'logo', profile: null })
+    expect(at('own-1', '/portal/admin')).toEqual({ base: 'logo', profile })
     for (const theme of ['toString', '', 'deleted']) expect(at(theme, '/')).toEqual({ base: 'blue', profile: null })
     expect(THEMES.blue).toBeTruthy()
   })

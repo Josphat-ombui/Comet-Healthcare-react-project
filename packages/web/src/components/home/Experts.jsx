@@ -7,7 +7,7 @@ export default function Experts({ content }) {
   const { button, ...head } = content
   const { leaders } = peopleGroups(useContent().site)
   return (
-    <PeopleSection titleId="experts-title" content={head} people={leaders} large art="lattice">
+    <PeopleSection titleId="experts-title" content={head} people={leaders} large>
       <Button cta={button} size="lg" className="mt-6">{button.label}</Button>
     </PeopleSection>
   )

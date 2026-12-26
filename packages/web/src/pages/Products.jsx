@@ -16,6 +16,7 @@ import { api, fieldErrorsFrom } from '../lib/api.js'
 import { newSubmissionKey } from '../lib/useRecipients.js'
 import PageSections, { Section } from '../components/PageSections.jsx'
 import usePageMeta from '../lib/usePageMeta.js'
+import { usePreviewField } from '../lib/preview.js'
 import { useContent } from '../context/ContentContext.jsx'
 
 const EMPTY_REQUEST = { name: '', company: '', email: '', message: '', website: '' }
@@ -28,6 +29,9 @@ function CatalogRequest({ content }) {
   const [submitting, setSubmitting] = useState(false)
   const submissionKey = useRef(newSubmissionKey())
   const doneRef = useRef(null)
+  const { fields } = content
+  const sample = usePreviewField('products.catalogue.done') && { reference: 'ENQ-EXAMPLE' }
+  const sent = done || sample
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   useEffect(() => {
@@ -52,17 +56,18 @@ function CatalogRequest({ content }) {
     }
   }
 
-  if (done) {
+  if (sent) {
+    const words = content.done
     return (
       <div className="bg-white p-8 text-center text-ink">
         <CheckCircle2 size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
-        <h3 ref={doneRef} tabIndex={-1} className="text-xl font-bold font-heading text-ink mb-2 outline-none">Request received</h3>
+        <h3 ref={doneRef} tabIndex={-1} className="text-xl font-bold font-heading text-ink mb-2 outline-none">{words.title}</h3>
         <p className="text-slate text-sm leading-relaxed">
-          {done.recipient ? <strong className="text-ink">{recipientLabel(done.recipient)}</strong> : 'Our team'} will email you the catalogue and price list within one business day.
+          {sent.recipient ? <strong className="text-ink">{recipientLabel(sent.recipient)}</strong> : words.team} {words.body}
         </p>
-        <p className="mt-3 text-sm text-slate">Reference <strong className="text-primary">{done.reference}</strong></p>
+        <p className="mt-3 text-sm text-slate">{words.reference} <strong className="text-primary">{sent.reference}</strong></p>
         <Button variant="primary" size="sm" className="mt-5" onClick={() => setDone(null)}>
-          Send another request
+          {words.again}
         </Button>
       </div>
     )
@@ -72,18 +77,18 @@ function CatalogRequest({ content }) {
     <form className="relative space-y-4 bg-white p-5 text-ink sm:p-8" onSubmit={submit} noValidate>
       {error && <Alert type="error">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="cat-name" error={fieldErrors.name} required>
-          <Input id="cat-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder="Jane Doe" />
+        <Field label={fields.name.label} htmlFor="cat-name" error={fieldErrors.name} required>
+          <Input id="cat-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} placeholder={fields.name.placeholder} />
         </Field>
-        <Field label="Company" htmlFor="cat-company">
-          <Input id="cat-company" value={form.company} onChange={setField('company')} placeholder="Acme Pharma Ltd" />
+        <Field label={fields.company.label} htmlFor="cat-company">
+          <Input id="cat-company" value={form.company} onChange={setField('company')} placeholder={fields.company.placeholder} />
         </Field>
       </div>
-      <Field label="Work email" htmlFor="cat-email" error={fieldErrors.email} required>
-        <Input id="cat-email" type="email" required invalid={!!fieldErrors.email} value={form.email} onChange={setField('email')} placeholder="you@company.com" />
+      <Field label={fields.email.label} htmlFor="cat-email" error={fieldErrors.email} required>
+        <Input id="cat-email" type="email" required invalid={!!fieldErrors.email} value={form.email} onChange={setField('email')} placeholder={fields.email.placeholder} />
       </Field>
-      <Field label="Message" htmlFor="cat-msg" error={fieldErrors.message} required>
-        <Textarea id="cat-msg" rows={4} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder="e.g. We'd like the distributor price list and catalogue for our pharmacy chain." />
+      <Field label={fields.message.label} htmlFor="cat-msg" error={fieldErrors.message} required>
+        <Textarea id="cat-msg" rows={4} required invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} placeholder={fields.message.placeholder} />
       </Field>
       <PrivacyNote />
       <SpamTrap value={form.website} onChange={setField('website')} />
@@ -106,43 +111,43 @@ export default function Products() {
   return (
     <PageSections page="products">
       <Section id="hero">
-        <PageHero art="paracetamol" content={hero}>
+        <PageHero content={hero}>
           <Button cta={hero.primary} size="lg">
             {hero.primary.label}
           </Button>
         </PageHero>
       </Section>
 
-      <Section id="range"><ProductRange content={products.range} items={products.range.items} art="blister" /></Section>
+      <Section id="range"><ProductRange content={products.range} items={products.range.items} /></Section>
 
       <Section id="safety"><SafetyBanner /></Section>
 
       <Section id="gallery">
-        <Block labelledBy="gallery-title" tone="tint">
+        <Block labelledBy="gallery-title" tone={gallery.tone}>
           <div className={wrap}>
-            <Head id="gallery-title" eyebrow={gallery.eyebrow} title={gallery.title} lead={gallery.lead} art="filling" className="mb-10 lg:mb-14" />
-            <ProductSlider items={gallery.items} browseTitle={gallery.browseTitle} />
+            <Head id="gallery-title" eyebrow={gallery.eyebrow} title={gallery.title} lead={gallery.lead} art={gallery.art} className="mb-10 lg:mb-14" />
+            <ProductSlider items={gallery.items} browseTitle={gallery.browseTitle} hint={gallery.hint} />
             <p className="soft mt-6 max-w-3xl text-[0.9375rem] leading-relaxed">{gallery.note}</p>
           </div>
         </Block>
       </Section>
 
       <Section id="services">
-        <Block labelledBy="more-title">
+        <Block labelledBy="more-title" tone={services.tone}>
           <div className={wrap}>
-            <Head id="more-title" eyebrow={services.eyebrow} title={services.title} art="stability" />
+            <Head id="more-title" eyebrow={services.eyebrow} title={services.title} art={services.art} />
             <Rows items={services.items} className="mt-10 lg:mt-14" />
           </div>
         </Block>
       </Section>
 
-      <Section id="catalogue" fixed>
-        <Block id="catalogue" labelledBy="catalogue-title" tone="deep">
+      <Section id="catalogue">
+        <Block id="catalogue" labelledBy="catalogue-title" own="deep" tone={catalogue.tone}>
           <div className={`${wrap} grid gap-x-8 gap-y-10 lg:grid-cols-12`}>
             <div className="lg:col-span-5">
               <ColumnHead id="catalogue-title" eyebrow={catalogue.eyebrow} title={catalogue.title} />
               <p className="soft mt-5 max-w-md text-lg leading-relaxed">{catalogue.lead}</p>
-              <ScienceArt kind="cartons" className="mt-10" />
+              <ScienceArt kind={catalogue.art} className="mt-10" />
             </div>
             <div className="lg:col-span-6 lg:col-start-7"><CatalogRequest content={catalogue} /></div>
           </div>

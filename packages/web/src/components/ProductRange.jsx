@@ -52,7 +52,7 @@ function Catalogue({ content, items, titleId }) {
               <div className="lg:col-span-4">
                 <h3 className="text-2xl font-semibold sm:text-3xl">{item.name}</h3>
                 <p className="soft mt-1.5 text-lg leading-snug">{item.generic}</p>
-                {moleculeIn(item.generic) && <ScienceArt kind={moleculeIn(item.generic)} named className="mt-6 w-1/2 min-w-44 sm:w-2/5 lg:w-3/5" />}
+                <ScienceArt kind={item.art || moleculeIn(item.generic)} named className="mt-6 w-1/2 min-w-44 sm:w-2/5 lg:w-3/5" />
               </div>
               <dl className="mt-5 space-y-2.5 leading-snug lg:col-span-5 lg:mt-1.5">
                 {['use', 'form', 'pack', 'storage'].map((key) => item[key] && (
@@ -81,12 +81,12 @@ function Catalogue({ content, items, titleId }) {
 }
 
 /** Real Comet packs. `compact` is the homepage teaser with a `link` to the full list. */
-export default function ProductRange({ content, items, link, id = 'range', compact = false, art }) {
+export default function ProductRange({ content, items, link, id = 'range', compact = false }) {
   const titleId = `${id}-title`
   return (
-    <Block id={id} labelledBy={titleId} tone={compact ? 'tint' : 'white'}>
+    <Block id={id} labelledBy={titleId} tone={content.tone}>
       <div className={wrap}>
-        <Head id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} link={link} art={art} />
+        <Head id={titleId} eyebrow={content.eyebrow} title={content.title} lead={content.lead} link={link} art={content.art} />
         {compact ? <Shelf items={items} titleId={titleId} /> : <Catalogue content={content} items={items} titleId={titleId} />}
       </div>
     </Block>

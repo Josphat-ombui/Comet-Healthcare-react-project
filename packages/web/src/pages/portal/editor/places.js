@@ -4,6 +4,7 @@
 import { COLOURS } from '../../../content/colours.js'
 import { DEFAULT_SITE_CONTENT } from '../../../content/index.js'
 import { getAt, isObject } from '../../../content/model.js'
+import { DARK_TONES, ITEM_DRAWINGS, LIGHT_TONES, SECTION_DRAWINGS } from '../../../lib/drawings.js'
 import { ENQUIRY_TOPICS } from '../../../../../shared/src/enquiries.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { PROMPT_CHOICES } from '../../../lib/prompts.js'
@@ -44,11 +45,11 @@ export const PAGES = [
   ]),
   page('products', 'Products', 'Medicines, photos and catalogue requests', ROUTES.products, [
     TOP, ['range', 'Medicines'], SAFETY, ['gallery', 'Photo gallery'], ['services', 'Beyond the products'],
-    ['catalogue', 'Catalogue request', { fixed: true }], CLOSING,
+    ['catalogue', 'Catalogue request', { help: 'Requests go to the holder of the catalogue inbox. If you hide this, also change the buttons that lead to it.' }], CLOSING,
   ]),
   page('experts', 'Our people', 'Your people and how they work', ROUTES.experts, [
     TOP, ['story', 'Story'], ['purpose', 'Purpose'], ['how', 'How you work'], ['missionVision', 'Mission and vision'],
-    ['services', 'Services'], ['leadership', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }], ['directory', 'Our team', { fixed: true, help: 'Shows everyone who is not marked “Our Leadership”. Change them under People.' }], ['cta', 'Closing banner'],
+    ['services', 'Services'], ['leadership', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }], ['directory', 'Our team', { help: 'Shows everyone who is not marked “Our Leadership”. Change them under People.' }], ['cta', 'Closing banner'],
   ]),
   page('team', 'Team', 'The people behind the company', ROUTES.team, [
     TOP, ['leaders', 'Our leadership', { help: 'Shows the people marked “Our Leadership”. Change them under People.' }],
@@ -73,17 +74,17 @@ export const PAGES = [
     ['expect', 'What to expect', { path: 'book.expect', shared: 'This is also shown on every person’s own page.' }], CLOSING,
   ]),
   page('book', 'Book a consultation', 'Topics, booking steps and questions', ROUTES.book, [
-    TOP, ['assurances', 'Quick facts'], ['topics', 'Consultation topics'], ['wizard', 'Booking form', { fixed: true, help: 'Booking times come from each person’s calendar.' }],
+    TOP, ['assurances', 'Quick facts'], ['topics', 'Consultation topics'], ['wizard', 'Booking form', { fixed: true, help: 'The days and hours of each person are under People. The words of later steps show in the preview while you change them.' }],
     ['process', 'How it works'], ['trust', 'Why book with you'], ['faq', 'Questions and answers'], ['cta', 'Closing banner'],
   ]),
   page('contact', 'Contact', 'Message form, places and map', ROUTES.contact, [
-    TOP, ['details', 'Contact cards and message form', { fixed: true, help: 'The phone number, email and address are under Contact details.' }],
+    TOP, ['details', 'Contact cards and message form', { fixed: true, help: 'The phone number, email and address are under Contact details. The words after sending show in the preview while you change them.' }],
     SAFETY, ['locations', 'Locations'], ['guide', 'Before you write'], ['visit', 'Visit us'],
   ]),
   page('safety', 'Report a side effect', 'Side effects and product problems', ROUTES.safety, [
     TOP,
     ['contact', 'Phone, email and urgent advice', { fixed: true, help: 'Leave the phone number empty to show your main number. Where reports are delivered is set under Inboxes in the admin portal, not here.' }],
-    ['what', 'What to report'], ['form', 'Report form', { fixed: true }], ['next', 'What happens next'],
+    ['what', 'What to report'], ['form', 'Report form', { fixed: true, help: 'You can change every question. The answers to choose from, the notice about health information and the permission sentences stay as they are, because reports are sorted, timed and allowed by them.' }], ['next', 'What happens next'],
     ['privacy', 'Privacy notice', { fixed: true, help: 'People must be able to read this before they send health information, so it cannot be hidden.' }],
     ['banner', 'Link from other pages', { extra: true, help: 'This is shown on the Contact and Products pages.' }],
   ]),
@@ -104,12 +105,12 @@ export const SHARED = [
     desc: 'Names, job titles, photos and profiles',
     url: ROUTES.experts,
     sections: [
-      { id: 'profiles', label: 'Leadership and team', path: 'experts.profiles', page: null, extra: true, help: 'A new person can be booked Monday to Friday, 9:00 to 16:00, once you publish. Their bookings show in the admin portal. Where messages are delivered is set under Inboxes.' },
+      { id: 'profiles', label: 'Leadership and team', path: 'experts.profiles', page: null, extra: true, help: 'A new person can be booked Monday to Friday, 9:00 to 16:00, unless you choose other hours. Their bookings show in the admin portal. Where messages are delivered is set under Inboxes.' },
       { id: 'profilePage', label: 'Words on every profile', path: 'experts.profilePage', page: null, extra: true },
     ],
   },
   single('look', 'Colours', 'The colours of the whole website', ROUTES.home, {
-    help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. Photos and pop-up cards keep their own colours, and the portal stays blue.',
+    help: 'Choose a set, or make your own and change each colour. Visitors see it after you publish, and you can change back at any time. This dashboard follows too. Photos and pop-up cards keep their own colours.',
   }),
   single('menu', 'Menu', 'Links at the top of every page', ROUTES.home),
   single('footer', 'Footer', 'Links and words at the bottom of every page', ROUTES.home),
@@ -123,8 +124,23 @@ export const SHARED = [
       { id: 'greeting', label: 'Assistant’s greeting', path: 'popups.greeting', page: null, extra: true, help: 'The chat assistant says hello once in each visit, after about 5 seconds, with one of these tips by chance and buttons for what visitors ask for most. Good morning, afternoon or evening is added by itself.' },
       { id: 'welcome', label: 'Welcome card', path: 'popups.welcome', page: null, extra: true, help: 'Each visitor sees this card once, after about 8 to 16 seconds, but only when the assistant’s greeting or the chat is off. It never shows on the contact, booking and sign-in pages.' },
       { id: 'chat', label: 'Chat assistant', path: 'popups.chat', page: null, extra: true, help: 'The chat in the corner answers from the words on your website. Add your own questions and answers here to teach it more. Messages go to the holder of the department, set under Inboxes in the admin portal.' },
+      { id: 'replies', label: 'Everyday chat replies', path: 'popups.replies', page: null, extra: true, help: 'What the assistant says to common questions. Words in { }, such as {phone}, are filled in from Contact details, so keep them as they are. Replies about danger to life are fixed.' },
+      { id: 'replyLinks', label: 'Buttons under chat replies', path: 'popups.replyLinks', page: null, extra: true, help: 'A button without words is left out, except the one that opens the report form.' },
       { id: 'contact', label: 'Contact button', path: 'popups.contact', page: null, extra: true, help: 'The ways to reach you. They are small buttons in the chat, or a button of their own when the chat is off. The phone number, email and WhatsApp number are under Contact details.' },
       { id: 'medicine', label: 'Medicine details', path: 'popups.medicine', page: null, extra: true, help: 'Opens when a visitor chooses a medicine on the Home page. The details themselves are on the Products page.' },
+    ],
+  },
+  {
+    id: 'account',
+    label: 'Sign-in pages',
+    desc: 'Sign in, create an account and new password',
+    url: '/login',
+    sections: [
+      { id: 'login', label: 'Sign in', path: 'account.login', page: null, extra: true, url: '/login' },
+      { id: 'register', label: 'Create an account', path: 'account.register', page: null, extra: true, url: '/register' },
+      { id: 'forgot', label: 'Forgot password', path: 'account.forgot', page: null, extra: true, url: '/forgot-password' },
+      { id: 'reset', label: 'New password', path: 'account.reset', page: null, extra: true, url: '/reset-password', help: 'The line with the rules for a safe password is fixed, because the system checks it.' },
+      { id: 'look', label: 'Drawings beside the forms', path: 'account.look', page: null, extra: true, url: '/login' },
     ],
   },
 ]
@@ -150,7 +166,7 @@ export function locate(path) {
 
 /** Where to show a section in the preview. */
 export function previewUrl(place, item, content, fieldPath = '') {
-  if (place.id !== 'people') return place.url
+  if (place.id !== 'people') return item?.url || place.url
   const people = content.experts.profiles.items
   const index = Number(fieldPath.match(/^experts\.profiles\.items\.(\d+)/)?.[1] ?? (item?.id === 'profilePage' ? 0 : -1))
   return people[index]?.slug && people[index].visible ? `${ROUTES.experts}/${people[index].slug}` : place.url
@@ -234,6 +250,29 @@ const FIELD_LABELS = {
   facebook: 'Facebook address',
   x: 'X (Twitter) address',
   linkedin: 'LinkedIn address',
+  instagram: 'Instagram address',
+  youtube: 'YouTube address',
+  tiktok: 'TikTok address',
+  art: 'Drawing',
+  art2: 'Second drawing',
+  tone: 'Background',
+  bookingDays: 'Days for bookings',
+  bookingFrom: 'Bookings from',
+  bookingUntil: 'Bookings until',
+  topBar: 'Show the bar above the menu',
+  forgotLabel: 'Link for a forgotten password',
+  otherText: 'Question under the form',
+  allServicesLabel: 'Button for all services',
+  morning: 'Greeting before noon',
+  afternoon: 'Greeting after noon',
+  evening: 'Greeting in the evening',
+  aboutTitle: 'Word before the name, above the text',
+  confirmLabel: 'Button that sends the booking',
+  signedIn: 'Note for people who are signed in',
+  permissionTitle: 'Heading above the permission',
+  chooseWord: 'Word in an empty list of answers',
+  hint: 'Small help text',
+  placeholder: 'Example inside the box',
   aboutLinks: 'Links under “About”',
   signInLabel: 'Sign in link',
   portalLabel: 'Portal link when signed in',
@@ -308,6 +347,45 @@ const FIELD_LABELS = {
 }
 
 const BY_PATH = {
+  'products.gallery.hint': 'Help under the small photos',
+  'contact.details.fields': 'Questions on the form',
+  'contact.details.topics': 'Topics to choose from',
+  'contact.details.done': 'After the message is sent',
+  'products.catalogue.fields': 'Questions on the form',
+  'products.catalogue.done': 'After the request is sent',
+  'experts.directory.search': 'Search and filters',
+  'experts.profilePage.facts': 'Facts beside the photo',
+  'experts.profilePage.facts.years': 'Word after the years of experience',
+  'experts.profilePage.facts.consultations': 'Word after the number of consultations',
+  'experts.profilePage.facts.noHours': 'Words when there are no booking hours',
+  'book.wizard.steps': 'Names of the steps',
+  'book.wizard.steps.who': 'First step',
+  'book.wizard.steps.time': 'Second step',
+  'book.wizard.steps.details': 'Third step',
+  'book.wizard.search': 'Search box',
+  'book.wizard.times': 'Step 2: date and time',
+  'book.wizard.fields': 'Step 3: questions on the form',
+  'book.wizard.done': 'After booking',
+  'book.wizard.backLabel': 'Button back to the times',
+  'safety.form.about': 'First question',
+  'safety.form.product': 'Part about the product',
+  'safety.form.event': 'Part about what happened',
+  'safety.form.use': 'Part about how it was used',
+  'safety.form.affected': 'Part about the person affected',
+  'safety.form.problem': 'Part about a product problem',
+  'safety.form.reporter': 'Part about the person who reports',
+  'safety.form.done': 'After the report is sent',
+  'safety.form.closed': 'When the online form is closed',
+  'popups.chat.form': 'Words of the message form',
+  'account.login.sendLabel': 'Sign in button',
+  'account.login.otherLabel': 'Link after that question',
+  'account.register.otherLabel': 'Link after that question',
+  'account.login.forgotLabel': 'Link for a forgotten password',
+  'account.register.sendLabel': 'Create account button',
+  'account.reset.signInLabel': 'Button to sign in',
+  'account.forgot.backLabel': 'Link back to sign in',
+  'account.forgot.done': 'Message after sending',
+  'account.reset.done': 'Message after saving',
   'look.theme': 'Colours of the website',
   'look.profiles': 'Your own colours',
   'popups.prompts.visible': 'Show pop-up cards',
@@ -382,7 +460,50 @@ const CARD_LABELS = { visible: 'Show this card', design: 'Design', colours: 'Col
 
 /** The options of a field with a fixed choice, as { value: name }, or null. */
 export const fieldChoices = (path) =>
-  (/^popups\.chat\.answers\.\d+\.topic$/.test(path) && CHAT_TOPICS) || (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
+  (/\.art2?$/.test(path) && (/\.items\.\d+\.art$/.test(path) ? ITEM_DRAWINGS : SECTION_DRAWINGS))
+  || (path.endsWith('.tone') && (Object.hasOwn(LIGHT_TONES, originalAt(path)) ? LIGHT_TONES : DARK_TONES))
+  || (/^popups\.chat\.answers\.\d+\.topic$/.test(path) && CHAT_TOPICS) || (/^popups\.prompts\.(?:items\.\d+\.)?\w+$/.test(path) && PROMPT_CHOICES[path.split('.').pop()]) || null
+
+// Words that only show now and then, in groups: what each one is.
+const PART_LABELS = {
+  done: {
+    title: 'Heading', body: 'Text', emailed: 'Words before their email address', reference: 'Words before the reference number', again: 'Button to start again',
+    team: 'Your team, when no person is named', keep: 'Advice under it', with: 'Word before the person', date: 'Word before the date', time: 'Word before the time', type: 'Word before the type', portal: 'Button to the portal',
+  },
+  search: {
+    label: 'Name of the search box', placeholder: 'Example inside the search box', specialty: 'Name of the first filter', allSpecialties: 'First filter, when nothing is chosen',
+    location: 'Name of the second filter', allLocations: 'Second filter, when nothing is chosen', one: 'After the number, for one person', many: 'After the number, for more people',
+    clear: 'Button that clears the filters', none: 'When nobody matches', offline: 'When the booking times cannot be loaded',
+  },
+  times: {
+    change: 'Link to choose someone else', pick: 'Heading above the dates', zone: 'Note under the dates', slot: 'After the number, for one time', slots: 'After the number, for more times',
+    heading: 'Words before the chosen date', available: 'Word after the number of times', none: 'When no time is left', back: 'Back button', next: 'Button to the next step',
+  },
+  form: {
+    send: 'Send button', sent: 'Reply after sending, before the name', team: 'Your team, when no person is named', reference: 'Reply before the reference number',
+    replyTo: 'Reply before their email address', copy: 'Reply about the confirmation email',
+  },
+  replies: {
+    robot: 'When asked if it is a person', unhappy: 'To an unhappy client', offTopic: 'When it is not about your company', thanks: 'To “thank you”', goodbye: 'To “goodbye”',
+    helloSw: 'To a greeting in Kiswahili', thanksSw: 'To “asante”', hours: 'About opening hours', message: 'When someone wants to leave a message', someone: 'When someone wants a person',
+    place: 'About your address', number: 'About your phone number', mail: 'About your email address', notMade: 'When you do not make a medicine', medicines: 'About the medicines you make',
+    services: 'About your services', leaders: 'About your leadership',
+  },
+  replyLinks: {
+    medicines: 'To the Products page', catalogue: 'To the catalogue request', services: 'To the Services page', allServices: 'To all services', book: 'To the booking page', about: 'To the About page',
+    culture: 'To the Culture page', mission: 'To the Mission page', science: 'To the Science page', route: 'To how a product is made', contact: 'To the Contact page', profile: 'To a person’s profile',
+    message: 'To write to a person', team: 'To the Team page', call: 'Phone button', mail: 'Email button', report: 'To the report form', sideEffect: 'To the report form, for someone unwell', safety: 'To the safety page',
+  },
+}
+const FACT_LABELS = { location: 'Word for the location', stars: 'Word for the stars', call: 'Word for the phone', experience: 'Word for the experience', availability: 'Word for the booking hours' }
+const TOPIC_NAMES = Object.fromEntries(ENQUIRY_TOPICS.map(({ code, label }) => [code, label]))
+
+/** A question on a form: { label } with an example or a hint, but no link. */
+export const isQuestion = (value) => isObject(value) && typeof value.label === 'string' && Object.keys(value).every((key) => ['label', 'placeholder', 'hint'].includes(key))
+
+/** The original object that holds `path`, also inside a list. */
+const originalAt = (path) => path.split('.').reduce((node, key) => (Array.isArray(node) && /^\d+$/.test(key) ? node[0] : node?.[key]), DEFAULT_SITE_CONTENT)
+const parentOf = (path) => path.slice(0, path.lastIndexOf('.'))
 
 const humanise = (key) => {
   const words = key.replace(/([A-Z])/g, ' $1').toLowerCase()
@@ -392,6 +513,15 @@ const humanise = (key) => {
 export function fieldLabel(path) {
   const key = path.split('.').pop()
   if (BY_PATH[path]) return BY_PATH[path]
+  const parts = path.split('.')
+  if (path.startsWith('contact.details.topics.')) return `Topic: ${TOPIC_NAMES[key]}`
+  if (path.startsWith('experts.profilePage.facts.')) return FACT_LABELS[key]
+  // `Your name` for a question, and what each of its words is for.
+  const question = originalAt(path)
+  if (isQuestion(question)) return `Question “${question.label}”`
+  if (parts.length > 2 && isQuestion(originalAt(parentOf(path)))) return { label: 'Question', placeholder: 'Example inside the box', hint: 'Small help text' }[key]
+  const inPart = PART_LABELS[parts.at(-2)]?.[key]
+  if (inPart && !path.startsWith('popups.prompts.')) return inPart
   const inProfile = path.match(/^look\.profiles\.\d+\.(\w+)$/)?.[1]
   if (inProfile) return COLOURS.find((colour) => colour.key === inProfile)?.name || 'Name'
   const inCard = path.match(/^popups\.prompts\.items\.\d+\.(\w+)$/)?.[1]
@@ -445,3 +575,22 @@ export function describePath(path) {
 export const partLabel = (key) => ({ experts: 'Our people' }[key] || findPlace(key)?.label || key)
 
 export const isOriginal = (content, path) => getAt(content, path) === getAt(DEFAULT_SITE_CONTENT, path)
+
+// ------------------------------------------------------- what is not offered
+
+// Kept for older content, but no longer on the pages.
+const GONE = new Set(['purpose.hero.eyebrow', 'mission.hero.eyebrow', 'culture.hero.eyebrow', 'book.hero.eyebrow'])
+
+/** True for parts of the content that nobody needs to see in the editor. */
+export const isHiddenField = (path) => {
+  const key = path.split('.').pop()
+  // Only the pop-ups and the contact button still show icons.
+  return key === 'slug' || GONE.has(path) || (key === 'icon' && !path.startsWith('popups.'))
+}
+
+// Words that visitors only see now and then. They stay folded until someone needs them.
+const FOLDED = /^(?:contact\.details\.(?:fields|topics|done)|products\.catalogue\.(?:fields|done)|experts\.directory\.search|experts\.profilePage\.facts|book\.wizard\.(?:steps|search|times|fields|done)|safety\.form\.(?:product|event|use|affected|problem|reporter|done|closed)|popups\.chat\.form)$/
+export const isFolded = (path) => FOLDED.test(path)
+
+/** How a section looks, shown under its words. */
+export const isLookField = (path) => /\.(?:art2?|tone)$/.test(path)

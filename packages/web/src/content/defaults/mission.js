@@ -15,6 +15,7 @@ export const mission = {
     focus: 'center',
     primary: { label: 'Book a consultation', to: '/book' },
     secondary: { label: 'Explore our purpose', to: '/our-purpose' },
+    art: 'trace',
   },
   mission: {
     navLabel: 'Our mission',
@@ -36,6 +37,8 @@ export const mission = {
     ],
     caption: 'Science with a supply chain that actually reaches patients.',
     note: 'Every decision is measured against one question: does this make reliable medicine more accessible?',
+    art: 'granulator',
+    tone: 'white',
   },
   vision: {
     navLabel: 'Our vision',
@@ -66,6 +69,8 @@ export const mission = {
     ],
     captionEyebrow: 'Our horizon',
     caption: 'East Africa, and beyond',
+    art: 'cartons',
+    tone: 'tint',
   },
   values: {
     navLabel: 'Our values',
@@ -99,6 +104,8 @@ export const mission = {
         desc: 'We deliver consistently so our customers, their patients and our communities can plan around us with certainty.',
       },
     ],
+    art: 'control',
+    tone: 'deep',
   },
   focus: {
     navLabel: 'How we deliver',
@@ -162,6 +169,8 @@ export const mission = {
         action: { label: 'Meet the team', to: '/team' },
       },
     ],
+    art: 'dissolution',
+    tone: 'white',
   },
   promise: {
     eyebrow: 'On the wall, and in the work',
@@ -170,6 +179,8 @@ export const mission = {
     image: '/images/gallery/DSC_3324.jpg',
     alt: 'Comet Healthcare leaders standing beside the company mission banner',
     link: { label: 'See how we test our medicines', to: '/science' },
+    art: 'titration',
+    tone: 'white',
   },
   cta: {
     navLabel: 'Work with us',
@@ -189,5 +200,7 @@ export const mission = {
       { label: 'Our Services', to: '/services' },
     ],
     assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
+    art: 'blister',
+    tone: 'brand',
   },
 }

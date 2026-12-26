@@ -39,17 +39,20 @@ function remember() {
   }
 }
 
+// The parts of the editor whose words are in each popup.
+const SHOWS = { welcome: ['popups.welcome'], greeting: ['popups.greeting'], chat: ['popups.chat', 'popups.replies', 'popups.replyLinks'] }
+
 /** The website editor shows a popup while its words are being changed. */
-function useShownInEditor(section, setOpen) {
+function useShownInEditor(sections, setOpen) {
   useEffect(() => {
     if (!IS_PREVIEW) return undefined
     const onMessage = (event) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return
-      if (event.data?.type === 'comet:show') setOpen(event.data.section === section)
+      if (event.data?.type === 'comet:show') setOpen(sections.includes(event.data.section))
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [section, setOpen])
+  }, [sections, setOpen])
 }
 
 /** The welcome card, once per visitor, when they have had time to look around. */
@@ -72,7 +75,7 @@ function useWelcome(allowed, cards) {
     return () => clearTimeout(timer)
   }, [allowed, cards])
 
-  useShownInEditor('popups.welcome', setOpen)
+  useShownInEditor(SHOWS.welcome, setOpen)
 
   const close = useCallback(() => setOpen(false), [])
   return [open && allowed, close]
@@ -92,8 +95,8 @@ export default function Engage() {
   const [tip] = useState(() => pickTip(greeting.tips))
   const fillingIn = useFillingIn(pathname)
   const { current, close, stop, rest, placed, blocked } = usePrompts(prompts, !PRIVATE.test(pathname) && !fillingIn && !welcomeOpen && !greetingOpen && !chatOpen)
-  useShownInEditor('popups.chat', setChatOpen)
-  useShownInEditor('popups.greeting', setGreetingOpen)
+  useShownInEditor(SHOWS.chat, setChatOpen)
+  useShownInEditor(SHOWS.greeting, setGreetingOpen)
   // The page with a form comes first; the conversation is kept for later.
   useEffect(() => { if (quiet) setChatOpen(false) }, [quiet])
 

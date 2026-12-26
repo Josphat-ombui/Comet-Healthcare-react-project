@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CalendarDays, CalendarCheck2, LogOut, Mail, Shield, Users, Inbox,
-  Search, XCircle, CheckCircle2, Flame, PenLine, ArrowRight,
+  Search, XCircle, CheckCircle2, LayoutGrid, PenLine,
 } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -10,9 +10,11 @@ import { useToast } from '../../context/ToastContext.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import Badge, { APPOINTMENT_TONE, INQUIRY_TONE } from '../../components/ui/Badge.jsx'
-import { Spinner } from '../../components/ui/Alert.jsx'
+import Alert, { Spinner } from '../../components/ui/Alert.jsx'
 import { SkeletonBlock } from '../../components/ui/SmartImage.jsx'
 import { prettyDate, addDays, localIsoDay } from '../../lib/dates.js'
+import AdminOverview from './AdminOverview.jsx'
+import AdminShell from './AdminShell.jsx'
 import Mailbox from './mail/Mailbox.jsx'
 import PrivateInbox from './PrivateInbox.jsx'
 import MessageRouting from './MessageRouting.jsx'
@@ -31,7 +33,7 @@ function PortalHeader({ title, subtitle, user, onLogout, className = 'mb-8' }) {
   return (
     <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${className}`}>
       <div className="flex min-w-0 items-center gap-4">
-        <div className="w-14 h-14 shrink-0 rounded-2xl bg-primary text-white flex items-center justify-center font-heading text-xl font-bold">
+        <div className="w-14 h-14 shrink-0 bg-primary text-white flex items-center justify-center font-heading text-xl font-bold">
           {user.firstName?.[0] || 'C'}
         </div>
         <div className="min-w-0">
@@ -123,22 +125,22 @@ function ClientDashboard() {
           <div className="card p-4 sm:p-5">
             <CalendarDays size={18} className="text-primary" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{upcoming.length}</div>
-            <div className="text-xs text-slate uppercase tracking-wide">Upcoming</div>
+            <div className="text-sm text-slate">Upcoming</div>
           </div>
           <div className="card p-4 sm:p-5">
             <CalendarCheck2 size={18} className="text-primary" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{appointments.length}</div>
-            <div className="text-xs text-slate uppercase tracking-wide">Total bookings</div>
+            <div className="text-sm text-slate">Total bookings</div>
           </div>
           <div className="card p-4 sm:p-5">
             <Inbox size={18} className="text-secondary-dark" aria-hidden="true" />
             <div className="text-2xl font-bold font-heading text-ink mt-2">{inquiries.filter((i) => i.status === 'NEW').length}</div>
-            <div className="text-xs text-slate uppercase tracking-wide">Open inquiries</div>
+            <div className="text-sm text-slate">Open inquiries</div>
           </div>
           <div className="card p-4 sm:p-5">
             <Users size={18} className="text-primary" aria-hidden="true" />
             <div className="text-lg font-bold font-heading text-ink mt-2 leading-8 wrap-anywhere">{user.company || '—'}</div>
-            <div className="text-xs text-slate uppercase tracking-wide">Company</div>
+            <div className="text-sm text-slate">Company</div>
           </div>
         </div>
 
@@ -161,7 +163,7 @@ function ClientDashboard() {
                   {upcoming.map((a) => (
                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 border-b border-mist/70 last:border-0">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 shrink-0 rounded-xl bg-primary-50 flex items-center justify-center">
+                        <div className="w-10 h-10 shrink-0 bg-primary-50 flex items-center justify-center">
                           <CalendarCheck2 size={18} className="text-primary" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
@@ -303,7 +305,7 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
               aria-pressed={active}
               aria-label={`${label.weekday} ${label.month} ${label.day}`}
               onClick={() => setSelected({ date, time: '' })}
-              className={`flex flex-col items-center w-16 shrink-0 rounded-xl border py-2.5 transition-all ${
+              className={`flex flex-col items-center w-16 shrink-0 border py-2.5 transition-all ${
                 !avail ? 'border-mist/60 bg-cream/70 text-slate/40 cursor-not-allowed'
                   : active ? 'border-primary bg-primary text-white'
                     : 'border-mist bg-white hover:border-primary cursor-pointer'
@@ -351,14 +353,14 @@ function RescheduleModal({ appointment, onClose, onConfirm }) {
 
 function SectionTabs({ label, tabs, tab, setTab }) {
   return (
-    <div className="flex flex-wrap gap-1.5 bg-white md:flex-nowrap md:overflow-x-auto border border-mist rounded-xl p-1.5 mb-5 w-fit max-w-full" role="tablist" aria-label={label}>
+    <div className="flex flex-wrap gap-1.5 bg-white md:flex-nowrap md:overflow-x-auto border border-mist p-1.5 mb-5 w-fit max-w-full" role="tablist" aria-label={label}>
       {tabs.map((t) => (
         <button
           key={t.id}
           role="tab"
           aria-selected={tab === t.id}
           onClick={() => setTab(t.id)}
-          className={`inline-flex max-w-full shrink-0 min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+          className={`inline-flex max-w-full shrink-0 min-h-11 items-center gap-2 px-4 py-2 text-sm font-semibold transition-all ${
             tab === t.id ? 'bg-primary text-white' : 'text-slate hover:text-primary'
           }`}
         >
@@ -408,6 +410,18 @@ function StaffDashboard() {
 
 const APP_STATUSES = ['SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED']
 
+// `title` is the heading of the page behind a line of the menu.
+const ADMIN_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid },
+  { id: 'website', label: 'Website editor', icon: PenLine },
+  { id: 'appointments', label: 'Bookings', icon: CalendarDays, title: 'Bookings', lead: 'Confirm, complete or cancel consultations.' },
+  { id: 'email', label: 'Email', icon: Mail, title: 'Email' },
+  { id: 'mine', label: 'My messages', icon: Shield, title: 'My messages', lead: 'Messages from the website that are addressed to you.' },
+  { id: 'inquiries', label: 'All messages', icon: Inbox, title: 'All messages', lead: 'Every message sent from the website, and who has it.' },
+  { id: 'routing', label: 'Inboxes', icon: Users, title: 'Inboxes', lead: 'Who receives which messages, and at which email address.' },
+]
+const STATUS_WORDS = { SCHEDULED: 'To confirm', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', CANCELLED: 'Cancelled' }
+
 function AdminDashboard() {
   const { user, logout } = useAuth()
   const { push } = useToast()
@@ -415,7 +429,15 @@ function AdminDashboard() {
   const [appointments, setAppointments] = useState([])
   const [apptFilter, setApptFilter] = useState('')
   const [apptQuery, setApptQuery] = useState('')
-  const [tab, setTab] = useState('overview')
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const chosen = params.get('show')
+  const tab = ADMIN_ITEMS.some((item) => item.id === chosen && item.title) ? chosen : 'overview'
+  const setTab = useCallback((id) => {
+    if (id === 'website') navigate('/portal/admin/website')
+    else setParams(id === 'overview' ? {} : { show: id })
+    window.scrollTo?.(0, 0)
+  }, [navigate, setParams])
   const { mailbox, unread, write } = useMailbox(tab, setTab)
   const [loading, setLoading] = useState(true)
 
@@ -435,7 +457,7 @@ function AdminDashboard() {
   async function changeApptStatus(id, status) {
     try {
       await api.patch(`/admin/appointments/${id}`, { status })
-      push(`Booking marked ${status}`, 'success')
+      push(`Booking marked “${STATUS_WORDS[status]}”`, 'success')
       await Promise.allSettled([loadStats(), loadAppointments(apptFilter, apptQuery)])
     } catch (err) {
       push(err.message, 'error')
@@ -450,15 +472,6 @@ function AdminDashboard() {
     )
   }
 
-  const tabs = [
-    { id: 'overview', label: 'Overview', icon: Flame },
-    { id: 'appointments', label: 'Appointments', icon: CalendarDays },
-    { id: 'email', label: 'Email', icon: Mail, count: unread },
-    { id: 'mine', label: 'My messages', icon: Shield },
-    { id: 'inquiries', label: 'Message log', icon: Inbox },
-    { id: 'routing', label: 'Inboxes', icon: Users },
-  ]
-
   const statusButtons = (active, onPick, statuses) => (
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" size="sm" className={!active ? 'border-primary text-primary bg-primary-50' : ''} onClick={() => onPick('')}>
@@ -466,71 +479,28 @@ function AdminDashboard() {
       </Button>
       {statuses.map((s) => (
         <Button key={s} variant="outline" size="sm" className={active === s ? 'border-primary text-primary bg-primary-50' : ''} onClick={() => onPick(s)}>
-          {s}
+          {STATUS_WORDS[s]}
         </Button>
       ))}
     </div>
   )
 
+  const page = ADMIN_ITEMS.find((item) => item.id === tab)
+  const menu = ADMIN_ITEMS.map((item) => ({ ...item, count: { email: unread, inquiries: stats?.inquiriesByStatus.NEW, appointments: stats?.appointmentsByStatus.SCHEDULED }[item.id] }))
+
   return (
-    <section className="min-h-[70vh] bg-cream py-8 sm:py-14 lg:py-20">
-      <div className={`${tab === 'email' ? 'max-w-7xl' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
-        <PortalHeader title="Admin dashboard" subtitle="Manage consultations, leads and operations" user={user} onLogout={logout} />
-
-        <Link to="/portal/admin/website" className="group mb-8 flex items-center gap-5 bg-primary-deeper p-6 text-white transition-colors hover:bg-primary">
-          <span className="hidden h-12 w-12 shrink-0 items-center justify-center bg-white text-primary sm:flex"><PenLine size={22} aria-hidden="true" /></span>
-          <span className="flex-1">
-            <span className="block font-heading text-lg font-semibold">Edit your website</span>
-            <span className="mt-1 block text-sm text-white/80">Change words, photos, buttons, people and products on any page.</span>
-          </span>
-          <ArrowRight size={20} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
-        </Link>
-
-        <SectionTabs label="Admin sections" tabs={tabs} tab={tab} setTab={setTab} />
-
-        {mailbox}
-        {tab === 'overview' && (
-          <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <div className="card p-4 sm:p-5"><CalendarDays size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.appointments}</div><div className="text-xs text-slate uppercase tracking-wide">Total bookings</div></div>
-              <div className="card p-4 sm:p-5"><Inbox size={18} className="text-secondary-dark" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.inquiriesByStatus.NEW || 0}</div><div className="text-xs text-slate uppercase tracking-wide">Open leads</div></div>
-              <div className="card p-4 sm:p-5"><Users size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.users}</div><div className="text-xs text-slate uppercase tracking-wide">Client accounts</div></div>
-              <div className="card p-4 sm:p-5"><Shield size={18} className="text-primary" aria-hidden="true" /><div className="text-2xl font-bold font-heading text-ink mt-2">{stats.totals.providers}</div><div className="text-xs text-slate uppercase tracking-wide">People who can be booked</div></div>
-            </div>
-
-            <div className="card p-4 sm:p-6 mb-6">
-              <h2 className="font-heading text-lg font-semibold text-ink mb-4">Bookings by status</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {APP_STATUSES.map((s) => (
-                  <div key={s} className="rounded-xl bg-cream p-4">
-                    <div className="text-2xl font-bold font-heading text-ink">{stats.appointmentsByStatus[s] || 0}</div>
-                    <div className="text-xs text-slate uppercase tracking-wide mt-0.5">{s.toLowerCase()}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="card p-4 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3">
-                <h2 className="font-heading text-lg font-semibold text-ink">Next consultations</h2>
-                <Link to="/book" className="tap shrink-0 text-sm font-semibold text-primary hover:underline">Book on behalf</Link>
-              </div>
-              {stats.upcoming.length === 0 ? (
-                <p className="text-sm text-slate py-2">No upcoming consultations.</p>
-              ) : (
-                stats.upcoming.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between py-3 border-b border-mist/70 last:border-0">
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{a.patientName} · {a.code}</p>
-                      <p className="text-xs text-slate">{prettyDate(a.date)} · {a.startTime}</p>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={() => setTab('appointments')}>View</Button>
-                  </div>
-                ))
-              )}
-            </div>
-          </>
+    <AdminShell items={menu} current={tab} onPick={setTab} user={user} onLogout={logout} wide={tab === 'email'}>
+      <div>
+        {page.title && (
+          <div className="mb-6">
+            <h1 className="text-[1.75rem] font-semibold leading-tight text-ink sm:text-4xl">{page.title}</h1>
+            {page.lead && <p className="mt-1.5 text-slate">{page.lead}</p>}
+          </div>
         )}
+        {mailbox}
+        {tab === 'overview' && (stats
+          ? <AdminOverview user={user} stats={stats} onPick={setTab} />
+          : <Alert type="error">The overview could not be loaded. Reload the page to try again.</Alert>)}
 
         {tab === 'appointments' && (
           <div className="card overflow-hidden">
@@ -576,7 +546,7 @@ function AdminDashboard() {
                         <p className="text-ink">{prettyDate(a.date)}</p>
                         <p className="text-xs text-slate">{a.startTime}–{a.endTime}</p>
                       </td>
-                      <td><Badge tone={APPOINTMENT_TONE[a.status]}>{a.status}</Badge></td>
+                      <td><Badge tone={APPOINTMENT_TONE[a.status]}>{STATUS_WORDS[a.status]}</Badge></td>
                       <td>
                         <select
                           aria-label={`Change status for booking ${a.code}`}
@@ -584,7 +554,7 @@ function AdminDashboard() {
                           value={a.status}
                           onChange={(e) => changeApptStatus(a.id, e.target.value)}
                         >
-                          {APP_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                          {APP_STATUSES.map((s) => <option key={s} value={s}>{STATUS_WORDS[s]}</option>)}
                         </select>
                       </td>
                     </tr>
@@ -599,7 +569,7 @@ function AdminDashboard() {
         {tab === 'inquiries' && <MessageLog />}
         {tab === 'routing' && <MessageRouting />}
       </div>
-    </section>
+    </AdminShell>
   )
 }
 

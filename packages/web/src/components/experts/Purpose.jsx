@@ -18,9 +18,9 @@ function Part({ part, className }) {
 /** Two parts that stand a little apart in height, like two columns of a printed page. */
 export default function Purpose({ content }) {
   return (
-    <Block labelledBy="expert-purpose-title" tone="tint">
+    <Block labelledBy="expert-purpose-title" tone={content.tone}>
       <div className={wrap}>
-        <Head id="expert-purpose-title" eyebrow={content.eyebrow} title={content.title} highlight={content.highlight} art="ibuprofen" />
+        <Head id="expert-purpose-title" eyebrow={content.eyebrow} title={content.title} highlight={content.highlight} art={content.art} />
         <div className="mt-10 grid gap-x-8 gap-y-14 lg:mt-14 lg:grid-cols-12">
           <Part part={content.left} className="lg:col-span-7" />
           <Part part={content.right} className="lg:col-span-5 lg:mt-24" />

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Photo from './ui/Photo.jsx'
 
-export default function ProductSlider({ items, browseTitle = [] }) {
+export default function ProductSlider({ items, browseTitle = '', hint = '' }) {
   const [active, setActive] = useState(0)
   const [thumbPos, setThumbPos] = useState(0)
   const stripRef = useRef(null)
@@ -99,11 +99,7 @@ export default function ProductSlider({ items, browseTitle = [] }) {
             </button>
           ))}
         </div>
-        <p className="mt-3 hidden text-sm text-slate lg:block">Choose a photo, or press
-          <kbd className="ml-1 px-1.5 py-0.5 rounded bg-cream border border-mist text-xs font-mono">←</kbd>
-          <kbd className="ml-1 px-1.5 py-0.5 rounded bg-cream border border-mist text-xs font-mono">→</kbd>
-          to move through all {count} photos.
-        </p>
+        {hint && <p className="mt-3 hidden text-sm text-slate lg:block">{hint}</p>}
       </div>
     </div>
   )

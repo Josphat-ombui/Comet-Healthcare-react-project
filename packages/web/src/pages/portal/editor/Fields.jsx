@@ -5,9 +5,11 @@ import { ICONS } from '../../../lib/icons.jsx'
 import { thumbnail } from '../../../lib/media.js'
 import { ROUTES } from '../../../lib/navigation.js'
 import { DESIGNS, PALETTES, promptLook } from '../../../lib/prompts.js'
-import { fieldChoices, fieldLabel, itemPhoto, itemTitle, PAGES } from './places.js'
+import BookingHours from './BookingHours.jsx'
 import ColourProfiles from './ColourProfiles.jsx'
+import { DrawingPicker, TonePicker } from './LookFields.jsx'
 import PhotoLibrary from './PhotoLibrary.jsx'
+import { fieldChoices, fieldLabel, isFolded, isHiddenField, isLookField, isQuestion, itemPhoto, itemTitle, PAGES } from './places.js'
 
 /** { content, update(path, value, options), commit(path, before, after), focus: { path }, onItem(path), tryTheme(id) } */
 export const EditorContext = createContext(null)
@@ -16,7 +18,8 @@ const useEditor = () => useContext(EditorContext)
 const PHOTO_KEYS = new Set(['image', 'secondaryImage', 'logo'])
 // These are edited together with their photo.
 const PHOTO_DETAILS = { image: ['imageAlt', 'alt', 'focus'], secondaryImage: ['secondaryImageAlt'], logo: [] }
-const HIDDEN_KEYS = new Set(['slug'])
+// Edited together with the days for bookings.
+const WITH_DAYS = new Set(['bookingFrom', 'bookingUntil'])
 const NUMBER_KEYS = new Set(['yearsExperience', 'reviewsCount', 'rating'])
 const INPUT_TYPES = { email: 'email', phone: 'tel', whatsapp: 'tel' }
 const HINTS = {
@@ -277,7 +280,50 @@ function PersonField({ path, label }) {
   )
 }
 
+/** One question of a form: its words, the example inside the box and the help under it. */
+function QuestionField({ path }) {
+  const { content } = useEditor()
+  const value = getAt(content, path)
+  return (
+    <fieldset className="min-w-0 border-l-2 border-mist pl-4">
+      <legend className="sr-only">{fieldLabel(path)}</legend>
+      <div className="grid grid-cols-1 gap-3">
+        {Object.keys(value).map((key) => <Field key={key} path={`${path}.${key}`} />)}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Words that visitors only see now and then, folded until someone opens them. */
+function FoldedGroup({ path, label }) {
+  const { focus } = useEditor()
+  const inside = Boolean(focus?.path?.startsWith(`${path}.`))
+  const [open, setOpen] = useState(inside)
+  useEffect(() => { if (inside) setOpen(true) }, [focus, inside])
+  return (
+    <section className="border border-mist bg-white">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-semibold text-ink hover:bg-primary-50 hover:text-primary">
+        {label} <ChevronDown size={17} aria-hidden="true" className={`shrink-0 text-slate transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="grid grid-cols-1 gap-6 border-t border-mist p-4"><FieldGroup path={path} /></div>}
+    </section>
+  )
+}
+
 // -------------------------------------------------------------------- choices
+
+function PickedField({ path, label, choices, picker: Picker }) {
+  const { content, update } = useEditor()
+  const ref = useFocusTarget(path)
+  return <Picker ref={ref} label={label} choices={choices} value={getAt(content, path)} onChoose={(value) => update(path, value)} />
+}
+
+function HoursField({ path }) {
+  const { content, update, problems } = useEditor()
+  const ref = useFocusTarget(path)
+  const person = path.slice(0, path.lastIndexOf('.'))
+  return <BookingHours ref={ref} person={getAt(content, person)} problem={problems.find((item) => item.path === path)} onChange={(changes) => update(person, { ...getAt(content, person), ...changes })} />
+}
 
 const gradient = ({ a, b, c }) => `linear-gradient(135deg, ${a}, ${b} 58%, ${c})`
 
@@ -437,8 +483,12 @@ function ListField({ path, label }) {
 
 // ---------------------------------------------------------------------- forms
 
-/** The right control for the value at `path`. */
+/** The right control for the value at `path`. The preview shows the one that is being used. */
 export function Field({ path }) {
+  return <div data-field={path}><Control path={path} /></div>
+}
+
+function Control({ path }) {
   const { content } = useEditor()
   const key = keyOf(path)
   const value = getAt(content, path)
@@ -446,9 +496,13 @@ export function Field({ path }) {
   if (Array.isArray(value)) return <ListField path={path} label={label} />
   if (typeof value === 'boolean') return <Toggle path={path} label={label} />
   const choices = fieldChoices(path)
+  if (choices && key === 'tone') return <PickedField path={path} label={label} choices={choices} picker={TonePicker} />
+  if (choices && /^art2?$/.test(key)) return <PickedField path={path} label={label} choices={choices} picker={DrawingPicker} />
   if (choices && key === 'colours') return <ColoursField path={path} label={label} choices={choices} />
   if (choices) return <ChoiceField path={path} label={label} choices={choices} />
   if (isButton(value)) return <ButtonField path={path} label={label} />
+  if (isQuestion(value)) return <QuestionField path={path} />
+  if (isObject(value) && isFolded(path)) return <FoldedGroup path={path} label={label} />
   if (isObject(value)) {
     return (
       <fieldset className="min-w-0 border border-mist bg-white p-4">
@@ -458,8 +512,8 @@ export function Field({ path }) {
     )
   }
   if (PHOTO_KEYS.has(key)) return <PhotoField path={path} label={label} />
-  // Only the pop-ups and the contact button still show icons.
-  if (key === 'icon') return path.startsWith('popups.') ? <IconField path={path} label={label} /> : null
+  if (key === 'icon') return <IconField path={path} label={label} />
+  if (key === 'bookingDays') return <HoursField path={path} />
   if (key === 'specialist' || key === 'person') return <PersonField path={path} label={label} />
   if (key === 'to') return <LinkTarget path={path} />
   return <TextField path={path} label={label} />
@@ -471,7 +525,14 @@ export function FieldGroup({ path }) {
   const value = getAt(editor.content, path)
   if (path === 'look') return <ColourProfiles editor={editor} />
   const withPhoto = new Set(Object.keys(value).filter((key) => PHOTO_KEYS.has(key)).flatMap((key) => PHOTO_DETAILS[key]))
-  return Object.keys(value)
-    .filter((key) => !HIDDEN_KEYS.has(key) && !withPhoto.has(key))
-    .map((key) => <Field key={key} path={`${path}.${key}`} />)
+  const shown = Object.keys(value).filter((key) => !isHiddenField(`${path}.${key}`) && !withPhoto.has(key) && !WITH_DAYS.has(key))
+  const look = shown.filter((key) => isLookField(`${path}.${key}`))
+  const words = shown.filter((key) => !look.includes(key))
+  return (
+    <>
+      {words.map((key) => <Field key={key} path={`${path}.${key}`} />)}
+      {look.length > 0 && words.length > 0 && !/\.\d+$/.test(path) && <h2 className="mt-3 border-t border-ink/15 pt-5 text-lg font-semibold text-ink">Drawing and background</h2>}
+      {look.map((key) => <Field key={key} path={`${path}.${key}`} />)}
+    </>
+  )
 }

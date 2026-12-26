@@ -5,7 +5,7 @@ import { Block, ColumnHead, Figure, Rows, TextLink, wrap } from '../ui/Layout.js
 /** What Comet does, as a list beside a photo that stays in view. */
 export default function Solutions({ content }) {
   return (
-    <Block id="solutions" labelledBy="solutions-title">
+    <Block id="solutions" labelledBy="solutions-title" tone={content.tone}>
       <div className={`${wrap} grid gap-x-8 gap-y-12 lg:grid-cols-12`}>
         <div className="lg:col-span-5">
           <Figure
@@ -20,7 +20,7 @@ export default function Solutions({ content }) {
         <div className="lg:col-span-7 lg:pl-8">
           <ColumnHead id="solutions-title" eyebrow={content.eyebrow} title={content.title} />
           <p className="soft mt-5 max-w-xl text-lg leading-relaxed">{content.lead}</p>
-          <ScienceArt kind="granulator" className="mt-8 w-48 sm:w-64" />
+          <ScienceArt kind={content.art} className="mt-8 w-48 sm:w-64" />
           <Rows narrow items={content.items} className="mt-10" />
           <div className="mt-8 flex flex-col items-start gap-x-8 gap-y-5 sm:flex-row sm:flex-wrap sm:items-center">
             <Button cta={content.secondary} size="lg">{content.secondary.label}</Button>

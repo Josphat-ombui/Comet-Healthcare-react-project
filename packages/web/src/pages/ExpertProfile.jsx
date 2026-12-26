@@ -15,8 +15,8 @@ import { SkeletonBlock, SkeletonText } from '../components/ui/SmartImage.jsx'
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-function scheduleLabel(schedules) {
-  if (!schedules.length) return 'Currently reviewing schedules'
+function scheduleLabel(schedules, noHours) {
+  if (!schedules.length) return noHours
   const sorted = [...schedules].sort((a, b) => a.dayOfWeek - b.dayOfWeek)
   return sorted.map((s) => `${DAY_NAMES[s.dayOfWeek].slice(0, 3)} ${s.startTime}–${s.endTime}`).join(' · ')
 }
@@ -65,19 +65,20 @@ export default function ExpertProfile() {
     )
   }
 
+  const words = profilePage.facts
   const facts = [
-    [person.location, 'Location'],
-    [[person.rating, person.reviewsCount && `${person.reviewsCount} consultations`].filter(Boolean).join(', '), 'Rating'],
-    [person.phone && <a key="phone" href={contactHref(person.phone)} className="tap hover:text-primary hover:underline">{person.phone}</a>, 'Phone'],
-    [person.yearsExperience && `${person.yearsExperience}+ years`, 'Experience'],
-    [scheduleLabel(schedules), 'Availability'],
+    [person.location, words.location],
+    [[person.rating, person.reviewsCount && `${person.reviewsCount} ${words.consultations}`].filter(Boolean).join(', '), words.stars],
+    [person.phone && <a key="phone" href={contactHref(person.phone)} className="tap hover:text-primary hover:underline">{person.phone}</a>, words.call],
+    [person.yearsExperience && `${person.yearsExperience}+ ${words.years}`, words.experience],
+    [scheduleLabel(schedules, words.noHours), words.availability],
   ].filter(([value]) => value)
 
   return (
     <div data-edit={IS_PREVIEW ? `profile.${person.slug}` : undefined}>
       <PageHero
-        art="lattice"
         content={{
+          art: profilePage.art,
           eyebrow: profilePage.eyebrow,
           title: person.name,
           lead: [person.title, person.specialty].filter(Boolean).join(' · '),
@@ -96,8 +97,8 @@ export default function ExpertProfile() {
           <div className="lg:col-span-5">
             <Figure src={person.image} alt={`Portrait of ${person.name}`} focus={person.focus} eager ratio="aspect-square" sizes="(min-width: 1024px) 520px, 100vw" />
             <dl className="mt-6 divide-y divide-mist border-y border-mist">
-              {facts.map(([value, name]) => (
-                <div key={name} className="grid grid-cols-[7rem_1fr] gap-4 py-3">
+              {facts.map(([value, name], i) => (
+                <div key={i} className="grid grid-cols-[7rem_1fr] gap-4 py-3">
                   <dt className="soft">{name}</dt>
                   <dd className="font-semibold leading-snug">{value}</dd>
                 </div>
@@ -105,7 +106,7 @@ export default function ExpertProfile() {
             </dl>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
-            <h2 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">About {person.name}</h2>
+            <h2 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{profilePage.aboutTitle} {person.name}</h2>
             <div className="soft mt-5 space-y-4 text-lg leading-relaxed">
               {[person.bio, person.bioMore].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
             </div>
@@ -121,9 +122,7 @@ export default function ExpertProfile() {
 
       <PhotoPanel
         id="expect"
-        art="schedule"
-        muted
-        content={{ ...site.book.expect, link: { label: profilePage.bookLabel, to: `/book/${person.slug}` } }}
+        content={{ ...site.book.expect, tone: 'tint', link: { label: profilePage.bookLabel, to: `/book/${person.slug}` } }}
       />
     </div>
   )

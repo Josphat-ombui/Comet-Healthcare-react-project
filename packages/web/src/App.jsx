@@ -33,8 +33,9 @@ const Portal = lazy(() => import('./pages/portal/Portal.jsx'))
 const Engage = lazy(() => import('./components/engage/Engage.jsx'))
 const PreviewBridge = lazy(() => import('./components/PreviewBridge.jsx'))
 
-// The website editor uses the whole screen, without the site's menu and footer.
-const EDITOR_PATH = '/portal/admin/website'
+// The admin area and the website editor use the whole screen, without the site's menu and footer.
+const ADMIN_PATH = '/portal/admin'
+const EDITOR_PATH = `${ADMIN_PATH}/website`
 
 function ScrollToTop() {
   const { pathname, hash, key } = useLocation()
@@ -78,7 +79,7 @@ function Fallback() {
 
 export default function App() {
   const { pathname } = useLocation()
-  const editing = pathname === EDITOR_PATH
+  const editing = pathname === ADMIN_PATH || pathname === EDITOR_PATH
   return (
     <AuthProvider>
       <ToastProvider>
@@ -123,7 +124,7 @@ export default function App() {
                   <Route path="/reset-password" element={<AuthPages mode="reset" />} />
                   <Route path="/portal" element={<Portal view="client" />} />
                   <Route path={EDITOR_PATH} element={<Portal view="website" />} />
-                  <Route path="/portal/admin" element={<Portal view="admin" />} />
+                  <Route path={ADMIN_PATH} element={<Portal view="admin" />} />
                   <Route path="*" element={<Home />} />
                 </Routes>
               </Suspense></SafetyNet>

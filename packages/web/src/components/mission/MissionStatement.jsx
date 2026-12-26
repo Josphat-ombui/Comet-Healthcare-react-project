@@ -5,7 +5,6 @@ export default function MissionStatement({ content }) {
   return (
     <SplitStory
       id="mission"
-      art="granulator"
       titleId="mission-statement-title"
       content={content}
       side={<Facts items={content.stats} className="mt-10 grid-cols-2" />}

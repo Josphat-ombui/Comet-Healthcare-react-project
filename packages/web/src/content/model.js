@@ -118,7 +118,7 @@ export function replaceText(tree, from, to) {
 }
 
 const IMAGE_KEYS = new Set(['image', 'secondaryImage', 'logo'])
-const LINK_KEYS = new Set(['to', 'facebook', 'x', 'linkedin'])
+const LINK_KEYS = new Set(['to', 'facebook', 'x', 'linkedin', 'instagram', 'youtube', 'tiktok'])
 const PHOTO_URL = /^(?:\/images\/[\w./%()-]+|\/api\/content\/photos\/[\w-]+)$/
 // Same-site page, section on the page, or a full web, email or phone link.
 const LINK = /^(?:\/(?![/\\])[^\s\\]*|#[\w-]+|https?:\/\/[^\s]+|mailto:[^\s]+|tel:[+\d ()-]+)$/i
@@ -127,6 +127,21 @@ export const MAX_TEXT = 5000
 export const MAX_ITEMS = 60
 
 export const isSafeLink = (value) => LINK.test(value)
+
+const SEND_BUTTONS = [
+  'contact.details.sendLabel', 'products.catalogue.buttonLabel', 'safety.form.sendLabel', 'book.wizard.times.next', 'book.wizard.confirmLabel',
+  'popups.chat.form.send', 'account.login.sendLabel', 'account.register.sendLabel', 'account.forgot.sendLabel', 'account.reset.sendLabel',
+]
+
+const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+
+/** What is wrong with the booking hours of a person. All empty means that they stay as they are. */
+function hoursProblem({ bookingDays: days, bookingFrom: from, bookingUntil: until }) {
+  if (!days && !from && !until) return ''
+  if (!/^[0-6](?:,[0-6]){0,6}$/.test(days)) return 'Choose at least one day for bookings.'
+  if (!TIME.test(from) || !TIME.test(until)) return 'Choose when bookings start and end.'
+  return from < until ? '' : 'Bookings must end later than they start.'
+}
 
 /** Reasons the content cannot be published, as [{ path, message }]. */
 export function contentProblems(content) {
@@ -140,6 +155,9 @@ export function contentProblems(content) {
     if (isObject(node)) {
       if (typeof node.label === 'string' && node.label.trim() && 'to' in node && !node.to) {
         problems.push({ path: `${path}.to`, message: `Choose where “${node.label}” should go.` })
+      }
+      if (typeof node.label === 'string' && !node.label.trim() && !('to' in node) && !/\.\d+$/.test(path)) {
+        problems.push({ path: `${path}.label`, message: 'Visitors need these words to fill in the form, so they cannot be empty.' })
       }
       Object.entries(node).forEach(([key, value]) => visit(value, path ? `${path}.${key}` : key))
       return
@@ -155,6 +173,9 @@ export function contentProblems(content) {
   for (const path of ['global.brand', 'global.email', 'global.phone', 'safety.contact.email']) {
     if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'Visitors need this to reach you, so it cannot be empty.' })
   }
+  for (const path of SEND_BUTTONS) {
+    if (!String(getAt(content, path) || '').trim()) problems.push({ path, message: 'This button needs words, or nobody can send the form.' })
+  }
   const { profiles } = content.look
   if (profiles.length > MAX_PROFILES) problems.push({ path: 'look.profiles', message: `Keep at most ${MAX_PROFILES} colour profiles.` })
   profiles.forEach((profile, i) => {
@@ -165,6 +186,8 @@ export function contentProblems(content) {
   })
   content.experts.profiles.items.forEach((person, i) => {
     if (!person.name.trim()) problems.push({ path: `experts.profiles.items.${i}.name`, message: 'Every person needs a name.' })
+    const wrong = hoursProblem(person)
+    if (wrong) problems.push({ path: `experts.profiles.items.${i}.bookingDays`, message: wrong })
   })
   return problems
 }

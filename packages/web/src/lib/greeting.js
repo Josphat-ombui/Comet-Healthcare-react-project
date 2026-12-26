@@ -2,11 +2,17 @@
 
 const SEEN_KEY = 'comet.tips' // The ones this visitor has had.
 
-/** "Good morning", "Good afternoon" or "Good evening", by the visitor's own clock. */
-export function dayGreeting(date = new Date()) {
+/** The words for the time of day, by the visitor's own clock. */
+export function dayGreeting(words, date = new Date()) {
   const hour = date.getHours()
-  if (hour >= 4 && hour < 12) return 'Good morning'
-  return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening'
+  if (hour >= 4 && hour < 12) return words.morning
+  return hour >= 12 && hour < 17 ? words.afternoon : words.evening
+}
+
+/** "Good morning! Welcome to …", or only the welcome when there are no words for the time of day. */
+export function helloLine(content) {
+  const time = dayGreeting(content).trim()
+  return time ? `${time}! ${content.hello}` : content.hello
 }
 
 function readSeen() {

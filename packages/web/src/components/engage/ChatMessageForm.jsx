@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { chatMessage, isSafetyMatter } from '../../../../shared/src/assistant.js'
 import { api, fieldErrorsFrom } from '../../lib/api.js'
-import { newSubmissionKey, useRecipients } from '../../lib/useRecipients.js'
+import { useContent } from '../../context/ContentContext.jsx'
+import { newSubmissionKey, offeredTopic, useRecipients } from '../../lib/useRecipients.js'
 import PrivacyNote, { recipientLabel } from '../PrivacyNote.jsx'
 import SpamTrap from '../SpamTrap.jsx'
 import Alert from '../ui/Alert.jsx'
@@ -12,8 +13,10 @@ import { Link } from '../ui/SmartLink.jsx'
 
 /** A message from the chat to the one person who looks after its topic. */
 export default function ChatMessageForm({ content, topic, questions, onReport, onDone }) {
+  const words = content.form
+  const labels = useContent().site.contact.details.topics
   const [form, setForm] = useState(() => ({
-    topic,
+    topic: offeredTopic(labels, topic),
     message: questions.filter((text) => !isSafetyMatter(text)).at(-1) || '',
     name: '',
     email: '',
@@ -54,9 +57,9 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
         submissionKey: submissionKey.current,
       })
       onDone([
-        `Your message is on its way to ${sent.recipient ? recipientLabel(sent.recipient) : 'our team'}. Your reference is ${sent.reference}.`,
-        `The reply will come to ${form.email.trim()}.`,
-        sent.emailed && 'We also sent you a confirmation by email.',
+        `${words.sent} ${sent.recipient ? recipientLabel(sent.recipient) : words.team}. ${words.reference} ${sent.reference}.`,
+        `${words.replyTo} ${form.email.trim()}.`,
+        sent.emailed && words.copy,
       ].filter(Boolean).join(' '))
     } catch (problem) {
       setFieldErrors(fieldErrorsFrom(problem.data || {}))
@@ -69,22 +72,22 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
     <form onSubmit={submit} noValidate className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-4">
       <h3 ref={title} tabIndex={-1} className="text-lg font-semibold text-ink outline-none">{content.messageTitle}</h3>
       <div className="mt-4 grid gap-4">
-        <Field label="Department" htmlFor="chat-topic">
+        <Field label={words.topic.label} htmlFor="chat-topic">
           <Select id="chat-topic" value={form.topic} onChange={setField('topic')}>
             {topics.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
           </Select>
         </Field>
         <PrivacyNote />
-        <Field label="Message" htmlFor="chat-message" error={fieldErrors.message} required>
+        <Field label={words.message.label} htmlFor="chat-message" error={fieldErrors.message} required>
           <Textarea id="chat-message" rows={4} required maxLength={3000} invalid={!!fieldErrors.message} value={form.message} onChange={setField('message')} />
         </Field>
-        <Field label="Your name" htmlFor="chat-name" error={fieldErrors.name} required>
+        <Field label={words.name.label} htmlFor="chat-name" error={fieldErrors.name} required>
           <Input id="chat-name" required invalid={!!fieldErrors.name} value={form.name} onChange={setField('name')} autoComplete="name" />
         </Field>
-        <Field label="Email address" htmlFor="chat-email" error={fieldErrors.email} required>
+        <Field label={words.email.label} htmlFor="chat-email" error={fieldErrors.email} required>
           <Input id="chat-email" type="email" required invalid={!!fieldErrors.email} value={form.email} onChange={setField('email')} autoComplete="email" />
         </Field>
-        <Field label="Phone number (optional)" htmlFor="chat-phone" error={fieldErrors.phone}>
+        <Field label={words.phone.label} htmlFor="chat-phone" error={fieldErrors.phone}>
           <Input id="chat-phone" type="tel" invalid={!!fieldErrors.phone} value={form.phone} onChange={setField('phone')} autoComplete="tel" />
         </Field>
         <SpamTrap value={form.website} onChange={setField('website')} />
@@ -95,7 +98,7 @@ export default function ChatMessageForm({ content, topic, questions, onReport, o
         )}
         {error && <Alert type="error">{error}</Alert>}
         {content.messagePrivacy && <p className="text-xs leading-relaxed text-slate">{content.messagePrivacy}</p>}
-        <Button type="submit" block loading={sending} disabled={sending}>{warned ? 'It is not, send my message' : 'Send message'} <Send size={16} aria-hidden="true" /></Button>
+        <Button type="submit" block loading={sending} disabled={sending}>{warned ? 'It is not, send my message' : words.send} <Send size={16} aria-hidden="true" /></Button>
       </div>
     </form>
   )

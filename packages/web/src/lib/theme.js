@@ -1,6 +1,6 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
-import { baseOf, profileTokens } from '../content/colours.js'
+import { baseOf, profileTokens, readableProfile } from '../content/colours.js'
 import { useContent } from '../context/ContentContext.jsx'
 
 /**
@@ -16,29 +16,33 @@ export const THEMES = {
 
 export const themeName = (look, id) => (Object.hasOwn(THEMES, id) ? THEMES[id].name : look.profiles.find((item) => item.id === id)?.name || THEMES.blue.name)
 
+const IN_PORTAL = /^\/portal(?:\/|$)/
+
 /**
- * The theme for a page: { base, profile }. The portal always keeps the blue one: there red means
- * deleted, cancelled or failed. Unknown names fall back to blue.
+ * The theme for a page: { base, profile }. The portal wears the colours of the website too, but there
+ * a colour that is hard to read is put right first. Unknown names fall back to blue.
  */
 export function themeFor(look, pathname) {
-  if (/^\/portal(?:\/|$)/.test(pathname)) return { base: 'blue', profile: null }
   if (Object.hasOwn(THEMES, look.theme)) return { base: look.theme, profile: null }
   const profile = look.profiles.find((item) => item.id && item.id === look.theme) || null
-  return { base: profile ? baseOf(profile) : 'blue', profile }
+  return { base: profile ? baseOf(profile) : 'blue', profile: profile && IN_PORTAL.test(pathname) ? readableProfile(profile) : profile }
 }
 
 /** Colours the whole document, so popups outside the page follow too. */
 export function SiteTheme() {
-  const { look } = useContent().site
-  const { base, profile } = themeFor(look, useLocation().pathname)
+  const { look } = useContent()
+  const { pathname } = useLocation()
+  const portal = IN_PORTAL.test(pathname)
+  const { base, profile } = useMemo(() => themeFor(look, portal ? '/portal' : '/'), [look, portal])
   useLayoutEffect(() => {
     const root = document.documentElement
     const tokens = profile ? profileTokens(profile) : {}
     root.dataset.theme = base
     root.toggleAttribute('data-own-colours', Boolean(profile))
+    root.toggleAttribute('data-portal', portal)
     for (const [name, colour] of Object.entries(tokens)) root.style.setProperty(`--color-${name}`, colour)
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['primary-deeper'] || THEMES[base].bar)
     return () => { for (const name of Object.keys(tokens)) root.style.removeProperty(`--color-${name}`) }
-  }, [base, profile])
+  }, [base, profile, portal])
   return null
 }

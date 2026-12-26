@@ -20,7 +20,7 @@ export default function Purpose() {
   return (
     <PageSections page="purpose" nav>
       <Section id="hero">
-        <PageHero art="chlorpheniramine" content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
+        <PageHero content={hero} breadcrumb={<Breadcrumb current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
@@ -29,7 +29,7 @@ export default function Purpose() {
       <Section id="principles"><PrinciplesSection content={purpose.principles} /></Section>
       <Section id="wellbeing"><WellbeingSection content={purpose.wellbeing} /></Section>
       <Section id="service"><ServiceSection content={purpose.service} /></Section>
-      <Section id="journey"><PhotoGrid id="journey" art="cartons" content={purpose.journey} /></Section>
+      <Section id="journey"><PhotoGrid id="journey" content={purpose.journey} /></Section>
       <Section id="people"><PeopleSection content={purpose.people} /></Section>
       <Section id="cta" anchor="next"><StoryCTA content={purpose.cta} /></Section>
     </PageSections>

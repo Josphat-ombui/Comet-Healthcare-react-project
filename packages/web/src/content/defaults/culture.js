@@ -15,6 +15,7 @@ export const culture = {
     focus: 'center',
     primary: { label: 'Meet our team', to: '/team' },
     secondary: { label: 'Explore our mission', to: '/mission' },
+    art: 'carbon',
   },
   peopleVision: {
     navLabel: 'People vision',
@@ -36,6 +37,8 @@ export const culture = {
     primary: { label: 'Meet our team', to: '/team' },
     secondary: { label: 'Read our purpose', to: '/our-purpose' },
     caption: 'Every role protects the promise behind every prescription.',
+    art: 'plan',
+    tone: 'white',
   },
   culture: {
     navLabel: 'Culture matters',
@@ -68,6 +71,8 @@ export const culture = {
       },
     ],
     badge: 'Open minds. High standards. Real impact.',
+    art: 'record',
+    tone: 'tint',
   },
   day: {
     eyebrow: 'A day at Comet',
@@ -93,6 +98,8 @@ export const culture = {
         desc: 'Careful, steady work at the packing table completes the batch.',
       },
     ],
+    art: 'schedule',
+    tone: 'white',
   },
   focus: {
     navLabel: 'Our focus',
@@ -169,6 +176,8 @@ export const culture = {
         action: { label: 'Talk to our team', to: '/contact' },
       },
     ],
+    art: 'press',
+    tone: 'white',
   },
   values: {
     navLabel: 'Our values',
@@ -202,6 +211,8 @@ export const culture = {
         desc: 'We do what we said we would do — safely, on time and to the standard our patients deserve.',
       },
     ],
+    art: 'control',
+    tone: 'deep',
   },
   people: {
     navLabel: 'Our people',
@@ -227,6 +238,8 @@ export const culture = {
       },
     ],
     link: { label: 'Meet the full team', to: '/team' },
+    art: 'lattice',
+    tone: 'white',
   },
   cta: {
     navLabel: 'Work with us',
@@ -245,5 +258,7 @@ export const culture = {
       { label: 'Our Services', to: '/services' },
     ],
     assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
+    art: 'blister',
+    tone: 'brand',
   },
 }

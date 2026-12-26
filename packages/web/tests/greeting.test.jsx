@@ -45,7 +45,7 @@ describe('tips', () => {
   })
 
   it('follow the time of day', () => {
-    expect([8, 13, 20, 2].map((hour) => dayGreeting(new Date(2026, 0, 1, hour)))).toEqual(['Good morning', 'Good afternoon', 'Good evening', 'Good evening'])
+    expect([8, 13, 20, 2].map((hour) => dayGreeting(greeting, new Date(2026, 0, 1, hour)))).toEqual(['Good morning', 'Good afternoon', 'Good evening', 'Good evening'])
   })
 })
 

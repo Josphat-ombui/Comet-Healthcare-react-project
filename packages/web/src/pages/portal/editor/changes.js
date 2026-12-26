@@ -3,7 +3,7 @@
 import { contentLeaves, getAt, isObject, replaceText, sameContent } from '../../../content/model.js'
 import { COLOURS } from '../../../content/colours.js'
 import { themeName } from '../../../lib/theme.js'
-import { describePath, fieldChoices, fieldLabel, findPlace } from './places.js'
+import { describePath, fieldChoices, fieldLabel, findPlace, isHiddenField } from './places.js'
 
 const QUIET_KEYS = new Set(['icon', 'to', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 const keyOf = (path) => path.split('.').pop()
@@ -31,6 +31,8 @@ function walk(before, after, path, out) {
   if (typeof after === 'boolean') out.push({ path, text: after ? 'Turned on' : 'Turned off' })
   else if (/image|logo/i.test(key) && !/alt/i.test(key)) out.push({ path, photo: after, text: after ? 'New photo' : 'Photo removed' })
   else if (fieldChoices(path)) out.push({ path, before: fieldChoices(path)[before] || '', after: fieldChoices(path)[after] || '' })
+  else if (key === 'bookingDays') out.push({ path, text: after ? 'Booking hours changed' : 'Booking hours left as they were' })
+  else if (/^booking(?:From|Until)$/.test(key)) out.push({ path, before, after })
   else if (QUIET_KEYS.has(key)) out.push({ path, text: `${fieldLabel(path)} changed` })
   else out.push({ path, before, after })
 }
@@ -97,9 +99,9 @@ export function carryOver(content, path, before) {
 
 // --------------------------------------------------------------------- search
 
-const NOT_WORDS = new Set(['to', 'icon', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
+const NOT_WORDS = new Set(['bookingDays', 'bookingFrom', 'bookingUntil', 'to', 'icon', 'focus', 'slug', 'specialist', 'person', 'image', 'secondaryImage', 'logo'])
 
-const isWords = (path) => !NOT_WORDS.has(keyOf(path)) && !path.startsWith('look.') && !fieldChoices(path)
+const isWords = (path) => !isHiddenField(path) && !NOT_WORDS.has(keyOf(path)) && !path.startsWith('look.') && !fieldChoices(path)
 
 /** Every place whose words contain `term`. */
 export function findWords(content, term) {

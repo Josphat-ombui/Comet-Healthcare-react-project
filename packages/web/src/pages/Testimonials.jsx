@@ -30,13 +30,13 @@ export default function Testimonials() {
   return (
     <PageSections page="testimonials">
       <Section id="hero">
-        <PageHero art="ibuprofen" content={hero}>
+        <PageHero content={hero}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
         </PageHero>
       </Section>
 
       <Section id="list">
-        <Block>
+        <Block tone={list.tone}>
           <div className={wrap}>
             <ul className="divide-y divide-mist">
               {list.items.map((t, i) => (
@@ -53,11 +53,11 @@ export default function Testimonials() {
               ))}
             </ul>
             {list.items.length === 0 && <p className="max-w-3xl font-heading text-2xl font-medium leading-snug tracking-tight sm:text-4xl">{list.emptyNote}</p>}
-            {list.items.length === 0 && <ScienceArt kind="record" className="mt-10 w-44" />}
+            {list.items.length === 0 && <ScienceArt kind={list.art} className="mt-10 w-44" />}
           </div>
         </Block>
       </Section>
-      <Section id="expect"><PhotoPanel id="expect" art="schedule" content={book.expect} /></Section>
+      <Section id="expect"><PhotoPanel id="expect" content={book.expect} /></Section>
       <Section id="finalCta"><CTASection /></Section>
     </PageSections>
   )

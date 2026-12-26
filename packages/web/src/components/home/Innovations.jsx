@@ -23,10 +23,10 @@ function Story({ item, label, first }) {
 export default function Innovations({ content }) {
   const [first, ...rest] = content.items
   return (
-    <Block id="innovations" labelledBy="innovations-title">
+    <Block id="innovations" labelledBy="innovations-title" tone={content.tone}>
       <div className={wrap}>
-        <Head id="innovations-title" {...content} />
-        <ArtBand kind="press" className="mt-12 lg:mt-16" />
+        <Head id="innovations-title" {...content} art="" />
+        <ArtBand kind={content.art} className="mt-12 lg:mt-16" />
         <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-14 lg:grid-cols-12">
           {first && <div className="lg:col-span-8"><Story item={first} label={content.linkLabel} first /></div>}
           <div className="grid content-start gap-x-8 gap-y-10 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">

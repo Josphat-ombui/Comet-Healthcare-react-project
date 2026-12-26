@@ -11,7 +11,7 @@ const CACHE_KEY = 'comet.site'
 const FIRST_PAINT_WAIT = 1000
 
 const ORIGINAL = resolveContent()
-const ContentContext = createContext({ site: ORIGINAL, showChanges: () => {} })
+const ContentContext = createContext({ site: ORIGINAL, look: ORIGINAL.look, showChanges: () => {}, tryLook: () => {} })
 
 function readCache() {
   try {
@@ -69,7 +69,9 @@ export function ContentProvider({ children }) {
   }, [])
 
   const site = useMemo(() => resolveContent(changes), [changes])
-  const value = useMemo(() => ({ site, showChanges }), [site, showChanges])
+  // Colours chosen in the website editor, which wears them before visitors see them.
+  const [tried, tryLook] = useState(null)
+  const value = useMemo(() => ({ site, look: tried || site.look, showChanges, tryLook }), [site, tried, showChanges])
 
   return <ContentContext.Provider value={value}>{waiting ? null : children}</ContentContext.Provider>
 }

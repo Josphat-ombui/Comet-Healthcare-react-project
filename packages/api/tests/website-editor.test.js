@@ -210,3 +210,26 @@ test('colour profiles are saved, and shown once chosen and published', options, 
   assert.equal((await call('POST', '/admin/content/publish', { token: admin, body: { revision: draft.revision } })).status, 200)
   assert.deepEqual((await live()).changes.look, stored)
 })
+
+test('booking hours chosen in the editor replace the old ones, and nothing else changes them', options, async () => {
+  const { DEFAULT_SITE_CONTENT } = await import('../../web/src/content/index.js')
+  const people = DEFAULT_SITE_CONTENT.experts.profiles.items
+  const [person, other] = people
+  const hours = async (slug) => (await call('GET', `/providers/${slug}`)).data.schedules
+    .map(({ dayOfWeek, startTime, endTime, slotMinutes }) => [dayOfWeek, startTime, endTime, slotMinutes]).sort()
+  const before = [await hours(person.slug), await hours(other.slug)]
+  const put = (changes, extra = []) => publish({ experts: { profiles: { items: [{ ...person, ...changes }, ...people.slice(1), ...extra] } } })
+
+  assert.equal((await put({ bookingDays: '6', bookingFrom: '12:00', bookingUntil: '08:00' })).status, 422)
+  assert.deepEqual(await hours(person.slug), before[0])
+
+  const added = { ...person, slug: '', name: 'Hours Test', bookingDays: '2', bookingFrom: '10:00', bookingUntil: '11:00' }
+  assert.equal((await put({ bookingDays: '1,6', bookingFrom: '08:00', bookingUntil: '12:00' }, [added])).status, 200)
+  assert.deepEqual(await hours(person.slug), [[1, '08:00', '12:00', 30], [6, '08:00', '12:00', 30]])
+  assert.deepEqual(await hours('hours-test'), [[2, '10:00', '11:00', 30]])
+  assert.deepEqual(await hours(other.slug), before[1])
+
+  // A change to other words leaves the hours alone, also when they are no longer set here.
+  assert.equal((await put({ title: 'New title' })).status, 200)
+  assert.deepEqual(await hours(person.slug), [[1, '08:00', '12:00', 30], [6, '08:00', '12:00', 30]])
+})

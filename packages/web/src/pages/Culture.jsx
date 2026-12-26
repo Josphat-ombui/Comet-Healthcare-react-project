@@ -20,15 +20,15 @@ export default function Culture() {
   return (
     <PageSections page="culture" nav>
       <Section id="hero">
-        <PageHero art="carbon" content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
+        <PageHero content={hero} breadcrumb={<Breadcrumb about current={hero.title} />}>
           <Button cta={hero.primary} size="lg">{hero.primary.label}</Button>
           <Button cta={hero.secondary} variant="outline" size="lg">{hero.secondary.label}</Button>
         </PageHero>
       </Section>
       <Section id="peopleVision" anchor="people-vision"><PeopleVision content={culture.peopleVision} /></Section>
       <Section id="culture"><CultureMatters content={culture.culture} /></Section>
-      <Section id="day"><PhotoGrid id="day" art="schedule" content={culture.day} /></Section>
-      <Section id="focus"><FocusTabs art="press" content={culture.focus} /></Section>
+      <Section id="day"><PhotoGrid id="day" content={culture.day} /></Section>
+      <Section id="focus"><FocusTabs content={culture.focus} /></Section>
       <Section id="values"><ValuesSection content={culture.values} /></Section>
       <Section id="people"><PeopleSpotlight content={culture.people} /></Section>
       <Section id="cta" anchor="next"><StoryCTA content={culture.cta} /></Section>

@@ -14,6 +14,7 @@ export const services = {
     imageAlt: 'Liquid filling and capping line at Comet Healthcare',
     focus: 'center',
     primary: { label: 'Book a consultation', to: '/book' },
+    art: 'press',
   },
   list: {
     items: [
@@ -30,6 +31,7 @@ export const services = {
           'Analytical method development & validation',
         ],
         link: { label: 'Book a CDMO consultation', to: '/book/christopher-musembi' },
+        art: '',
       },
       {
         icon: 'file',
@@ -44,6 +46,7 @@ export const services = {
           'Post-approval change management',
         ],
         link: { label: 'Book a regulatory consultation', to: '/book/dr-peter-asingo' },
+        art: '',
       },
       {
         icon: 'shield',
@@ -58,6 +61,7 @@ export const services = {
           'Internal audits & continuous improvement',
         ],
         link: { label: 'Book a QA consultation', to: '/book/dr-george-wafula' },
+        art: '',
       },
       {
         icon: 'microscope',
@@ -72,6 +76,7 @@ export const services = {
           'Scale-up batch strategy',
         ],
         link: { label: 'Book an R&D consultation', to: '/book/christopher-musembi' },
+        art: '',
       },
       {
         icon: 'grad',
@@ -86,6 +91,7 @@ export const services = {
           'Leadership & professional growth',
         ],
         link: { label: 'Book a training consultation', to: '/book/dr-peter-asingo' },
+        art: '',
       },
       {
         icon: 'package',
@@ -100,6 +106,7 @@ export const services = {
           'Product documents on request',
         ],
         link: { label: 'Request our product catalogue', to: '/products#catalogue' },
+        art: '',
       },
       {
         icon: 'trend',
@@ -113,8 +120,10 @@ export const services = {
           'Community health outreach',
         ],
         link: { label: 'Talk to partnerships', to: '/book/peter-ngossi' },
+        art: '',
       },
     ],
+    tone: 'white',
   },
   brief: {
     eyebrow: 'Not sure where to start?',
@@ -122,6 +131,8 @@ export const services = {
     lead: 'Send your brief and the right person will reach out with a concrete next step — usually within one business day.',
     primary: { label: 'Send an inquiry', to: '/contact' },
     secondary: { label: 'Meet our people', to: '/people' },
+    art: 'glass',
+    tone: 'brand',
   },
   route: {
     eyebrow: 'How we manufacture',
@@ -133,38 +144,46 @@ export const services = {
         alt: 'Operators at the top of a rapid mixer granulator',
         title: 'Mix and granulate',
         desc: 'Active ingredient and excipients are blended in a rapid mixer granulator to give an even, workable mix.',
+        art: '',
       },
       {
         image: '/images/gallery/DSC_3477.jpg',
         alt: 'Stainless steel fluid bed dryer',
         title: 'Dry',
         desc: 'A fluid bed dryer brings the granules down to the right moisture level for compression.',
+        art: '',
       },
       {
         image: '/images/gallery/DSC_3135.jpg',
         alt: 'Operator adjusting a tablet press',
         title: 'Compress',
         desc: 'Granules are pressed into tablets while operators check and adjust the settings.',
+        art: '',
       },
       {
         image: '/images/gallery/DSC_3119.jpg',
         alt: 'Capping station on the liquid line, seen from the filling room',
         title: 'Fill liquids',
         desc: 'Syrups, solutions and suspensions run on their own line for filling and capping.',
+        art: '',
       },
       {
         image: '/images/gallery/DSC_3086.jpg',
         alt: 'Operators placing bottles on the labelling line',
         title: 'Label and code',
         desc: 'Bottles are labelled and coded so that a pack can be traced to its batch.',
+        art: '',
       },
       {
         image: '/images/gallery/DSC_3177.jpg',
         alt: 'Packing team filling cartons by hand',
         title: 'Pack',
         desc: 'The packing team fills, inspects and closes cartons before they go to the warehouse.',
+        art: '',
       },
     ],
+    art: 'none',
+    tone: 'white',
   },
   how: {
     title: 'How it works',
@@ -190,5 +209,7 @@ export const services = {
     ],
     industriesTitle: 'Industries we serve',
     industriesBody: 'Pharmacies, clinics, hospitals, distributors and companies looking for a manufacturer of tablets and oral liquids.',
+    art: 'record',
+    tone: 'tint',
   },
 }

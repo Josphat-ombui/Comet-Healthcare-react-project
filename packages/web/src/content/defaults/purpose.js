@@ -15,6 +15,7 @@ export const purpose = {
     focus: 'center',
     primary: { label: 'Book a consultation', to: '/book' },
     secondary: { label: 'Meet our people', to: '/people' },
+    art: 'chlorpheniramine',
   },
   belief: {
     navLabel: 'Our belief',
@@ -31,6 +32,8 @@ export const purpose = {
     badge: 'Years of pharmaceutical practice',
     statValue: '20+',
     statLabel: 'of continuous pharmaceutical practice',
+    art: 'paracetamol',
+    tone: 'white',
   },
   principles: {
     navLabel: 'Our principles',
@@ -74,6 +77,8 @@ export const purpose = {
         action: { label: 'Talk to our team', to: '/people' },
       },
     ],
+    art: 'titration',
+    tone: 'tint',
   },
   wellbeing: {
     navLabel: 'Global health',
@@ -94,6 +99,8 @@ export const purpose = {
     ],
     noteEyebrow: 'Every batch, every time',
     note: 'Made. Tested. Recorded.',
+    art: 'helix',
+    tone: 'deep',
   },
   service: {
     navLabel: 'Human-centred care',
@@ -120,6 +127,8 @@ export const purpose = {
         link: { label: 'See our work', to: '/services' },
       },
     ],
+    art: 'record',
+    tone: 'white',
   },
   journey: {
     eyebrow: 'Reaching people',
@@ -145,6 +154,8 @@ export const purpose = {
         desc: 'Our office team answers questions about orders, documents and products.',
       },
     ],
+    art: 'cartons',
+    tone: 'white',
   },
   people: {
     navLabel: 'Our leadership',
@@ -152,6 +163,8 @@ export const purpose = {
     title: 'Our Leadership',
     lead: 'Our regulatory, quality, manufacturing and commercial teams turn a stated purpose into daily work.',
     link: { label: 'Meet the full team', to: '/people' },
+    art: 'lattice',
+    tone: 'tint',
   },
   cta: {
     navLabel: 'Get involved',
@@ -172,5 +185,7 @@ export const purpose = {
       { label: 'Meet Our People', to: '/people' },
     ],
     assurances: ['Made in Machakos', 'In-house laboratory', 'Senior team', 'East Africa'],
+    art: 'blister',
+    tone: 'brand',
   },
 }

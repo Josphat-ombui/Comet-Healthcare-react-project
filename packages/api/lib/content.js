@@ -98,6 +98,14 @@ function nameNewPeople(content) {
   return { ...content, experts: { ...content.experts, profiles: { ...content.experts.profiles, items: named } } }
 }
 
+/** New booking hours for a person. Bookings that were already made are kept. */
+async function replaceHours(tx, slug, { days, startTime, endTime }) {
+  const provider = await tx.provider.findFirst({ where: { slug }, select: { id: true, schedules: { select: { slotMinutes: true }, take: 1 } } })
+  const slotMinutes = provider.schedules[0]?.slotMinutes || WORKING_HOURS.slotMinutes
+  await tx.providerSchedule.deleteMany({ where: { providerId: provider.id } })
+  await tx.providerSchedule.createMany({ data: days.map((dayOfWeek) => ({ providerId: provider.id, dayOfWeek, startTime, endTime, slotMinutes })) })
+}
+
 /**
  * Keep the booking system in step with the published people. Message
  * inboxes and their addresses are never touched: those are managed, and
@@ -105,6 +113,9 @@ function nameNewPeople(content) {
  */
 async function syncProviders(tx, before, after) {
   const people = after.experts.profiles.items
+  const hoursOf = (person) => person?.bookingDays && {
+    days: person.bookingDays.split(',').map(Number), startTime: person.bookingFrom, endTime: person.bookingUntil,
+  }
   const wholeNumber = (value) => Math.max(0, Math.round(Number(value)) || 0)
   for (const person of people) {
     const data = {
@@ -118,14 +129,20 @@ async function syncProviders(tx, before, after) {
       active: person.visible,
     }
     const { count } = await tx.provider.updateMany({ where: { slug: person.slug }, data })
-    if (count) continue
+    const hours = hoursOf(person)
+    if (count) {
+      const old = before.experts.profiles.items.find((item) => item.slug === person.slug)
+      if (hours && !sameContent(hours, hoursOf(old))) await replaceHours(tx, person.slug, hours)
+      continue
+    }
+    const { days, ...times } = hours || { days: WORKING_DAYS }
     await tx.provider.create({
       data: {
         ...data,
         slug: person.slug,
         phone: person.phone || null,
         rating: 0,
-        schedules: { create: WORKING_DAYS.map((dayOfWeek) => ({ dayOfWeek, ...WORKING_HOURS })) },
+        schedules: { create: days.map((dayOfWeek) => ({ dayOfWeek, ...WORKING_HOURS, ...times })) },
       },
     })
   }

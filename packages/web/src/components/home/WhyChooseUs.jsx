@@ -6,7 +6,7 @@ import { Reveal } from './motion.jsx'
 export default function WhyChooseUs({ content }) {
   const { compare } = content
   return (
-    <Block id="why-us" labelledBy="why-title" tone="tint">
+    <Block id="why-us" labelledBy="why-title" tone={content.tone}>
       <div className={wrap}>
         <div className="grid gap-x-8 gap-y-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
@@ -21,7 +21,7 @@ export default function WhyChooseUs({ content }) {
         </div>
 
         {/* Quality in daily work: every batch between its limits. */}
-        <ArtBand kind="control" className="mt-14 lg:mt-20" />
+        <ArtBand kind={content.art} className="mt-14 lg:mt-20" />
 
         <Reveal className="mt-14 lg:mt-16">
           <p className="soft text-[0.9375rem] font-medium">{compare.eyebrow}</p>

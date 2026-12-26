@@ -18,6 +18,7 @@ import { testimonials } from './defaults/testimonials.js'
 import { book } from './defaults/book.js'
 import { contact } from './defaults/contact.js'
 import { safety } from './defaults/safety.js'
+import { account } from './defaults/account.js'
 import { popups } from './defaults/popups.js'
 
 export const PAGE_KEYS = [
@@ -26,7 +27,7 @@ export const PAGE_KEYS = [
 ]
 
 export const DEFAULT_SITE_CONTENT = {
-  global, look, menu, footer, popups,
+  global, look, menu, footer, popups, account,
   home, products, about, purpose, mission, culture, science, services, team, experts, testimonials, book, contact, safety,
   // Which sections each page hides, and their order when it was changed.
   layout: Object.fromEntries(PAGE_KEYS.map((page) => [page, { hidden: [], order: [] }])),

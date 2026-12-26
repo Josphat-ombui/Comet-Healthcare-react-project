@@ -1,7 +1,8 @@
 // The building blocks of every public page: a wide grid, plain headings, thin rules instead of
 // boxes, and photographs with their caption underneath. Sections differ by what they hold.
 import { ArrowRight } from 'lucide-react'
-import ScienceArt, { isLong } from '../art/ScienceArt.jsx'
+import { toneOf } from '../../lib/drawings.js'
+import ScienceArt, { hasDrawing, isLong } from '../art/ScienceArt.jsx'
 import { Reveal } from '../home/motion.jsx'
 import Photo from './Photo.jsx'
 import { Link } from './SmartLink.jsx'
@@ -17,10 +18,10 @@ const TONES = {
   brand: 'on-dark bg-primary text-white',
 }
 
-/** One section of a page. */
-export function Block({ id, labelledBy, tone = 'white', className = 'py-16 sm:py-20 lg:py-28', children, ...rest }) {
+/** One section of a page. `tone` is its background, as chosen in the website editor; `own` the one it was designed with. */
+export function Block({ id, labelledBy, own = 'white', tone = own, className = 'py-16 sm:py-20 lg:py-28', children, ...rest }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={`relative scroll-mt-32 overflow-clip ${TONES[tone]} ${className}`} {...rest}>
+    <section id={id} aria-labelledby={labelledBy} className={`relative scroll-mt-32 overflow-clip ${TONES[toneOf(tone, own)]} ${className}`} {...rest}>
       {children}
     </section>
   )
@@ -45,7 +46,7 @@ export function Head({ id, eyebrow, title, highlight, lead, link, art, className
     <Reveal className={`grid gap-x-8 gap-y-4 border-t border-current/20 pt-5 lg:grid-cols-12 ${className}`}>
       <div className="flex items-start justify-between gap-6 lg:col-span-3 lg:flex-col lg:pr-6 lg:pt-2">
         <p className="soft text-[0.9375rem] font-medium">{eyebrow}</p>
-        {art && !isLong(art) && <ScienceArt kind={art} className="art-margin" />}
+        {hasDrawing(art) && !isLong(art) && <ScienceArt kind={art} className="art-margin" />}
       </div>
       <div className="lg:col-span-9">
         <h2 id={id} className={`max-w-4xl ${h2Class}`}>{title}{highlight ? ` ${highlight}` : ''}</h2>
@@ -77,9 +78,9 @@ export function Paragraphs({ items, className = '' }) {
   )
 }
 
-/** A wide drawing across the page, between the parts of a section. */
+/** A wide drawing across the page, between the parts of a section. A small one keeps its own size. */
 export function ArtBand({ kind, className = 'my-12 lg:my-16' }) {
-  return <ScienceArt kind={kind} band className={className} />
+  return <ScienceArt kind={kind} band={isLong(kind)} className={className} />
 }
 
 /** A photo that is uncovered as it comes into view, with its caption underneath. */

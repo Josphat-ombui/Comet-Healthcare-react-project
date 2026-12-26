@@ -21,7 +21,7 @@ export default function ChatMenu({ content, services, gentle, messageLabel, book
     <div className="mt-1 grid w-full gap-4">
       <Group title={content.servicesTitle}>
         {services.filter(({ title }) => title).slice(0, MOST).map(({ title }) => <Choice key={title} onClick={() => onAsk(title)}>{title}</Choice>)}
-        <Link to="/services" onClick={onLink} className="btn btn-secondary px-3.5">All services <ArrowRight size={15} aria-hidden="true" /></Link>
+        {content.allServicesLabel && <Link to="/services" onClick={onLink} className="btn btn-secondary px-3.5">{content.allServicesLabel} <ArrowRight size={15} aria-hidden="true" /></Link>}
       </Group>
       {medicines.length > 0 && (
         <Group title={content.productsTitle}>
