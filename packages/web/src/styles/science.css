@@ -25,6 +25,9 @@
   /* Across the whole width of the page. */
   .art-band { @apply overflow-hidden; max-width: none; }
   .art-band svg { min-width: 36rem; }
+  .art-band[data-art="cartons"] svg { min-width: 0; }
+  /* On a phone the rest runs on past the edge, so it fades there. */
+  @media (width < 38rem) { .art-band:not([data-art="cartons"]) { mask-image: linear-gradient(90deg, #000 86%, transparent); } }
   .art:is([data-art="helix"], [data-art="press"], [data-art="filling"], [data-art="compress"], [data-art="fill"], [data-art="label"]) svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
   .art[data-art="cartons"] svg { @apply overflow-hidden; mask-image: linear-gradient(90deg, transparent, #000 7%); }
 

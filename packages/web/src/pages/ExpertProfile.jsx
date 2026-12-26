@@ -40,7 +40,7 @@ export default function ExpertProfile() {
         setProvider(res.provider)
         setSchedules(res.schedules)
       })
-      .catch(() => setProvider(site.experts.profiles.items.find((p) => p.slug === slug)))
+      .catch(() => setError('Profile not found.'))
       .finally(() => setLoading(false))
   }, [slug])
 
