@@ -136,10 +136,13 @@ async function startQueues() {
   }
 
   const scheduler = new Queue('retention.sweep', { connection, prefix: config.prefix })
-  await scheduler.add('run', {}, {
-    jobId: 'retention-sweep-schedule',
-    repeat: { pattern: config.retentionCron },
-  })
+  // BullMQ 6 no longer repeats jobs added with a `repeat` option, so the
+  // nightly sweep is kept as a job scheduler (created once, then updated).
+  await scheduler.upsertJobScheduler(
+    'retention-sweep-schedule',
+    { pattern: config.retentionCron },
+    { name: 'run', data: {} }
+  )
   console.log(`BullMQ workers registered: ${QUEUE_NAMES.join(', ')}`)
 }
 
