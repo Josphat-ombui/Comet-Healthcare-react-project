@@ -21,7 +21,7 @@ import { gallerySlide } from '../../web/src/lib/media.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export const DEFAULT_ORIGIN = 'https://comethealthcares.vercel.app'
+export const DEFAULT_ORIGIN = 'https://comethealthcares.com'
 const SHARE_PICTURE = '/images/comet-share.png'
 const PRIVATE = /^\/(?:portal|login|register|forgot-password|reset-password)(?:\/|$)/
 const CONTENT_TTL = 60_000

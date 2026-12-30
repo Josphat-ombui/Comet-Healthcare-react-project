@@ -28,7 +28,7 @@ test('each public page has its own title, description and address', () => {
     const html = page(path)
     const title = html.match(/<title>([^<]+)<\/title>/)[1]
     titles.add(title)
-    assert.match(html, new RegExp(`<link rel="canonical" href="https://comethealthcares.vercel.app${path === '/' ? '/' : path}" />`), path)
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://comethealthcares.com${path === '/' ? '/' : path}" />`), path)
     assert.match(html, /<meta name="robots" content="index, follow/, path)
     assert.ok(html.includes(`content="${D[key].seo.description.replace(/&/g, '&amp;')}"`) || html.includes('…'), path)
     assert.equal((html.match(/<title>/g) || []).length, 1, `${path} has one title`)
@@ -62,7 +62,7 @@ test('structured data names the company once and is valid JSON', () => {
   const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
   const organization = data['@graph'].find((node) => node['@type'] === 'Organization')
   assert.equal(organization.name, 'Comet Healthcare Ltd')
-  assert.equal(organization.url, 'https://comethealthcares.vercel.app/')
+  assert.equal(organization.url, 'https://comethealthcares.com/')
   assert.equal(organization.address.addressLocality, 'Machakos')
   assert.equal(organization.address.addressCountry, 'KE')
   assert.ok(data['@graph'].some((node) => node['@type'] === 'ContactPage'))
@@ -95,7 +95,7 @@ test('sign-in pages and unknown addresses are kept out of search results', () =>
 })
 
 test('the address alias and a trailing slash lead to one address', () => {
-  assert.match(page('/purpose'), /rel="canonical" href="https:\/\/comethealthcares.vercel.app\/our-purpose"/)
+  assert.match(page('/purpose'), /rel="canonical" href="https:\/\/comethealthcares.com\/our-purpose"/)
 })
 
 test('search engine codes and the website address come from the editor', () => {
@@ -117,12 +117,12 @@ test('search engine codes and the website address come from the editor', () => {
 })
 
 test('robots.txt points to the sitemap, which lists every page and person', () => {
-  assert.match(robotsTxt(D, { live: true }), /Sitemap: https:\/\/comethealthcares.vercel.app\/sitemap.xml/)
+  assert.match(robotsTxt(D, { live: true }), /Sitemap: https:\/\/comethealthcares.com\/sitemap.xml/)
   assert.match(robotsTxt(D, { live: false }), /Disallow: \//)
   const xml = sitemapXml(D)
   for (const { path, key } of PUBLIC_PAGES) {
     if (key === 'testimonials') continue
-    assert.ok(xml.includes(`<loc>https://comethealthcares.vercel.app${path === '/' ? '/' : path}</loc>`), path)
+    assert.ok(xml.includes(`<loc>https://comethealthcares.com${path === '/' ? '/' : path}</loc>`), path)
   }
   for (const person of D.experts.profiles.items) assert.ok(xml.includes(`/people/${person.slug}</loc>`), person.slug)
   assert.ok(!xml.includes('/portal'))
