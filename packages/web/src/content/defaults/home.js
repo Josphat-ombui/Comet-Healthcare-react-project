@@ -4,7 +4,7 @@
 export const home = {
   seo: {
     title: 'Comet Healthcare | Pharmaceutical Manufacturer in Kenya',
-    description: 'Kenyan pharmaceutical manufacturer in Machakos since 2006: tablets, oral liquids, contract manufacturing (CDMO) and pharmaceutical consultation services.',
+    description: 'Comet Healthcare is a pharmaceutical manufacturer in Machakos, Kenya, since 2006: tablets, oral liquids, contract manufacturing (CDMO) and pharmaceutical consultancy.',
   },
   hero: {
     badge: '20+ years of making medicines · Machakos, Kenya',

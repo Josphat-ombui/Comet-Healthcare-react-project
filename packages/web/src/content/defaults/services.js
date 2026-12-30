@@ -3,7 +3,7 @@
 
 export const services = {
   seo: {
-    title: 'Pharmaceutical Consultation and CDMO',
+    title: 'Contract Manufacturing (CDMO) in Kenya',
     description: 'Formulation, scale-up, regulatory registration, quality assurance and contract manufacturing, backed by 20+ years of making medicines in Kenya.',
   },
   hero: {

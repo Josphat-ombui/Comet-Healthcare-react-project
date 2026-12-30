@@ -3,7 +3,7 @@
 
 export const products = {
   seo: {
-    title: 'Pharmaceutical Products Made in Kenya',
+    title: 'Tablets and Oral Liquids Manufacturer in Kenya',
     description: 'Tablets and oral liquids for pain, fever, allergies and infections, made at our plant in Machakos, Kenya. Ask for our product catalogue.',
   },
   hero: {

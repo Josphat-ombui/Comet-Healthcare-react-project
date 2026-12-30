@@ -3,7 +3,7 @@
 
 export const about = {
   seo: {
-    title: 'About Us: Medicine Maker in Kenya',
+    title: 'About Us: Pharmaceutical Manufacturer in Kenya',
     description: 'Comet Healthcare Ltd has made affordable, quality medicines in Machakos, Kenya since 2006. Read our story, milestones and values.',
   },
   hero: {
