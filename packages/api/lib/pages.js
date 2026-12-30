@@ -42,6 +42,9 @@ export function shorten(text, max = 158) {
 
 const isLive = () => (process.env.VERCEL ? process.env.VERCEL_ENV === 'production' : process.env.NODE_ENV === 'production')
 
+/** The Vercel copy of the site (name.vercel.app). Hostinger is the main site, so this copy stays out of search results. */
+export const isVercelAddress = (req) => /\.vercel\.app$/i.test(String(req.headers?.host || '').split(':')[0])
+
 /** Where the website lives: the address set in the editor, the host's setting, or the Vercel address. */
 export const originOf = (content) => siteAddress(content.search?.address) || siteAddress(process.env.SITE_URL) || DEFAULT_ORIGIN
 
@@ -400,7 +403,8 @@ export async function renderPage(req, res, { configured }) {
     } catch {
       return send(req, res, 400, 'text/plain; charset=utf-8', 'Bad address', SHORT)
     }
-    if (pathname === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', robotsTxt(content), cache)
+    const live = isLive() && !isVercelAddress(req)
+    if (pathname === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', robotsTxt(content, { live }), cache)
     if (pathname === '/sitemap.xml') return send(req, res, 200, 'application/xml; charset=utf-8', sitemapXml(content), cache)
     // A missing file is never a page.
     if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return send(req, res, 404, 'text/plain; charset=utf-8', 'Not found', SHORT)
@@ -414,7 +418,7 @@ export async function renderPage(req, res, { configured }) {
     }
     const page = findPage(pathname, content)
     const cacheFor = page?.kind === 'private' ? 'public, max-age=0, s-maxage=300' : cache
-    return send(req, res, page ? 200 : 404, 'text/html; charset=utf-8', renderHtml(page, content), page ? cacheFor : SHORT)
+    return send(req, res, page ? 200 : 404, 'text/html; charset=utf-8', renderHtml(page, content, { live }), page ? cacheFor : SHORT)
   } catch (error) {
     // Never leave a visitor without the website: send the plain app.
     console.error('Pages: could not prepare the page:', error)

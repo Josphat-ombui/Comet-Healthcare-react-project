@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { DEFAULT_SITE_CONTENT } from '../../web/src/content/index.js'
 import { contentProblems, resolveContent } from '../../web/src/content/model.js'
 import { PUBLIC_PAGES } from '../../web/src/lib/navigation.js'
-import { findPage, isPageRequest, renderHtml, renderPage, robotsTxt, shorten, sitemapXml } from '../lib/pages.js'
+import { findPage, isPageRequest, isVercelAddress, renderHtml, renderPage, robotsTxt, shorten, sitemapXml } from '../lib/pages.js'
 
 const D = DEFAULT_SITE_CONTENT
 const page = (path, content = D, options = { live: true }) => renderHtml(findPage(path, content), content, options)
@@ -153,4 +153,11 @@ test('the handler answers pages, files and the API apart', async () => {
 test('descriptions are cut at a whole word', () => {
   assert.equal(shorten('one two three', 9), 'one two…')
   assert.equal(shorten('short'), 'short')
+})
+
+test('the Vercel copy asks search engines not to index it', () => {
+  assert.equal(isVercelAddress({ headers: { host: 'comethealthcares.vercel.app' } }), true)
+  assert.equal(isVercelAddress({ headers: { host: 'comethealthcares.vercel.app:443' } }), true)
+  assert.equal(isVercelAddress({ headers: { host: 'comethealthcares.com' } }), false)
+  assert.equal(isVercelAddress({ headers: {} }), false)
 })
